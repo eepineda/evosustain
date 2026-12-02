@@ -259,3 +259,20 @@ html body{padding-bottom:0!important}
  html.evo-pwa input,html body input,
  html.evo-pwa select,html body select{font-size:14px!important}
 }
+
+
+/* Mobile usability: consistent tap targets and legible navigation on narrow screens. */
+@media (max-width:760px){
+  nav.app-bottom-nav{min-height:94px!important;height:94px!important;padding:7px 5px!important}
+  nav.app-bottom-nav>a{min-height:78px!important;height:78px!important;gap:5px!important;padding:5px 2px!important}
+  nav.app-bottom-nav .nav-icon{width:44px!important;height:42px!important;font-size:30px!important}
+  nav.app-bottom-nav .nav-icon svg{width:36px!important;height:36px!important}
+  nav.app-bottom-nav>a>span:last-child{font-size:11px!important;line-height:1.15!important}
+  nav.app-bottom-nav>a,nav.app-bottom-nav button{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
+  button,a[role="button"],input[type="submit"],input[type="button"]{min-height:44px}
+  button{padding-top:10px;padding-bottom:10px}
+}
+@media(max-width:360px){
+  nav.app-bottom-nav{left:3px!important;right:3px!important;gap:0!important;padding-left:2px!important;padding-right:2px!important}
+  nav.app-bottom-nav>a>span:last-child{font-size:10px!important;letter-spacing:-.35px!important}
+}

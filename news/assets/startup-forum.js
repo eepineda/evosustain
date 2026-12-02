@@ -41,7 +41,7 @@ function render(){
  const columns=el("div","forum-columns");
  const list=el("div","forum-list");list.append(el("h3","",t.topics));
  if(!topics.length)list.append(el("p","forum-muted",t.empty));
- topics.forEach(topic=>{const card=button("", "forum-topic",()=>{selectedTopic=topic;render();});card.append(el("span","forum-topic-category",t.categories[topic.category]||topic.category),el("strong","",topic.title),el("span","forum-topic-meta",topic.author_name+" · "+t.date(topic.created_at)));list.append(card);});
+ topics.forEach(topic=>{const card=button("", "forum-topic",()=>{selectedTopic=topic;load();});card.append(el("span","forum-topic-category",t.categories[topic.category]||topic.category),el("strong","",topic.title),el("span","forum-topic-meta",topic.author_name+" · "+t.date(topic.created_at)));list.append(card);});
  columns.append(list);
  if(selectedTopic){
   const detail=el("section","forum-detail");detail.append(button("← "+t.back,"forum-back",()=>{selectedTopic=null;render();}),el("span","forum-topic-category",t.categories[selectedTopic.category]||selectedTopic.category),el("h3","",selectedTopic.title),el("p","forum-topic-meta",selectedTopic.author_name+" · "+t.date(selectedTopic.created_at)),el("p","forum-body",selectedTopic.body),el("h4","",t.replies));

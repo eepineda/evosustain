@@ -99,7 +99,7 @@ async function showApp(user){
   }
   currentUser=user; $("loginView").hidden=true; $("appView").hidden=false;
   $("signedInAs").textContent=user.email;
-  await Promise.all([loadArticles(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings()]);
+  await Promise.all([loadArticles(),loadArticleComments(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings()]);
 }
 async function login(e){
   e.preventDefault();
@@ -137,6 +137,36 @@ function filterArticles(){
   if(count)count.textContent=visible+" de "+items.length+" artículos";
 }
 
+async function loadArticleComments(){
+  const list=$("articleCommentsList");
+  if(!list)return;
+  list.innerHTML='<p class="muted">Cargando comentarios…</p>';
+  const [{data:comments,error},{data:articles}] = await Promise.all([
+    client.from("article_comments").select("id,article_id,author_name,body,status,created_at").order("created_at",{ascending:false}).limit(300),
+    client.from("articles").select("id,title")
+  ]);
+  if(error){list.innerHTML='<p class="muted">No se pudieron cargar los comentarios: '+safe(error.message)+'</p>';return;}
+  const titles=new Map((articles||[]).map(article=>[article.id,article.title]));
+  if(!comments?.length){list.innerHTML='<p class="muted">Todavía no hay comentarios publicados.</p>';return;}
+  list.innerHTML=comments.map(comment=>`<article class="item article-comment-admin" data-comment-id="${safe(comment.id)}">
+    <div class="article-comment-admin__content">
+      <h3>${safe(comment.author_name||"Lector")}</h3>
+      <p class="muted">${safe(titles.get(comment.article_id)||"Noticia")} · ${safe(new Date(comment.created_at).toLocaleString("es-GB"))} · ${safe(comment.status)}</p>
+      <p class="article-comment-admin__body">${safe(comment.body)}</p>
+      <p class="muted">ID: ${safe(comment.id)}</p>
+    </div>
+    <div class="item-actions"><button type="button" class="danger" data-delete-article-comment="${safe(comment.id)}">Eliminar comentario</button></div>
+  </article>`).join("");
+}
+async function deleteArticleComment(id,button){
+  if(!currentUser||String(currentUser.email||"").toLowerCase()!==ADMIN_EMAIL){say("articleCommentsMessage","No tienes permisos para eliminar comentarios.");return;}
+  if(!confirm("¿Eliminar permanentemente este comentario? Esta acción no se puede deshacer."))return;
+  button.disabled=true;
+  const {error}=await client.from("article_comments").delete().eq("id",id);
+  if(error){button.disabled=false;say("articleCommentsMessage","No se pudo eliminar el comentario: "+error.message);return;}
+  say("articleCommentsMessage","Comentario eliminado.");
+  await loadArticleComments();
+}
 async function loadArticles(){
   const {data,error}=await client.from("articles").select("*").order("created_at",{ascending:false});
   if(error){$("articleList").innerHTML=`<p class="muted">${safe(error.message)}</p>`;return;}
@@ -255,7 +285,7 @@ async function loadBriefings(){
     const {data:article,error}=await client.from("articles").select("*").eq("id",button.dataset.briefingEdit).single();
     if(error){say("globalMessage","No se pudo abrir la edición: "+error.message);return;}
     document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab==="articles"));
-    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
+    ["overview","articles","comments","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
     editArticle(article);say("formHeading","Editar Evoford Briefing");
   }));
 }
@@ -821,6 +851,8 @@ function wire(){
   $("publishArticleBtn").addEventListener("click",()=>saveArticle("published"));$("saveChangesBtn").addEventListener("click",()=>saveArticle(null,true));
   $("sourceForm").addEventListener("submit",addSource);
   $("refreshSourcesBtn")?.addEventListener("click",loadSources);
+  $("refreshArticleCommentsBtn")?.addEventListener("click",loadArticleComments);
+  $("articleCommentsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-article-comment]");if(button)deleteArticleComment(button.dataset.deleteArticleComment,button);});
   $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
   $("refreshDirectoryBtn").addEventListener("click",loadDirectoryAdmin);
   $("refreshCoursesBtn").addEventListener("click",loadCourses);
@@ -935,6 +967,7 @@ function wire(){
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
+    if(b.dataset.tab==="comments")loadArticleComments();
     if(b.dataset.tab==="briefing")loadBriefings();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
     if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();

@@ -34,5 +34,6 @@ create policy "Public reads approved startup forum replies" on public.startup_fo
 create policy "Signed-in users create startup forum replies" on public.startup_forum_replies for insert to authenticated with check (auth.uid()=user_id and status='pending' and exists(select 1 from public.startup_forum_topics t where t.id=topic_id and t.status='approved'));
 create policy "Authors read own startup forum replies" on public.startup_forum_replies for select to authenticated using (auth.uid()=user_id);
 create policy "Editorial team manages startup forum replies" on public.startup_forum_replies for all to authenticated using ((auth.jwt()->>'email')='eepinedacarrasco@gmail.com') with check ((auth.jwt()->>'email')='eepinedacarrasco@gmail.com');
-grant select on public.startup_forum_topics, public.startup_forum_replies to anon, authenticated;
-grant insert, update, delete on public.startup_forum_topics, public.startup_forum_replies to authenticated;
+revoke all on public.startup_forum_topics, public.startup_forum_replies from anon, authenticated;
+grant select on public.startup_forum_topics, public.startup_forum_replies to anon;
+grant select, insert, update, delete on public.startup_forum_topics, public.startup_forum_replies to authenticated;

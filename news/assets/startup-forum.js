@@ -85,6 +85,6 @@ async function load(){
  }
 }
 document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.language==="en"?"en":"es";selectedTopic=null;load();}));
-client.auth.onAuthStateChange(()=>{refreshUser();});
+client.auth.onAuthStateChange((event, session)=>{user=session?.user||null;render();load();});
 refreshUser().then(load);
 })();

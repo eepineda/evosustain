@@ -7,6 +7,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
+const ADMIN_EMAILS = new Set(["eepinedacarrasco@gmail.com", "speepineda@gmail.com"]);
 const respond = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
@@ -20,7 +21,7 @@ Deno.serve(async (req: Request) => {
   if (!token) return respond({ error: "Authentication required" }, 401);
   const caller = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data: { user }, error: authError } = await caller.auth.getUser();
-  if (authError || !user || (user.email || "").toLowerCase() !== "eepinedacarrasco@gmail.com") {
+  if (authError || !user || !ADMIN_EMAILS.has((user.email || "").trim().toLowerCase())) {
     return respond({ error: "Not authorized" }, 403);
   }
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });

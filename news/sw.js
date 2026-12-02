@@ -1,6 +1,7 @@
-/* Evoford News service worker: cache-first static assets, network-first pages, no API caching. */
+/* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
-const VERSION = "evoford-news-pwa-v69";
+
+const VERSION = "evoford-news-pwa-v70";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [
@@ -26,71 +27,83 @@ const PRECACHE = [
   "/news/assets/ads.js?v=20261117-editorial2",
   "/news/assets/pwa.js?v=6"
 ];
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(SHELL);
-    await cache.addAll(PRECACHE);
+    // A single missing optional asset must not prevent the whole PWA update.
+    await Promise.allSettled(PRECACHE.map(async path => {
+      try {
+        const response = await fetch(path, { cache: "reload" });
+        if (response && response.ok) await cache.put(path, response);
+      } catch (_) {
+        // The resource can be fetched on the next online visit.
+      }
+    }));
     await self.skipWaiting();
   })());
 });
+
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    const deletions = [];
-    for (const key of keys) {
-      if (key.startsWith("evoford-news-pwa-") && key !== SHELL && key !== STATIC) deletions.push(caches.delete(key));
-    }
-    await Promise.all(deletions);
+    await Promise.all(keys
+      .filter(key => key.startsWith("evoford-news-pwa-") && key !== SHELL && key !== STATIC)
+      .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
+
 self.addEventListener("message", event => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith("/news/")) return;
   if (url.pathname.startsWith("/news/admin/") || url.pathname.includes("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
+      const shell = await caches.open(SHELL);
+      const pathKey = url.pathname;
       try {
         const response = await fetch(request);
-        if (response && response.ok && url.pathname === "/news/") {
-          const cache = await caches.open(SHELL);
-          cache.put("/news/", response.clone());
+        if (response && response.ok && response.type !== "opaque") {
+          // Keep both the exact URL and the path so query-string routes can
+          // reopen the last available page when the device is offline.
+          await shell.put(request, response.clone());
+          await shell.put(pathKey, response.clone());
         }
         return response;
       } catch (_) {
-        const cache = await caches.open(SHELL);
-        if (url.pathname === "/news/" || url.pathname === "/news/index.html") {
-          return (await cache.match("/news/")) || (await cache.match("/news/offline.html"));
-        }
-        return (await cache.match("/news/offline.html"));
+        const exactPage = await shell.match(request);
+        if (exactPage) return exactPage;
+        const pathPage = await shell.match(pathKey);
+        if (pathPage) return pathPage;
+        return (await shell.match("/news/")) || (await shell.match("/news/offline.html")) || Response.error();
       }
     })());
     return;
   }
 
-  if (["style", "script", "image", "font"].includes(request.destination) || url.pathname.endsWith(".webmanifest") || url.pathname.endsWith(".svg")) {
+  if (["style", "script", "image", "font"].includes(request.destination) ||
+      url.pathname.endsWith(".webmanifest") || url.pathname.endsWith(".svg")) {
     event.respondWith((async () => {
       const cache = await caches.open(STATIC);
-
-      // Only use cache-first for explicitly versioned assets. Unversioned
-      // resources (for example icons replaced at the same URL) are refreshed
-      // from the network and use the cache only as an offline fallback.
-      const isVersioned = url.searchParams.has("v") || /\.[a-f0-9]{8,}\./i.test(url.pathname);
       const cached = await cache.match(request);
-      if (isVersioned && cached) return cached;
-
       const shell = await caches.open(SHELL);
       const precached = await shell.match(request);
+      const isVersioned = url.searchParams.has("v") || /\\.[a-f0-9]{8,}\\./i.test(url.pathname);
+
+      if (isVersioned && (cached || precached)) return cached || precached;
 
       try {
         const response = await fetch(request);
-        if (response && response.ok) {
+        if (response && response.ok && response.type !== "opaque") {
           await cache.put(request, response.clone());
         }
         return response;

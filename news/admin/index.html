@@ -60,6 +60,7 @@
       <nav class="tabs" aria-label="Secciones del panel">
         <button class="tab active" data-tab="overview">Resumen</button>
         <button class="tab" data-tab="articles">Artículos</button>
+        <button class="tab" data-tab="comments">Comentarios</button>
         <button class="tab" data-tab="opinionAuthors">Opinión y autores</button>
         <button class="tab" data-tab="briefing">Evoford Briefing</button>
         <button class="tab" data-tab="inbox">Noticias RSS</button>
@@ -104,6 +105,11 @@
         <div class="section-head"><div><p class="eyebrow">BOLETÍN EDITORIAL · PERIODICIDAD SEMANAL</p><h2>Evoford Briefing</h2><p class="muted">Prepara ediciones propias, conserva el guion y la transcripción, y publícalas solo después de la revisión editorial.</p></div><button type="button" id="newBriefingBtn">Nueva edición</button></div>
         <div class="panel briefing-guidance"><strong>Flujo de producción</strong><p>Selecciona los temas, verifica los hechos, redacta el guion, prepara el resumen y la versión en inglés. Guarda como borrador, envía a revisión y publica únicamente después de la aprobación.</p><p class="muted">Las ediciones utilizan el flujo de artículos existente y aparecen separadas en la página pública de Briefing.</p></div>
         <div id="briefingList" class="list"><p class="muted">Cargando ediciones…</p></div>
+      </section>
+      <section id="commentsTab" class="tabview" hidden>
+        <div class="section-head"><div><p class="eyebrow">PARTICIPACIÓN DE LECTORES</p><h2>Comentarios</h2><p class="muted">Revisa y elimina comentarios de las noticias. Esta gestión solo está disponible para la cuenta administradora.</p></div><button type="button" id="refreshArticleCommentsBtn" class="secondary">Actualizar</button></div>
+        <p id="articleCommentsMessage" class="message" role="status"></p>
+        <div id="articleCommentsList" class="list"><p class="muted">Cargando comentarios…</p></div>
       </section>
       <section id="articlesTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">REDACCIÓN PROPIA</p><h2>Artículos y borradores</h2></div><button id="newArticleBtn">Nuevo artículo</button></div>

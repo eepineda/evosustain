@@ -8,7 +8,7 @@ const corsHeaders = {
   "Content-Type": "application/json; charset=utf-8",
 };
 
-const ADMIN_EMAIL = "eepinedacarrasco@gmail.com";
+const ADMIN_EMAILS = new Set(["eepinedacarrasco@gmail.com", "speepineda@gmail.com"]);
 const MAX_SOURCES = 50;
 const UPSERT_BATCH_SIZE = 100;
 const MAX_FEED_BYTES = 2_000_000;
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const { data: userData, error: userError } = await authClient.auth.getUser();
-    if (userError || userData.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+    if (userError || !ADMIN_EMAILS.has((userData.user?.email || "").trim().toLowerCase())) {
       return response({ error: "Not authorized." }, 403);
     }
   }

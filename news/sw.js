@@ -25,7 +25,8 @@ const PRECACHE = [
   "/news/assets/news-core.js?v=1",
   "/news/assets/site.js?v=20261122-anchorfix1",
   "/news/assets/ads.js?v=20261117-editorial2",
-  "/news/assets/pwa.js?v=6"
+  "/news/assets/pwa.js?v=6",
+  "/news/assets/pwa.js?v=20261202-pwa1"
 ];
 
 self.addEventListener("install", event => {

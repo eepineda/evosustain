@@ -113,9 +113,13 @@ body{background:#f3f6fa}
   body > nav.app-bottom-nav {
     display:grid!important;
     position:fixed!important;
-    z-index:1000!important;
-    inset:auto 0 0!important;
-    width:100%!important;
+    z-index:2147483000!important;
+    left:10px!important;
+    right:10px!important;
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+    top:auto!important;
+    width:auto!important;
+    max-width:none!important;
   }
 }
 @media (display-mode:standalone) and (max-width:760px) {

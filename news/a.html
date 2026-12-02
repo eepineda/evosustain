@@ -233,11 +233,12 @@ async function loadArticle(){
  const commentForm=document.getElementById("commentForm");
  const loginFeedback=document.getElementById("loginFeedback");
  const profileName=user=>user.user_metadata?.full_name||user.user_metadata?.name||user.user_metadata?.user_name||user.email?.split("@")[0]||"Usuario";
+ const hasGoogleIdentity=user=>user?.app_metadata?.providers?.includes("google")||user?.app_metadata?.provider==="google";
  const refreshCommentAuth=async()=>{
    const {data}=await client.auth.getSession();
    const user=data?.session?.user;
-   if(user){loginBox.hidden=true;signedInBox.hidden=false;commentForm.hidden=false;document.getElementById("commentUserLabel").textContent=ui.connected+profileName(user);}
-   else{loginBox.hidden=false;signedInBox.hidden=true;commentForm.hidden=true;}
+   if(user&&hasGoogleIdentity(user)){loginBox.hidden=true;signedInBox.hidden=false;commentForm.hidden=false;document.getElementById("commentUserLabel").textContent=ui.connected+profileName(user);}
+   else{loginBox.hidden=false;signedInBox.hidden=true;commentForm.hidden=true;if(user)loginFeedback.textContent=requestedLanguage==="en"?"Use Continue with Google to verify your account.":"Usa «Continuar con Google» para validar tu cuenta.";}
  };
  const oauthLogin=async()=>{
    loginFeedback.textContent=ui.connecting;
@@ -248,7 +249,7 @@ async function loadArticle(){
  document.getElementById("commentSignOut").addEventListener("click",async()=>{await client.auth.signOut();await refreshCommentAuth();});
  await refreshCommentAuth();
  client.auth.onAuthStateChange(()=>{refreshCommentAuth();});
- if(commentForm)commentForm.addEventListener("submit",async event=>{event.preventDefault();const feedback=document.getElementById("commentFeedback");const submit=commentForm.querySelector("button[type='submit']");const commentBody=document.getElementById("commentBody").value.trim();const {data:sessionData}=await client.auth.getSession();const user=sessionData?.session?.user;if(!user){feedback.textContent=ui.login;await refreshCommentAuth();return;}if(commentBody.length<3)return;submit.disabled=true;feedback.textContent=requestedLanguage==="en"?"Sending…":"Enviando…";const {error:sendError}=await client.from("article_comments").insert({article_id:a.id,user_id:user.id,author_name:profileName(user),body:commentBody,status:"approved"});submit.disabled=false;if(sendError){feedback.textContent=sendError.message||"No se pudo enviar. Inténtalo de nuevo más tarde.";console.error(sendError.message);}else{commentForm.reset();feedback.textContent=requestedLanguage==="en"?"Comment posted. Thank you.":"Comentario publicado. Gracias por participar."; }});
+ if(commentForm)commentForm.addEventListener("submit",async event=>{event.preventDefault();const feedback=document.getElementById("commentFeedback");const submit=commentForm.querySelector("button[type='submit']");const commentBody=document.getElementById("commentBody").value.trim();const {data:sessionData}=await client.auth.getSession();const user=sessionData?.session?.user;if(!user||!hasGoogleIdentity(user)){feedback.textContent=requestedLanguage==="en"?"Verify your account with Google before commenting.":"Valida tu cuenta con Google antes de comentar.";await refreshCommentAuth();return;}if(commentBody.length<3)return;submit.disabled=true;feedback.textContent=requestedLanguage==="en"?"Sending…":"Enviando…";const {error:sendError}=await client.from("article_comments").insert({article_id:a.id,user_id:user.id,author_name:profileName(user),body:commentBody,status:"approved"});submit.disabled=false;if(sendError){feedback.textContent=sendError.message||"No se pudo enviar. Inténtalo de nuevo más tarde.";console.error(sendError.message);}else{commentForm.reset();feedback.textContent=requestedLanguage==="en"?"Comment posted. Thank you.":"Comentario publicado. Gracias por participar."; }});
  // Printing is delegated at document level so it remains available even if
  // optional article widgets (sharing/comments) fail to initialise.
 }

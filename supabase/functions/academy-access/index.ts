@@ -8,6 +8,8 @@ const cors = {
   "Content-Type": "application/json",
 };
 
+const ADMIN_EMAILS = new Set(["eepinedacarrasco@gmail.com", "speepineda@gmail.com"]);
+
 const respond = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 
@@ -24,7 +26,7 @@ Deno.serve(async (req: Request) => {
 
   const caller = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data: { user }, error: userError } = await caller.auth.getUser();
-  if (userError || !user || (user.email || "").toLowerCase() !== "eepinedacarrasco@gmail.com") {
+  if (userError || !user || !ADMIN_EMAILS.has((user.email || "").trim().toLowerCase())) {
     return respond({ error: "Not authorized" }, 403);
   }
 

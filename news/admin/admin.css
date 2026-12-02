@@ -165,3 +165,5 @@
 .rich-toolbar button:hover{background:#eaf0f7}
 .rich-toolbar button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
+
+.article-comment-admin{align-items:flex-start;gap:18px}.article-comment-admin__content{min-width:0;flex:1}.article-comment-admin__body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:12px 0}.article-comment-admin .item-actions{flex-shrink:0}.article-comment-admin button.danger{background:#9b2635;color:#fff;border:1px solid #9b2635}.article-comment-admin button.danger:disabled{opacity:.55;cursor:wait}@media(max-width:640px){.article-comment-admin{display:block}.article-comment-admin .item-actions{margin-top:12px}}

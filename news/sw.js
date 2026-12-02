@@ -1,7 +1,7 @@
 /* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
 
-const VERSION = "evoford-news-pwa-v75";
+const VERSION = "evoford-news-pwa-v76";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [
@@ -30,8 +30,8 @@ const PRECACHE = [
   "/news/assets/app-navigation.css?v=20261202-mobile-nav3",
   "/news/assets/app-navigation.js?v=20261202-mobile-nav5",
   "/news/assets/academy-access.js?v=20261202-login-speed1",
-  "/news/assets/startup-forum.css?v=20261202-forum1",
-  "/news/assets/startup-forum.js?v=20261202-oauth2"
+
+
 ];
 
 self.addEventListener("install", event => {

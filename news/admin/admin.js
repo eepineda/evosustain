@@ -255,7 +255,7 @@ async function loadBriefings(){
     const {data:article,error}=await client.from("articles").select("*").eq("id",button.dataset.briefingEdit).single();
     if(error){say("globalMessage","No se pudo abrir la edición: "+error.message);return;}
     document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab==="articles"));
-    ["overview","articles","briefing","inbox","sources","submissions","forums","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
+    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
     editArticle(article);say("formHeading","Editar Evoford Briefing");
   }));
 }
@@ -936,7 +936,6 @@ function wire(){
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
     if(b.dataset.tab==="briefing")loadBriefings();
-    if(b.dataset.tab==="forums")loadForumAdmin();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
     if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();
   }));

@@ -80,8 +80,9 @@
 @media(max-width:760px){#historia-rd .history-map{max-width:290px;max-height:220px;margin:auto}}
 
 /* Infografía horizontal inspirada en la referencia adjunta */
-#historia-rd .history-infographic{margin:20px 0 24px;background:#fff;border-bottom:1px solid #d8d8d8;overflow-x:auto;scrollbar-color:#b7b7b7 #eee}
-#historia-rd .timeline-top,#historia-rd .timeline-decade-bar,#historia-rd .timeline-lower{display:grid;grid-template-columns:repeat(10,minmax(105px,1fr));min-width:1050px}
+#historia-rd .history-infographic{margin:20px 0 24px;background:#fff;border-bottom:1px solid #d8d8d8;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-color:#b7b7b7 #eee;max-width:100%;min-width:0}
+#historia-rd .timeline-track{width:1050px;min-width:1050px;display:grid;grid-template-rows:auto auto auto}
+#historia-rd .timeline-top,#historia-rd .timeline-decade-bar,#historia-rd .timeline-lower{display:grid;grid-template-columns:repeat(10,minmax(105px,1fr));width:1050px;min-width:1050px}
 #historia-rd .timeline-top{height:76px;align-items:end;border-bottom:2px solid #d7d4ce}
 #historia-rd .timeline-top>div{text-align:center;align-self:stretch;display:flex;flex-direction:column;justify-content:end;align-items:center;padding:0 5px 9px;border-right:1px solid #eee}
 #historia-rd .timeline-top b{font:700 13px Georgia,serif;color:#243f5a}
@@ -103,7 +104,7 @@
 #historia-rd .timeline-lower b{display:block;margin-bottom:6px;text-align:center;color:#273e55;font:700 11px Arial,sans-serif}
 #historia-rd .timeline-lower p{margin:0;color:#666;font:10px/1.45 Arial,sans-serif;text-align:left}
 @media(max-width:760px){#historia-rd .history-infographic{margin-left:-2px;margin-right:-2px}}
-@media print{#historia-rd .history-infographic{overflow:visible}#historia-rd .timeline-top,#historia-rd .timeline-decade-bar,#historia-rd .timeline-lower{min-width:0;grid-template-columns:repeat(10,minmax(0,1fr))}#historia-rd .timeline-top span{font-size:7px}#historia-rd .timeline-lower p{font-size:7px}}
+@media print{#historia-rd .history-infographic{overflow:visible}#historia-rd .timeline-track{width:100%;min-width:0}#historia-rd .timeline-top,#historia-rd .timeline-decade-bar,#historia-rd .timeline-lower{width:100%;min-width:0;grid-template-columns:repeat(10,minmax(0,1fr))}#historia-rd .timeline-top span{font-size:7px}#historia-rd .timeline-lower p{font-size:7px}}
 
 /* Cronología horizontal inspirada en una línea de tiempo editorial */
 #historia-rd .history-ribbon{margin:22px 0 20px;padding:0 0 16px;overflow:hidden}
@@ -196,6 +197,7 @@
 </div>
 
 <div class="history-infographic" aria-label="Línea de tiempo de la historia dominicana">
+ <div class="timeline-track">
  <div class="timeline-top">
   <div><b>1844</b><span>Independencia</span></div><div><b>1861</b><span>Anexión</span></div><div><b>1863</b><span>Restauración</span></div><div><b>1916</b><span>Ocupación</span></div><div><b>1930</b><span>Trujillo</span></div><div><b>1961</b><span>Transición</span></div><div><b>1965</b><span>Guerra de Abril</span></div><div><b>1978</b><span>Democracia</span></div><div><b>1996</b><span>Alternancia</span></div><div><b>2020</b><span>Actualidad</span></div>
  </div>
@@ -213,6 +215,7 @@
   <div class="event-constitutional"><i></i><b>1978</b><p>Comienza una etapa de alternancia electoral y apertura democrática.</p></div>
   <div class="event-constitutional"><i></i><b>1996-2012</b><p>Nueva etapa política con alternancia entre distintas fuerzas partidarias.</p></div>
   <div class="event-constitutional"><i></i><b>2020-2026</b><p>Gobiernos constitucionales recientes y continuidad del sistema electoral.</p></div>
+ </div>
  </div>
 </div>
 <div class="history-legend"><span><i class="legend-dot constitutional"></i>Gobierno constitucional</span><span><i class="legend-dot transition"></i>Transición / provisional</span><span><i class="legend-dot interruption"></i>Anexión / ocupación / ruptura institucional</span></div>

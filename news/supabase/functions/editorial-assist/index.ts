@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
 };
-const ADMIN_EMAIL = "eepinedacarrasco@gmail.com";
+const ADMIN_EMAILS = new Set(["eepinedacarrasco@gmail.com", "speepineda@gmail.com"]);
 
 function respond(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
 
   const authClient = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data: userData, error: authError } = await authClient.auth.getUser();
-  if (authError || userData.user?.email?.toLowerCase() !== ADMIN_EMAIL) return respond({ error: "Not authorized." }, 403);
+  if (authError || !ADMIN_EMAILS.has((userData.user?.email || "").trim().toLowerCase())) return respond({ error: "Not authorized." }, 403);
 
   const body = await req.json().catch(() => ({}));
   const itemId = clip(body.item_id, 120);

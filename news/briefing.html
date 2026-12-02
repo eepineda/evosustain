@@ -4,7 +4,7 @@
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5JJ2FSP3');</script>
 <!-- End Google Tag Manager -->
-<script>document.documentElement.classList.add('evo-maintenance-checking')</script><style>.evo-maintenance-checking body{visibility:hidden}</style><script src="/maintenance.js"></script>
+<script defer src="/maintenance.js?v=20261122-firstpaint4"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>(()=>{if((window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)document.documentElement.classList.add("evo-pwa")})();</script>
 <meta name="theme-color" content="#102b4e">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261114-briefing1">
 <link rel="stylesheet" href="assets/news-core.css?v=1">
 <link rel="stylesheet" href="assets/editorial-premium.css?v=20261114-premium4">
-<link rel="stylesheet" href="assets/app-shell.css?v=11">
+<link rel="stylesheet" href="assets/app-shell.css?v=20261122-pwanav55">
 <style>
 .briefing-language{display:flex;justify-content:flex-end;gap:8px;margin:22px 0 -18px;position:relative;z-index:2}.briefing-language a{display:inline-block;padding:7px 12px;border:1px solid #102b4e;color:#102b4e;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.12em}.briefing-language a[aria-current=true]{background:#102b4e;color:#fff}.briefing-language{display:flex;justify-content:flex-end;gap:8px;margin:22px 0 -18px;position:relative;z-index:2}.briefing-language a{display:inline-block;padding:7px 12px;border:1px solid #102b4e;color:#102b4e;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.12em}.briefing-language a[aria-current=true]{background:#102b4e;color:#fff}
 .briefing-hero{display:block;margin:34px 0 30px;padding:clamp(26px,5vw,58px);background:#102b4e!important;color:#fff!important;border-top:5px solid #a9232d;box-sizing:border-box}.briefing-hero .kicker{color:#f0c5c8!important}.briefing-hero h1{color:#fff!important}.briefing-hero p{color:#e8edf4!important}
@@ -41,7 +41,7 @@
 <header class="masthead">
  <div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · CONTEXTO · ANÁLISIS</span></div>
  <a class="brand" href="a.html?i=aW5kZXguaHRtbA">EVOFORD <em>NEWS</em></a>
- <nav class="nav" aria-label="Secciones"><a href="a.html?i=aW5kZXguaHRtbA">Portada</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh">Política</a><a href="a.html?i=c3RhcnR1cHMuaHRtbA">Startups e innovación</a><a href="a.html?i=YnJpZWZpbmcuaHRtbA" aria-current="page">Evoford Briefing</a><a href="a.html?i=ZGlyZWN0b3J5Lmh0bWw">Directorio</a></nav>
+ <nav class="nav" aria-label="Secciones"><a href="a.html?i=aW5kZXguaHRtbA">Portada</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh">Política</a><a href="a.html?i=c3RhcnR1cHMuaHRtbA">Startups e innovación</a><a href="briefing.html" aria-current="page">Evoford Briefing</a><a href="a.html?i=ZGlyZWN0b3J5Lmh0bWw">Directorio</a></nav>
 </header>
 <main class="wrap">
  <div class="briefing-language" aria-label="Language"><a href="?lang=es" data-lang="es">ES</a><a href="?lang=en" data-lang="en">EN</a></div>
@@ -80,4 +80,5 @@ function setLanguage(lang){language=lang;try{localStorage.setItem("evoford-news-
 document.querySelectorAll(".briefing-language a").forEach(a=>a.addEventListener("click",event=>{event.preventDefault();setLanguage(a.dataset.lang);history.replaceState(null,"","?lang="+a.dataset.lang);}));
 (async()=>{try{const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const {data,error}=await client.from("articles").select("id,title,title_en,slug,summary,summary_en,author,updated_at,created_at").eq("category","Evoford Briefing").eq("status","published").order("updated_at",{ascending:false}).limit(30);if(error)throw error;editions=data||[];setLanguage(language);}catch(error){box.innerHTML='<div class="briefing-empty">'+translations[language].error+'</div>';console.error("Evoford Briefing:",error);}})();
 </script>
+<script src="/news/assets/app-navigation.js?v=20261122-nav5" defer></script>
 </body></html>

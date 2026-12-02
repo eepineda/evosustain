@@ -11,7 +11,6 @@
     "standalone",
     "minimal-ui"
   ],
-  "orientation": "portrait",
   "background_color": "#f3f6fa",
   "theme_color": "#102b4e",
   "categories": [

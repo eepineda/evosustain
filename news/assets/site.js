@@ -6,7 +6,7 @@ let currentLanguage=localStorage.getItem("evoford-news-language")==="en"?"en":"e
 const translations={es:{edition:"EDICIÓN DIGITAL",print:"Imprimir edición",markets:"MERCADOS",marketData:"INDICADORES FINANCIEROS · DATOS DE TRADINGVIEW",marketNote:"Los datos pueden tener retraso según el mercado y el proveedor. No constituyen asesoramiento financiero.",international:"Enfoque internacional",coverage:"COBERTURA POR PAÍSES",uk:"Reino Unido",do:"República Dominicana",spain:"España",front:"EN PORTADA",live:"ACTUALIDAD",latest:"ÚLTIMAS",latestPublications:"Últimas publicaciones",published:"ARTÍCULOS PUBLICADOS",opinion:"ESPACIO DE OPINIÓN",ideas:"Ideas, argumentos y análisis.",opinionText:"Los artículos de opinión aparecen identificados y separados de las noticias.",origin:"Conoce el origen y el plan editorial de Evoford News ↗",authors:"AUTORES Y COLABORADORES",latestOpinion:"ÚLTIMO ARTÍCULO DE OPINIÓN",sections:"Secciones",explore:"EXPLORA EVOFORD NEWS",politics:"Política",security:"Seguridad y defensa",economy:"Economía",technology:"Startups e innovación",world:"Internacional",analysis:"Opinión y análisis",aula:"Aula de Innovación",read:"Leer noticia ↗",readArticle:"Leer artículo",readFeature:"Leer reportaje",empty:"Todavía no hay artículos publicados.",noCountry:"Aún no hay artículos publicados con esta etiqueta. La cobertura aparecerá aquí cuando la redacción publique noticias de este país.",footer:"Noticias · Opinión · Análisis",author:"POR",source:"EDICIÓN LONDRES"},en:{edition:"DIGITAL EDITION",print:"Print edition",markets:"MARKETS",marketData:"FINANCIAL INDICATORS · TRADINGVIEW DATA",marketNote:"Market data may be delayed depending on the exchange and provider. Not financial advice.",international:"International coverage",coverage:"COUNTRY COVERAGE",uk:"United Kingdom",do:"Dominican Republic",spain:"Spain",front:"TOP STORY",live:"LATEST",latest:"LATEST",latestPublications:"Latest stories",published:"PUBLISHED ARTICLES",opinion:"OPINION",ideas:"Ideas, arguments and analysis.",opinionText:"Opinion articles are clearly identified and separated from news reporting.",origin:"Read about the origins and editorial plan of Evoford News ↗",authors:"AUTHORS & CONTRIBUTORS",latestOpinion:"LATEST OPINION ARTICLE",sections:"Sections",explore:"EXPLORE EVOFORD NEWS",politics:"Politics",security:"Security & defence",economy:"Economy",technology:"Startups & innovation",world:"International",analysis:"Opinion & analysis",aula:"Innovation Academy",read:"Read story ↗",readArticle:"Read article",readFeature:"Read full story",empty:"There are no published articles yet.",noCountry:"No articles have been published under this country yet. Coverage will appear here when the newsroom publishes a story.",footer:"News · Opinion · Analysis",author:"BY",source:"LONDON EDITION"}};
 const tr=key=>translations[currentLanguage][key]||key;
 function categoryLabel(value){const map={Internacional:"International",Política:"Politics",Economía:"Economy",Seguridad:"Security",Tecnología:"Technology",Opinión:"Opinion",Clima:"Climate",Sociedad:"Society"};return currentLanguage==="en"?(map[value]||value):value;}
-function setLanguage(lang){currentLanguage=lang==="en"?"en":"es";localStorage.setItem("evoford-news-language",currentLanguage);renderStaticLanguage();if(date)date.textContent=new Date().toLocaleDateString(currentLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"});if(publishedArticlesCache)renderPublishedArticles(publishedArticlesCache);else loadPublishedArticles();loadOpinionAuthors();window.dispatchEvent(new CustomEvent("evoford:languagechange",{detail:{language:currentLanguage}}));}
+function setLanguage(lang){currentLanguage=lang==="en"?"en":"es";localStorage.setItem("evoford-news-language",currentLanguage);try{const url=new URL(window.location.href);url.searchParams.set("lang",currentLanguage);window.history.replaceState({}, "", url.pathname+url.search+url.hash);}catch(e){}renderStaticLanguage();if(date)date.textContent=new Date().toLocaleDateString(currentLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"});if(publishedArticlesCache)renderPublishedArticles(publishedArticlesCache);else loadPublishedArticles();loadOpinionAuthors();window.dispatchEvent(new CustomEvent("evoford:languagechange",{detail:{language:currentLanguage}}));}
 function renderStaticLanguage(){
  const set=(selector,text)=>{const el=document.querySelector(selector);if(el)el.textContent=text;};
  const en=currentLanguage==="en";
@@ -16,15 +16,9 @@ function renderStaticLanguage(){
  set(".topline span:first-child",en?"LONDON · UNITED KINGDOM":"LONDRES · REINO UNIDO");
  set(".topline span:last-child",en?"NEWS · OPINION · ANALYSIS":"INFORMACIÓN · OPINIÓN · ANÁLISIS");
  document.querySelectorAll("[data-pwa-tu-label]").forEach(el=>el.textContent=en?"Your Republic":"Tu República");
- const mainNavLabels=en
-  ? ["Home","International","Politics","Economy","Security","Startups & innovation","Evoford Briefing","Opinion","Directory","Participate","Print edition"]
-  : ["Portada","Internacional","Política","Economía","Seguridad","Startups e innovación","Evoford Briefing","Opinión","Directorio","Participa","Edición impresa"];
- const mainNav=document.querySelector(".masthead .nav");
- if(mainNav){
-  mainNav.querySelectorAll("a").forEach((el,i)=>{
-   if(mainNavLabels[i])el.textContent=mainNavLabels[i];
-  });
- }
+ // El menú principal lo traduce app-navigation.js mediante data-es/data-en.
+ // No traducir por posición: el número de enlaces puede variar entre vistas y
+ // desplazaría la etiqueta de Edición impresa a otro destino.
  const topicLabels=en
   ? ["Politics","Security & defence","Economy","Startups & innovation","Innovation Academy","International","Opinion & analysis"]
   : ["Política","Seguridad y defensa","Economía","Startups e innovación","Aula de Innovación","Internacional","Opinión y análisis"];
@@ -291,7 +285,21 @@ function renderPublishedArticles(articles) {
       const academyPromo=section.id==="tecnologia"?(currentLanguage==="en"?'<aside class="technology-academy-promo"><div class="technology-academy-mark">EVOFORD ACADEMY</div><div class="technology-academy-copy"><h3>Learn beyond the headlines</h3><p>Explore practical courses and learning pathways connected to technology, artificial intelligence, cybersecurity and digital innovation.</p></div><a href="aula-innovacion.html">Explore Academy <span aria-hidden="true">↗</span></a></aside>':'<aside class="technology-academy-promo"><div class="technology-academy-mark">EVOFORD ACADEMY</div><div class="technology-academy-copy"><h3>Aprende más allá de las noticias</h3><p>Explora cursos prácticos e itinerarios formativos vinculados con tecnología, inteligencia artificial, ciberseguridad e innovación digital.</p></div><a href="aula-innovacion.html">Explorar Academy <span aria-hidden="true">↗</span></a></aside>'):"";
       return '<section class="section category-section" id="section-'+section.id+'"><div class="section-head"><h2>'+section.name+'</h2><span>'+(currentLanguage==="en"?"LATEST STORIES":"ÚLTIMAS PUBLICACIONES")+'</span></div><div class="cards">'+sectionContent+'</div>'+academyPromo+'</section>';
     }).join("");
-    if(location.hash){const anchorId=decodeURIComponent(location.hash.slice(1));const scrollToSection=()=>{const target=document.getElementById(anchorId);if(!target)return false;const top=target.getBoundingClientRect().top+window.scrollY-88;window.scrollTo({top:Math.max(0,top),behavior:"auto"});return true;};const waitForImages=Array.from(document.images).filter(img=>!img.complete&&sectionRoot.compareDocumentPosition(img)&Node.DOCUMENT_POSITION_PRECEDING).map(img=>new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});}));Promise.all(waitForImages).then(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!scrollToSection())setTimeout(scrollToSection,250);}));});}
+    if(location.hash){
+      const anchorId=decodeURIComponent(location.hash.slice(1));
+      const scrollToSection=()=>{
+        const target=document.getElementById(anchorId);
+        if(!target)return false;
+        const top=target.getBoundingClientRect().top+window.scrollY-88;
+        window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+        return true;
+      };
+      // Do not wait for images above the target: lazy-loaded images may never
+      // load until the page scrolls, which would deadlock section navigation.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!scrollToSection())window.setTimeout(scrollToSection,180);
+      }));
+    }
   }
 
 }

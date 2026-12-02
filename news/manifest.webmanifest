@@ -7,7 +7,6 @@
   "start_url": "/news/",
   "scope": "/news/",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#102b4e",
   "categories": [

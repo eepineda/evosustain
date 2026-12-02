@@ -160,7 +160,7 @@ html.evo-pwa .app-bottom-nav a{display:flex!important;min-width:0!important;flex
 html.evo-pwa .app-bottom-nav .nav-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 html.evo-pwa .app-bottom-nav a[aria-current=page]{color:#a9232d!important}
 html.evo-pwa .app-bottom-nav a[aria-current=page] .nav-icon{color:#a9232d!important}
-html.evo-pwa a[href*="ZWRpdGlvbi5odG1s"]{display:none!important}
+/* Keep the Print Edition destination visible in the PWA navigation, regardless of language. */
 @media(min-width:700px){html.evo-pwa .app-bottom-nav{max-width:700px!important;left:50%!important;right:auto!important;width:100%!important;transform:translateX(-50%)!important;border:1px solid #e1e6ed!important;border-bottom:0!important;border-radius:18px 18px 0 0!important}}
 @media print{html.evo-pwa .app-bottom-nav{display:none!important}}
 
@@ -442,4 +442,430 @@ html.evo-pwa button:focus-visible,html.evo-pwa a:focus-visible{
 }
 @media print{
   html.evo-pwa body{background:#fff!important}
+}
+
+
+/* EVOFORD NEWS — native-feel bottom navigation (installed PWA only) */
+@media (display-mode:standalone) and (max-width:760px),
+       (display-mode:fullscreen) and (max-width:760px) {
+  html.evo-pwa body {
+    padding-bottom:calc(98px + env(safe-area-inset-bottom))!important;
+  }
+  html.evo-pwa .app-bottom-nav {
+    position:fixed!important;
+    z-index:2147483000!important;
+    inset:auto 0 0!important;
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    min-height:82px!important;
+    padding:9px 8px calc(9px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+    background:rgba(255,255,255,.97)!important;
+    border:0!important;
+    border-top:1px solid rgba(16,43,78,.10)!important;
+    border-radius:18px 18px 0 0!important;
+    box-shadow:0 -8px 28px rgba(16,43,78,.12)!important;
+    -webkit-backdrop-filter:blur(22px)!important;
+    backdrop-filter:blur(22px)!important;
+  }
+  html.evo-pwa .app-bottom-nav a {
+    display:flex!important;
+    min-width:0!important;
+    min-height:62px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    padding:5px 2px!important;
+    border:0!important;
+    border-radius:14px!important;
+    background:transparent!important;
+    color:#68788d!important;
+    text-align:center!important;
+    text-decoration:none!important;
+    font:750 11px/1.15 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    -webkit-tap-highlight-color:transparent!important;
+    transition:background-color .18s ease,color .18s ease,transform .18s ease!important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon {
+    display:grid!important;
+    place-items:center!important;
+    width:36px!important;
+    height:32px!important;
+    border-radius:12px!important;
+    color:currentColor!important;
+    font-size:24px!important;
+    line-height:1!important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon svg {
+    display:block!important;
+    width:25px!important;
+    height:25px!important;
+    fill:none!important;
+    stroke:currentColor!important;
+    stroke-width:1.9!important;
+    stroke-linecap:round!important;
+    stroke-linejoin:round!important;
+  }
+  html.evo-pwa .app-bottom-nav a[aria-current="page"] {
+    background:#f8ecee!important;
+    color:#a9232d!important;
+  }
+  html.evo-pwa .app-bottom-nav a[aria-current="page"] .nav-icon {
+    background:#f1dce0!important;
+  }
+  html.evo-pwa .app-bottom-nav a:active {
+    transform:scale(.96)!important;
+  }
+}
+@media (display-mode:standalone) and (max-width:360px),
+       (display-mode:fullscreen) and (max-width:360px) {
+  html.evo-pwa .app-bottom-nav {gap:1px!important;padding-left:4px!important;padding-right:4px!important}
+  html.evo-pwa .app-bottom-nav a {font-size:10px!important}
+  html.evo-pwa .app-bottom-nav .nav-icon svg {width:23px!important;height:23px!important}
+}
+@media (prefers-reduced-motion:reduce) {
+  html.evo-pwa .app-bottom-nav a {transition:none!important}
+}
+
+
+/* EVOFORD NEWS — larger native-feel navigation for mobile PWA.
+   Scoped to installed-app pages; website and page content remain unchanged. */
+@media(max-width:760px){
+  html.evo-pwa body{
+    padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;
+  }
+  html.evo-pwa .app-bottom-nav{
+    position:fixed!important;
+    z-index:2147483000!important;
+    inset:auto 0 0!important;
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    min-height:84px!important;
+    padding:9px 8px calc(9px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+    background:rgba(255,255,255,.98)!important;
+    border:0!important;
+    border-top:1px solid rgba(16,43,78,.10)!important;
+    border-radius:19px 19px 0 0!important;
+    box-shadow:0 -8px 28px rgba(16,43,78,.13)!important;
+    -webkit-backdrop-filter:blur(22px)!important;
+    backdrop-filter:blur(22px)!important;
+  }
+  html.evo-pwa .app-bottom-nav>a{
+    display:flex!important;
+    min-width:0!important;
+    min-height:64px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    padding:5px 2px!important;
+    border:0!important;
+    border-radius:15px!important;
+    background:transparent!important;
+    color:#65758a!important;
+    text-align:center!important;
+    text-decoration:none!important;
+    font:750 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    -webkit-tap-highlight-color:transparent!important;
+    transition:background-color .18s ease,color .18s ease,transform .18s ease!important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon{
+    display:grid!important;
+    place-items:center!important;
+    width:38px!important;
+    height:34px!important;
+    border-radius:12px!important;
+    color:currentColor!important;
+    font-size:25px!important;
+    line-height:1!important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon svg{
+    display:block!important;
+    width:26px!important;
+    height:26px!important;
+    fill:none!important;
+    stroke:currentColor!important;
+    stroke-width:1.9!important;
+    stroke-linecap:round!important;
+    stroke-linejoin:round!important;
+  }
+  html.evo-pwa .app-bottom-nav>a[aria-current="page"]{
+    background:#f8ecee!important;
+    color:#a9232d!important;
+  }
+  html.evo-pwa .app-bottom-nav>a[aria-current="page"] .nav-icon{
+    background:#f1dce0!important;
+  }
+  html.evo-pwa .app-bottom-nav>a:active{transform:scale(.96)!important}
+}
+@media(max-width:360px){
+  html.evo-pwa .app-bottom-nav{gap:1px!important;padding-left:4px!important;padding-right:4px!important}
+  html.evo-pwa .app-bottom-nav>a{font-size:10px!important}
+  html.evo-pwa .app-bottom-nav .nav-icon svg{width:24px!important;height:24px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html.evo-pwa .app-bottom-nav>a{transition:none!important}
+}
+
+
+/* PWA mobile only: larger, app-like navigation with comfortable touch targets. */
+@media (display-mode:standalone) and (max-width:760px),
+       (display-mode:fullscreen) and (max-width:760px) {
+  html.evo-pwa body {padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+  html.evo-pwa nav.app-bottom-nav {
+    min-height:88px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:5px!important;padding:9px 9px calc(9px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.985)!important;border-top:1px solid #e2e7ee!important;
+    border-radius:20px 20px 0 0!important;box-shadow:0 -9px 30px rgba(16,43,78,.13)!important;
+  }
+  html.evo-pwa nav.app-bottom-nav>a {
+    min-height:68px!important;padding:7px 3px!important;gap:5px!important;border-radius:15px!important;
+    font:750 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    color:#64748b!important;
+  }
+  html.evo-pwa nav.app-bottom-nav>a .nav-icon {width:40px!important;height:36px!important;border-radius:13px!important}
+  html.evo-pwa nav.app-bottom-nav>a .nav-icon svg {width:27px!important;height:27px!important;stroke-width:1.9!important}
+  html.evo-pwa nav.app-bottom-nav>a[aria-current="page"] {color:#a9232d!important;background:#faeef0!important}
+  html.evo-pwa nav.app-bottom-nav>a[aria-current="page"] .nav-icon {background:#f3dfe3!important}
+}
+@media (display-mode:standalone) and (max-width:380px),
+       (display-mode:fullscreen) and (max-width:380px) {
+  html.evo-pwa nav.app-bottom-nav>a {font-size:10px!important}
+  html.evo-pwa nav.app-bottom-nav>a .nav-icon svg {width:25px!important;height:25px!important}
+}
+
+
+/* PWA mobile app navigation: larger icons, labels and touch targets.
+   This only applies to installed standalone/fullscreen apps. */
+@media (display-mode:standalone) and (max-width:760px),
+       (display-mode:fullscreen) and (max-width:760px) {
+  html.evo-pwa body {
+    padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;
+  }
+  html.evo-pwa .app-bottom-nav {
+    min-height:88px!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:5px!important;
+    padding:9px 9px calc(9px + env(safe-area-inset-bottom))!important;
+    background:rgba(255,255,255,.985)!important;
+    border-top:1px solid #e2e7ee!important;
+    border-radius:20px 20px 0 0!important;
+    box-shadow:0 -9px 30px rgba(16,43,78,.13)!important;
+  }
+  html.evo-pwa .app-bottom-nav>a {
+    min-height:68px!important;
+    padding:7px 3px!important;
+    gap:5px!important;
+    border-radius:15px!important;
+    font:750 11px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    color:#64748b!important;
+  }
+  html.evo-pwa .app-bottom-nav>a .nav-icon {
+    width:40px!important;height:36px!important;border-radius:13px!important;
+  }
+  html.evo-pwa .app-bottom-nav>a .nav-icon svg {
+    width:27px!important;height:27px!important;stroke-width:1.9!important;
+  }
+  html.evo-pwa .app-bottom-nav>a[aria-current="page"] {
+    color:#a9232d!important;background:#faeef0!important;
+  }
+  html.evo-pwa .app-bottom-nav>a[aria-current="page"] .nav-icon {
+    background:#f3dfe3!important;
+  }
+}
+@media (display-mode:standalone) and (max-width:380px),
+       (display-mode:fullscreen) and (max-width:380px) {
+  html.evo-pwa .app-bottom-nav>a {font-size:10px!important}
+  html.evo-pwa .app-bottom-nav>a .nav-icon svg {width:25px!important;height:25px!important}
+}
+
+
+/* Final PWA-only mobile navigation sizing.
+   Scope by the app's evo-pwa root class rather than display-mode detection:
+   Android launchers and iOS installed apps do not report display-mode identically. */
+@media (max-width: 760px) {
+  html.evo-pwa body {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom)) !important;
+  }
+  html.evo-pwa .app-bottom-nav {
+    min-height: 88px !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+    background: rgba(255,255,255,.99) !important;
+    border-top: 1px solid #dfe5ec !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -8px 28px rgba(16,43,78,.14) !important;
+  }
+  html.evo-pwa .app-bottom-nav > a {
+    min-width: 0 !important;
+    min-height: 68px !important;
+    padding: 6px 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    border-radius: 14px !important;
+    color: #52647a !important;
+    font: 750 11px/1.15 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+    text-align: center !important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon {
+    display: grid !important;
+    place-items: center !important;
+    width: 42px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    font-size: 27px !important;
+    line-height: 1 !important;
+  }
+  html.evo-pwa .app-bottom-nav .nav-icon svg {
+    width: 28px !important;
+    height: 28px !important;
+    stroke-width: 2 !important;
+  }
+  html.evo-pwa .app-bottom-nav > a[aria-current="page"] {
+    color: #a9232d !important;
+    background: #faecef !important;
+  }
+  html.evo-pwa .app-bottom-nav > a[aria-current="page"] .nav-icon {
+    background: #f2dce1 !important;
+  }
+}
+@media (max-width: 380px) {
+  html.evo-pwa .app-bottom-nav > a { font-size: 10px !important; }
+  html.evo-pwa .app-bottom-nav .nav-icon svg { width: 25px !important; height: 25px !important; }
+}
+
+
+/* Tu República: Dominican flag mark and compact, fully readable label in the PWA bar. */
+@media (max-width:760px) {
+  html.evo-pwa .app-bottom-nav a[data-primary-section="3"] .nav-icon {
+    width:40px!important;
+    height:36px!important;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;
+    font-size:25px!important;
+    line-height:1!important;
+  }
+  html.evo-pwa .app-bottom-nav a[data-primary-section="3"] .nav-label {
+    max-width:none!important;
+    width:auto!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    white-space:nowrap!important;
+    font-size:9px!important;
+    letter-spacing:-.25px!important;
+  }
+}
+
+/* PWA consistency pass: content-first layouts for the five primary destinations. */
+html.evo-pwa main.academy-home{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:auto!important;max-width:none!important;min-height:45vh!important;
+ margin:0!important;padding:12px 16px 38px!important;
+ position:relative!important;z-index:1!important;box-sizing:border-box!important;
+}
+html.evo-pwa main.academy-home>*{
+ visibility:visible!important;opacity:1!important;
+}
+html.evo-pwa main.academy-home .academy-hero,
+html.evo-pwa main.academy-home .academy-local-nav,
+html.evo-pwa main.academy-home .academy-section{
+ display:block!important;visibility:visible!important;opacity:1!important;
+}
+html.evo-pwa main.academy-home .academy-hero h1{font-size:clamp(34px,8vw,48px)!important;line-height:1.06!important}
+html.evo-pwa main.academy-home .academy-actions a{min-height:48px!important}
+html.evo-pwa main.academy-home .academy-course-grid,
+html.evo-pwa main.academy-home .academy-area-grid,
+html.evo-pwa main.academy-home .academy-steps{grid-template-columns:1fr!important}
+html.evo-pwa main.academy-home .academy-featured-course,
+html.evo-pwa main.academy-home .academy-course-card{min-width:0!important;overflow-wrap:anywhere!important}
+html.evo-pwa main.academy-home .academy-local-nav{overflow-x:auto!important;white-space:nowrap!important}
+html.evo-pwa main.academy-home .academy-section{padding:28px 0!important}
+html.evo-pwa main.directory-wrap{
+ width:auto!important;max-width:none!important;margin:0!important;
+ padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important;
+}
+html.evo-pwa .directory-grid,
+html.evo-pwa .directory-categories,
+html.evo-pwa .directory-cards{grid-template-columns:minmax(0,1fr)!important}
+html.evo-pwa main.wrap{width:auto!important;max-width:none!important;margin:0!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}
+html.evo-pwa .startup-feature{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:none!important}
+html.evo-pwa .startup-art,html.evo-pwa .startup-copy{width:100%!important;max-width:none!important;min-width:0!important}
+html.evo-pwa #historia-rd .timeline-lower{display:flex!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important}
+html.evo-pwa #historia-rd .timeline-lower>*{flex:0 0 min(34vw,150px)!important;min-width:112px!important}
+@media(max-width:760px){
+ html.evo-pwa main.academy-home{padding:10px 16px 34px!important}
+ html.evo-pwa main.directory-wrap,html.evo-pwa main.wrap{padding-left:15px!important;padding-right:15px!important}
+ html.evo-pwa .directory-grid,html.evo-pwa .directory-categories,html.evo-pwa .directory-cards{grid-template-columns:minmax(0,1fr)!important}
+ html.evo-pwa .app-bottom-nav{max-width:none!important;left:0!important;right:0!important;width:100%!important;transform:none!important}
+}
+
+
+/* FINAL MOBILE LAYOUT — applies to narrow screens whether opened as an installed PWA or in a mobile browser. Desktop rules remain untouched. */
+@media (max-width:760px){
+ html,body{max-width:100%;overflow-x:hidden}
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ .masthead{padding:7px 15px 0!important}
+ .masthead .nav{display:none!important}
+ .masthead .brand{font-size:25px!important;text-align:left!important;padding:4px 0 9px!important}
+ .wrap,main.wrap,main.directory-wrap{width:auto!important;max-width:none!important;margin:0!important;padding-left:15px!important;padding-right:15px!important;box-sizing:border-box!important}
+ .frontpage{margin:14px 0 24px!important;padding:14px!important}
+ .frontpage-grid{display:block!important}
+ .featured-story{display:flex!important;flex-direction:column!important;min-width:0!important;overflow:hidden!important;border-radius:15px!important}
+ .featured-story .feature-visual{min-height:185px!important}
+ .featured-story .feature-copy{padding:17px!important}
+ .frontpage-aside{margin-top:12px!important}
+ .country-grid,.cards,.directory-grid,.directory-categories,.directory-cards,.startup-categories,.startup-stories,.party-grid,.politics-topics,.politics-stories{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .country-card,.directory-card,.startup-category,.startup-stories .story{min-width:0!important;width:100%!important}
+ .directory-header,.directory-wrap{width:auto!important;max-width:none!important}
+ .directory-tools{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ .directory-tools input,.directory-tools select{width:100%!important;min-width:0!important;min-height:46px!important;font-size:16px!important}
+ .directory-hero{padding:18px!important}
+ .directory-hero h1{font-size:clamp(27px,7vw,36px)!important;line-height:1.12!important}
+ .startup-feature{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:none!important;gap:14px!important}
+ .startup-art,.startup-copy{width:100%!important;max-width:none!important;min-width:0!important}
+ .startup-art{min-height:165px!important}
+ .startup-facts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .history-hero{grid-template-columns:minmax(0,1fr)!important;padding:17px!important}
+ .history-grid{grid-template-columns:minmax(0,1fr)!important}
+ #historia-rd .history-infographic{max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ #historia-rd .timeline-top,#historia-rd .timeline-decade-bar,#historia-rd .timeline-lower{min-width:900px!important}
+ main.academy-home{width:100%!important;max-width:none!important;margin:0!important;padding:14px 15px calc(96px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ main.academy-home .academy-course-grid,main.academy-home .academy-area-grid,main.academy-home .academy-steps{grid-template-columns:minmax(0,1fr)!important}
+ main.academy-home .academy-featured-course,main.academy-home .academy-course-card{min-width:0!important;width:100%!important}
+ .app-bottom-nav{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important}
+}
+@media(max-width:390px){.startup-facts{grid-template-columns:minmax(0,1fr)!important}.section-head h2{font-size:21px!important}}
+
+
+/* MOBILE TOUCH TARGETS — larger, readable actions and controls across all PWA sections. */
+@media(max-width:760px){
+ :where(button,input[type=button],input[type=submit],input[type=reset],select,[role=button],.btn,.button,.primary-button,.secondary-button,.action-button,.cta,.academy-actions a,.course-card a,.academy-course-card a,.academy-featured-course a,.directory-card a,.directory-result a,.official-link,.startup-copy a,.startup-card a,.hero-actions a,.filter-button,.view-toggle button,.language-switch button){
+  min-height:48px!important;box-sizing:border-box!important;
+ }
+ :where(button,input[type=button],input[type=submit],input[type=reset],.btn,.button,.primary-button,.secondary-button,.action-button,.cta,.academy-actions a,.course-card a,.academy-course-card a,.academy-featured-course a,.official-link,.startup-copy a,.startup-card a,.hero-actions a,.filter-button){
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  padding:12px 17px!important;font-size:15px!important;line-height:1.25!important;
+  border-radius:11px!important;white-space:normal!important;text-align:center!important;
+ }
+ :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  min-height:49px!important;padding:12px 14px!important;font-size:16px!important;line-height:1.35!important;
+  border-radius:11px!important;box-sizing:border-box!important;
+ }
+ :where(input[type=checkbox],input[type=radio]){width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important}
+ :where(.academy-actions,.hero-actions,.action-row,.button-row){display:flex!important;flex-wrap:wrap!important;gap:10px!important}
+ :where(.academy-actions a,.hero-actions a,.action-row a,.button-row a){flex:1 1 145px!important;min-width:0!important}
+ :where(.directory-tools button,.directory-tools select,.directory-tools input){width:100%!important;min-height:49px!important}
+ nav.app-bottom-nav{min-height:76px!important}
+ nav.app-bottom-nav>a{min-height:64px!important;padding:6px 3px!important;font-size:12px!important}
+ nav.app-bottom-nav .nav-icon{width:36px!important;height:34px!important}
+ nav.app-bottom-nav .nav-icon svg{width:27px!important;height:27px!important}
 }

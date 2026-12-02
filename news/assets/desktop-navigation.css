@@ -1,0 +1,555 @@
+/* EVOFORD NEWS desktop scroll navigation */
+@media(min-width:761px) and (display-mode:browser){
+ .evo-scrollbar{position:fixed;z-index:1200;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:24px;padding:0 max(28px,calc((100vw - 1100px)/2));background:#091b2b;color:#f7f9fc;box-shadow:0 5px 22px #07182725;transform:translateY(-110%);opacity:0;transition:transform .24s ease,opacity .24s ease}
+ .evo-scrollbar.is-visible{transform:translateY(0);opacity:1}
+ .evo-menu-trigger{display:flex;align-items:center;gap:4px;flex:0 0 auto;border:0;background:transparent;color:#fff;cursor:pointer;padding:10px 8px;font:650 11px/1 system-ui}
+ .evo-menu-trigger span{position:absolute;width:17px;height:1.5px;background:currentColor;transform:translateY(-5px)}.evo-menu-trigger span:nth-child(2){transform:none}.evo-menu-trigger span:nth-child(3){transform:translateY(5px)}.evo-menu-trigger b{margin-left:22px}
+ .evo-mini-brand,.evo-drawer-brand{font:800 17px/1 system-ui;letter-spacing:-.5px;color:#fff;text-decoration:none;white-space:nowrap}.evo-mini-brand em,.evo-drawer-brand em{font-style:normal;color:#e04b55}
+ .evo-quick-links{display:flex;align-items:center;gap:clamp(12px,2vw,27px);min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.evo-quick-links::-webkit-scrollbar{display:none}.evo-quick-links a{color:#d3dce5;text-decoration:none;text-transform:uppercase;font:700 10px/1 system-ui;letter-spacing:.07em}
+ .evo-drawer-overlay{position:fixed;z-index:1300;inset:0;background:rgba(4,14,24,.55);backdrop-filter:blur(3px)}.evo-drawer-overlay[hidden]{display:none!important}
+ .evo-drawer{position:fixed;z-index:1301;inset:0 auto 0 0;width:min(360px,88vw);box-sizing:border-box;padding:25px 27px 22px;background:#fff;color:#14283d;box-shadow:12px 0 45px #07182724;overflow-y:auto;transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.75,.25,1);display:flex;flex-direction:column;gap:18px}
+ .evo-drawer.is-open{transform:translateX(0)}.evo-drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:17px;border-bottom:1px solid #e4e8ed}.evo-drawer-brand{color:#102b4e;font-size:20px}.evo-drawer-close{border:0;background:transparent;color:#14283d;font-size:30px;line-height:1;cursor:pointer}
+ .evo-drawer-search{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#f1f3f5;border:1px solid #e2e6eb;border-radius:5px}.evo-drawer-search input{width:100%;border:0;outline:0;background:transparent;color:#14283d;font:14px system-ui}
+ .evo-drawer-caption{color:#718096;font:750 9px/1.2 system-ui;letter-spacing:.15em}.evo-drawer-links{display:flex;flex-direction:column}.evo-drawer-links a{display:block;padding:10px 2px;border-bottom:1px solid #edf0f3;color:#14283d;text-decoration:none;text-transform:uppercase;font:700 12px/1.2 system-ui}.evo-drawer-links a:hover{color:#b52d3c;padding-left:7px}.evo-drawer-links a[hidden]{display:none}
+ .evo-drawer-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evo-drawer-tools>.evo-drawer-caption{grid-column:1/-1}.evo-drawer-tools>button{padding:10px 9px;border:1px solid #dce2e8;border-radius:4px;background:#fff;color:#14283d;text-align:left;font:600 11px system-ui;cursor:pointer}.evo-drawer-tools>button[data-evo-contrast]{grid-column:1/-1;display:flex;justify-content:space-between}.evo-drawer-tools>button i{width:27px;height:15px;border-radius:20px;background:#cbd3dc}.evo-drawer-tools>button.is-active i{background:#16865d}
+ .evo-drawer-languages{grid-column:1/-1;display:flex;gap:8px}.evo-drawer-languages button{padding:7px 12px;border:1px solid #dce2e8;border-radius:4px;background:#fff;color:#14283d;font:700 10px system-ui;cursor:pointer}
+ .evo-drawer-foot{margin-top:auto;padding-top:15px;border-top:1px solid #e4e8ed;color:#7a8795;font:11px/1.5 system-ui}body.evo-drawer-open{overflow:hidden}
+ /* Dark theme: explicitly restyle newspaper surfaces and text, not only the page canvas. */
+ html[data-evo-theme="dark"] body{background:#0d1722!important;color:#e8edf3!important}
+ html[data-evo-theme="dark"] .masthead,html[data-evo-theme="dark"] .wrap,html[data-evo-theme="dark"] main,html[data-evo-theme="dark"] #articleView{color:#e8edf3!important}
+ html[data-evo-theme="dark"] .masthead .brand,html[data-evo-theme="dark"] .nav a,html[data-evo-theme="dark"] .section-head h2,html[data-evo-theme="dark"] #articleView h1,html[data-evo-theme="dark"] #articleView .article-body,html[data-evo-theme="dark"] #articleView .article-body p,html[data-evo-theme="dark"] #articleView .article-body p.article-opening,html[data-evo-theme="dark"] #articleView .article-body p.article-subheading,html[data-evo-theme="dark"] .topics a{color:#edf2f7!important}
+ html[data-evo-theme="dark"] .topline,html[data-evo-theme="dark"] .edition,html[data-evo-theme="dark"] .dek,html[data-evo-theme="dark"] .lead-meta,html[data-evo-theme="dark"] .brief p,html[data-evo-theme="dark"] .story-copy p,html[data-evo-theme="dark"] .section-head span,html[data-evo-theme="dark"] #articleView .lead-meta{color:#b8c4d1!important}
+ html[data-evo-theme="dark"] .story,html[data-evo-theme="dark"] .opinion,html[data-evo-theme="dark"] .reader-tools,html[data-evo-theme="dark"] .reader-results,html[data-evo-theme="dark"] .saved-stories-panel,html[data-evo-theme="dark"] #articleView .dek,html[data-evo-theme="dark"] #articleView .article-body p.article-related{background:#172535!important;color:#e8edf3!important;border-color:#34475b!important}
+ html[data-evo-theme="dark"] .reader-search,html[data-evo-theme="dark"] .reader-search-row select,html[data-evo-theme="dark"] .newsletter-form>input,html[data-evo-theme="dark"] .newsletter-form select{background:#0f1d2b!important;color:#edf2f7!important;border-color:#43566a!important}
+ html[data-evo-theme="dark"] footer{background:#07111c!important;color:#e8edf3!important}
+ html[data-evo-theme="dark"] .evo-drawer{background:#10283d;color:#edf3f8}html[data-evo-theme="dark"] .evo-drawer-brand,html[data-evo-theme="dark"] .evo-drawer-close,html[data-evo-theme="dark"] .evo-drawer-links a,html[data-evo-theme="dark"] .evo-drawer-tools>button,html[data-evo-theme="dark"] .evo-drawer-languages button{color:#edf3f8;background:#17334b;border-color:#34516a}
+ /* High contrast is independent of light/dark and uses readable black/yellow/white. */
+ html.evo-high-contrast body,html.evo-high-contrast main,html.evo-high-contrast .wrap{background:#000!important;color:#fff!important}
+ html.evo-high-contrast .evo-scrollbar{background:#000;border-bottom:2px solid #ffeb00}
+ html.evo-high-contrast .masthead,html.evo-high-contrast .masthead .brand,html.evo-high-contrast .nav a,html.evo-high-contrast #articleView h1,html.evo-high-contrast #articleView .article-body p,html.evo-high-contrast .section-head h2,html.evo-high-contrast .topics a{color:#fff!important}
+ html.evo-high-contrast .story,html.evo-high-contrast .opinion,html.evo-high-contrast .reader-tools,html.evo-high-contrast .reader-results{background:#000!important;color:#fff!important;border:1px solid #ffeb00!important}
+ html.evo-high-contrast a,html.evo-high-contrast .kicker{color:#ffeb00!important}
+ html.evo-high-contrast .evo-drawer{background:#000;color:#fff;border-right:2px solid #ffeb00}
+ html.evo-high-contrast .evo-drawer-links a,html.evo-high-contrast .evo-drawer-brand,html.evo-high-contrast .evo-drawer-close{color:#fff}
+ /* Final accessibility pass: themes must cover the complete newspaper, not just the shell. */
+ html[data-evo-theme="dark"] body,
+ html[data-evo-theme="dark"] main,
+ html[data-evo-theme="dark"] .wrap{background:#0b1724!important;color:#edf2f7!important}
+ html[data-evo-theme="dark"] h1,html[data-evo-theme="dark"] h2,html[data-evo-theme="dark"] h3,
+ html[data-evo-theme="dark"] .story h1,html[data-evo-theme="dark"] .story h2,
+ html[data-evo-theme="dark"] .story h3,html[data-evo-theme="dark"] .story a,
+ html[data-evo-theme="dark"] .opinion h1,html[data-evo-theme="dark"] .opinion h2,
+ html[data-evo-theme="dark"] .opinion a,html[data-evo-theme="dark"] .brief a,
+ html[data-evo-theme="dark"] .section-head a,html[data-evo-theme="dark"] #articleView a{color:#f2f5f8!important}
+ html[data-evo-theme="dark"] .story,html[data-evo-theme="dark"] .brief,
+ html[data-evo-theme="dark"] .opinion,html[data-evo-theme="dark"] .article-card,
+ html[data-evo-theme="dark"] .story-card,html[data-evo-theme="dark"] .section-card,
+ html[data-evo-theme="dark"] .directory-card,html[data-evo-theme="dark"] .newsletter,
+ html[data-evo-theme="dark"] .newsletter-form,html[data-evo-theme="dark"] .reader-tools,
+ html[data-evo-theme="dark"] .reader-results,html[data-evo-theme="dark"] .saved-stories-panel,
+ html[data-evo-theme="dark"] #articleView .article-body,
+ html[data-evo-theme="dark"] #articleView .dek{background:#142638!important;color:#eaf0f6!important;border-color:#344b60!important}
+ html[data-evo-theme="dark"] p,html[data-evo-theme="dark"] li,
+ html[data-evo-theme="dark"] .story-copy,html[data-evo-theme="dark"] .brief p,
+ html[data-evo-theme="dark"] .opinion p,html[data-evo-theme="dark"] #articleView p{color:#c5d0dc}
+ html[data-evo-theme="dark"] input,html[data-evo-theme="dark"] select,
+ html[data-evo-theme="dark"] textarea{background:#0c1a28!important;color:#f3f6fa!important;border-color:#52677b!important}
+ html[data-evo-theme="dark"] .evo-drawer-tools>button,
+ html[data-evo-theme="dark"] .evo-drawer-languages button{background:#17334b!important;color:#f4f7fa!important;border-color:#456078!important}
+ /* High contrast: white paper, black ink, strong blue links and yellow focus accents.
+    Avoid yellow body copy and avoid dimming the entire page behind the drawer. */
+ html.evo-high-contrast body,html.evo-high-contrast main,
+ html.evo-high-contrast .wrap{background:#fff!important;color:#000!important}
+ html.evo-high-contrast h1,html.evo-high-contrast h2,html.evo-high-contrast h3,
+ html.evo-high-contrast p,html.evo-high-contrast li,
+ html.evo-high-contrast .story,html.evo-high-contrast .brief,
+ html.evo-high-contrast .opinion,html.evo-high-contrast .article-body,
+ html.evo-high-contrast .section-head h2{color:#000!important}
+ html.evo-high-contrast .story,html.evo-high-contrast .brief,
+ html.evo-high-contrast .opinion,html.evo-high-contrast .article-card,
+ html.evo-high-contrast .story-card,html.evo-high-contrast .section-card,
+ html.evo-high-contrast .directory-card,html.evo-high-contrast .newsletter,
+ html.evo-high-contrast .reader-tools,html.evo-high-contrast .reader-results,
+ html.evo-high-contrast .saved-stories-panel,html.evo-high-contrast #articleView .dek{
+   background:#fff!important;color:#000!important;border:1px solid #111!important;box-shadow:none!important
+ }
+ html.evo-high-contrast a,html.evo-high-contrast .kicker,
+ html.evo-high-contrast .story a,html.evo-high-contrast .brief a,
+ html.evo-high-contrast .opinion a,html.evo-high-contrast #articleView a{
+   color:#003b73!important;text-decoration:underline!important;text-decoration-thickness:1px!important
+ }
+ html.evo-high-contrast .evo-scrollbar{background:#000!important;color:#fff!important;border-bottom:3px solid #f0c400}
+ html.evo-high-contrast .evo-scrollbar a,html.evo-high-contrast .evo-menu-trigger{color:#fff!important}
+ html.evo-high-contrast .evo-drawer{background:#fff!important;color:#000!important;border-right:3px solid #000;box-shadow:12px 0 35px #0004}
+ html.evo-high-contrast .evo-drawer-brand,html.evo-high-contrast .evo-drawer-close,
+ html.evo-high-contrast .evo-drawer-links a,html.evo-high-contrast .evo-drawer-foot,
+ html.evo-high-contrast .evo-drawer-caption{background:transparent!important;color:#000!important}
+ html.evo-high-contrast .evo-drawer-tools>button,
+ html.evo-high-contrast .evo-drawer-languages button,
+ html.evo-high-contrast .evo-drawer-search{background:#fff!important;color:#000!important;border:2px solid #000!important}
+ html.evo-high-contrast button:focus-visible,html.evo-high-contrast a:focus-visible,
+ html.evo-high-contrast input:focus-visible{outline:3px solid #c18b00!important;outline-offset:3px!important}
+
+}
+@media(max-width:760px),(display-mode:standalone){.evo-scrollbar,.evo-drawer,.evo-drawer-overlay{display:none!important}}
+
+/* Accessible, complete desktop themes: coherent surfaces and readable controls. */
+@media(min-width:761px) and (display-mode:browser){
+ html[data-evo-theme="light"] body{background:#f7f5f0!important;color:#17283b!important}
+ html[data-evo-theme="light"] .masthead,html[data-evo-theme="light"] .wrap{color:#17283b!important}
+ html[data-evo-theme="light"] .story,html[data-evo-theme="light"] .country-card,html[data-evo-theme="light"] .opinion,html[data-evo-theme="light"] .reader-tools,html[data-evo-theme="light"] .reader-results,html[data-evo-theme="light"] .saved-stories-panel{background:#fff!important;color:#17283b!important;border-color:#d8d5ce!important}
+ html[data-evo-theme="light"] h1,html[data-evo-theme="light"] h2,html[data-evo-theme="light"] h3,html[data-evo-theme="light"] .story a,html[data-evo-theme="light"] .topics a{color:#102b4e!important}
+ html[data-evo-theme="light"] p,html[data-evo-theme="light"] .dek,html[data-evo-theme="light"] .lead-meta,html[data-evo-theme="light"] .section-head span{color:#536273!important}
+ html[data-evo-theme="light"] input,html[data-evo-theme="light"] select,html[data-evo-theme="light"] textarea{background:#fff!important;color:#17283b!important;border-color:#bdc7d1!important}
+ html[data-evo-theme="dark"] body{background:#0b1724!important;color:#edf2f7!important}
+ html[data-evo-theme="dark"] .masthead,html[data-evo-theme="dark"] .wrap,html[data-evo-theme="dark"] main{background:transparent!important;color:#edf2f7!important}
+ html[data-evo-theme="dark"] .story,html[data-evo-theme="dark"] .country-card,html[data-evo-theme="dark"] .opinion,html[data-evo-theme="dark"] .reader-tools,html[data-evo-theme="dark"] .reader-results,html[data-evo-theme="dark"] .saved-stories-panel,html[data-evo-theme="dark"] .brief{background:#142638!important;color:#edf2f7!important;border-color:#344b60!important}
+ html[data-evo-theme="dark"] h1,html[data-evo-theme="dark"] h2,html[data-evo-theme="dark"] h3,html[data-evo-theme="dark"] .story a,html[data-evo-theme="dark"] .topics a,html[data-evo-theme="dark"] .section-head h2{color:#f3f6fa!important}
+ html[data-evo-theme="dark"] p,html[data-evo-theme="dark"] li,html[data-evo-theme="dark"] .dek,html[data-evo-theme="dark"] .lead-meta,html[data-evo-theme="dark"] .section-head span{color:#c5d0dc!important}
+ html[data-evo-theme="dark"] input,html[data-evo-theme="dark"] select,html[data-evo-theme="dark"] textarea{background:#0c1a28!important;color:#f3f6fa!important;border-color:#52677b!important}
+ html[data-evo-theme="dark"] footer{background:#07111c!important;color:#edf2f7!important}
+ .evo-drawer-tools>button.is-active{border-color:#1b64a5!important;box-shadow:inset 0 0 0 1px #1b64a5}
+ /* High contrast is a separate accessibility mode, with black ink on white paper. */
+ html.evo-high-contrast body,html.evo-high-contrast main,html.evo-high-contrast .wrap{background:#fff!important;color:#000!important}
+ html.evo-high-contrast .masthead,html.evo-high-contrast .topline,html.evo-high-contrast .edition,html.evo-high-contrast .market-strip{background:#fff!important;color:#000!important;border-color:#000!important}
+ html.evo-high-contrast h1,html.evo-high-contrast h2,html.evo-high-contrast h3,html.evo-high-contrast p,html.evo-high-contrast li,html.evo-high-contrast .story,html.evo-high-contrast .brief,html.evo-high-contrast .opinion,html.evo-high-contrast .article-body,html.evo-high-contrast .section-head h2{color:#000!important}
+ html.evo-high-contrast .story,html.evo-high-contrast .country-card,html.evo-high-contrast .brief,html.evo-high-contrast .opinion,html.evo-high-contrast .article-card,html.evo-high-contrast .story-card,html.evo-high-contrast .section-card,html.evo-high-contrast .directory-card,html.evo-high-contrast .newsletter,html.evo-high-contrast .reader-tools,html.evo-high-contrast .reader-results,html.evo-high-contrast .saved-stories-panel{background:#fff!important;color:#000!important;border:2px solid #000!important;box-shadow:none!important}
+ html.evo-high-contrast a,html.evo-high-contrast .kicker,html.evo-high-contrast .story a,html.evo-high-contrast .brief a,html.evo-high-contrast .opinion a,html.evo-high-contrast #articleView a{color:#003b73!important;text-decoration:underline!important}
+ html.evo-high-contrast input,html.evo-high-contrast select,html.evo-high-contrast textarea{background:#fff!important;color:#000!important;border:2px solid #000!important}
+ html.evo-high-contrast .evo-scrollbar{background:#000!important;color:#fff!important;border-bottom:3px solid #ffdb00!important}
+ html.evo-high-contrast .evo-scrollbar a,html.evo-high-contrast .evo-menu-trigger{color:#fff!important}
+ html.evo-high-contrast .evo-drawer{background:#fff!important;color:#000!important;border-right:3px solid #000!important}
+ html.evo-high-contrast .evo-drawer-brand,html.evo-high-contrast .evo-drawer-close,html.evo-high-contrast .evo-drawer-links a,html.evo-high-contrast .evo-drawer-foot,html.evo-high-contrast .evo-drawer-caption{color:#000!important;background:transparent!important}
+ html.evo-high-contrast .evo-drawer-tools>button,html.evo-high-contrast .evo-drawer-languages button,html.evo-high-contrast .evo-drawer-search{background:#fff!important;color:#000!important;border:2px solid #000!important}
+ html.evo-high-contrast button:focus-visible,html.evo-high-contrast a:focus-visible,html.evo-high-contrast input:focus-visible{outline:3px solid #b07800!important;outline-offset:3px!important}
+}
+
+
+/* EVOFORD NEWS — unified reading palettes (desktop drawer controls) */
+@media(min-width:761px) and (display-mode:browser){
+ html[data-evo-theme="light"]:not(.evo-high-contrast){
+  color-scheme:light;
+  --evo-page:#f6f5f1;--evo-surface:#fff;--evo-ink:#17283b;--evo-muted:#566577;--evo-border:#d9dfe5;--evo-accent:#a9232d;
+ }
+ html[data-evo-theme="light"]:not(.evo-high-contrast) body{background:var(--evo-page)!important;color:var(--evo-ink)!important}
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .masthead,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .wrap,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) main{background:transparent!important;color:var(--evo-ink)!important}
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .story,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .brief,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-tools,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-results,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .saved-stories-panel,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .country-card{background:var(--evo-surface)!important;color:var(--evo-ink)!important;border-color:var(--evo-border)!important}
+ html[data-evo-theme="light"]:not(.evo-high-contrast) h1,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) h2,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) h3,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .story a,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .topics a{color:#102b4e!important}
+ html[data-evo-theme="light"]:not(.evo-high-contrast) p,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .dek,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .lead-meta,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) .section-head span{color:var(--evo-muted)!important}
+ html[data-evo-theme="light"]:not(.evo-high-contrast) input,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) select,
+ html[data-evo-theme="light"]:not(.evo-high-contrast) textarea{background:#fff!important;color:#17283b!important;border-color:#bdc7d1!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast){color-scheme:dark;--evo-page:#0c1724;--evo-surface:#152638;--evo-ink:#edf2f7;--evo-muted:#c0ccd8;--evo-border:#354b60}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) body{background:var(--evo-page)!important;color:var(--evo-ink)!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .masthead,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .wrap,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) main{background:transparent!important;color:var(--evo-ink)!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .story,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-tools,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-results,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .saved-stories-panel,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-card,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) #articleView .article-body,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) #articleView .dek{background:var(--evo-surface)!important;color:var(--evo-ink)!important;border-color:var(--evo-border)!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) h1,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) h2,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) h3,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .story a,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .topics a,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) #articleView a{color:#f3f6fa!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) p,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) li,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .dek,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .lead-meta,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) .section-head span{color:var(--evo-muted)!important}
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) input,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) select,
+ html[data-evo-theme="dark"]:not(.evo-high-contrast) textarea{background:#0d1c2a!important;color:#f3f6fa!important;border-color:#52677b!important}
+ html.evo-high-contrast{color-scheme:light}
+ html.evo-high-contrast body,html.evo-high-contrast .masthead,
+ html.evo-high-contrast .wrap,html.evo-high-contrast main{background:#fff!important;color:#000!important}
+ html.evo-high-contrast h1,html.evo-high-contrast h2,html.evo-high-contrast h3,
+ html.evo-high-contrast p,html.evo-high-contrast li,html.evo-high-contrast .story,
+ html.evo-high-contrast .brief,html.evo-high-contrast .opinion,
+ html.evo-high-contrast .reader-tools,html.evo-high-contrast .reader-results,
+ html.evo-high-contrast .saved-stories-panel{background:#fff!important;color:#000!important}
+ html.evo-high-contrast a,html.evo-high-contrast .kicker{color:#003b73!important;text-decoration:underline!important}
+ html.evo-high-contrast .evo-drawer{background:#fff!important;color:#000!important}
+ html.evo-high-contrast .evo-drawer-links a,html.evo-high-contrast .evo-drawer-brand,
+ html.evo-high-contrast .evo-drawer-close{background:transparent!important;color:#000!important}
+ .evo-drawer-tools>button.is-active{border-color:#1b64a5!important;box-shadow:inset 0 0 0 1px #1b64a5}
+}
+
+
+/* EVOFORD NEWS — final theme and contrast correction.
+   Keep every editorial component readable, including content rendered by JS. */
+@media (min-width:761px) and (display-mode:browser) {
+  html[data-evo-theme="light"]:not(.evo-high-contrast) {
+    color-scheme:light;
+    --evo-page:#f6f5f1;--evo-surface:#ffffff;--evo-ink:#17283b;
+    --evo-muted:#536273;--evo-border:#d5dce4;--evo-link:#123f70;
+  }
+  html[data-evo-theme="light"]:not(.evo-high-contrast) body {
+    background:var(--evo-page)!important;color:var(--evo-ink)!important;
+  }
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .masthead,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .wrap,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) main {background:transparent!important;color:var(--evo-ink)!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .brand,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .brand em {color:#102b4e!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .brand em {color:#a9232d!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .story,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .brief,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-card,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .country-card,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-latest,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-tools,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-results,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .saved-stories-panel {
+    background:#fff!important;color:#17283b!important;border-color:var(--evo-border)!important;
+  }
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-copy,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .story-copy {background:transparent!important;color:#17283b!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) h1,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) h2,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) h3,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-copy a,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .story-copy a,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .country-story,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .topics a,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-article-link {color:#102b4e!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) p,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) li,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .dek,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .lead-meta,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-meta,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .section-head span,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .topline,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) .edition {color:#536273!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) input,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) select,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) textarea {background:#fff!important;color:#17283b!important;border-color:#aebdcb!important}
+  html[data-evo-theme="light"]:not(.evo-high-contrast) input::placeholder,
+  html[data-evo-theme="light"]:not(.evo-high-contrast) textarea::placeholder {color:#68798a!important;opacity:1}
+
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) {
+    color-scheme:dark;
+    --evo-page:#0b1724;--evo-surface:#162a3d;--evo-ink:#f1f5f9;
+    --evo-muted:#c2cfdb;--evo-border:#3b5369;--evo-link:#9cc9ff;
+  }
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) body {background:var(--evo-page)!important;color:var(--evo-ink)!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .masthead,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .wrap,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) main {background:transparent!important;color:var(--evo-ink)!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .brand,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .brand em {color:#f1f5f9!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .brand em {color:#ff7b83!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .story,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-card,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-card,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-latest,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-tools,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-results,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .saved-stories-panel,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .newsletter {
+    background:var(--evo-surface)!important;color:var(--evo-ink)!important;border-color:var(--evo-border)!important;
+  }
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-copy,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-copy {background:transparent!important;color:var(--evo-ink)!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) h1,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) h2,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) h3,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-copy a,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-copy a,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-story,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .topics a,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-article-link {color:#f1f5f9!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) p,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) li,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .dek,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .lead-meta,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-meta,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .section-head span,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .topline,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .edition {color:var(--evo-muted)!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .kicker,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief-category {color:#ff858b!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) input,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) select,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) textarea {background:#0c1b29!important;color:#f1f5f9!important;border-color:#526b82!important}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) input::placeholder,
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) textarea::placeholder {color:#aebdcb!important;opacity:1}
+  html[data-evo-theme="dark"]:not(.evo-high-contrast) footer {background:#07111c!important;color:#f1f5f9!important}
+
+  /* High contrast: true black ink on white paper; logo remains unmistakable. */
+  html.evo-high-contrast body,
+  html.evo-high-contrast .masthead,
+  html.evo-high-contrast .wrap,
+  html.evo-high-contrast main {background:#fff!important;color:#000!important}
+  html.evo-high-contrast .brand {color:#000!important;background:#fff!important}
+  html.evo-high-contrast .brand em {color:#b00020!important}
+  html.evo-high-contrast .topline,
+  html.evo-high-contrast .edition,
+  html.evo-high-contrast .market-strip {background:#fff!important;color:#000!important;border-color:#000!important}
+  html.evo-high-contrast .story,
+  html.evo-high-contrast .brief,
+  html.evo-high-contrast .feature-card,
+  html.evo-high-contrast .feature-copy,
+  html.evo-high-contrast .story-copy,
+  html.evo-high-contrast .country-card,
+  html.evo-high-contrast .country-story,
+  html.evo-high-contrast .opinion,
+  html.evo-high-contrast .opinion-latest,
+  html.evo-high-contrast .reader-tools,
+  html.evo-high-contrast .reader-results,
+  html.evo-high-contrast .saved-stories-panel,
+  html.evo-high-contrast .newsletter {
+    background:#fff!important;color:#000!important;border-color:#000!important;box-shadow:none!important;
+  }
+  html.evo-high-contrast h1,html.evo-high-contrast h2,html.evo-high-contrast h3,
+  html.evo-high-contrast p,html.evo-high-contrast li,
+  html.evo-high-contrast .dek,html.evo-high-contrast .lead-meta,
+  html.evo-high-contrast .feature-meta,html.evo-high-contrast .section-head span,
+  html.evo-high-contrast .story-copy,html.evo-high-contrast .feature-copy,
+  html.evo-high-contrast .brief b,html.evo-high-contrast .brief p,
+  html.evo-high-contrast .opinion p,html.evo-high-contrast .country-story,
+  html.evo-high-contrast .country-story b {color:#000!important}
+  html.evo-high-contrast a,html.evo-high-contrast .kicker,
+  html.evo-high-contrast .feature-copy a,html.evo-high-contrast .topics a,
+  html.evo-high-contrast .opinion a,html.evo-high-contrast .country-story,
+  html.evo-high-contrast .read-link {color:#003b73!important;text-decoration:underline!important;text-decoration-thickness:1px!important}
+  html.evo-high-contrast input,html.evo-high-contrast select,
+  html.evo-high-contrast textarea {background:#fff!important;color:#000!important;border:2px solid #000!important}
+  html.evo-high-contrast input::placeholder,html.evo-high-contrast textarea::placeholder {color:#444!important;opacity:1}
+  html.evo-high-contrast .evo-scrollbar {background:#000!important;color:#fff!important;border-bottom:3px solid #ffdb00!important}
+  html.evo-high-contrast .evo-scrollbar a,html.evo-high-contrast .evo-menu-trigger {color:#fff!important}
+  html.evo-high-contrast .evo-drawer {background:#fff!important;color:#000!important;border-right:3px solid #000!important}
+  html.evo-high-contrast .evo-drawer-brand,
+  html.evo-high-contrast .evo-drawer-close,
+  html.evo-high-contrast .evo-drawer-links a,
+  html.evo-high-contrast .evo-drawer-foot,
+  html.evo-high-contrast .evo-drawer-caption {background:transparent!important;color:#000!important}
+  html.evo-high-contrast button:focus-visible,
+  html.evo-high-contrast a:focus-visible,
+  html.evo-high-contrast input:focus-visible {outline:3px solid #b07800!important;outline-offset:3px!important}
+}
+
+/* EVOFORD NEWS — unified contrast for every dynamically rendered section. */
+html[data-evo-theme="light"]:not(.evo-high-contrast){color-scheme:light;--evo-page:#f6f5f1;--evo-surface:#fff;--evo-ink:#17283b;--evo-muted:#536273;--evo-border:#d5dce4}
+html[data-evo-theme="light"]:not(.evo-high-contrast) body{background:var(--evo-page)!important;color:var(--evo-ink)!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .brief,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .country-card,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-latest,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-tools,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .reader-results,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .saved-stories-panel,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .article-card,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story-card,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .section-card,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .directory-card,
+html[data-evo-theme="light"]:not(.evo-high-contrast) #publishedArticles .story,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .category-section .story{background:#fff!important;color:#17283b!important;border-color:var(--evo-border)!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story h1,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story h2,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story h3,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story-copy,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story-copy h3,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-copy,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-copy h1,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .country-title h3,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .country-story,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .country-story b,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion h2,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-article-link,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-article-link h3,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .topics a{color:#102b4e!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .story-copy p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .feature-copy p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .opinion-article-link p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .brief p,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .lead-meta,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .section-head span{color:#536273!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) .kicker,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .brief-category,
+html[data-evo-theme="light"]:not(.evo-high-contrast) .read-link{color:#a9232d!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) .topics a{background:#fff!important}
+html[data-evo-theme="light"]:not(.evo-high-contrast) input,
+html[data-evo-theme="light"]:not(.evo-high-contrast) select,
+html[data-evo-theme="light"]:not(.evo-high-contrast) textarea{background:#fff!important;color:#17283b!important;border-color:#aebdcb!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast){color-scheme:dark;--evo-page:#0b1724;--evo-surface:#162a3d;--evo-ink:#f1f5f9;--evo-muted:#c2cfdb;--evo-border:#3b5369}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) body{background:var(--evo-page)!important;color:var(--evo-ink)!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-card,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-latest,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-tools,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .reader-results,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .saved-stories-panel,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .article-card,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-card,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .section-card,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .directory-card,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) #publishedArticles .story,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .category-section .story{background:var(--evo-surface)!important;color:var(--evo-ink)!important;border-color:var(--evo-border)!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story h1,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story h2,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story h3,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-copy,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-copy h3,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-copy,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-copy h1,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-title h3,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-story,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .country-story b,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion h2,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-article-link,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-article-link h3,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .topics a{color:#f1f5f9!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .story-copy p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .feature-copy p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .opinion-article-link p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief p,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .lead-meta,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .section-head span{color:#c2cfdb!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .kicker,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .brief-category,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .read-link{color:#ff858b!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) .topics a{background:#162a3d!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) input,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) select,
+html[data-evo-theme="dark"]:not(.evo-high-contrast) textarea{background:#0c1b29!important;color:#f1f5f9!important;border-color:#526b82!important}
+html[data-evo-theme="dark"]:not(.evo-high-contrast) footer{background:#07111c!important;color:#f1f5f9!important}
+html.evo-high-contrast .story,html.evo-high-contrast .brief,html.evo-high-contrast .country-card,html.evo-high-contrast .opinion,html.evo-high-contrast .opinion-latest,html.evo-high-contrast .reader-tools,html.evo-high-contrast .reader-results,html.evo-high-contrast .saved-stories-panel{background:#fff!important;color:#000!important;border-color:#000!important}
+html.evo-high-contrast h1,html.evo-high-contrast h2,html.evo-high-contrast h3,html.evo-high-contrast p,html.evo-high-contrast li,html.evo-high-contrast .story-copy,html.evo-high-contrast .feature-copy{color:#000!important}
+html.evo-high-contrast a,html.evo-high-contrast .kicker,html.evo-high-contrast .read-link{color:#003b73!important;text-decoration:underline!important}
+
+
+/* Final contrast repair for dynamically rendered Evoford News content. */
+html[data-evo-theme="light"] body,
+html[data-evo-theme="light"] main,
+html[data-evo-theme="light"] .wrap{background:#f7f6f2!important;color:#172536!important}
+html[data-evo-theme="light"] .story,
+html[data-evo-theme="light"] .brief,
+html[data-evo-theme="light"] .country-card,
+html[data-evo-theme="light"] .opinion,
+html[data-evo-theme="light"] .opinion-latest,
+html[data-evo-theme="light"] .reader-tools,
+html[data-evo-theme="light"] .reader-results,
+html[data-evo-theme="light"] .saved-stories-panel,
+html[data-evo-theme="light"] #publishedArticles .story,
+html[data-evo-theme="light"] .category-section .story{background:#fff!important;color:#172536!important;border-color:#cbd2da!important}
+html[data-evo-theme="light"] .story-copy,
+html[data-evo-theme="light"] .story-copy h3,
+html[data-evo-theme="light"] .story-copy h3 a,
+html[data-evo-theme="light"] .feature-copy,
+html[data-evo-theme="light"] .feature-copy h1,
+html[data-evo-theme="light"] .feature-copy h1 a,
+html[data-evo-theme="light"] .country-title h3,
+html[data-evo-theme="light"] .country-story,
+html[data-evo-theme="light"] .country-story b,
+html[data-evo-theme="light"] .opinion h2,
+html[data-evo-theme="light"] .opinion-article-link,
+html[data-evo-theme="light"] .opinion-article-link h3,
+html[data-evo-theme="light"] .brief-link b,
+html[data-evo-theme="light"] .section-head h2,
+html[data-evo-theme="light"] .topics a{color:#102b4e!important}
+html[data-evo-theme="light"] .story-copy p,
+html[data-evo-theme="light"] .feature-copy .dek,
+html[data-evo-theme="light"] .opinion p,
+html[data-evo-theme="light"] .opinion-article-link p,
+html[data-evo-theme="light"] .brief-link p,
+html[data-evo-theme="light"] .country-empty,
+html[data-evo-theme="light"] .section-head span,
+html[data-evo-theme="light"] .feature-meta{color:#465568!important;opacity:1!important}
+html[data-evo-theme="light"] .kicker,
+html[data-evo-theme="light"] .brief-category,
+html[data-evo-theme="light"] .read-link{color:#9f1d20!important;opacity:1!important}
+html[data-evo-theme="light"] input,
+html[data-evo-theme="light"] select,
+html[data-evo-theme="light"] textarea{background:#fff!important;color:#172536!important;border:1px solid #8795a5!important}
+html[data-evo-theme="light"] input::placeholder,
+html[data-evo-theme="light"] textarea::placeholder{color:#536273!important;opacity:1!important}
+
+html[data-evo-theme="dark"] body{background:#0b1724!important;color:#f1f5f9!important}
+html[data-evo-theme="dark"] main,
+html[data-evo-theme="dark"] .wrap{background:transparent!important;color:#f1f5f9!important}
+html[data-evo-theme="dark"] .story,
+html[data-evo-theme="dark"] .brief,
+html[data-evo-theme="dark"] .country-card,
+html[data-evo-theme="dark"] .opinion,
+html[data-evo-theme="dark"] .opinion-latest,
+html[data-evo-theme="dark"] .reader-tools,
+html[data-evo-theme="dark"] .reader-results,
+html[data-evo-theme="dark"] .saved-stories-panel,
+html[data-evo-theme="dark"] #publishedArticles .story,
+html[data-evo-theme="dark"] .category-section .story{background:#162a3d!important;color:#f1f5f9!important;border-color:#40566b!important}
+html[data-evo-theme="dark"] .story-copy,
+html[data-evo-theme="dark"] .story-copy h3,
+html[data-evo-theme="dark"] .story-copy h3 a,
+html[data-evo-theme="dark"] .feature-copy,
+html[data-evo-theme="dark"] .feature-copy h1,
+html[data-evo-theme="dark"] .feature-copy h1 a,
+html[data-evo-theme="dark"] .country-title h3,
+html[data-evo-theme="dark"] .country-story,
+html[data-evo-theme="dark"] .country-story b,
+html[data-evo-theme="dark"] .opinion h2,
+html[data-evo-theme="dark"] .opinion-article-link,
+html[data-evo-theme="dark"] .opinion-article-link h3,
+html[data-evo-theme="dark"] .brief-link b,
+html[data-evo-theme="dark"] .section-head h2,
+html[data-evo-theme="dark"] .topics a{color:#f1f5f9!important}
+html[data-evo-theme="dark"] .story-copy p,
+html[data-evo-theme="dark"] .feature-copy .dek,
+html[data-evo-theme="dark"] .opinion p,
+html[data-evo-theme="dark"] .opinion-article-link p,
+html[data-evo-theme="dark"] .brief-link p,
+html[data-evo-theme="dark"] .country-empty,
+html[data-evo-theme="dark"] .section-head span,
+html[data-evo-theme="dark"] .feature-meta{color:#c5d1dd!important;opacity:1!important}
+html[data-evo-theme="dark"] .kicker,
+html[data-evo-theme="dark"] .brief-category,
+html[data-evo-theme="dark"] .read-link{color:#ff9298!important;opacity:1!important}
+html[data-evo-theme="dark"] input,
+html[data-evo-theme="dark"] select,
+html[data-evo-theme="dark"] textarea{background:#0c1b29!important;color:#f1f5f9!important;border:1px solid #64798d!important}
+html[data-evo-theme="dark"] input::placeholder,
+html[data-evo-theme="dark"] textarea::placeholder{color:#c0ccd8!important;opacity:1!important}
+html[data-evo-theme] a:focus-visible,
+html[data-evo-theme] button:focus-visible,
+html[data-evo-theme] input:focus-visible,
+html[data-evo-theme] select:focus-visible{outline:3px solid #d49a27!important;outline-offset:3px!important}
+
+/* Keep the complete EVOFORD NEWS masthead visible in every theme and article view. */
+.masthead .brand .brand-name{display:inline!important;visibility:visible!important;opacity:1!important;color:#102b4e!important;-webkit-text-fill-color:#102b4e!important}
+.masthead .brand em{display:inline!important;visibility:visible!important;opacity:1!important;color:#a9232d!important;-webkit-text-fill-color:#a9232d!important}
+html[data-evo-theme="dark"] .masthead .brand .brand-name{color:#f1f5f9!important;-webkit-text-fill-color:#f1f5f9!important}
+html[data-evo-theme="dark"] .masthead .brand em{color:#ff7b83!important;-webkit-text-fill-color:#ff7b83!important}
+html.evo-high-contrast .masthead .brand .brand-name{color:#102b4e!important;-webkit-text-fill-color:#102b4e!important}
+html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-fill-color:#a0001b!important}

@@ -92,11 +92,13 @@
   });
   const showDashboard = async () => {
     view("checking");
-    const {data:enrollments,error}=await client.from("academy_enrollments").select("course_slug,course_title,status").eq("user_id",currentUser.id).eq("status","active").order("approved_at",{ascending:false});
-    if(error){view("login");message("academyLoginMessage",tr("No se pudieron cargar tus cursos. Vuelve a iniciar sesión.","Could not load your courses. Please sign in again."),true);return;}
-    const {data:progressRows,error:progressError}=await client.from("academy_progress").select("course_slug,lesson_index").eq("user_id",currentUser.id);
-    if(progressError){view("login");message("academyLoginMessage",tr("No se pudo cargar tu progreso. Vuelve a iniciar sesión.","Could not load your progress. Please sign in again."),true);return;}
-    renderCourseCards(enrollments||[],progressRows||[]);
+    const [enrollmentResult,progressResult]=await Promise.all([
+      client.from("academy_enrollments").select("course_slug,course_title,status").eq("user_id",currentUser.id).eq("status","active").order("approved_at",{ascending:false}),
+      client.from("academy_progress").select("course_slug,lesson_index").eq("user_id",currentUser.id).eq("course_slug",COURSE)
+    ]);
+    if(enrollmentResult.error){view("login");message("academyLoginMessage",tr("No se pudieron cargar tus cursos. Vuelve a iniciar sesión.","Could not load your courses. Please sign in again."),true);return;}
+    if(progressResult.error){view("login");message("academyLoginMessage",tr("No se pudo cargar tu progreso. Vuelve a iniciar sesión.","Could not load your progress. Please sign in again."),true);return;}
+    renderCourseCards(enrollmentResult.data||[],progressResult.data||[]);
     view("dashboard");
   };
   const checkAccess = async user => {

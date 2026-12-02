@@ -3,7 +3,7 @@
 const URL = "https://poywsdigujbarvnzbfnz.supabase.co";
 const KEY = "sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
 const ADMIN = "eepinedacarrasco@gmail.com";
-const client = window.supabase?.createClient(URL, KEY);
+const client = window.supabase?.createClient(URL, KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"evoford-startup-forum-auth"}});
 const root = document.getElementById("startupForum");
 if (!root || !client) return;
 let lang = localStorage.getItem("evoford-news-language") === "en" ? "en" : "es";
@@ -16,8 +16,8 @@ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className
 const button=(label,cls,fn)=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b;};
 const profileName=u=>u?.user_metadata?.full_name||u?.user_metadata?.name||u?.user_metadata?.user_name||u?.email?.split("@")[0]||"Community member";
 const safeError=(e)=>{console.error("Startup forum:",e);return words[lang].error;};
-async function refreshUser(){const {data}=await client.auth.getSession();user=data?.session?.user||null;render();}
-async function signIn(){const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)root.querySelector("[data-feedback]").textContent=safeError(error);}
+async function refreshUser(){const {data,error}=await client.auth.getSession();if(error){console.error("Startup forum session:",error);root.querySelector("[data-feedback]")?.replaceChildren(document.createTextNode(words[lang].error));}user=data?.session?.user||null;render();}
+async function signIn(){const feedback=root.querySelector("[data-feedback]");if(feedback)feedback.textContent=words[lang].signing;const redirectTo=new URL("/news/startups.html#startup-forum",location.origin).href;const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo,queryParams:{prompt:"select_account"}}});if(error&&feedback)feedback.textContent=safeError(error);}
 async function changeStatus(table,id,status){const {error}=await client.from(table).update({status}).eq("id",id);if(error){root.querySelector("[data-feedback]").textContent=safeError(error);return;}selectedTopic=null;await load();}
 function render(){
  const t=words[lang];root.replaceChildren();
@@ -85,6 +85,6 @@ async function load(){
  }
 }
 document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.language==="en"?"en":"es";selectedTopic=null;load();}));
-client.auth.onAuthStateChange((event, session)=>{user=session?.user||null;render();load();});
-refreshUser().then(load);
+client.auth.onAuthStateChange((event, session)=>{user=session?.user||null;render();queueMicrotask(()=>{void load();});});
+refreshUser().then(()=>load()).catch(error=>{console.error("Startup forum initialisation:",error);const feedback=root.querySelector("[data-feedback]");if(feedback)feedback.textContent=words[lang].error;});
 })();

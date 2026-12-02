@@ -255,7 +255,7 @@ async function loadBriefings(){
     const {data:article,error}=await client.from("articles").select("*").eq("id",button.dataset.briefingEdit).single();
     if(error){say("globalMessage","No se pudo abrir la edición: "+error.message);return;}
     document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab==="articles"));
-    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
+    ["overview","articles","briefing","inbox","sources","submissions","forums","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
     editArticle(article);say("formHeading","Editar Evoford Briefing");
   }));
 }
@@ -761,6 +761,50 @@ function wireArticleFormatters(){
   });
 }
 
+
+async function loadForumAdmin(){
+  const list=$("forumAdminList"),summary=$("forumAdminSummary");
+  if(!list||!summary)return;
+  list.innerHTML='<p class="muted">Cargando debates y respuestas…</p>';
+  const [topicsResult,repliesResult]=await Promise.all([
+    client.from("startup_forum_topics").select("id,user_id,author_name,category,title,body,language,status,created_at").order("created_at",{ascending:false}).limit(150),
+    client.from("startup_forum_replies").select("id,topic_id,user_id,author_name,body,status,created_at").order("created_at",{ascending:false}).limit(400)
+  ]);
+  if(topicsResult.error||repliesResult.error){
+    const error=topicsResult.error||repliesResult.error;
+    summary.innerHTML='<p class="muted">No se pudo consultar el foro: '+safe(error.message)+'</p>';
+    list.replaceChildren();return;
+  }
+  const topics=topicsResult.data||[],replies=repliesResult.data||[];
+  const count=(rows,status)=>rows.filter(x=>x.status===status).length;
+  summary.innerHTML='<div class="forum-admin-stat"><strong>'+count(topics,"pending")+'</strong><span>Temas pendientes</span></div><div class="forum-admin-stat"><strong>'+count(replies,"pending")+'</strong><span>Respuestas pendientes</span></div><div class="forum-admin-stat"><strong>'+count(topics,"approved")+'</strong><span>Debates publicados</span></div><div class="forum-admin-stat"><strong>'+replies.length+'</strong><span>Respuestas recibidas</span></div>';
+  const filter=$("forumAdminStatus")?.value||"pending";
+  const visibleTopics=topics.filter(topic=>filter==="all"||topic.status===filter);
+  if(!visibleTopics.length){list.innerHTML='<p class="muted">No hay debates en este filtro.</p>';return;}
+  list.innerHTML=visibleTopics.map(topic=>{
+    const topicReplies=replies.filter(reply=>reply.topic_id===topic.id);
+    const statusLabel={pending:"Pendiente",approved:"Aprobado",rejected:"Rechazado"}[topic.status]||topic.status;
+    const actions=topic.status==="pending"?'<div class="forum-admin-actions"><button type="button" data-forum-topic-approve="'+topic.id+'">Aprobar tema</button><button type="button" class="secondary" data-forum-topic-reject="'+topic.id+'">Rechazar tema</button></div>':"";
+    const replyHtml=topicReplies.length?topicReplies.map(reply=>{
+      const replyStatus={pending:"Pendiente",approved:"Aprobada",rejected:"Rechazada"}[reply.status]||reply.status;
+      const replyActions=reply.status==="pending"?'<div class="forum-admin-actions"><button type="button" data-forum-reply-approve="'+reply.id+'">Aprobar respuesta</button><button type="button" class="secondary" data-forum-reply-reject="'+reply.id+'">Rechazar respuesta</button></div>':"";
+      return '<article class="forum-admin-reply"><div class="forum-admin-meta"><strong>'+safe(reply.author_name)+'</strong><span>'+safe(replyStatus)+'</span><time>'+new Date(reply.created_at).toLocaleString("es-ES")+'</time></div><p>'+safe(reply.body).replace(/\n/g,"<br>")+'</p>'+replyActions+'</article>';
+    }).join(""):'<p class="muted">Este debate todavía no tiene respuestas.</p>';
+    return '<article class="forum-admin-topic"><div class="forum-admin-meta"><span>'+safe(topic.category)+'</span><span>'+safe(statusLabel)+'</span><time>'+new Date(topic.created_at).toLocaleString("es-ES")+'</time></div><h3>'+safe(topic.title)+'</h3><p class="forum-admin-author">Por '+safe(topic.author_name)+' · '+safe(topic.language.toUpperCase())+'</p><div class="forum-admin-body">'+safe(topic.body).replace(/\n/g,"<br>")+'</div>'+actions+'<div class="forum-admin-replies"><h4>Respuestas ('+topicReplies.length+')</h4>'+replyHtml+'</div></article>';
+  }).join("");
+  list.querySelectorAll("[data-forum-topic-approve]").forEach(button=>button.addEventListener("click",()=>updateForumStatus("startup_forum_topics",button.dataset.forumTopicApprove,"approved")));
+  list.querySelectorAll("[data-forum-topic-reject]").forEach(button=>button.addEventListener("click",()=>updateForumStatus("startup_forum_topics",button.dataset.forumTopicReject,"rejected")));
+  list.querySelectorAll("[data-forum-reply-approve]").forEach(button=>button.addEventListener("click",()=>updateForumStatus("startup_forum_replies",button.dataset.forumReplyApprove,"approved")));
+  list.querySelectorAll("[data-forum-reply-reject]").forEach(button=>button.addEventListener("click",()=>updateForumStatus("startup_forum_replies",button.dataset.forumReplyReject,"rejected")));
+}
+async function updateForumStatus(table,id,status){
+  const message=$("forumAdminMessage");
+  const {error}=await client.from(table).update({status}).eq("id",id);
+  if(error){message.textContent="No se pudo actualizar: "+error.message;return;}
+  message.textContent=status==="approved"?"Aportación aprobada y visible en el foro.":"Aportación rechazada.";
+  await loadForumAdmin();
+}
+
 function wire(){
   wireArticleFormatters();
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
@@ -886,11 +930,13 @@ function wire(){
       await loadInbox();
     }
   });
+  $("refreshForumAdminBtn")?.addEventListener("click",loadForumAdmin);$("forumAdminStatus")?.addEventListener("change",loadForumAdmin);
   $("runRssBtn").addEventListener("click",runRssImport);$("newAdBtn").addEventListener("click",()=>editAd(null));$("cancelAdBtn").addEventListener("click",()=>{$("adForm").hidden=true;});$("cancelAdBtn2").addEventListener("click",()=>{$("adForm").hidden=true;});$("adForm").addEventListener("submit",saveAd);$("adPlacement").addEventListener("change",renderAdPlacementPreview);
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
     if(b.dataset.tab==="briefing")loadBriefings();
+    if(b.dataset.tab==="forums")loadForumAdmin();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
     if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();
   }));

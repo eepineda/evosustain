@@ -11,7 +11,8 @@
   function safeHttps(value) {
     try {
       const url = new URL(value);
-      return url.protocol === "https:" ? url.href : "";
+      if (url.protocol !== "https:" || url.username || url.password) return "";
+      return url.href;
     } catch (_) {
       return "";
     }

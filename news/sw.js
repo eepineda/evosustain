@@ -98,7 +98,7 @@ self.addEventListener("fetch", event => {
       const cached = await cache.match(request);
       const shell = await caches.open(SHELL);
       const precached = await shell.match(request);
-      const isVersioned = url.searchParams.has("v") || /\\.[a-f0-9]{8,}\\./i.test(url.pathname);
+      const isVersioned = url.searchParams.has("v") || /\.[a-f0-9]{8,}\./i.test(url.pathname);
 
       if (isVersioned && (cached || precached)) return cached || precached;
 

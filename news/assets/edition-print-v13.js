@@ -283,7 +283,12 @@ function generate(returnDocument,includeFeature){
   }
   drawCards(layout);
   footer();
-  if(selectedFeature)drawFeaturePage(selectedFeature,images[1+storyNodes.length],2);
+  // The campaign carousel needs a real second PDF page; without addPage(),
+  // the feature report was painted over page one and PDF.js returned one page.
+  if(selectedFeature){
+   doc.addPage();
+   drawFeaturePage(selectedFeature,images[1+storyNodes.length],2);
+  }
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");
   return doc;

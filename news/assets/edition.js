@@ -48,7 +48,7 @@ function populateFeatureArticleOptions(){
 function applyLanguage(){
  const t=ui[language];
  const featureLabel=$("featureArticleLabel");if(featureLabel)featureLabel.textContent=language==="en"?"Story for page two":"Noticia para la segunda página";
- const featureHelp=$("featureArticleHelp");if(featureHelp)featureHelp.textContent=language==="en"?"This selected story will fill the second carousel image with its full article.":"Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.";
+ const featureHelp=$("featureArticleHelp");if(featureHelp)featureHelp.textContent=language==="en"?"This story starts on page two and continues across further carousel pages when needed.":"La noticia comienza en la página dos y continúa en páginas adicionales del carrusel cuando sea necesario.";
  populateFeatureArticleOptions();
  $("backLink").textContent=t.back;$("formatLabel").textContent=t.format;
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;

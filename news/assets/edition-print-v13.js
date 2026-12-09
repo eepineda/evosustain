@@ -282,5 +282,5 @@ function generate(returnDocument,includeFeature){
   return null;
  });
 }
-window.EvoPrintController={setSize:function(){return paper();},print:function(){return generate(false,true);},createDocument:function(){return generate(true,true);},createSocialDocument:function(){return generate(true,false);}};
+window.EvoPrintController={setSize:function(){return paper();},print:function(){return generate(false,false);},createDocument:function(){return generate(true,false);},createSocialDocument:function(){return generate(true,false);},createCampaignDocument:function(){return generate(true,true);}};
 })();

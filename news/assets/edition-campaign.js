@@ -22,7 +22,7 @@
   };
   const copy = {
     es: {
-      heading:"Promoción de esta edición", intro:"Campaña independiente. No publica ni modifica los artículos individuales.",
+      heading:"Promoción de esta edición", intro:"Carrusel de dos páginas: portada con todas las noticias y una segunda página con la noticia completa que selecciones. No modifica los artículos individuales.",
       drafts:"Borradores anteriores", fresh:"Nueva campaña", load:"Cargar", title:"Título de la campaña",
       caption:"Texto para Facebook e Instagram", preview:"Vista previa: selecciona las páginas que quieres publicar",
       previewNote:"El carrusel contiene dos imágenes: la edición completa y la noticia destacada que selecciones.", close:"Cerrar",
@@ -31,12 +31,12 @@
       saved:"Borrador guardado. Revisa la portada y el texto; todavía no se ha publicado en ninguna red.",
       ready:"Preparado para crear una nueva campaña.", loaded:"Campaña cargada",
       noDrafts:"No se pudieron cargar los borradores.", login:"Inicia sesión con la cuenta editorial autorizada.",
-      confirm:"¿Apruebas esta portada y este texto para publicar la edición impresa en Facebook e Instagram?",
+      confirm:"¿Apruebas las dos páginas del carrusel y este texto para publicar la edición en Facebook e Instagram?",
       sending:"Enviando la campaña aprobada a Facebook e Instagram…",
       closed:"Borrador cerrado", failed:"No se pudo guardar el borrador.", publishFailed:"No se pudo completar la publicación."
     },
     en: {
-      heading:"Promote this edition", intro:"Separate campaign. It does not publish or modify individual articles.",
+      heading:"Promote this edition", intro:"Two-page carousel: a complete edition cover followed by the full story you select. It does not modify individual articles.",
       drafts:"Previous drafts", fresh:"New campaign", load:"Load", title:"Campaign title",
       caption:"Facebook and Instagram caption", preview:"Preview: choose the pages to publish",
       previewNote:"The carousel contains two images: the complete edition and the featured story you select.", close:"Close",
@@ -45,7 +45,7 @@
       saved:"Draft saved. Review the cover and caption; nothing has been published to social media yet.",
       ready:"Ready to create a new campaign.", loaded:"Campaign loaded",
       noDrafts:"Could not load drafts.", login:"Sign in with the authorised editorial account.",
-      confirm:"Do you approve this cover and caption for publishing the print edition on Facebook and Instagram?",
+      confirm:"Do you approve both carousel pages and this caption for publishing the edition on Facebook and Instagram?",
       sending:"Sending the approved campaign to Facebook and Instagram…",
       closed:"Draft locked", failed:"Could not save the draft.", publishFailed:"Could not complete publishing."
     }

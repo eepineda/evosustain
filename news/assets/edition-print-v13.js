@@ -57,7 +57,7 @@ function generate(returnDocument){
   summary:clean(plain($("p",n)))
  };});
  var storyNodes=$$(".story",secondary).slice(0,9);
- var scale=a3?1.28:1;
+ var scale=1;
  function font(style,size,color){doc.setFont("times",style);doc.setFontSize(size*scale);doc.setTextColor.apply(doc,color||ink);}
  function line(x1,y1,x2,y2,color,width){doc.setDrawColor.apply(doc,color||rule);doc.setLineWidth(width||.22);doc.line(x1,y1,x2,y2);}
  function wrapped(text,size,width,style){
@@ -70,7 +70,7 @@ function generate(returnDocument){
   doc.text(en?"EVOFORD NEWS · PRINT EDITION":"EVOFORD NEWS · EDICIÓN IMPRESA",W-m,y+2.5,{align:"right"});
   y+=4.3;line(m,y,W-m,y,navy,.75);y+=3.5;
   font("italic",6.2,grey);doc.text(en?"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT":"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",W/2,y+2,{align:"center"});y+=7;
-  font("bold",a3?38:29,ink);doc.text("EVOFORD NEWS",W/2,y+8,{align:"center"});y+=10.2;
+  font("bold",a3?36:29,ink);doc.text("EVOFORD NEWS",W/2,y+(a3?9.5:8),{align:"center"});y+=a3?13:10.2;
   font("italic",6.3,grey);doc.text(en?"News to understand the world":"Noticias para entender el mundo",W/2,y,{align:"center"});y+=3.2;
   line(m,y,W-m,y,navy,.9);y+=2.3;
   font("bold",5.8,navy);
@@ -83,7 +83,7 @@ function generate(returnDocument){
   var titleLines=wrapped(leadTitle,titleSize,U,"bold");
   if(titleLines.length>3){titleSize-=2;titleLines=wrapped(leadTitle,titleSize,U,"bold");}
   font("bold",titleSize,ink);
-  titleLines.slice(0,3).forEach(function(t){doc.text(t,m,y+titleSize*.36);y+=titleSize*.37;});
+  titleLines.slice(0,3).forEach(function(t){doc.text(t,m,y+titleSize*.40);y+=titleSize*.42;});
   y+=1.2;
   var summaryLines=wrapped(leadSummary,a3?9:7.7,U*.76,"normal");
   font("normal",a3?9:7.7,grey);
@@ -99,9 +99,9 @@ function generate(returnDocument){
   side.forEach(function(item,index){
    if(sy>top+photoH-9)return;
    font("bold",5.1,red);doc.text(item.category||"NEWS",sx,sy+1.5);sy+=3;
-   var lines=wrapped(item.title,a3?8:6.8,sideW,"bold").slice(0,3);
+   var lines=wrapped(item.title,a3?8:6.8,sideW,"bold").slice(0,2);
    font("bold",a3?8:6.8,ink);lines.forEach(function(t){doc.text(t,sx,sy+2.1);sy+=a3?3.6:3.05;});
-   var sub=wrapped(item.summary,a3?6.6:5.6,sideW,"normal").slice(0,2);
+   var sub=wrapped(item.summary,a3?6.6:5.6,sideW,"normal").slice(0,1);
    font("normal",a3?6.6:5.6,grey);sub.forEach(function(t){doc.text(t,sx,sy+1.8);sy+=a3?2.9:2.45;});
    sy+=1.7;line(sx,sy,sx+sideW,sy,rule,.18);sy+=2.2;
   });

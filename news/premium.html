@@ -18,6 +18,24 @@
 @media(max-width:760px){.premium-model,.premium-issue,.premium-plan-options{grid-template-columns:1fr}.premium-issue-art{min-height:230px}.premium-section-head{display:block}.premium-section-head p{margin-top:10px}.premium-list{grid-template-columns:1fr}}
 @media(max-width:580px){.premium-top-inner{padding:10px 16px}.premium-masthead{padding:18px 16px 0}.premium-nav{gap:13px}.premium-nav a{font-size:11px}.premium-wrap{padding:0 17px}.premium-hero{padding:45px 0 35px}.premium-hero p{font-size:15px}.premium-section{padding:35px 0}.premium-card{padding:23px 20px}.premium-issue-copy{padding:27px 22px}.premium-section-head h2{font-size:27px}.premium-bottom-cta{padding:25px 18px}.premium-footer{padding:24px 18px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Simple bilingual subscription checkout */
+.premium-checkout-flow{margin:26px 0 10px;padding:30px;background:#f1ecdf;border:1px solid #d8d0c2;border-top:4px solid var(--p-navy)}
+.premium-checkout-flow[hidden]{display:none}
+.premium-flow-steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.premium-flow-step{font-size:11px;font-weight:700;letter-spacing:.04em;color:#66717d;padding:8px 12px;border:1px solid #d3cbbb;background:#fffdf8}
+.premium-flow-step.active{background:var(--p-navy);color:#fff;border-color:var(--p-navy)}
+.premium-order{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;background:#fffdf8;border:1px solid #d8d0c2;padding:22px}
+.premium-order h3{font:600 24px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:0 0 6px}
+.premium-order p{font-size:13px;line-height:1.6;color:var(--p-muted);margin:0}
+.premium-order-price{font:600 27px "Playfair Display",Georgia,serif;color:var(--p-navy);white-space:nowrap}
+.premium-flow-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.premium-flow-actions button{cursor:pointer;font:700 12px "DM Sans",Arial,sans-serif;padding:13px 20px;border:1px solid var(--p-navy);background:var(--p-navy);color:white}
+.premium-flow-actions button.secondary{background:transparent;color:var(--p-navy)}
+.premium-flow-hint{font-size:12px;color:var(--p-muted);line-height:1.6;margin:14px 0 0}
+.premium-cta:disabled,.premium-flow-actions button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){.premium-checkout-flow{padding:20px 15px}.premium-order{grid-template-columns:1fr}.premium-order-price{font-size:24px}}
+
 </style>
 </head>
 <body>
@@ -51,6 +69,17 @@
 <div class="premium-plan-option"><div class="premium-price">£49,99 <small data-es="/ año" data-en="/ year">/ año</small></div><div class="premium-price-note" data-es="Suscripción anual · renovación automática" data-en="Annual subscription · automatic renewal">Suscripción anual · renovación automática</div><button type="button" class="premium-cta premium-checkout" data-plan="yearly" data-es="Elegir anual" data-en="Choose annual">Elegir anual</button></div>
 </div><p data-es="Una publicación digital propia que reúne y contextualiza lo más relevante de la semana. Con diseño de periódico y lectura visual de revista." data-en="A dedicated digital publication bringing together and explaining the week's most important stories, with the character of a newspaper and the visual experience of a magazine.">Una publicación digital propia que reúne y contextualiza lo más relevante de la semana. Con diseño de periódico y lectura visual de revista.</p><ul><li data-es="Resumen editorial de la semana" data-en="Weekly editorial round-up">Resumen editorial de la semana</li><li data-es="Selección de noticias de los cuatro territorios de cobertura" data-en="Selected stories from all four coverage areas">Selección de noticias de los cuatro territorios de cobertura</li><li data-es="Entrevistas, protagonistas y análisis de contexto" data-en="Interviews, community profiles and contextual analysis">Entrevistas, protagonistas y análisis de contexto</li><li data-es="Agenda, cultura, iniciativas y oportunidades" data-en="What's on, culture, initiatives and opportunities">Agenda, cultura, iniciativas y oportunidades</li><li data-es="Edición digital descargable y archivo de ediciones" data-en="Downloadable digital edition and edition archive">Edición digital descargable y archivo de ediciones</li></ul></article>
 </div><p class="premium-note" data-es="La suscripción cuesta £4,99 al mes o £49,99 al año, con renovación automática. El pago se procesa de forma segura mediante Stripe. Al contratar, se realizará un cargo real según la modalidad elegida. Puedes gestionar o cancelar tu suscripción desde tu cuenta de lector." data-en="The subscription costs £4.99 per month or £49.99 per year, with automatic renewal. Payments are securely processed by Stripe. Choosing a plan will result in a real charge according to the selected billing period. You can manage or cancel your subscription from your reader account.">Los pagos reales están habilitados. El acceso a las ediciones se activa cuando Stripe confirma la suscripción mediante el webhook.</p></section>
+
+<section class="premium-section" id="subscription-review" hidden>
+<div class="premium-checkout-flow" id="premiumCheckoutFlow">
+<div class="premium-flow-steps"><span class="premium-flow-step active" data-es="1. Cuenta" data-en="1. Account">1. Cuenta</span><span class="premium-flow-step active" data-es="2. Resumen" data-en="2. Summary">2. Resumen</span><span class="premium-flow-step" data-es="3. Pago seguro" data-en="3. Secure payment">3. Pago seguro</span></div>
+<div class="premium-section-head"><h2 data-es="Revisa tu suscripción" data-en="Review your subscription">Revisa tu suscripción</h2><p data-es="Comprueba el plan y el importe antes de continuar al pago seguro." data-en="Check your plan and price before continuing to secure payment.">Comprueba el plan y el importe antes de continuar al pago seguro.</p></div>
+<div class="premium-order"><div><h3 id="reviewPlanName">La Edición Semanal · Mensual</h3><p id="reviewPlanDescription" data-es="Suscripción con renovación automática. Puedes gestionarla desde tu cuenta de lector." data-en="Automatically renewing subscription. You can manage it from your reader account.">Suscripción con renovación automática. Puedes gestionarla desde tu cuenta de lector.</p></div><div class="premium-order-price" id="reviewPlanPrice">£4,99 / mes</div></div>
+<div class="premium-flow-actions"><button type="button" id="confirmSubscription" data-es="Continuar al pago seguro" data-en="Continue to secure payment">Continuar al pago seguro</button><button type="button" class="secondary" id="changeSubscription" data-es="Cambiar modalidad" data-en="Change plan">Cambiar modalidad</button></div>
+<p class="premium-flow-hint" data-es="El pago se realizará en Stripe. Se aplicará un cargo real por el importe y la periodicidad indicados. Al continuar, aceptas las condiciones de suscripción y renovación." data-en="Payment will be processed by Stripe. You will be charged the amount and billing frequency shown. By continuing, you agree to the subscription and renewal terms.">El pago se realizará en Stripe. Se aplicará un cargo real por el importe y la periodicidad indicados. Al continuar, aceptas las condiciones de suscripción y renovación.</p>
+</div>
+</section>
+
 <section class="premium-section" id="weekly-edition"><div class="premium-issue"><div class="premium-issue-art" role="img" aria-label="EVOFORD NEWS digital editorial edition"></div><div class="premium-issue-copy"><div class="premium-eyebrow" data-es="EVOFORD NEWS · PUBLICACIÓN DIGITAL" data-en="EVOFORD NEWS · DIGITAL PUBLICATION">EVOFORD NEWS · PUBLICACIÓN DIGITAL</div><h2 data-es="La Edición Semanal" data-en="The Weekly Edition">La Edición Semanal</h2><p data-es="No será una simple recopilación automática de enlaces. La redacción seleccionará los temas, resumirá los acontecimientos, añadirá contexto y organizará la lectura en una publicación con portada, secciones, fotografías y una agenda de interés." data-en="This will not be an automated collection of links. The newsroom will select the stories, summarise developments, add context and organise them into a publication with a cover, sections, photography and a useful diary.">No será una simple recopilación automática de enlaces. La redacción seleccionará los temas, resumirá los acontecimientos, añadirá contexto y organizará la lectura en una publicación con portada, secciones, fotografías y una agenda de interés.</p><p data-es="La idea inicial es una edición semanal, con especiales de mayor profundidad cuando haya temas que lo merezcan." data-en="The initial plan is a weekly edition, with in-depth special issues when a subject warrants it.">La idea inicial es una edición semanal, con especiales de mayor profundidad cuando haya temas que lo merezcan.</p></div></div></section>
 <section class="premium-section"><div class="premium-section-head"><h2 data-es="Qué encontrarás en cada edición" data-en="What each edition will include">Qué encontrarás en cada edición</h2><p data-es="Una publicación con mirada transnacional, pensada para quienes mantienen vínculos con varios países." data-en="A publication with a cross-border perspective, for readers whose lives and interests connect several countries.">Una publicación con mirada transnacional, pensada para quienes mantienen vínculos con varios países.</p></div><div class="premium-list">
 <article><h3 data-es="República Dominicana" data-en="Dominican Republic">República Dominicana</h3><p data-es="Actualidad nacional, sociedad, cultura, economía y acontecimientos relevantes para quienes viven dentro y fuera del país." data-en="National affairs, society, culture, economy and developments that matter to readers at home and abroad.">Actualidad nacional, sociedad, cultura, economía y acontecimientos relevantes para quienes viven dentro y fuera del país.</p></article>
@@ -62,8 +91,8 @@
 <details><summary data-es="¿Tendré que pagar para leer las noticias?" data-en="Will I have to pay to read the news?">¿Tendré que pagar para leer las noticias?</summary><p data-es="No. Las noticias y las secciones públicas de EVOFORD NEWS seguirán abiertas. La suscripción será para La Edición Semanal y sus publicaciones complementarias." data-en="No. News articles and public sections of EVOFORD NEWS will remain open. The subscription will cover The Weekly Edition and related publications.">No. Las noticias y las secciones públicas de EVOFORD NEWS seguirán abiertas. La suscripción será para La Edición Semanal y sus publicaciones complementarias.</p></details>
 <details><summary data-es="¿Qué recibiré como suscriptor?" data-en="What will I receive as a subscriber?">¿Qué recibiré como suscriptor?</summary><p data-es="La propuesta incluye una edición digital descargable con selección editorial, resúmenes, contexto, entrevistas, agenda y archivo. El contenido y la frecuencia definitivos se anunciarán antes del lanzamiento." data-en="The proposed product is a downloadable digital edition with editorial selection, summaries, context, interviews, a diary and an archive. Final contents and frequency will be announced before launch.">La propuesta incluye una edición digital descargable con selección editorial, resúmenes, contexto, entrevistas, agenda y archivo. El contenido y la frecuencia definitivos se anunciarán antes del lanzamiento.</p></details>
 <details><summary data-es="¿La edición será un periódico impreso?" data-en="Will this be a printed newspaper?">¿La edición será un periódico impreso?</summary><p data-es="No. Será una publicación digital en PDF, diseñada con identidad de periódico y presentación visual de revista. Podrá consultarse en dispositivos y descargarse cuando el servicio esté activo." data-en="No. It will be a digital PDF publication, with a newspaper identity and magazine-style visual presentation. It will be readable on devices and downloadable once the service is active.">No. Será una publicación digital en PDF, diseñada con identidad de periódico y presentación visual de revista. Podrá consultarse en dispositivos y descargarse cuando el servicio esté activo.</p></details>
-<details><summary data-es="¿Habrá suscripción mensual y anual?" data-en="Will monthly and annual subscriptions be available?">¿Habrá suscripción mensual y anual?</summary><p data-es="Esa es la estructura prevista. Los precios, la renovación y la cancelación se mostrarán con claridad antes de activar la contratación." data-en="That is the planned structure. Pricing, renewal and cancellation terms will be clearly displayed before subscriptions open.">Esa es la estructura prevista. Los precios, la renovación y la cancelación se mostrarán con claridad antes de activar la contratación.</p></details>
-<details><summary data-es="¿Cuándo podré suscribirme?" data-en="When can I subscribe?">¿Cuándo podré suscribirme?</summary><p data-es="La contratación se abrirá cuando estén preparados el sistema de pago, el acceso de suscriptores y la entrega de las ediciones. Esta página todavía no procesa pagos." data-en="Subscriptions will open once payment, subscriber access and edition delivery are ready. This page does not currently process payments.">La contratación se abrirá cuando estén preparados el sistema de pago, el acceso de suscriptores y la entrega de las ediciones. Esta página todavía no procesa pagos.</p></details>
+<details><summary data-es="¿Habrá suscripción mensual y anual?" data-en="Will monthly and annual subscriptions be available?">¿Habrá suscripción mensual y anual?</summary><p data-es="Sí. Puedes elegir £4,99 al mes o £49,99 al año. Ambas modalidades se renuevan automáticamente y puedes gestionarlas o cancelarlas desde tu cuenta de lector." data-en="Yes. Choose £4.99 per month or £49.99 per year. Both plans renew automatically and can be managed or cancelled from your reader account.">Sí. Puedes elegir £4,99 al mes o £49,99 al año. Ambas modalidades se renuevan automáticamente y puedes gestionarlas o cancelarlas desde tu cuenta de lector.</p></details>
+<details><summary data-es="¿Cuándo podré suscribirme?" data-en="When can I subscribe?">¿Cómo puedo cancelar?</summary><p data-es="Puedes gestionar la renovación y solicitar la cancelación desde el portal de suscripción de tu cuenta de lector. El acceso se mantiene según las condiciones del periodo ya pagado." data-en="You can manage renewal and request cancellation through the subscription portal in your reader account. Access continues according to the terms of the period already paid.">Puedes gestionar la renovación y solicitar la cancelación desde el portal de suscripción de tu cuenta de lector. El acceso se mantiene según las condiciones del periodo ya pagado.</p></details>
 </div></section>
 <section class="premium-bottom-cta"><h2 data-es="EVOFORD NEWS. Nace en Londres. Conecta Europa y República Dominicana." data-en="EVOFORD NEWS. Born in London. Connecting Europe and the Dominican Republic.">EVOFORD NEWS. Nace en Londres. Conecta Europa y República Dominicana.</h2><p data-es="Las noticias siguen abiertas. La Edición Semanal reunirá lo más importante en una publicación propia." data-en="The news stays open. The Weekly Edition will bring the most important stories together in one publication.">Las noticias siguen abiertas. La Edición Semanal reunirá lo más importante en una publicación propia.</p><a class="premium-cta" href="index.html" data-es="Volver a las noticias" data-en="Back to the news">Volver a las noticias</a></section>
 </main>
@@ -103,6 +132,7 @@
    message(document.documentElement.lang==="en"?"Sending sign-in link…":"Enviando enlace de acceso…");
    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://evoford.com/news/premium.html"}});
    message(error?error.message:(document.documentElement.lang==="en"?"Check your inbox and follow the sign-in link.":"Revisa tu correo y abre el enlace de acceso."));
+   if(!error&&selectedPlan){setTimeout(()=>{const lang=document.documentElement.lang==="en"?"en":"es";const details=planDetails[selectedPlan];$("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;$("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;$("subscription-review").hidden=false;$("subscription-review").scrollIntoView({behavior:"smooth"});},800);}
   });
   async function callFunction(name,body={}){
    const {data:{session}}=await client.auth.getSession();
@@ -112,28 +142,48 @@
    if(!response.ok)throw new Error(data.error||"HTTP "+response.status);
    return data;
   }
+  let selectedPlan=null;
+  const planDetails={
+   monthly:{nameEs:"La Edición Semanal · Mensual",nameEn:"The Weekly Edition · Monthly",priceEs:"£4,99 / mes",priceEn:"£4.99 / month"},
+   yearly:{nameEs:"La Edición Semanal · Anual",nameEn:"The Weekly Edition · Annual",priceEs:"£49,99 / año",priceEn:"£49.99 / year"}
+  };
   document.querySelectorAll(".premium-checkout").forEach(button=>{
    button.addEventListener("click",async()=>{
     const lang=document.documentElement.lang==="en"?"en":"es";
     const {data:{session}}=await client.auth.getSession();
     if(!session){
-     message(lang==="en"?"Sign in with your email first, then choose your plan.":"Primero inicia sesión con tu correo y después elige tu modalidad.");
+     message(lang==="en"?"Create your reader account or sign in with your email first. We will keep your selected plan.":"Crea tu cuenta de lector o inicia sesión con tu correo. Conservaremos la modalidad elegida.");
+     selectedPlan=button.dataset.plan;
      $("readerEmail").focus();
      $("readerSignedOut").scrollIntoView({behavior:"smooth",block:"center"});
      return;
     }
-    button.disabled=true;
-    message(lang==="en"?"Checking subscription availability…":"Comprobando disponibilidad de la suscripción…");
-    try{
-     const data=await callFunction("create-checkout-session",{plan_id:button.dataset.plan,language:lang});
-     if(data.url)location.href=data.url;
-     else throw new Error(data.error||(lang==="en"?"Checkout could not be started.":"No se pudo iniciar el pago."));
-    }catch(e){
-     const closed=e.message==="Subscriptions are not open yet";
-     message(closed?(lang==="en"?"Checkout is not open yet. No payment has been taken.":"La contratación aún no está abierta. No se ha realizado ningún cobro."):localizedError(e));
-    }finally{button.disabled=false;}
+    selectedPlan=button.dataset.plan;
+    const details=planDetails[selectedPlan];
+    $("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;
+    $("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;
+    $("subscription-review").hidden=false;
+    $("subscription-review").scrollIntoView({behavior:"smooth",block:"start"});
+    message("");
    });
   });
+  $("confirmSubscription").addEventListener("click",async()=>{
+   const lang=document.documentElement.lang==="en"?"en":"es";
+   if(!selectedPlan){message(lang==="en"?"Choose a subscription plan first.":"Selecciona primero una modalidad de suscripción.");return;}
+   const {data:{session}}=await client.auth.getSession();
+   if(!session){message(lang==="en"?"Sign in to continue.":"Inicia sesión para continuar.");$("readerEmail").focus();$("readerAccount")?.scrollIntoView({behavior:"smooth"});return;}
+   const button=$("confirmSubscription");button.disabled=true;
+   message(lang==="en"?"Preparing secure payment…":"Preparando el pago seguro…");
+   try{
+    const data=await callFunction("create-checkout-session",{plan_id:selectedPlan,language:lang});
+    if(data.url)location.href=data.url;
+    else throw new Error(data.error||(lang==="en"?"Checkout could not be started.":"No se pudo iniciar el pago."));
+   }catch(e){
+    const closed=e.message==="Subscriptions are not open yet";
+    message(closed?(lang==="en"?"Checkout is not available yet. No payment has been taken.":"La contratación no está disponible todavía. No se ha realizado ningún cobro."):localizedError(e));
+   }finally{button.disabled=false;}
+  });
+  $("changeSubscription").addEventListener("click",()=>{ $("subscription-review").hidden=true;$("plans").scrollIntoView({behavior:"smooth"}); });
   $("readerPortal").addEventListener("click",async()=>{
    message(document.documentElement.lang==="en"?"Opening billing portal…":"Abriendo el portal de suscripción…");
    try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(localizedError(e));}

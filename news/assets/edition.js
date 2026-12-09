@@ -2,7 +2,7 @@
 "use strict";
 const URL="https://poywsdigujbarvnzbfnz.supabase.co";
 const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
-const $=id=>document.getElementById(id);let language=localStorage.getItem("evoford-news-language")==="en"?"en":"es",articles=[],printAdCampaign=null,editionLoadPromise=Promise.resolve();
+const $=id=>document.getElementById(id);let language=(window.EvofordNews&&window.EvofordNews.language)||((localStorage.getItem("evoford-news-language")==="en")?"en":"es"),articles=[],printAdCampaign=null,editionLoadPromise=Promise.resolve();
 const ui={
 es:{back:"← Volver a Evoford News",format:"Formato",a4:"A4 · Estándar",a3:"A3 · Periódico",refresh:"Actualizar edición",publish:"Publicar edición",print:"Imprimir / Guardar PDF",png:"Exportar PNG",campaign:"Promocionar edición",other:"English",date:"EDICIÓN DEL",descriptor:"INFORMACIÓN · OPINIÓN · ANÁLISIS",kicker:"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",motto:"Noticias para entender el mundo",sections:"INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN",otherNews:"OTRAS NOTICIAS",paperFooter:"Edición digital preparada para impresión",empty:"Todavía no hay artículos publicados para esta edición.",noMore:"No hay más noticias en esta edición.",stories:"noticias",by:"POR"},
 en:{back:"← Back to Evoford News",format:"Paper size",a4:"A4 · Standard",a3:"A3 · Newspaper",refresh:"Refresh edition",publish:"Publish edition",print:"Print / Save PDF",png:"Export PNG",campaign:"Promote edition",other:"Español",date:"EDITION OF",descriptor:"INFORMATION · OPINION · ANALYSIS",kicker:"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT",motto:"News to understand the world",sections:"INTERNATIONAL · ECONOMY · SOCIETY · TECHNOLOGY · OPINION",otherNews:"MORE STORIES",paperFooter:"Digital edition prepared for print",empty:"There are no published articles in this edition yet.",noMore:"There are no more stories in this edition.",stories:"stories",by:"BY"}};
@@ -125,35 +125,46 @@ function render(){
 const authClient=window.supabase.createClient(URL,KEY);
 window.EvofordSupabaseClient=authClient;
 let accessPanel=null;
+function accessText(key){
+ const copy={
+  es:{title:"Acceso editorial privado",intro:"Acceso reservado al equipo autorizado de Evoford News.",email:"Correo electrónico",send:"Enviar enlace de acceso",invalid:"Introduce un correo electrónico completo y válido.",sending:"Solicitando enlace de acceso…",sent:"Si el correo está autorizado, recibirás un enlace. Comprueba tu bandeja de entrada y la carpeta de correo no deseado.",sentHelp:"Si no llega, contacta con el administrador.",checking:"Comprobando autorización…",login:"Inicia sesión con tu correo autorizado.",denied:"No se pudo verificar el acceso. Inicia sesión con el correo autorizado o contacta con el administrador.",loading:"Enviando…"},
+  en:{title:"Private editorial access",intro:"Access is restricted to the Evoford News authorised team.",email:"Email address",send:"Send sign-in link",invalid:"Enter a complete, valid email address.",sending:"Requesting sign-in link…",sent:"If this email is authorised, a sign-in link will arrive. Check your inbox and spam folder.",sentHelp:"If it does not arrive, contact the administrator.",checking:"Checking authorisation…",login:"Sign in with your authorised email address.",denied:"Access could not be verified. Sign in with an authorised email or contact the administrator.",loading:"Sending…"}
+ };
+ return copy[language][key]||copy.es[key]||key;
+}
 function showAccessPanel(message){
  if(!accessPanel){
   accessPanel=document.createElement("section");
   accessPanel.id="editionAccess";
   accessPanel.style.cssText="max-width:560px;margin:48px auto;padding:28px;background:#fff;border:1px solid #dbe2ea;border-radius:8px;color:#17283c;font:15px Arial,sans-serif;line-height:1.5";
-  accessPanel.innerHTML='<h1 style="color:#102b4e">Edición impresa privada</h1><p>Acceso reservado a los correos autorizados por Evoford News.</p><form id="editionLoginForm"><label for="editionEmail">Correo electrónico</label><input id="editionEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"><button type="submit" style="padding:11px 16px;background:#102b4e;color:#fff;border:0;border-radius:4px;font-weight:700">Enviar enlace de acceso</button></form><p id="editionAccessMessage" role="status"></p>';
+  accessPanel.innerHTML='<h1 id="editionAccessTitle" style="color:#102b4e"></h1><p id="editionAccessIntro"></p><form id="editionLoginForm"><label id="editionEmailLabel" for="editionEmail"></label><input id="editionEmail" type="email" required autocomplete="email" style="display:block;width:100%;padding:12px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box"><button id="editionLoginSubmit" type="submit" style="padding:11px 16px;background:#102b4e;color:#fff;border:0;border-radius:4px;font-weight:700"></button></form><p id="editionAccessMessage" role="status"></p>';
   document.body.insertBefore(accessPanel,document.body.firstChild);
   const loginForm=accessPanel.querySelector("#editionLoginForm");
   const emailInput=accessPanel.querySelector("#editionEmail");
   const status=accessPanel.querySelector("#editionAccessMessage");
-  emailInput.addEventListener("invalid",()=>{status.textContent="Introduce el correo completo, por ejemplo nombre@dominio.com.";});
+  emailInput.addEventListener("invalid",()=>{status.textContent=accessText("invalid");});
   emailInput.addEventListener("input",()=>{status.textContent="";});
   loginForm.addEventListener("submit",async event=>{
    event.preventDefault();
    const button=loginForm.querySelector("button");
    const email=emailInput.value.trim().toLowerCase();
-   if(!emailInput.validity.valid){status.textContent="Introduce un correo electrónico completo y válido.";emailInput.focus();return;}
-   button.disabled=true;button.textContent="Enviando…";status.textContent="Solicitando enlace de acceso…";
+   if(!emailInput.validity.valid){status.textContent=accessText("invalid");emailInput.focus();return;}
+   button.disabled=true;button.textContent=accessText("loading");status.textContent=accessText("sending");
    try{
     await authClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+"/news/edicion.html",shouldCreateUser:false}});
-    status.textContent="Si el correo está autorizado, recibirás un enlace de acceso. Comprueba tu bandeja de entrada y la carpeta de correo no deseado.";
+    status.textContent=accessText("sent");
    }catch(error){
-    status.textContent="Si el correo está autorizado, recibirás un enlace de acceso. Comprueba tu bandeja de entrada y la carpeta de correo no deseado. Si no llega, contacta con el administrador.";
+    status.textContent=accessText("sent")+" "+accessText("sentHelp");
     console.warn("Evoford editorial sign-in request could not be completed.");
    }finally{
-    button.disabled=false;button.textContent="Enviar enlace de acceso";
+    button.disabled=false;button.textContent=accessText("send");
    }
   });
  }
+ accessPanel.querySelector("#editionAccessTitle").textContent=accessText("title");
+ accessPanel.querySelector("#editionAccessIntro").textContent=accessText("intro");
+ accessPanel.querySelector("#editionEmailLabel").textContent=accessText("email");
+ accessPanel.querySelector("#editionLoginSubmit").textContent=accessText("send");
  accessPanel.hidden=false;
  accessPanel.querySelector("#editionAccessMessage").textContent=message||"";
  $("backLink").hidden=true;$("newspaper").hidden=true;document.querySelector(".toolbar").hidden=true;
@@ -167,16 +178,16 @@ function hideAccessPanel(){
 }
 async function load(){
  try{
-  showAccessPanel("Comprobando autorización…");
+  showAccessPanel(accessText("checking"));
   const {data:{session}}=await authClient.auth.getSession();
-  if(!session){showAccessPanel("Inicia sesión con tu correo autorizado.");return;}
+  if(!session){showAccessPanel(accessText("login"));return;}
   const {data,error}=await authClient.functions.invoke("print-edition",{body:{action:"load"},headers:{Authorization:"Bearer "+session.access_token}});
   if(error)throw error;
   if(data&&data.error)throw new Error(data.error);
   articles=data.articles||[];printAdCampaign=data.printAd||null;window.EvofordEditionArticles=articles;populateFeatureArticleOptions();document.dispatchEvent(new CustomEvent("edition:articlesloaded",{detail:{articles}}));
   hideAccessPanel();render();renderPrintAd();
  }catch(error){
-  showAccessPanel("No se pudo verificar el acceso. Inicia sesión con el correo autorizado o contacta con el administrador.");
+  showAccessPanel(accessText("denied"));
   console.warn("Evoford print edition access check failed.");
  }
 }
@@ -252,13 +263,15 @@ async function printEdition(){
   return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});});
  }));
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  if(!window.EvoPrintController||!window.EvoPrintController.print)throw new Error("No se ha cargado el generador PDF.");
+  if(!window.EvoPrintController||!window.EvoPrintController.print)throw new Error(language==="en"?"The PDF generator has not loaded.":"No se ha cargado el generador PDF.");
   await window.EvoPrintController.print();
- }catch(error){alert(error.message||"No se pudo preparar la edición para imprimir.");}
+ }catch(error){alert(error.message||(language==="en"?"Could not prepare the edition for printing.":"No se pudo preparar la edición para imprimir."));}
  finally{button.disabled=false;}
 }
 $("printBtn").addEventListener("click",printEdition);
-$("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();});
+$("languageToggle").addEventListener("click",()=>{const next=language==="es"?"en":"es";if(window.EvofordNews&&window.EvofordNews.setLanguage)window.EvofordNews.setLanguage(next);else{language=next;try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();}});
+if(window.EvofordNews&&window.EvofordNews.onLanguageChange){window.EvofordNews.onLanguageChange(next=>{language=next;applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});}
+else{window.addEventListener("evoford:languagechange",event=>{language=event.detail&&event.detail.language==="en"?"en":"es";applyLanguage();render();});}
 $("refreshBtn").addEventListener("click",()=>{$("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';editionLoadPromise=load();});
 syncPrintPaper();
 applyLanguage();editionLoadPromise=load();

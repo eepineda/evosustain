@@ -22,12 +22,12 @@
   };
   const copy = {
     es: {
-      heading:"Promoción de esta edición", intro:"Carrusel de dos páginas: portada con todas las noticias y una segunda página con la noticia completa que selecciones. No modifica los artículos individuales.",
+      heading:"Promoción de esta edición", intro:"Carrusel editorial: portada con todas las noticias y la noticia completa que selecciones, distribuida en las páginas necesarias. No modifica los artículos individuales.",
       drafts:"Borradores anteriores", fresh:"Nueva campaña", load:"Cargar", title:"Título de la campaña",
       caption:"Texto para Facebook e Instagram", preview:"Vista previa: selecciona las páginas que quieres publicar",
-      previewNote:"El carrusel contiene dos imágenes: la edición completa y la noticia destacada que selecciones.", close:"Cerrar",
+      previewNote:"El carrusel incluye la portada y todas las páginas necesarias para mostrar íntegra la noticia destacada.", close:"Cerrar",
       save:"Preparar y guardar borrador", update:"Actualizar borrador", publish:"Aprobar y publicar",
-      savingCover:"Generando las dos páginas del carrusel…", storyRequired:"Selecciona una noticia para la segunda página.", twoPagesOnly:"La noticia seleccionada ocupa más de una página. Elige otra noticia con un texto que pueda maquetarse en una sola página.", saving:"Guardando la campaña como borrador…",
+      savingCover:"Generando las dos páginas del carrusel…", storyRequired:"Selecciona una noticia para la segunda página.", twoPagesOnly:"La noticia requiere más de 10 imágenes para mostrarse completa. Reduce el texto o selecciona otra noticia.", saving:"Guardando la campaña como borrador…",
       saved:"Borrador guardado. Revisa la portada y el texto; todavía no se ha publicado en ninguna red.",
       ready:"Preparado para crear una nueva campaña.", loaded:"Campaña cargada",
       noDrafts:"No se pudieron cargar los borradores.", login:"Inicia sesión con la cuenta editorial autorizada.",
@@ -36,12 +36,12 @@
       closed:"Borrador cerrado", failed:"No se pudo guardar el borrador.", publishFailed:"No se pudo completar la publicación."
     },
     en: {
-      heading:"Promote this edition", intro:"Two-page carousel: a complete edition cover followed by the full story you select. It does not modify individual articles.",
+      heading:"Promote this edition", intro:"Editorial carousel: a complete edition cover followed by the full story you select, continued across as many pages as needed. It does not modify individual articles.",
       drafts:"Previous drafts", fresh:"New campaign", load:"Load", title:"Campaign title",
       caption:"Facebook and Instagram caption", preview:"Preview: choose the pages to publish",
-      previewNote:"The carousel contains two images: the complete edition and the featured story you select.", close:"Close",
+      previewNote:"The carousel includes the cover and every page needed to show the complete featured story.", close:"Close",
       save:"Prepare and save draft", update:"Update draft", publish:"Approve and publish",
-      savingCover:"Generating both carousel pages…", storyRequired:"Select a story for the second page.", twoPagesOnly:"The selected story needs more than one page. Choose another story that fits on a single page.", saving:"Saving campaign as a draft…",
+      savingCover:"Generating both carousel pages…", storyRequired:"Select a story for the second page.", twoPagesOnly:"The complete story needs more than 10 carousel images. Shorten the article or select another story.", saving:"Saving campaign as a draft…",
       saved:"Draft saved. Review the cover and caption; nothing has been published to social media yet.",
       ready:"Ready to create a new campaign.", loaded:"Campaign loaded",
       noDrafts:"Could not load drafts.", login:"Sign in with the authorised editorial account.",
@@ -111,7 +111,7 @@
     const hasStory = !!$("featureArticleSelect")?.value;
     const hasText = !!$("campaignTitle")?.value.trim() && !!$("campaignCaption")?.value.trim();
     const editable = !campaignId || currentCampaignStatus === "draft" || instagramAlreadyFailedAfterFacebook;
-    const validSelection = !previewPages || (previewPages.pages.length === 2 && selectedPages.size === 2);
+    const validSelection = !previewPages || (previewPages.pages.length >= 2 && previewPages.pages.length <= 10 && selectedPages.size === previewPages.pages.length);
     return hasStory && hasText && editable && validSelection;
   }
   const busy = (value) => {
@@ -132,7 +132,7 @@
     if (!doc) throw new Error("No se pudo preparar el documento de la campaña.");
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
     const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
-    if (pdf.numPages !== 2) {
+    if (pdf.numPages < 2 || pdf.numPages > 10) {
       if (pdf.destroy) await pdf.destroy();
       throw new Error(copy[currentLanguage].twoPagesOnly);
     }
@@ -191,17 +191,17 @@
       figure.setAttribute("role", "img");
       figure.setAttribute("aria-label", index === 0
         ? (currentLanguage === "en" ? "Complete edition cover" : "Portada con todas las noticias")
-        : (currentLanguage === "en" ? "Selected full story" : "Noticia completa seleccionada"));
+        : (currentLanguage === "en" ? "Full story page " + (index + 1) : "Página " + (index + 1) + " de la noticia completa"));
       const img = document.createElement("img");
       img.src = url;
       img.alt = index === 0
         ? (currentLanguage === "en" ? "Complete edition cover" : "Portada de la edición completa")
-        : (currentLanguage === "en" ? "Featured full story" : "Noticia destacada completa");
+        : (currentLanguage === "en" ? "Complete featured story · page " + (index + 1) : "Noticia destacada completa · página " + (index + 1));
       const caption = document.createElement("figcaption");
       caption.innerHTML = '<span class="campaign-page-check" aria-hidden="true">✓</span><span>' +
         (index === 0
           ? (currentLanguage === "en" ? "Page 1 · Complete edition" : "Página 1 · Edición completa")
-          : (currentLanguage === "en" ? "Page 2 · Featured story" : "Página 2 · Noticia destacada")) + '</span>';
+          : (currentLanguage === "en" ? "Page " + (index + 1) + " · Full story" : "Página " + (index + 1) + " · Noticia completa")) + '</span>';
       figure.append(img, caption);
       holder.appendChild(figure);
     });
@@ -233,7 +233,7 @@
       $("campaignPreviewBtn").disabled = true;
       status(currentLanguage === "en" ? "Preparing page previews…" : "Preparando las páginas para seleccionar…");
       previewPages = await makeEditionPages();
-      if (previewPages.pages.length !== 2) throw new Error(copy[currentLanguage].twoPagesOnly);
+      if (previewPages.pages.length < 2 || previewPages.pages.length > 10) throw new Error(copy[currentLanguage].twoPagesOnly);
       selectedPages = new Set(previewPages.pages.map((_, index) => index));
       showPagePreviews(previewPages.pages);
       status(currentLanguage === "en" ? "Choose the pages to include. Click a page to toggle it." : "Elige las páginas que quieres incluir. Pulsa una página para marcarla o quitarla.");
@@ -333,11 +333,11 @@
       if (!previewPages) {
         status(copy[currentLanguage].savingCover);
         previewPages = await makeEditionPages();
-        if (previewPages.pages.length !== 2) throw new Error(copy[currentLanguage].twoPagesOnly);
+        if (previewPages.pages.length < 2 || previewPages.pages.length > 10) throw new Error(copy[currentLanguage].twoPagesOnly);
         selectedPages = new Set(previewPages.pages.map((_, index) => index));
         showPagePreviews(previewPages.pages);
       }
-      if (previewPages.pages.length !== 2 || selectedPages.size !== 2) throw new Error(currentLanguage === "en" ? "The campaign must contain exactly two pages." : "La campaña debe contener exactamente dos páginas.");
+      if (previewPages.pages.length < 2 || previewPages.pages.length > 10 || selectedPages.size !== previewPages.pages.length) throw new Error(copy[currentLanguage].twoPagesOnly);
       savedImage = {
         pages: previewPages.pages.filter((_, index) => selectedPages.has(index)),
         instagramPages: previewPages.instagramPages.filter((_, index) => selectedPages.has(index))

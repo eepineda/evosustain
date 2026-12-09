@@ -46,6 +46,7 @@ function applyLanguage(){
  $("campaignBtn").textContent=t.campaign;document.documentElement.lang=language;renderPrintAd();document.dispatchEvent(new CustomEvent("edition:languagechange",{detail:{language}}));
 }
 function render(){
+ const fullArticleSection=$("fullArticle");if(fullArticleSection)fullArticleSection.hidden=true;
  const lead=articles[0];
  if(!lead){$("lead").innerHTML='<p class="empty">'+ui[language].empty+'</p>';$("storyGrid").innerHTML="";$("storyCount").textContent="0 "+ui[language].stories;return;}
  const title=language==="en"?(lead.title_en||lead.title):(lead.title_es||lead.title),summary=language==="en"?(lead.summary_en||lead.summary):(lead.summary_es||lead.summary);

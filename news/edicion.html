@@ -30,8 +30,7 @@
  <a href="./" class="back" id="backLink">← Volver a Evoford News</a>
  <nav class="tools" aria-label="Herramientas de edición">
   <label for="paperSize"><span id="formatLabel">Formato</span><select id="paperSize"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
-  <label for="featureArticleSelect"><span id="featureArticleLabel">Página adicional</span><select id="featureArticleSelect" style="max-width:210px"><option value="">No añadir página</option></select></label>
-  <button id="languageToggle" type="button" aria-label="Change edition language">English</button>
+    <button id="languageToggle" type="button" aria-label="Change edition language">English</button>
   <button id="refreshBtn" class="secondary-tool" type="button">Actualizar edición</button>
   <button id="printBtn" type="button">Imprimir / Guardar PDF</button>
   <button id="pngBtn" type="button">Exportar PNG</button>
@@ -64,6 +63,7 @@
   <div class="campaign-studio__grid">
     <div class="campaign-studio__editor">
       <div class="campaign-step"><span>01</span><div><strong>Mensaje de publicación</strong><small>Un único texto para las dos redes sociales.</small></div></div>
+      <label class="campaign-feature-label" for="featureArticleSelect"><span id="featureArticleLabel">Noticia para la segunda página</span><select id="featureArticleSelect"><option value="">Selecciona una noticia publicada…</option></select><small id="featureArticleHelp">Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.</small></label>
       <label for="campaignTitle">Título interno de la campaña</label>
       <input id="campaignTitle" maxlength="180" value="Nueva edición de EVOFORD NEWS">
       <label for="campaignCaption">Texto para Facebook e Instagram</label>

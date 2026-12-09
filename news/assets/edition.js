@@ -30,8 +30,25 @@ async function loadPrintAd(){
   renderPrintAd();
  }catch(error){console.warn("Evoford print advertising:",error.message||error);}
 }
+function populateFeatureArticleOptions(){
+ const control=$("featureArticleSelect");if(!control)return;
+ const selected=control.value;
+ const none=document.createElement("option");none.value="";none.textContent=language==="en"?"No additional page":"No añadir página";
+ control.innerHTML="";control.appendChild(none);
+ articles.forEach((article,index)=>{
+  const body=article.content_es||article.content_en||article.content||"";
+  if(!String(body).trim())return;
+  const title=language==="en"?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en);
+  const option=document.createElement("option");option.value=String(index);
+  option.textContent=String(title||"Evoford News").slice(0,110);
+  control.appendChild(option);
+ });
+ if(Array.from(control.options).some(option=>option.value===selected))control.value=selected;
+}
 function applyLanguage(){
  const t=ui[language];
+ const featureLabel=$("featureArticleLabel");if(featureLabel)featureLabel.textContent=language==="en"?"Additional page":"Página adicional";
+ populateFeatureArticleOptions();
  $("backLink").textContent=t.back;$("formatLabel").textContent=t.format;
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;
  $("refreshBtn").textContent=t.refresh;$("printBtn").textContent=t.print;$("pngBtn").textContent=t.png;
@@ -155,7 +172,7 @@ async function load(){
   const {data,error}=await authClient.functions.invoke("print-edition",{body:{action:"load"},headers:{Authorization:"Bearer "+session.access_token}});
   if(error)throw error;
   if(data&&data.error)throw new Error(data.error);
-  articles=data.articles||[];printAdCampaign=data.printAd||null;window.EvofordEditionArticles=articles;document.dispatchEvent(new CustomEvent("edition:articlesloaded",{detail:{articles}}));
+  articles=data.articles||[];printAdCampaign=data.printAd||null;window.EvofordEditionArticles=articles;populateFeatureArticleOptions();document.dispatchEvent(new CustomEvent("edition:articlesloaded",{detail:{articles}}));
   hideAccessPanel();render();renderPrintAd();
  }catch(error){
   showAccessPanel("No se pudo verificar el acceso. Inicia sesión con el correo autorizado o contacta con el administrador.");

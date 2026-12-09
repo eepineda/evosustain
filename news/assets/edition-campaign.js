@@ -107,8 +107,15 @@
     return error?.message || "Error de comunicación con el servidor.";
   }
 
+  function campaignCanBePrepared() {
+    const hasStory = !!$("featureArticleSelect")?.value;
+    const hasText = !!$("campaignTitle")?.value.trim() && !!$("campaignCaption")?.value.trim();
+    const editable = !campaignId || currentCampaignStatus === "draft" || instagramAlreadyFailedAfterFacebook;
+    const validSelection = !previewPages || (previewPages.pages.length === 2 && selectedPages.size === 2);
+    return hasStory && hasText && editable && validSelection;
+  }
   const busy = (value) => {
-    $("campaignSaveBtn").disabled = value || (!!campaignId && currentCampaignStatus !== "draft" && !instagramAlreadyFailedAfterFacebook);
+    $("campaignSaveBtn").disabled = value || !campaignCanBePrepared();
     $("campaignPublishBtn").disabled = value || !campaignId || currentCampaignStatus === "published";
   };
 
@@ -166,9 +173,12 @@
     $("campaignPageCount").textContent = currentLanguage === "en"
       ? chosen + " of " + total + " pages selected for this campaign"
       : chosen + " de " + total + " páginas seleccionadas para esta campaña";
-    $("campaignSelectAllBtn").disabled = true;
-    $("campaignSelectNoneBtn").disabled = true;
-    $("campaignSaveBtn").disabled = !chosen || (!!campaignId && currentCampaignStatus !== "draft" && !instagramAlreadyFailedAfterFacebook);
+    $("campaignSelectAllBtn").disabled = total !== 2;
+    $("campaignSelectNoneBtn").disabled = total !== 2;
+    // A new campaign can be prepared before the preview is generated:
+    // the save handler creates both pages itself. Once a preview exists,
+    // exactly two valid pages must remain selected.
+    $("campaignSaveBtn").disabled = !campaignCanBePrepared();
   }
 
   function showPagePreviews(urls) {
@@ -203,9 +213,10 @@
     savedImage = null;
     selectedPages.clear();
     showPagePreviews([]);
+    $("campaignSaveBtn").disabled = !campaignCanBePrepared();
     status(currentLanguage === "en"
-      ? "Featured story changed. Generate the preview again to rebuild page two."
-      : "Has cambiado la noticia destacada. Genera de nuevo la vista previa para reconstruir la segunda página.");
+      ? "Featured story changed. Generate the preview again to rebuild page two, or prepare the draft to generate it automatically."
+      : "Has cambiado la noticia destacada. Genera de nuevo la vista previa o prepara el borrador para crearla automáticamente.");
   });
 
   $("campaignSelectAllBtn").addEventListener("click", () => {

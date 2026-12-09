@@ -152,7 +152,7 @@
     const lang=document.documentElement.lang==="en"?"en":"es";
     const {data:{session}}=await client.auth.getSession();
     if(!session){
-     message(lang==="en"?"Create your reader account or sign in with your email first. We will keep your selected plan.":"Crea tu cuenta de lector o inicia sesión con tu correo. Conservaremos la modalidad elegida.");
+     message(lang==="en"?"Create your reader account or sign in with your email first. After signing in, choose your plan to continue.":"Crea tu cuenta de lector o inicia sesión con tu correo. Después de iniciar sesión, vuelve a elegir tu modalidad para continuar.");
      selectedPlan=button.dataset.plan;
      $("readerEmail").focus();
      $("readerSignedOut").scrollIntoView({behavior:"smooth",block:"center"});

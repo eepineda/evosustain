@@ -74,6 +74,18 @@
  const SUPABASE_KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
  const $=id=>document.getElementById(id);
  const message=(value)=>{if($("readerMessage"))$("readerMessage").textContent=value;};
+ function localizedError(error){
+  const raw=String(error?.message||error||"");
+  if(document.documentElement.lang==="en")return raw;
+  const translations={
+   "An active subscription is required":"Necesitas una suscripción activa para acceder a tus ediciones.",
+   "No active subscription found":"No encontramos una suscripción activa en tu cuenta.",
+   "No subscription found":"No encontramos una suscripción asociada a tu cuenta.",
+   "Unauthorized":"Tu sesión ha caducado. Inicia sesión de nuevo.",
+   "Invalid JWT":"Tu sesión ha caducado. Inicia sesión de nuevo."
+  };
+  return translations[raw]||raw;
+ }
  let client=null;
  if(window.supabase?.createClient){
   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -118,13 +130,13 @@
      else throw new Error(data.error||(lang==="en"?"Checkout could not be started.":"No se pudo iniciar el pago."));
     }catch(e){
      const closed=e.message==="Subscriptions are not open yet";
-     message(closed?(lang==="en"?"Checkout is not open yet. No payment has been taken.":"La contratación aún no está abierta. No se ha realizado ningún cobro."):e.message);
+     message(closed?(lang==="en"?"Checkout is not open yet. No payment has been taken.":"La contratación aún no está abierta. No se ha realizado ningún cobro."):localizedError(e));
     }finally{button.disabled=false;}
    });
   });
   $("readerPortal").addEventListener("click",async()=>{
    message(document.documentElement.lang==="en"?"Opening billing portal…":"Abriendo el portal de suscripción…");
-   try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(e.message);}
+   try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(localizedError(e));}
   });
   $("readerLoadEditions").addEventListener("click",async()=>{
    message(document.documentElement.lang==="en"?"Checking subscription…":"Comprobando suscripción…");

@@ -80,7 +80,8 @@ Deno.serve(async (req: Request) => {
     const obj = event.data.object;
     const type = event.type as string;
     const customerId = typeof obj.customer === "string" ? obj.customer : obj.customer?.id ?? null;
-    const subscriptionId = type.startsWith("customer.subscription.") ? obj.id : (typeof obj.subscription === "string" ? obj.subscription : obj.subscription?.id ?? null);
+    const invoiceSubscription = obj.subscription ?? obj.parent?.subscription_details?.subscription ?? null;
+    const subscriptionId = type.startsWith("customer.subscription.") ? obj.id : (typeof invoiceSubscription === "string" ? invoiceSubscription : invoiceSubscription?.id ?? null);
     let userId = obj.metadata?.supabase_user_id ?? obj.client_reference_id ?? null;
     let planId = obj.metadata?.plan_id ?? null;
 
@@ -91,13 +92,9 @@ Deno.serve(async (req: Request) => {
       if (rows[0]) { userId = rows[0].user_id; planId = planId ?? rows[0].plan_id; }
     }
 
-    if (type === "checkout.session.completed" && obj.mode === "subscription" && subscriptionId && userId && planId) {
-      const saved = await rest("reader_subscriptions?on_conflict=stripe_subscription_id", {
-        method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ user_id: userId, plan_id: planId, stripe_customer_id: customerId, stripe_subscription_id: subscriptionId, status: "incomplete" }),
-      });
-      if (!saved.ok) throw new Error("Could not register Checkout subscription");
-    }
+    // checkout.session.completed can arrive after customer.subscription.created.
+    // Do not overwrite an active subscription with an incomplete status.
+    // Subscription lifecycle events remain the source of truth for access.
 
     if (type.startsWith("customer.subscription.") && userId && planId) {
       const statusMap: Record<string, string> = { trialing: "trialing", active: "active", past_due: "past_due", canceled: "canceled", unpaid: "unpaid", incomplete: "incomplete", incomplete_expired: "incomplete_expired", paused: "paused" };

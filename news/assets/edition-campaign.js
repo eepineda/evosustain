@@ -198,6 +198,16 @@
     updateSelectionCount((urls || []).length);
   }
 
+  $("featureArticleSelect").addEventListener("change", () => {
+    previewPages = null;
+    savedImage = null;
+    selectedPages.clear();
+    showPagePreviews([]);
+    status(currentLanguage === "en"
+      ? "Featured story changed. Generate the preview again to rebuild page two."
+      : "Has cambiado la noticia destacada. Genera de nuevo la vista previa para reconstruir la segunda página.");
+  });
+
   $("campaignSelectAllBtn").addEventListener("click", () => {
     const urls = previewPages?.pages || [];
     selectedPages = new Set(urls.map((_, index) => index));

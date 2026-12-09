@@ -33,7 +33,7 @@ async function loadPrintAd(){
 function populateFeatureArticleOptions(){
  const control=$("featureArticleSelect");if(!control)return;
  const selected=control.value;
- const none=document.createElement("option");none.value="";none.textContent=language==="en"?"No additional page":"No añadir página";
+ const none=document.createElement("option");none.value="";none.textContent=language==="en"?"Select a published story for page two…":"Selecciona una noticia publicada para la página 2…";
  control.innerHTML="";control.appendChild(none);
  articles.forEach((article,index)=>{
   const body=article.content_es||article.content_en||article.content||"";
@@ -47,7 +47,8 @@ function populateFeatureArticleOptions(){
 }
 function applyLanguage(){
  const t=ui[language];
- const featureLabel=$("featureArticleLabel");if(featureLabel)featureLabel.textContent=language==="en"?"Additional page":"Página adicional";
+ const featureLabel=$("featureArticleLabel");if(featureLabel)featureLabel.textContent=language==="en"?"Story for page two":"Noticia para la segunda página";
+ const featureHelp=$("featureArticleHelp");if(featureHelp)featureHelp.textContent=language==="en"?"This selected story will fill the second carousel image with its full article.":"Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.";
  populateFeatureArticleOptions();
  $("backLink").textContent=t.back;$("formatLabel").textContent=t.format;
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;

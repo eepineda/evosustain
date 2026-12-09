@@ -80,5 +80,5 @@ function setLanguage(lang){language=lang;try{localStorage.setItem("evoford-news-
 document.querySelectorAll(".briefing-language a").forEach(a=>a.addEventListener("click",event=>{event.preventDefault();setLanguage(a.dataset.lang);history.replaceState(null,"","?lang="+a.dataset.lang);}));
 (async()=>{try{const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const {data,error}=await client.from("articles").select("id,title,title_en,slug,summary,summary_en,author,updated_at,created_at").eq("category","Evoford Briefing").eq("status","published").order("updated_at",{ascending:false}).limit(30);if(error)throw error;editions=data||[];setLanguage(language);}catch(error){box.innerHTML='<div class="briefing-empty">'+translations[language].error+'</div>';console.error("Evoford Briefing:",error);}})();
 </script>
-<script src="/news/assets/app-navigation.js?v=20261122-nav5" defer></script>
+<script src="/news/assets/app-navigation.js?v=20261209-weeklyedition1" defer></script>
 </body></html>

@@ -79,7 +79,18 @@
     const select = $("campaignDrafts");
     if (select.options.length) select.options[0].textContent = t.fresh;
   }
-  document.addEventListener("edition:languagechange", event => setLanguage(event.detail?.language));
+  document.addEventListener("edition:languagechange", event => {
+    setLanguage(event.detail?.language);
+    // Las imágenes de campaña pertenecen al idioma con el que se generaron.
+    // Se invalidan para impedir que el carrusel mezcle versiones lingüísticas.
+    previewPages = null;
+    savedImage = null;
+    selectedPages.clear();
+    showPagePreviews([]);
+    status(currentLanguage === "en"
+      ? "Language changed. Generate the preview again to rebuild every page in the selected language."
+      : "Idioma cambiado. Genera de nuevo la vista previa para reconstruir todas las páginas en el idioma seleccionado.");
+  });
   setLanguage(currentLanguage);
   async function readableFunctionError(error) {
     const context = error?.context;
@@ -108,7 +119,7 @@
     if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
       throw new Error("La edición todavía se está cargando.");
     }
-    const doc = await (window.EvoPrintController.createSocialDocument || window.EvoPrintController.createDocument)();
+    const doc = await window.EvoPrintController.createDocument();
     if (!doc) throw new Error("No se pudo preparar el documento de la edición.");
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
     const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;

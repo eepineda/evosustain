@@ -255,7 +255,11 @@ body.print-edition{background:#e7e9ec;color:var(--ei-ink)}
   color:#718092;
   font:12px/1.5 Arial,sans-serif;
 }
-.campaign-studio__selection-actions{display:none!important}
+/* Keep the preview-generation action visible; hide only the redundant
+   select-all/clear controls because this campaign always contains two pages. */
+.campaign-studio__selection-actions{display:flex!important}
+.campaign-studio__selection-actions #campaignSelectAllBtn,
+.campaign-studio__selection-actions #campaignSelectNoneBtn{display:none!important}
 .campaign-studio__preview #campaignPreview{
   grid-template-columns:repeat(2,minmax(0,1fr));
 }

@@ -27,11 +27,11 @@
       caption:"Texto para Facebook e Instagram", preview:"Vista previa: selecciona las páginas que quieres publicar",
       previewNote:"El carrusel incluye la portada y todas las páginas necesarias para mostrar íntegra la noticia destacada.", close:"Cerrar",
       save:"Preparar y guardar borrador", update:"Actualizar borrador", publish:"Aprobar y publicar",
-      savingCover:"Generando las dos páginas del carrusel…", storyRequired:"Selecciona una noticia para la segunda página.", twoPagesOnly:"La noticia requiere más de 10 imágenes para mostrarse completa. Reduce el texto o selecciona otra noticia.", saving:"Guardando la campaña como borrador…",
+      savingCover:"Maquetando la portada y el artículo completo…", storyRequired:"Selecciona una noticia para la segunda página.", twoPagesOnly:"La noticia requiere más de 10 imágenes para mostrarse completa. Reduce el texto o selecciona otra noticia.", saving:"Guardando la campaña como borrador…",
       saved:"Borrador guardado. Revisa la portada y el texto; todavía no se ha publicado en ninguna red.",
       ready:"Preparado para crear una nueva campaña.", loaded:"Campaña cargada",
       noDrafts:"No se pudieron cargar los borradores.", login:"Inicia sesión con la cuenta editorial autorizada.",
-      confirm:"¿Apruebas las dos páginas del carrusel y este texto para publicar la edición en Facebook e Instagram?",
+      confirm:"¿Apruebas todas las páginas del carrusel y este texto para publicar la edición en Facebook e Instagram?",
       sending:"Enviando la campaña aprobada a Facebook e Instagram…",
       closed:"Borrador cerrado", failed:"No se pudo guardar el borrador.", publishFailed:"No se pudo completar la publicación."
     },
@@ -41,11 +41,11 @@
       caption:"Facebook and Instagram caption", preview:"Preview: choose the pages to publish",
       previewNote:"The carousel includes the cover and every page needed to show the complete featured story.", close:"Close",
       save:"Prepare and save draft", update:"Update draft", publish:"Approve and publish",
-      savingCover:"Generating both carousel pages…", storyRequired:"Select a story for the second page.", twoPagesOnly:"The complete story needs more than 10 carousel images. Shorten the article or select another story.", saving:"Saving campaign as a draft…",
+      savingCover:"Composing the cover and complete article…", storyRequired:"Select a story for the second page.", twoPagesOnly:"The complete story needs more than 10 carousel images. Shorten the article or select another story.", saving:"Saving campaign as a draft…",
       saved:"Draft saved. Review the cover and caption; nothing has been published to social media yet.",
       ready:"Ready to create a new campaign.", loaded:"Campaign loaded",
       noDrafts:"Could not load drafts.", login:"Sign in with the authorised editorial account.",
-      confirm:"Do you approve both carousel pages and this caption for publishing the edition on Facebook and Instagram?",
+      confirm:"Do you approve every carousel page and this caption for publishing the edition on Facebook and Instagram?",
       sending:"Sending the approved campaign to Facebook and Instagram…",
       closed:"Draft locked", failed:"Could not save the draft.", publishFailed:"Could not complete publishing."
     }
@@ -236,7 +236,7 @@
       if (previewPages.pages.length < 2 || previewPages.pages.length > 10) throw new Error(copy[currentLanguage].twoPagesOnly);
       selectedPages = new Set(previewPages.pages.map((_, index) => index));
       showPagePreviews(previewPages.pages);
-      status(currentLanguage === "en" ? "Choose the pages to include. Click a page to toggle it." : "Elige las páginas que quieres incluir. Pulsa una página para marcarla o quitarla.");
+      status(currentLanguage === "en" ? "The complete story pages are included automatically." : "Todas las páginas necesarias para leer la noticia completa se incluyen automáticamente.");
     } catch (error) {
       status(error.message || (currentLanguage === "en" ? "Could not prepare the preview." : "No se pudo preparar la vista previa."));
     } finally {

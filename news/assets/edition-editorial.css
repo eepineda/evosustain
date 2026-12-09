@@ -230,3 +230,34 @@ body.print-edition{background:#e7e9ec;color:var(--ei-ink)}
 .campaign-page-choice.is-selected .campaign-page-check{border-color:#12365a;background:#12365a;color:#fff}
 .campaign-page-choice:not(.is-selected){opacity:.62}
 .campaign-page-choice:focus-visible{outline:3px solid #d7a928;outline-offset:2px}
+
+
+/* Promotion carousel: choose the editorial feature as page two. */
+.campaign-studio__editor .campaign-feature-label{
+  display:grid;
+  gap:7px;
+  margin:0 0 10px;
+  color:#24384d;
+  font:700 13px/1.4 Arial,sans-serif;
+}
+.campaign-studio__editor .campaign-feature-label select{
+  display:block;
+  width:100%;
+  min-height:44px;
+  padding:11px 12px;
+  border:1px solid #cbd5df;
+  border-radius:8px;
+  background:#fff;
+  color:#17212b;
+  font:14px/1.4 Arial,sans-serif;
+}
+.campaign-studio__editor .campaign-feature-label small{
+  color:#718092;
+  font:12px/1.5 Arial,sans-serif;
+}
+.campaign-studio__selection-actions{display:none!important}
+.campaign-studio__preview #campaignPreview{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.campaign-page-choice{cursor:default;opacity:1}
+.campaign-page-choice.is-selected{border-color:#12365a}

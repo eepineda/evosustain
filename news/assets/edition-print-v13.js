@@ -1,5 +1,5 @@
-/* EVOFORD NEWS - portada impresa de una sola pagina A4/A3.
-   Mantiene el acceso y la carga de datos en Supabase; solo cambia la composicion del PDF. */
+/* EVOFORD NEWS - portada de una pagina A4/A3 con reportaje adicional opcional.
+   Mantiene el acceso y la carga de datos en Supabase; compone el PDF editorial. */
 (function(){
 "use strict";
 var select=document.getElementById("paperSize");
@@ -154,6 +154,7 @@ function generate(returnDocument,includeFeature){
  function articleBlocks(article){
   var raw=en?(article.content_en||article.content||article.content_es||""):(article.content_es||article.content||article.content_en||"");
   raw=String(raw||"").replace(/\\n/g,"\n").replace(/\r/g,"");
+  if(/&lt;|&#0*60;|&#x0*3c;/i.test(raw)){var decoder=document.createElement("textarea");decoder.innerHTML=raw;raw=decoder.value;}
   var blocks=[];
   if(/<\/?[a-z][^>]*>/i.test(raw)){
    var parsed=new DOMParser().parseFromString(raw,"text/html");
@@ -218,7 +219,7 @@ function generate(returnDocument,includeFeature){
   var col=0,x=m,cy=top,bottom=H-m-10;
   function nextColumn(){
    if(col===0){col=1;x=m+colW+gap;cy=top;return;}
-   doc.addPage();pageNumber++;top=m;pageHeader(true);col=0;x=m;cy=top;bottom=H-m-10;
+   pageFooter(pageNumber);doc.addPage();pageNumber++;top=m;pageHeader(true);col=0;x=m;cy=top;bottom=H-m-10;
   }
   blocks.forEach(function(block){
    var size=block.type==="heading"?(bodySize+1.6):block.type==="quote"?(bodySize+.2):bodySize;

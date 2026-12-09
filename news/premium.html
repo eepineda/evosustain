@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=074a00a">
 <script src="assets/news-core.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--p-navy:#102b4e;--p-ink:#17212b;--p-red:#a9232d;--p-muted:#66717d;--p-line:#dce1e6;--p-paper:#fbfaf7;--p-gold:#b58b52}
 *{box-sizing:border-box}body{margin:0;background:var(--p-paper);color:var(--p-ink);font-family:"DM Sans",Arial,sans-serif}.premium-top{background:#102b4e;color:#fff}.premium-top-inner{max-width:1240px;margin:auto;padding:11px 28px;display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.premium-top a{color:#fff;text-decoration:none}.premium-language{display:flex;gap:7px}.premium-language button{border:1px solid #71839a;background:transparent;color:#fff;border-radius:3px;padding:6px 9px;font-weight:700;cursor:pointer}.premium-language button[aria-pressed=true]{background:#fff;color:var(--p-navy)}.premium-masthead{max-width:1240px;margin:auto;padding:22px 28px 0}.premium-brand{display:block;text-align:center;text-decoration:none;color:var(--p-navy);font:700 clamp(34px,5vw,58px)/1 "Playfair Display",Georgia,serif;letter-spacing:-.045em}.premium-brand span{color:var(--p-red);font-style:italic}.premium-nav{display:flex;justify-content:center;gap:24px;padding:15px 0;border-top:1px solid var(--p-line);border-bottom:3px solid var(--p-navy);margin-top:18px;flex-wrap:wrap}.premium-nav a{color:#263748;text-decoration:none;font-size:12px;font-weight:700}.premium-wrap{max-width:1160px;margin:auto;padding:0 28px}.premium-hero{padding:64px 0 48px;text-align:center;border-bottom:1px solid var(--p-line)}.premium-eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:var(--p-red)}.premium-hero h1{max-width:900px;margin:17px auto 16px;font:600 clamp(40px,6vw,70px)/1.04 "Playfair Display",Georgia,serif;letter-spacing:-.035em;color:var(--p-navy)}.premium-hero p{max-width:760px;margin:0 auto;color:#596674;font-size:17px;line-height:1.7}.premium-hero-note{margin-top:24px;font-size:11px;letter-spacing:.12em;color:#687482;text-transform:uppercase}.premium-section{padding:48px 0}.premium-section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--p-line);padding-bottom:15px;margin-bottom:24px}.premium-section-head h2{font:600 31px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:0}.premium-section-head p{max-width:520px;margin:0;color:var(--p-muted);font-size:13px;line-height:1.6}.premium-model{display:grid;grid-template-columns:1fr 1fr;gap:18px}.premium-card{background:#fff;border:1px solid #d8dee4;padding:28px;box-shadow:0 8px 25px rgba(16,43,78,.035)}.premium-card.featured{border:2px solid var(--p-navy);box-shadow:0 16px 38px rgba(16,43,78,.09)}.premium-card-label{font-size:10px;letter-spacing:.16em;color:var(--p-red);font-weight:700;text-transform:uppercase}.premium-card h3{font:600 29px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:10px 0}.premium-card p{font-size:13px;line-height:1.7;color:var(--p-muted)}.premium-card ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}.premium-card li{font-size:13px;line-height:1.55;color:#455361;padding-left:22px;position:relative}.premium-card li:before{content:"✓";position:absolute;left:0;color:#42765e;font-weight:700}.premium-price{margin:20px 0 5px;font:600 27px "Playfair Display",Georgia,serif;color:var(--p-navy)}.premium-price-note{font-size:11px;color:var(--p-muted)}.premium-issue{display:grid;grid-template-columns:.92fr 1.08fr;background:#102b4e;color:#fff;overflow:hidden}.premium-issue-art{min-height:350px;background:linear-gradient(145deg,rgba(16,43,78,.08),rgba(16,43,78,.65)),url("https://images.unsplash.com/photo-1504716670758-3b2e7c5e5c6b?auto=format&fit=crop&w=1200&q=85") center/cover}.premium-issue-copy{padding:38px}.premium-issue-copy .premium-eyebrow{color:#e3bd8b}.premium-issue h2{font:600 clamp(29px,4vw,42px)/1.1 "Playfair Display",Georgia,serif;margin:13px 0}.premium-issue p{font-size:14px;line-height:1.75;color:#d7e0e9}.premium-list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.premium-list article{padding:20px;background:#fff;border:1px solid var(--p-line)}.premium-list h3{font:600 20px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:0 0 7px}.premium-list p{font-size:12px;line-height:1.6;color:var(--p-muted);margin:0}.premium-faq{max-width:850px;margin:auto}.premium-faq details{border-bottom:1px solid var(--p-line);padding:17px 0}.premium-faq summary{cursor:pointer;font:600 18px "Playfair Display",Georgia,serif;color:var(--p-navy)}.premium-faq details p{font-size:13px;line-height:1.7;color:var(--p-muted);max-width:740px}.premium-bottom-cta{margin:20px 0 55px;padding:32px;background:#f0eee8;text-align:center;border-top:3px solid var(--p-red)}.premium-bottom-cta h2{font:600 30px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:0 0 9px}.premium-bottom-cta p{font-size:13px;color:var(--p-muted);margin:0}.premium-footer{background:#091f39;color:#dce4ec;padding:28px max(28px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:11px}.premium-footer a{color:#fff;text-decoration:none}.premium-footer-brand{font:600 19px "Playfair Display",Georgia,serif}.premium-cta{display:inline-block;margin-top:22px;padding:13px 20px;background:#fff;color:var(--p-navy);border:1px solid #fff;text-decoration:none;font-size:12px;font-weight:700}.premium-note{margin:18px auto 0;max-width:850px;text-align:center;color:#697581;font-size:11px;line-height:1.65}
@@ -24,6 +25,24 @@
 <header class="premium-masthead"><a class="premium-brand" href="index.html">EVOFORD <span>NEWS</span></a><nav class="premium-nav" aria-label="Main navigation"><a href="index.html" data-es="Portada y noticias" data-en="Home and news">Portada y noticias</a><a href="index.html#countryCoverage" data-es="Cobertura por países" data-en="Country coverage">Cobertura por países</a><a href="#weekly-edition" data-es="La Edición Semanal" data-en="The Weekly Edition">La Edición Semanal</a><a href="#plans" data-es="Suscripción" data-en="Subscription">Suscripción</a></nav></header>
 <main class="premium-wrap">
 <section class="premium-hero"><div class="premium-eyebrow" data-es="UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL" data-en="AN OPEN NEWS OUTLET · AN EDITORIAL PUBLICATION">UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL</div><h1 data-es="La actualidad que nos conecta, cada semana en una sola edición." data-en="The stories that connect us, brought together every week.">La actualidad que nos conecta, cada semana en una sola edición.</h1><p data-es="EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos." data-en="EVOFORD NEWS informs the Dominican community in the UK, Spain and Europe, readers in the Dominican Republic, and international audiences interested in our shared stories. News and public sections of the website will remain open to everyone.">EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos.</p><div class="premium-hero-note" data-es="REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA" data-en="UNITED KINGDOM · SPAIN · EUROPE · DOMINICAN REPUBLIC">REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA</div></section>
+<section class="premium-section" id="reader-account">
+<div class="premium-section-head"><h2 data-es="Tu cuenta de lector" data-en="Your reader account">Tu cuenta de lector</h2><p data-es="Accede con tu correo para gestionar tu suscripción y consultar tus ediciones." data-en="Sign in with your email to manage your subscription and read your editions.">Accede con tu correo para gestionar tu suscripción y consultar tus ediciones.</p></div>
+<div class="premium-card" style="max-width:720px;margin:auto">
+<div id="readerSignedOut">
+<label for="readerEmail" data-es="Correo electrónico" data-en="Email address">Correo electrónico</label>
+<input id="readerEmail" type="email" autocomplete="email" required style="display:block;width:100%;padding:13px;margin:8px 0 12px;border:1px solid #cbd3dc;border-radius:3px;font:inherit">
+<button id="readerLogin" type="button" class="premium-cta" style="background:#102b4e;color:#fff;border-color:#102b4e;margin:0" data-es="Enviar enlace de acceso" data-en="Send sign-in link">Enviar enlace de acceso</button>
+</div>
+<div id="readerSignedIn" hidden>
+<p id="readerIdentity"></p>
+<button id="readerPortal" type="button" class="premium-cta" style="background:#102b4e;color:#fff;border-color:#102b4e;margin:0" data-es="Gestionar mi suscripción" data-en="Manage my subscription">Gestionar mi suscripción</button>
+<button id="readerLoadEditions" type="button" class="premium-cta" style="background:#fff;color:#102b4e;border-color:#102b4e" data-es="Ver mis ediciones" data-en="View my editions">Ver mis ediciones</button>
+<button id="readerLogout" type="button" class="premium-cta" style="background:transparent;color:#102b4e;border-color:#cbd3dc" data-es="Cerrar sesión" data-en="Sign out">Cerrar sesión</button>
+<div id="readerEditions" style="margin-top:18px"></div>
+</div>
+<p id="readerMessage" role="status" aria-live="polite" style="font-size:13px;line-height:1.6;color:#596674"></p>
+</div>
+</section>
 <section class="premium-section" id="plans"><div class="premium-section-head"><h2 data-es="Una web abierta. Una edición para suscriptores." data-en="An open website. An edition for subscribers.">Una web abierta. Una edición para suscriptores.</h2><p data-es="No cobramos por leer las noticias de EVOFORD NEWS. La suscripción está pensada para quienes desean recibir una publicación editorial semanal, organizada y descargable." data-en="We do not charge readers to access EVOFORD NEWS articles. The subscription is for readers who want a curated, organised and downloadable weekly publication.">No cobramos por leer las noticias de EVOFORD NEWS. La suscripción está pensada para quienes desean recibir una publicación editorial semanal, organizada y descargable.</p></div>
 <div class="premium-model">
 <article class="premium-card"><div class="premium-card-label" data-es="PARA TODOS LOS LECTORES" data-en="FOR EVERY READER">PARA TODOS LOS LECTORES</div><h3 data-es="EVOFORD NEWS abierto" data-en="Open EVOFORD NEWS">EVOFORD NEWS abierto</h3><div class="premium-price">£0</div><p data-es="La web mantiene su función de medio de comunicación abierto y de servicio a la comunidad." data-en="The website remains an open news and community information service.">La web mantiene su función de medio de comunicación abierto y de servicio a la comunidad.</p><ul><li data-es="Noticias y actualidad sin muro de pago" data-en="News and current affairs with no paywall">Noticias y actualidad sin muro de pago</li><li data-es="Cobertura de Reino Unido, España, Europa y República Dominicana" data-en="Coverage of the UK, Spain, Europe and the Dominican Republic">Cobertura de Reino Unido, España, Europa y República Dominicana</li><li data-es="Acceso a las secciones, comunidad y directorio públicos" data-en="Access to public sections, community information and directory">Acceso a las secciones, comunidad y directorio públicos</li><li data-es="Lectura en web y móvil" data-en="Reading on web and mobile">Lectura en web y móvil</li></ul></article>
@@ -48,6 +67,58 @@
 <footer class="premium-footer"><a class="premium-footer-brand" href="index.html">EVOFORD NEWS</a><a href="index.html" data-es="Volver a portada" data-en="Back to home">Volver a portada</a><a href="sobre-evoford.html" data-es="Sobre EVOFORD" data-en="About EVOFORD">Sobre EVOFORD</a><a href="mailto:info@evoford.com">info@evoford.com</a><span>© EVOFORD NEWS</span></footer>
 <script>
 (function(){
+ const SUPABASE_URL="https://poywsdigujbarvnzbfnz.supabase.co";
+ const SUPABASE_KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
+ const $=id=>document.getElementById(id);
+ const message=(value)=>{if($("readerMessage"))$("readerMessage").textContent=value;};
+ let client=null;
+ if(window.supabase?.createClient){
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const renderAccount=async()=>{
+   const {data:{session}}=await client.auth.getSession();
+   $("readerSignedOut").hidden=!!session;
+   $("readerSignedIn").hidden=!session;
+   if(session)$("readerIdentity").textContent=session.user.email||"";
+  };
+  client.auth.onAuthStateChange(()=>{renderAccount();});
+  renderAccount();
+  $("readerLogin").addEventListener("click",async()=>{
+   const email=$("readerEmail").value.trim();
+   if(!email){message(document.documentElement.lang==="en"?"Enter your email address.":"Introduce tu correo electrónico.");return;}
+   message(document.documentElement.lang==="en"?"Sending sign-in link…":"Enviando enlace de acceso…");
+   const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://evoford.com/news/premium.html"}});
+   message(error?error.message:(document.documentElement.lang==="en"?"Check your inbox and follow the sign-in link.":"Revisa tu correo y abre el enlace de acceso."));
+  });
+  async function callFunction(name,body={}){
+   const {data:{session}}=await client.auth.getSession();
+   if(!session)throw new Error(document.documentElement.lang==="en"?"Please sign in first.":"Inicia sesión primero.");
+   const response=await fetch(SUPABASE_URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify(body)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"HTTP "+response.status);
+   return data;
+  }
+  $("readerPortal").addEventListener("click",async()=>{
+   message(document.documentElement.lang==="en"?"Opening billing portal…":"Abriendo el portal de suscripción…");
+   try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(e.message);}
+  });
+  $("readerLoadEditions").addEventListener("click",async()=>{
+   message(document.documentElement.lang==="en"?"Checking subscription…":"Comprobando suscripción…");
+   try{
+    const data=await callFunction("subscriber-editions");
+    const box=$("readerEditions");
+    box.innerHTML="";
+    if(!data.editions?.length){box.textContent=document.documentElement.lang==="en"?"No published editions are available yet.":"Todavía no hay ediciones publicadas.";return;}
+    data.editions.forEach(item=>{
+     const article=document.createElement("article");article.style.cssText="padding:14px 0;border-top:1px solid #dce1e6";
+     const heading=document.createElement("h3");heading.textContent=item.title||("Edition "+item.issue_number);
+     const link=document.createElement("a");link.href=item.download_url;link.target="_blank";link.rel="noopener";link.textContent=document.documentElement.lang==="en"?"Open PDF":"Abrir PDF";
+     article.append(heading,link);box.append(article);
+    });
+    message("");
+   }catch(e){message(e.message);}
+  });
+  $("readerLogout").addEventListener("click",async()=>{await client.auth.signOut();$("readerEditions").innerHTML="";message("");});
+ }else{message("No se pudo cargar el servicio de acceso. Recarga la página.");}
  const controls=[...document.querySelectorAll("[data-premium-lang]")];
  const nodes=[...document.querySelectorAll("[data-es][data-en]")];
  function render(lang){

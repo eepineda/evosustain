@@ -108,7 +108,7 @@
     if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
       throw new Error("La edición todavía se está cargando.");
     }
-    const doc = await window.EvoPrintController.createDocument();
+    const doc = await (window.EvoPrintController.createSocialDocument || window.EvoPrintController.createDocument)();
     if (!doc) throw new Error("No se pudo preparar el documento de la edición.");
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
     const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;

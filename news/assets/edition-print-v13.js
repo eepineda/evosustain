@@ -187,18 +187,21 @@ function generate(returnDocument,includeFeature){
   font("italic",5.6,grey);doc.text(en?"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT":"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",W/2,top,{align:"center"});top+=4;
   line(m,top,W-m,top,navy,.65);top+=4;
   font("bold",5.8,red);doc.text(category,m,top+1.8);top+=4;
+  // El titular y la entradilla se imprimen completos: nunca se recortan por número de líneas.
   var titleSize=a3?24:19.5;
   var titleLines=wrapped(title,titleSize,U,"bold");
-  while(titleLines.length>3&&titleSize>15){titleSize-=1;titleLines=wrapped(title,titleSize,U,"bold");}
+  while(titleLines.length>3&&titleSize>(a3?13:11.5)){titleSize-=.75;titleLines=wrapped(title,titleSize,U,"bold");}
   font("bold",titleSize,ink);
-  titleLines.slice(0,3).forEach(function(t){doc.text(t,m,top+titleSize*.38);top+=titleSize*.39;});
+  titleLines.forEach(function(t){doc.text(t,m,top+titleSize*.38);top+=titleSize*.39;});
   top+=1;
   var deckSize=a3?8:7.2;
-  var deckLines=wrapped(summary,deckSize,U*.94,"normal").slice(0,2);
+  var deckLines=wrapped(summary,deckSize,U*.94,"normal");
+  while(deckLines.length>3&&deckSize>(a3?6:5.4)){deckSize-=.4;deckLines=wrapped(summary,deckSize,U*.94,"normal");}
   font("normal",deckSize,grey);
   deckLines.forEach(function(t){doc.text(t,m,top+2);top+=2.8;});
   top+=.5;font("italic",5.2,grey);doc.text((en?"BY ":"POR ")+author.slice(0,120),m,top+1.8);top+=3.8;
-  var photoH=a3?62:47;
+  // Fotografía compacta para reservar espacio al texto íntegro del reportaje.
+  var photoH=a3?48:34;
   if(image&&image.data){
    try{doc.addImage(image.data,"JPEG",m,top,U,photoH,undefined,"FAST");}
    catch(e){doc.setFillColor(239,242,245);doc.rect(m,top,U,photoH,"F");}
@@ -210,10 +213,11 @@ function generate(returnDocument,includeFeature){
   font("italic",4.8,grey);
   doc.text(en?"EVOFORD NEWS · EDITORIAL PHOTOGRAPH":"EVOFORD NEWS · FOTOGRAFÍA EDITORIAL",m,top+1.2);top+=3.8;
   line(m,top,W-m,top,rule,.25);top+=3;
-  var cols=3,gap=a3?6:4.5,colW=(U-gap*(cols-1))/cols;
+  var cols=3,gap=a3?5:3.6,colW=(U-gap*(cols-1))/cols;
   var bottom=H-m-9,available=bottom-top;
   var bodySize=a3?7.2:6.2,lineH=a3?3.25:2.85,prepared=null;
-  var candidates=a3?[7.2,6.8,6.4,6.0,5.6,5.2]:[6.2,5.9,5.6,5.3,5.0,4.8];
+  // Se ajusta la composición sin eliminar párrafos ni secciones del artículo.
+  var candidates=a3?[7.2,6.8,6.4,6.0,5.6,5.2,4.9,4.6]:[6.2,5.9,5.6,5.3,5.0,4.8,4.6,4.4,4.2];
   candidates.some(function(size){
    var lh=size*(a3?.45:.46),total=0;
    blocks.forEach(function(block){
@@ -226,9 +230,24 @@ function generate(returnDocument,includeFeature){
    return false;
   });
   if(!prepared){
+   cols=4;gap=a3?4.2:3;colW=(U-gap*(cols-1))/cols;
+   candidates=a3?[5.2,4.9,4.6,4.4]:[4.8,4.6,4.4,4.2];
+   candidates.some(function(size){
+    var lh=size*(a3?.45:.46),total=0;
+    blocks.forEach(function(block){
+     var style=block.type==="heading"?"bold":block.type==="quote"?"italic":"normal";
+     var blockSize=block.type==="heading"?size+1.0:block.type==="quote"?size+.1:size;
+     var lines=wrapped((block.type==="list"?"•  ":"")+block.text,blockSize,colW,style);
+     total+=lines.length*(block.type==="heading"?lh*1.12:lh)+(block.type==="heading"?1.5:block.type==="paragraph"?1.0:1.4);
+    });
+    if(total<=available*cols*.94){bodySize=size;lineH=lh;prepared={size:size,total:total};return true;}
+    return false;
+   });
+  }
+  if(!prepared){
    throw new Error(en
-    ?"This story is too long to fit legibly on one carousel page. Shorten the article or select another story."
-    :"La noticia es demasiado extensa para caber legiblemente en una sola página del carrusel. Reduce el texto o selecciona otra noticia.");
+    ?"The complete story exceeds the legible space available on this carousel page. No text was cut; choose a shorter article or use a multi-page editorial format."
+    :"El artículo completo supera el espacio legible disponible en esta página del carrusel. No se ha recortado el texto; selecciona una noticia más breve o utiliza un formato editorial de varias páginas.");
   }
   var col=0,x=m,cy=top;
   function nextColumn(){

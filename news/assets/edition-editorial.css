@@ -261,3 +261,10 @@ body.print-edition{background:#e7e9ec;color:var(--ei-ink)}
 }
 .campaign-page-choice{cursor:default;opacity:1}
 .campaign-page-choice.is-selected{border-color:#12365a}
+
+body.print-edition .campaign-feature-label #featureArticleSelect{
+  width:100%;
+  max-width:none;
+  min-width:0;
+  box-sizing:border-box;
+}

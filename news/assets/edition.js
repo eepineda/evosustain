@@ -4,8 +4,8 @@ const URL="https://poywsdigujbarvnzbfnz.supabase.co";
 const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
 const $=id=>document.getElementById(id);let language=localStorage.getItem("evoford-news-language")==="en"?"en":"es",articles=[],printAdCampaign=null,editionLoadPromise=Promise.resolve();
 const ui={
-es:{back:"← Volver a Evoford News",format:"Formato",a4:"A4 · Estándar",a3:"A3 · Periódico",refresh:"Actualizar edición",print:"Imprimir / Guardar PDF",png:"Exportar PNG",campaign:"Promocionar edición",other:"English",date:"EDICIÓN DEL",descriptor:"INFORMACIÓN · OPINIÓN · ANÁLISIS",kicker:"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",motto:"Noticias para entender el mundo",sections:"INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN",otherNews:"OTRAS NOTICIAS",paperFooter:"Edición digital preparada para impresión",empty:"Todavía no hay artículos publicados para esta edición.",noMore:"No hay más noticias en esta edición.",stories:"noticias",by:"POR"},
-en:{back:"← Back to Evoford News",format:"Paper size",a4:"A4 · Standard",a3:"A3 · Newspaper",refresh:"Refresh edition",print:"Print / Save PDF",png:"Export PNG",campaign:"Promote edition",other:"Español",date:"EDITION OF",descriptor:"INFORMATION · OPINION · ANALYSIS",kicker:"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT",motto:"News to understand the world",sections:"INTERNATIONAL · ECONOMY · SOCIETY · TECHNOLOGY · OPINION",otherNews:"MORE STORIES",paperFooter:"Digital edition prepared for print",empty:"There are no published articles in this edition yet.",noMore:"There are no more stories in this edition.",stories:"stories",by:"BY"}};
+es:{back:"← Volver a Evoford News",format:"Formato",a4:"A4 · Estándar",a3:"A3 · Periódico",refresh:"Actualizar edición",publish:"Publicar edición",print:"Imprimir / Guardar PDF",png:"Exportar PNG",campaign:"Promocionar edición",other:"English",date:"EDICIÓN DEL",descriptor:"INFORMACIÓN · OPINIÓN · ANÁLISIS",kicker:"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",motto:"Noticias para entender el mundo",sections:"INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN",otherNews:"OTRAS NOTICIAS",paperFooter:"Edición digital preparada para impresión",empty:"Todavía no hay artículos publicados para esta edición.",noMore:"No hay más noticias en esta edición.",stories:"noticias",by:"POR"},
+en:{back:"← Back to Evoford News",format:"Paper size",a4:"A4 · Standard",a3:"A3 · Newspaper",refresh:"Refresh edition",publish:"Publish edition",print:"Print / Save PDF",png:"Export PNG",campaign:"Promote edition",other:"Español",date:"EDITION OF",descriptor:"INFORMATION · OPINION · ANALYSIS",kicker:"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT",motto:"News to understand the world",sections:"INTERNATIONAL · ECONOMY · SOCIETY · TECHNOLOGY · OPINION",otherNews:"MORE STORIES",paperFooter:"Digital edition prepared for print",empty:"There are no published articles in this edition yet.",noMore:"There are no more stories in this edition.",stories:"stories",by:"BY"}};
 const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeHttps=value=>{try{const parsed=new window.URL(value);return parsed.protocol==="https:"&&!parsed.username&&!parsed.password?parsed.href:"";}catch(_){return "";}};
 const pick=(a,es,en)=>language==="en"?(a[en]||a[es]||""):(a[es]||a.title||"");
@@ -197,6 +197,46 @@ function syncPrintPaper(){
 }
 $("paperSize").addEventListener("change",syncPrintPaper);
 window.addEventListener("beforeprint",syncPrintPaper);
+async function publishEdition(){
+ const button=$("publishEditionBtn");
+ if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return;}
+ await editionLoadPromise;
+ if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return;}
+ const title=prompt(language==="en"?"Edition title:":"Título de la edición:",language==="en"?"EVOFORD | The Weekly Edition":"EVOFORD | La Edición Semanal");
+ if(!title||!title.trim())return;
+ const issueNumber=prompt(language==="en"?"Issue number (unique):":"Número de edición (único):","");
+ if(!issueNumber||!issueNumber.trim())return;
+ const description=prompt(language==="en"?"Short description (optional):":"Descripción breve (opcional):","")||"";
+ const editionType=confirm(language==="en"?"Is this a special edition? Choose Cancel for weekly.":"¿Es una edición especial? Pulsa Cancelar para semanal.")?"special":"weekly";
+ const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+ if(!slug){alert(language==="en"?"The title cannot be used as a web address.":"El título no sirve para crear la dirección de la edición.");return;}
+ const {data:{session}}=await authClient.auth.getSession();
+ if(!session){alert(language==="en"?"Your session has expired. Sign in again.":"Tu sesión ha caducado. Inicia sesión de nuevo.");return;}
+ const old=button.textContent;button.disabled=true;button.textContent=language==="en"?"Generating and publishing…":"Generando y publicando…";
+ let uploadedPath="";
+ try{
+  syncPrintPaper();
+  const doc=await window.EvoPrintController.createDocument();
+  if(!doc)throw new Error("No se pudo generar el PDF.");
+  const blob=doc.output("blob");
+  if(!blob||!blob.size)throw new Error("El PDF generado está vacío.");
+  if(blob.size>25*1024*1024)throw new Error("El PDF supera el límite de 25 MB.");
+  const safeIssue=issueNumber.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
+  if(!safeIssue)throw new Error("El número de edición no es válido.");
+  uploadedPath="published/"+slug+"-"+safeIssue+"-"+Date.now()+".pdf";
+  const upload=await authClient.storage.from("weekly-editions").upload(uploadedPath,blob,{contentType:"application/pdf",upsert:false});
+  if(upload.error)throw upload.error;
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath},headers:{Authorization:"Bearer "+session.access_token}});
+  if(result.error)throw result.error;
+  if(result.data&&result.data.error)throw new Error(result.data.error);
+  alert(language==="en"?"The edition has been published and stored privately.":"La edición se ha publicado y guardado en almacenamiento privado.");
+ }catch(error){
+  if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
+  console.error("Evoford edition publication failed:",error);
+  alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));
+ }finally{button.disabled=false;button.textContent=old;}
+}
+$("publishEditionBtn").addEventListener("click",publishEdition);
 async function printEdition(){
  const button=$("printBtn");button.disabled=true;
  try{

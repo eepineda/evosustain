@@ -112,23 +112,22 @@ function render(){
  $("printAdvertiserClearFilters").addEventListener("click",()=>{search.value="";category.value="";city.value="";type.value="";draw();});
  draw();
 }
-async function loadListings(){
+async function loadListings(loadSelection=true){
  status.textContent="Consultando negocios e instituciones publicados…";
  const result=await client.from("directory_listings").select("id,name,category,city,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
  if(result.error)throw result.error;
  listings=result.data||[];
- // La lectura de la selección guardada es independiente del directorio:
- // si la tabla de espacios aún no existe o su política RLS falla, no ocultar los negocios.
  let selectionWarning="";
- try{
-  await loadSavedSelection();
- }catch(error){
-  selectedIds=["","",""];
-  setPdfSelection();
-  selectionWarning=" El listado sí está disponible, pero no se pudo recuperar la selección guardada: "+(error.message||"error")+".";
+ if(loadSelection){
+  try{await loadSavedSelection();}
+  catch(error){
+   selectedIds=["","",""];
+   setPdfSelection();
+   selectionWarning=" No se pudo recuperar la selección guardada: "+(error.message||"error")+".";
+  }
  }
  render();
- status.textContent=(listings.length?listings.length+" fichas publicadas disponibles. Selecciona hasta tres espacios.":"No hay fichas publicadas disponibles. Comprueba que los negocios estén publicados en el Directorio.") + selectionWarning;
+ status.textContent=(listings.length?listings.length+" fichas publicadas disponibles.":"No hay fichas publicadas disponibles. Comprueba que los negocios estén publicados en el Directorio.") + selectionWarning;
 }
 async function authorize(){
  const result=await client.auth.getSession();
@@ -149,9 +148,22 @@ async function init(){
    if(!open){root.hidden=true;root.style.display="none";toggles.forEach(item=>item.setAttribute("aria-expanded","false"));return;}
    root.hidden=false;root.style.display="block";toggles.forEach(item=>item.setAttribute("aria-expanded","true"));
    try{
-    if(!await authorize()){status.textContent="Acceso restringido. Inicia sesión con un correo autorizado en el Workspace editorial.";return;}
-    if(!editionId){await loadCurrentEdition();await loadListings();}else render();
-   }catch(error){status.textContent="No se pudo cargar el directorio: "+(error.message||"error");}
+    // El directorio publicado es de lectura pública. Cargarlo primero evita que
+    // un fallo de sesión o de permisos de edición deje la lista completamente vacía.
+    await loadListings(false);
+    if(!await authorize()){
+     status.textContent=listings.length+" fichas públicas visibles. Inicia sesión con un correo autorizado para asignarlas a los espacios del PDF.";
+     return;
+    }
+    try{
+     if(!editionId)await loadCurrentEdition();
+     await loadSavedSelection();
+     render();
+     status.textContent=listings.length+" fichas publicadas disponibles. Puedes asignar hasta tres espacios.";
+    }catch(error){
+     status.textContent=listings.length+" fichas visibles, pero no se pudieron cargar los espacios de esta edición: "+(error.message||"error");
+    }
+   }catch(error){status.textContent="No se pudo consultar el directorio: "+(error.message||"error");}
   }));
   $("reloadPrintAdvertisers").addEventListener("click",async()=>{
    try{if(!await authorize())throw new Error("Acceso restringido.");await loadCurrentEdition();await loadListings();}

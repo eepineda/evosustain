@@ -12,7 +12,7 @@
 <script>if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("evo-pwa");</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="manifest" href="/news/manifest.webmanifest"><meta name="theme-color" content="#102b4e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Evoford News"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/news/icons/icon-192.svg">
 <meta name="description" content="Artículo publicado en Evoford News.">
-<title>Artículo | Evoford News</title><link rel="stylesheet" href="assets/style.css?v=20261210-article-format2">
+<title>Artículo | Evoford News</title><link rel="stylesheet" href="assets/style.css?v=20261210-article-format3">
 <link rel="stylesheet" href="assets/modern-pages.css?v=1">
 <link rel="stylesheet" href="assets/app-shell.css?v=20261122-pwanav55">
 <style>
@@ -74,6 +74,14 @@
 </style>
 <link rel="stylesheet" href="/news/assets/app-navigation.css?v=20261123-mobileapp2">
 <link rel="stylesheet" href="/news/assets/desktop-navigation.css?v=20261122-brandfix1">
+<style id="article-reading-format">
+/* Formato aplicado directamente a la vista pública del artículo. */
+#articleView .article-body{width:100%;max-width:710px;margin:0 auto;text-align:justify!important;text-justify:inter-word}
+#articleView .article-body p{display:block!important;margin:0 0 1.45em!important;padding:0!important;line-height:1.85!important;text-align:justify!important;text-align-last:auto!important;white-space:normal!important}
+#articleView .article-body p.article-opening{margin-bottom:1.5em!important;line-height:1.82!important}
+#articleView .article-body h2,#articleView .article-body h3{margin:1.8em 0 .7em!important;text-align:left!important}
+@media(max-width:600px){#articleView .article-body p{margin-bottom:1.25em!important;line-height:1.78!important}}
+</style>
 </head>
 <body class="article-page">
 <!-- Google Tag Manager (noscript) -->
@@ -185,8 +193,9 @@ async function loadArticle(){
    const container=parsed.body.firstElementChild;
    let html=container?Array.from(container.childNodes).map(cleanNode).join(""):"";
    if(!/<(p|h2|h3|ul|ol|blockquote|hr)\b/i.test(html)){
-     // The content has already passed the HTML allow-list above. Preserve inline
-     // formatting (strong/em/a) while wrapping each blank-line-separated block.
+     // Convert double line breaks (including repeated BR tags) into real paragraphs.
+     // This also handles text pasted from Word or typed directly in the editorial form.
+     html=html.replace(/(?:<br>\s*){2,}/gi,"\n\n").replace(/<br\s*\/?\s*>/gi,"\n");
      html=html.split(/\n[ \t]*\n+/).map(p=>p.trim()).filter(Boolean).map(p=>"<p>"+p.replace(/\n/g," ")+"</p>").join("");
    }
    let firstParagraph=true;

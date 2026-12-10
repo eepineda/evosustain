@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://evoford.com",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
@@ -77,10 +77,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "La ruta del PDF no es válida." }, 400);
     }
     const rawDirectoryIds = Array.isArray(payload.directory_listing_ids)
-      ? payload.directory_listing_ids.map((value) => String(value)).filter(Boolean)
+      ? payload.directory_listing_ids.map((value) => String(value || ""))
       : [];
-    const directoryIds = [...new Set(rawDirectoryIds)].slice(0, 3);
-    if (rawDirectoryIds.length > 3 || directoryIds.length !== rawDirectoryIds.length) {
+    const directoryIds = rawDirectoryIds.filter(Boolean);
+    if (rawDirectoryIds.length > 3 || new Set(directoryIds).size !== directoryIds.length) {
       return json({ error: "Selecciona un máximo de tres entidades diferentes para el directorio." }, 400);
     }
     if (directoryIds.length) {
@@ -111,10 +111,12 @@ Deno.serve(async (req: Request) => {
     let directoryWarning: string | null = null;
     if (directoryIds.length) {
       const slotKeys = ["advertising", "businesses", "institutions"];
-      const rows = directoryIds.map((listingId, index) => ({
-        edition_id: data.id, slot_key: slotKeys[index], listing_id: listingId,
-        selected_by: user.id, updated_at: new Date().toISOString(),
-      }));
+      const rows = rawDirectoryIds.map((listingId, index) => ({ listingId, index }))
+        .filter((entry) => entry.listingId)
+        .map((entry) => ({
+          edition_id: data.id, slot_key: slotKeys[entry.index], listing_id: entry.listingId,
+          selected_by: user.id, updated_at: new Date().toISOString(),
+        }));
       const { error: directoryError } = await db.from("print_edition_advertiser_slots").insert(rows);
       if (directoryError) {
         console.error("Could not save edition directory selection:", directoryError.message);

@@ -256,6 +256,15 @@ async function renderOverview(){
   "Campañas pagadas":"success","Suscriptores activos":"success","Ediciones publicadas":"info","Correos pendientes":"warning","Correos enviados":"success","Correos fallidos":"danger"
 }[label]||"info");
  kpis.innerHTML=cards.map(([label,value,note])=>'<article class="overview-kpi tone-'+kpiTone(label)+'"><span>'+safe(label)+'</span><strong>'+value+'</strong><small>'+safe(note)+'</small></article>').join("");
+ const subscriptionStats=$id("overviewSubscriptionStats");
+ if(subscriptionStats)subscriptionStats.innerHTML=[
+  ["Suscriptores activos",val("subscribersActive")+val("subscribersTrialing"),val("subscribersActive")+" activos · "+val("subscribersTrialing")+" en prueba"],
+  ["Pagos pendientes",val("subscribersPastDue"),"Requieren seguimiento"],
+  ["Correos pendientes",val("deliveriesPending")+val("deliveriesSending"),val("deliveriesSending")+" en proceso"],
+  ["Correos enviados",val("deliveriesSent"),"Confirmados por el servidor de correo"],
+  ["Correos fallidos",val("deliveriesFailed"),"Revisar antes de reintentar"]
+ ].map(([label,value,note])=>'<article class="overview-kpi"><span>'+safe(label)+'</span><strong>'+value+'</strong><small>'+safe(note)+'</small></article>').join("");
+
  const bins=range===7?7:range===30?10:12;
  const rangeEnd=Date.now();
  const rangeStart=rangeEnd-range*86400000;

@@ -467,7 +467,8 @@ function generate(returnDocument,includeFeature){
   var blocks=articleBlocks(article);
   if(!blocks.length)throw new Error(en?"The selected story has no full article text in this language.":"La noticia seleccionada no contiene el texto completo en este idioma.");
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
-  var isOpinion=/OPINI[ÓO]N/.test(category),isBriefing=/BRIEFING/.test(category);\n  var top=m,currentPage=pageNumber,cols=(isBriefing&&a3)?3:2,colGap=a3?7:6;
+  var isOpinion=/OPINI[ÓO]N/.test(category),isBriefing=/BRIEFING/.test(category);
+  var top=m,currentPage=pageNumber,cols=(isBriefing&&a3)?3:2,colGap=a3?7:6;
   var colW=(U-colGap*(cols-1))/cols,bottom=H-m-10;
   var bodySize=isBriefing?(a3?10:8.8):(a3?11:9.6);
   var records=[];

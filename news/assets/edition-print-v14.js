@@ -168,7 +168,15 @@ function generate(returnDocument,includeFeature){
  }
  function drawCommercialBand(){
   var bandH=19,bandY=H-m-31,gap=3.2,boxW=(U-gap*2)/3;
-  var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
+  var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers.slice():[];
+  var categoryOrder={"Embajadas y consulados":1,"Instituciones públicas dominicanas":2,"Instituciones dominicanas":3,"Asociaciones dominicanas":4,"Cámaras de comercio y negocios":5,"Redes profesionales y empresariales":6,"Centros culturales y comunitarios":7,"Educación y formación":8};
+  selected=selected.filter(Boolean).sort(function(a,b){
+   var ca=clean(a.category),cb=clean(b.category);
+   var orderA=categoryOrder[ca]||99,orderB=categoryOrder[cb]||99;
+   if(orderA!==orderB)return orderA-orderB;
+   var countryA=directoryCountry(a).name,countryB=directoryCountry(b).name;
+   return countryA.localeCompare(countryB,"es")||clean(a.name).localeCompare(clean(b.name),"es");
+  });
   sans("bold",5.8,red);doc.text(en?"ADVERTISING · BUSINESS DIRECTORY · INSTITUTIONS":"PUBLICIDAD · DIRECTORIO DE NEGOCIOS · INSTITUCIONES",m,bandY-2);
   ["PUBLICIDAD","NEGOCIOS","INSTITUCIONES"].forEach(function(label,index){
    var item=selected[index]||null,x=m+index*(boxW+gap);
@@ -227,7 +235,7 @@ function generate(returnDocument,includeFeature){
   y+=a3?10:8;font("italic",7,grey);
   doc.text(en?"Contact details and services for our international community.":"Información de contacto y servicios para nuestra comunidad internacional.",m,y+1.8);
   y+=6;line(m,y,W-m,y,navy,.8);y+=5.5;
-  var labels=en?["ADVERTISING PARTNER","BUSINESS DIRECTORY","INSTITUTIONAL PARTNER"]:["COLABORACIÓN PUBLICITARIA","DIRECTORIO DE NEGOCIOS","ENTIDAD INSTITUCIONAL"];
+  var fallbackLabel=en?"FEATURED LISTING":"FICHA DESTACADA";
   var gap=3.5,cardH=a3?59:56,cardW=U;
   for(var i=0;i<3;i++){
    var item=selected[i]||null;
@@ -240,7 +248,7 @@ function generate(returnDocument,includeFeature){
    doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.3,cardH,1,1,"F");
    doc.setFillColor.apply(doc,pale);doc.circle(x+11,yy+11,6,"F");
    font("bold",7.6,navy);doc.text(String(i+1).padStart(2,"0"),x+11,yy+12.3,{align:"center"});
-   sans("bold",5.6,red);doc.text(labels[i],x+21,yy+7.5);
+   sans("bold",5.6,red);doc.text(clean(item.category||fallbackLabel).toLocaleUpperCase(),x+21,yy+7.5);
    drawDirectoryFlag(country.code,x+w-29,yy+5,9,5.8);
    sans("bold",5.2,navy);doc.text(country.name.toLocaleUpperCase(),x+w-17,yy+9,{align:"left"});
    font("bold",a3?15:12,navy);

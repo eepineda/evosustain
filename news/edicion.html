@@ -31,16 +31,27 @@
  <nav class="tools" aria-label="Herramientas de edición">
   <label for="paperSize"><span id="formatLabel">Formato</span><select id="paperSize"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
     <button id="languageToggle" type="button" aria-label="Change edition language">English</button>
-  <button id="printAdvertiserToggle" class="secondary-tool" type="button" aria-expanded="false" aria-controls="printAdvertiserManager">Publicidad y directorio</button>
-  <button id="refreshBtn" class="secondary-tool" type="button">Actualizar edición</button>\n  <button id="publishEditionBtn" class="secondary-tool" type="button">Publicar edición</button>
+  <button id="printAdvertiserToggle" class="secondary-tool" type="button" aria-expanded="false" aria-controls="printAdvertiserManager">Preparar edición</button>
+  <a class="secondary-tool" href="ediciones.html" target="_blank" rel="noopener">Ver ediciones para lectores</a>
+  <button id="refreshBtn" class="secondary-tool" type="button">Actualizar edición</button>\n  <button id="publishEditionBtn" class="secondary-tool" type="button">Publicar para lectores</button>
   <button id="printBtn" type="button">Imprimir / Guardar PDF</button>
   <button id="pngBtn" type="button">Exportar PNG</button>
   <button id="campaignBtn" class="secondary-tool" type="button">Redes sociales</button>
  </nav>
 </header>
 
-<section id="printAdvertiserManager" hidden aria-label="Publicidad y directorio" style="display:none;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
- <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><p style="margin:0 0 5px;color:#a27a24;font-size:11px;font-weight:800;letter-spacing:.16em">WORKSPACE EDITORIAL</p><h2 style="margin:0;font:600 24px Georgia,serif">Publicidad y espacios institucionales</h2><p style="margin:6px 0 0;color:#64748b">Selecciona hasta tres fichas publicadas del directorio para esta edición.</p></div><button id="reloadPrintAdvertisers" type="button">Actualizar directorio</button></div>
+<section id="printAdvertiserManager" hidden aria-label="Preparar edición" style="display:none;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
+ <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><p style="margin:0 0 5px;color:#a27a24;font-size:11px;font-weight:800;letter-spacing:.16em">WORKSPACE EDITORIAL</p><h2 style="margin:0;font:600 24px Georgia,serif">Preparar la próxima edición</h2><p style="margin:6px 0 0;color:#64748b">Revisa los datos, selecciona el directorio y comprueba la revista antes de publicarla para los lectores.</p></div><button id="reloadPrintAdvertisers" type="button">Actualizar directorio</button></div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0">
+  <label style="display:grid;gap:6px;font-weight:700;font-size:13px">Título de la edición<input id="editionTitleInput" maxlength="180" value="EVOFORD | La Edición Semanal" style="padding:11px;border:1px solid #d5dce4;border-radius:7px;font:inherit;font-weight:400"></label>
+  <label style="display:grid;gap:6px;font-weight:700;font-size:13px">Tipo de edición<select id="editionTypeInput" style="padding:11px;border:1px solid #d5dce4;border-radius:7px;font:inherit;font-weight:400"><option value="weekly">Semanal</option><option value="special">Especial</option></select></label>
+  <label style="display:grid;gap:6px;font-weight:700;font-size:13px">Descripción breve<input id="editionDescriptionInput" maxlength="300" placeholder="Resumen de esta edición (opcional)" style="padding:11px;border:1px solid #d5dce4;border-radius:7px;font:inherit;font-weight:400"></label>
+ </div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px">
+  <span style="padding:8px 11px;background:#f3f5f7;border-radius:7px;font-size:12px">1 · Selecciona entidades</span>
+  <span style="padding:8px 11px;background:#f3f5f7;border-radius:7px;font-size:12px">2 · Revisa la vista previa</span>
+  <span style="padding:8px 11px;background:#f3f5f7;border-radius:7px;font-size:12px">3 · Publica para lectores</span>
+ </div>
  <div id="printAdvertiserChoices" style="display:block;width:100%;margin-top:18px;box-sizing:border-box"></div>
  <p id="printAdvertiserStatus" role="status" style="margin:12px 0 0;color:#64748b;font-size:13px">Solo visible para administradores autorizados.</p>
 </section>
@@ -124,8 +135,8 @@ window.addEventListener("unhandledrejection",function(event){
 <script src="/news/assets/edition-print-v14.js?v=40"></script>
 <script src="/news/assets/edition-png.js?v=5"></script>
 <script src="/news/assets/news-core.js?v=20261209-langbridge1"></script>
-<script src="/news/assets/edition.js?v=48"></script>
-<script src="/news/assets/edition-advertisers.js?v=12"></script>
+<script src="/news/assets/edition.js?v=49"></script>
+<script src="/news/assets/edition-advertisers.js?v=13"></script>
 <script src="/news/assets/edition-campaign.js?v=25"></script>
 <script src="/news/assets/social-graphic.js?v=14"></script>
 <script src="/news/assets/social-hub.js?v=2"></script>

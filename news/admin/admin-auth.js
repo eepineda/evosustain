@@ -453,6 +453,37 @@ async function reconcileStripeSubscriptions(button){
  }catch(error){if(output)output.textContent="No se pudo completar la conciliación: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
+async function downloadEditionTestPdf(button){
+ const output=$("sendEditionTestMessage");if(button)button.disabled=true;
+ try{
+  if(!window.confirm("Se descargará el PDF de la última edición publicada para que puedas revisarlo antes de autorizar la distribución. No se enviará ningún correo ni se modificará la cola. ¿Continuar?"))return;
+  if(output)output.textContent="Preparando la descarga del PDF de revisión…";
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  const token=sessionData?.session?.access_token;
+  if(!token)throw new Error("Tu sesión ha caducado. Inicia sesión de nuevo.");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/send-edition-email",{
+   method:"POST",
+   headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({action:"download_test_pdf"})
+  });
+  if(!response.ok){
+   let detail="No se pudo descargar el PDF.";
+   try{const body=await response.json();if(body?.error)detail=body.error;}catch(_){}
+   throw new Error(detail+" (HTTP "+response.status+")");
+  }
+  const blob=await response.blob();
+  if(!blob.size||blob.type!=="application/pdf")throw new Error("El servidor no devolvió un PDF válido.");
+  const disposition=response.headers.get("Content-Disposition")||"";
+  const match=disposition.match(/filename="?([^"]+)"?/i);
+  const filename=match?.[1]||"Evoford-News-PRUEBA.pdf";
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(output)output.textContent="PDF descargado ("+Math.round(blob.size/1024)+" KB). Revísalo antes de autorizar la distribución. No se ha enviado ningún correo.";
+ }catch(error){if(output)output.textContent="No se pudo descargar el PDF: "+safe(error.message||"Error desconocido");}
+ finally{if(button)button.disabled=false;}
+}
 async function sendOneEditionPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
@@ -1276,7 +1307,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

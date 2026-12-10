@@ -304,18 +304,27 @@ function generate(returnDocument,includeFeature){
   doc.text("1",W-m,fy,{align:"right"});
  }
  var selectedFeature=featureArticle();
- var featureImageUrl=selectedFeature&&/^https:\/\//i.test(selectedFeature.image_url||"")?selectedFeature.image_url:"";
- var leadAspect=(U*.68)/(a3?82:57);
- var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)];
- storyNodes.forEach(function(node){
-  var img=$("img",node),cw=(U-(a3?5:3.6)*2)/3;
-  imageJobs.push(cropImage(img&&(img.currentSrc||img.src),cw/(a3?25:16.3)));
+ var allArticles=Array.isArray(window.EvofordEditionArticles)?window.EvofordEditionArticles:[];
+ var fullStories=allArticles.slice(1).filter(function(article){
+  var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);
+  return String(body||"").replace(/\\n/g," ").trim().length>0;
  });
- if(selectedFeature)imageJobs.push(cropImage(featureImageUrl,(U*.66)/(a3?105:68)));
+ var leadAspect=(U*.68)/(a3?82:57);
+ var cardImageJobs=storyNodes.map(function(node){
+  var img=$("img",node),cw=(U-(a3?5:3.6)*2)/3;
+  return cropImage(img&&(img.currentSrc||img.src),cw/(a3?25:16.3));
+ });
+ var fullStoryImageJobs=fullStories.map(function(article){
+  return cropImage(article.image_url,(U*.66)/(a3?105:68));
+ });
+ var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs);
+ if(selectedFeature&&!fullStories.some(function(article){return article.id&&article.id===selectedFeature.id||article.slug&&article.slug===selectedFeature.slug;})){
+  imageJobs.push(cropImage(selectedFeature.image_url,(U*.66)/(a3?105:68)));
+ }
  return Promise.all(imageJobs).then(function(images){
   drawHeader();
   drawLead(images[0]);
-  var layout=prepareCards(images.slice(1));
+  var layout=prepareCards(images.slice(1,1+storyNodes.length));
   var available=H-m-9-y;
   var desired=layout.rowH*3+(a3?15:12)+6;
   if(available<desired){
@@ -325,11 +334,14 @@ function generate(returnDocument,includeFeature){
   }
   drawCards(layout);
   footer();
-  // The campaign carousel needs a real second PDF page; without addPage(),
-  // the feature report was painted over page one and PDF.js returned one page.
-  if(selectedFeature){
+  var storyImageStart=1+storyNodes.length;
+  fullStories.forEach(function(article,index){
    doc.addPage();
-   drawFeaturePage(selectedFeature,images[1+storyNodes.length],2);
+   drawFeaturePage(article,images[storyImageStart+index],doc.internal.getNumberOfPages());
+  });
+  if(selectedFeature&&!fullStories.some(function(article){return article.id&&article.id===selectedFeature.id||article.slug&&article.slug===selectedFeature.slug;})){
+   doc.addPage();
+   drawFeaturePage(selectedFeature,images[storyImageStart+fullStories.length],doc.internal.getNumberOfPages());
   }
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");

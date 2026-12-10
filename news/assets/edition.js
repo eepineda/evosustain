@@ -240,10 +240,11 @@ async function publishEdition(){
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;
+  const warning=result.data?.distribution?.warning;
   const publishedMessage=language==="en"
-   ?"The edition has been published and stored privately."+(Number.isInteger(queued)?" "+queued+" subscriber email(s) queued.":"")
-   :"La edición se ha publicado y guardado en almacenamiento privado."+(Number.isInteger(queued)?" Se han añadido "+queued+" suscriptor(es) a la cola de distribución.":"");
-  alert(publishedMessage+(language==="en"?" Email delivery remains paused until the individual test is verified.":" El envío de correos permanece pausado hasta verificar la prueba individual."));
+   ?"The edition has been published and the master PDF stored privately."+(Number.isInteger(queued)?" "+queued+" active subscriber(s) queued.":"")
+   :"La edición se ha publicado y el PDF maestro se ha guardado en almacenamiento privado."+(Number.isInteger(queued)?" "+queued+" suscriptor(es) activo(s) añadidos a la cola.":"");
+  alert(publishedMessage+(warning?"\\n\\n"+warning:"")+(language==="en"?"\\n\\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\\n\\nLos correos NO se han enviado automáticamente. Usa el control de envío individual después de revisar el PDF."));
  }catch(error){
   if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);

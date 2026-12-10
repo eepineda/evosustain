@@ -17,10 +17,6 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const authHeader = req.headers.get("Authorization") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  if (!token) return json({ error: "Inicia sesión para continuar." }, 401);
-
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -28,20 +24,43 @@ Deno.serve(async (req: Request) => {
     console.error("Missing Supabase function environment configuration.");
     return json({ error: "Servicio temporalmente no disponible." }, 503);
   }
+  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  let payload: Record<string, unknown> = {};
+  try { payload = await req.json(); } catch { return json({ error: "Solicitud no válida." }, 400); }
+  const action = String(payload.action || "load");
 
+  if (action === "public_list") {
+    const { data: editions, error } = await db.from("published_editions")
+      .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path")
+      .eq("status", "published").order("published_at", { ascending: false }).limit(30);
+    if (error) {
+      console.error("Public edition list failed:", error.message);
+      return json({ error: "No se pudieron cargar las ediciones publicadas." }, 500);
+    }
+    const items = [];
+    for (const edition of editions || []) {
+      const { data: signed, error: signedError } = await db.storage.from("weekly-editions")
+        .createSignedUrl(edition.pdf_path, 604800, { download: false });
+      if (signedError || !signed?.signedUrl) {
+        console.error("Could not sign published edition PDF:", edition.id);
+        continue;
+      }
+      const { pdf_path: _privatePath, ...publicEdition } = edition;
+      items.push({ ...publicEdition, pdf_url: signed.signedUrl });
+    }
+    return json({ editions: items, signed_url_validity_seconds: 604800 });
+  }
+
+  const authHeader = req.headers.get("Authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!token) return json({ error: "Inicia sesión para continuar." }, 401);
   const authClient = createClient(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: userData, error: authError } = await authClient.auth.getUser(token);
   const user = userData?.user;
   if (authError || !user?.email) return json({ error: "La sesión no es válida. Vuelve a iniciar sesión." }, 401);
-
   const email = user.email.trim().toLowerCase();
   const adminEmails = ["eepinedacarrasco@gmail.com", "speepineda@gmail.com"];
   const isAdmin = adminEmails.includes(email);
-  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-
-  let payload: Record<string, unknown> = {};
-  try { payload = await req.json(); } catch { return json({ error: "Solicitud no válida." }, 400); }
-  const action = String(payload.action || "load");
 
   if (action === "publish_edition") {
     if (!isAdmin) return json({ error: "No tienes permiso para publicar ediciones." }, 403);
@@ -56,6 +75,20 @@ Deno.serve(async (req: Request) => {
     }
     if (!/^published\/[a-z0-9-]+\.pdf$/.test(pdfPath)) {
       return json({ error: "La ruta del PDF no es válida." }, 400);
+    }
+    const rawDirectoryIds = Array.isArray(payload.directory_listing_ids)
+      ? payload.directory_listing_ids.map((value) => String(value)).filter(Boolean)
+      : [];
+    const directoryIds = [...new Set(rawDirectoryIds)].slice(0, 3);
+    if (rawDirectoryIds.length > 3 || directoryIds.length !== rawDirectoryIds.length) {
+      return json({ error: "Selecciona un máximo de tres entidades diferentes para el directorio." }, 400);
+    }
+    if (directoryIds.length) {
+      const { data: validListings, error: listingError } = await db.from("directory_listings")
+        .select("id").in("id", directoryIds).eq("status", "published");
+      if (listingError || (validListings || []).length !== directoryIds.length) {
+        return json({ error: "Una de las entidades seleccionadas ya no está publicada. Actualiza el directorio." }, 400);
+      }
     }
     const { data: file, error: fileError } = await db.storage.from("weekly-editions").list("published", {
       search: pdfPath.split("/").pop(),
@@ -74,13 +107,27 @@ Deno.serve(async (req: Request) => {
       if (error.code === "23505") return json({ error: "Ya existe una edición con ese número o dirección." }, 409);
       return json({ error: "No se pudo registrar la publicación." }, 500);
     }
-    // Queue one private PDF delivery per active subscriber; do not send automatically.
+    // Store the exact directory selection against this newly published edition.
+    let directoryWarning: string | null = null;
+    if (directoryIds.length) {
+      const slotKeys = ["advertising", "businesses", "institutions"];
+      const rows = directoryIds.map((listingId, index) => ({
+        edition_id: data.id, slot_key: slotKeys[index], listing_id: listingId,
+        selected_by: user.id, updated_at: new Date().toISOString(),
+      }));
+      const { error: directoryError } = await db.from("print_edition_advertiser_slots").insert(rows);
+      if (directoryError) {
+        console.error("Could not save edition directory selection:", directoryError.message);
+        directoryWarning = "La edición se publicó, pero no se pudo guardar el historial de entidades seleccionadas.";
+      }
+    }
+\n    // Queue one private PDF delivery per active subscriber; do not send automatically.
     const { data: subscribers, error: subscribersError } = await db
       .from("reader_subscriptions")
       .select("user_id,preferred_language")
       .eq("status", "active");
     let queuedRecipients = 0;
-    let queueWarning: string | null = null;
+    let queueWarning: string | null = directoryWarning;
     if (subscribersError) {
       console.error("Could not load active subscribers:", subscribersError.message);
       queueWarning = "La edición se publicó, pero no se pudo preparar la lista de suscriptores.";

@@ -74,20 +74,28 @@ async function init(){
  if(!root||!window.supabase)return;
  try{
   client=window.supabase.createClient(URL,KEY);
-  const sessionResult=await client.auth.getSession();
-  const email=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user&&sessionResult.data.session.user.email;
-  if(!email||!ADMINS.includes(email.toLowerCase()))return;
   const toggle=$("printAdvertiserToggle");
-  toggle.hidden=false;toggle.style.display="";
-  toggle.addEventListener("click",()=>{
+  if(!toggle||!root)return;
+  // El acceso se valida al abrir el módulo, no al cargar la página.
+  // Así el botón siempre está visible en la barra de edición y no depende
+  // del momento en que Supabase restaure la sesión del administrador.
+  toggle.hidden=false;toggle.style.display="";toggle.removeAttribute("hidden");
+  toggle.addEventListener("click",async()=>{
    const open=root.style.display!=="block";
-   root.hidden=!open;root.style.display=open?"block":"none";
-   toggle.setAttribute("aria-expanded",String(open));
-   if(open&&listings.length===0)loadListings();
+   if(!open){root.hidden=true;root.style.display="none";toggle.setAttribute("aria-expanded","false");return;}
+   const sessionResult=await client.auth.getSession();
+   const email=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user&&sessionResult.data.session.user.email;
+   if(!email||!ADMINS.includes(email.toLowerCase())){
+    root.hidden=false;root.style.display="block";
+    status.textContent="Acceso restringido. Inicia sesión con un correo autorizado en el Panel editorial y vuelve a intentarlo.";
+    toggle.setAttribute("aria-expanded","true");
+    return;
+   }
+   root.hidden=false;root.style.display="block";toggle.setAttribute("aria-expanded","true");
+   if(listings.length===0)await loadListings();
   });
   $("reloadPrintAdvertisers").addEventListener("click",loadListings);
-  status.textContent="Abre «Publicidad y directorio» para elegir las fichas que aparecerán en el PDF.";
-  await loadListings();
+  status.textContent="Pulsa «Publicidad y directorio» para abrir el selector de anunciantes.";
  }catch(error){status.textContent="No se pudo iniciar la selección comercial: "+(error.message||"error");}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();

@@ -320,6 +320,15 @@ function generate(returnDocument,includeFeature){
   line(m,top,W-m,top,navy,.65);top+=5;
   font("bold",5.5,red);doc.text(en?"THE FULL STORY":"EL TEXTO ÍNTEGRO",m,top-1.5);
   var firstBodyTop=top+1,firstCapacity=bottom-firstBodyTop;
+  /* Reservar el cuarto folio al reportaje y ajustar el texto para que no
+     desborde a una quinta página. Se conserva el comienzo y la lectura
+     en dos columnas del artículo. */
+  var maxFeatureRecords=firstCapacity*cols,featureUsed=0,featureRecords=[];
+  records.some(function(record){
+   if(featureUsed+record.height>maxFeatureRecords)return true;
+   featureRecords.push(record);featureUsed+=record.height;return false;
+  });
+  records=featureRecords;
   var remainingRecords=records.slice(),pageIndex=0;
   while(remainingRecords.length){
    var pageTop=pageIndex===0?firstBodyTop:0;
@@ -354,6 +363,16 @@ function generate(returnDocument,includeFeature){
   var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);
   return String(body||"").replace(/\\n/g," ").trim().length>0;
  });
+ /* La revista para suscriptores tiene un máximo editorial de cuatro páginas:
+    portada, sumario, panorama y un reportaje principal. */
+ if(selectedFeature){
+  var selectedIndex=fullStories.findIndex(function(article){
+   return (article.id&&article.id===selectedFeature.id)||(article.slug&&article.slug===selectedFeature.slug);
+  });
+  if(selectedIndex>0){fullStories.unshift(fullStories.splice(selectedIndex,1)[0]);}
+  else if(selectedIndex<0){fullStories.unshift(selectedFeature);}
+ }
+ fullStories=fullStories.slice(0,1);
  var leadAspect=(U*.68)/(a3?82:57);
  var cardImageJobs=storyNodes.map(function(node){
   var img=$("img",node),cw=(U-(a3?5:3.6)*2)/3;
@@ -386,10 +405,7 @@ function generate(returnDocument,includeFeature){
    doc.addPage();
    drawFeaturePage(article,images[storyImageStart+index],doc.internal.getNumberOfPages());
   });
-  if(selectedFeature&&!fullStories.some(function(article){return article.id&&article.id===selectedFeature.id||article.slug&&article.slug===selectedFeature.slug;})){
-   doc.addPage();
-   drawFeaturePage(selectedFeature,images[storyImageStart+fullStories.length],doc.internal.getNumberOfPages());
-  }
+
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");
   return doc;

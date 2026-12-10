@@ -293,7 +293,7 @@ function generate(returnDocument,includeFeature){
   var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
   var category=clean(article.category||"ACTUALIDAD").toUpperCase();
   var summary=clean(en?(article.summary_en||article.summary_es||article.summary):(article.summary_es||article.summary||article.summary_en));
-  var author=clean(article.author||"Evoford News").replace(/^POR\\s+/i,"").replace(/^BY\\s+/i,"");
+  var author=clean(article.author||"Evoford News").replace(/^POR\s+/i,"").replace(/^BY\s+/i,"");
   var blocks=articleBlocks(article);
   if(!blocks.length)throw new Error(en?"The selected story has no full article text in this language.":"La noticia seleccionada no contiene el texto completo en este idioma.");
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();

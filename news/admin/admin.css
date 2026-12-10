@@ -167,3 +167,8 @@
 
 
 .article-comment-admin{align-items:flex-start;gap:18px}.article-comment-admin__content{min-width:0;flex:1}.article-comment-admin__body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:12px 0}.article-comment-admin .item-actions{flex-shrink:0}.article-comment-admin button.danger{background:#9b2635;color:#fff;border:1px solid #9b2635}.article-comment-admin button.danger:disabled{opacity:.55;cursor:wait}@media(max-width:640px){.article-comment-admin{display:block}.article-comment-admin .item-actions{margin-top:12px}}
+
+
+/* Artículo: edición cómoda y texto justificado, sin alterar el contenido guardado. */
+#articleForm textarea[id="content"],#articleForm textarea[id="contentEn"],#articleForm textarea[id="contentEs"]{text-align:justify;text-justify:inter-word;line-height:1.8;min-height:260px;padding:16px;font-family:Georgia,"Times New Roman",serif;font-size:15px;}
+.editor-format-help{display:block;margin:8px 0 14px;color:#667085;font-size:12px;line-height:1.55;font-weight:400;}

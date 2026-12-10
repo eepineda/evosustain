@@ -20,6 +20,14 @@ let selectedIds=readDraft();
 function setPdfSelection(){
  window.EvofordPrintAdvertisers=SLOT_KEYS.map((key,index)=>listings.find(item=>String(item.id)===String(selectedIds[index]))||null);
 }
+function clearDraft(){
+ selectedIds=["","",""];
+ try{localStorage.removeItem(DRAFT_KEY);}catch(_){}
+ setPdfSelection();
+ if(choices&&listings.length)render();
+ status.textContent="Borrador de directorio limpio. Puedes preparar la próxima edición.";
+}
+window.EvofordClearDirectoryDraft=clearDraft;
 function saveSelection(ids){
  selectedIds=ids.slice(0,3);
  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(selectedIds));}

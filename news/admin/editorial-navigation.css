@@ -32,3 +32,66 @@
 #editionWorkspaceStage[hidden]{display:none!important}
 #editionWorkspaceFrame{min-height:900px}
 @media(max-width:640px){.edition-command-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.edition-command-toolbar label{grid-column:1/-1;justify-content:space-between}.edition-command-toolbar select{flex:1;min-width:0}.edition-command-toolbar button{width:100%;white-space:normal}}
+
+
+/* EVOFORD NEWS · Private editorial workspace / CRM layout */
+@media(min-width:981px){
+  .wrap{max-width:1480px;padding:0 30px;margin:28px auto}
+  .editorial-nav{
+    float:left;position:sticky;top:18px;z-index:5;
+    display:flex;flex-direction:column;align-items:stretch;
+    width:246px;max-height:calc(100vh - 36px);overflow-y:auto;
+    margin:0;padding:7px;background:#102b4e;border:1px solid #203e60;
+    border-radius:13px;box-shadow:0 14px 34px rgba(16,43,78,.13)
+  }
+  .editorial-nav-group{gap:3px;padding:13px 9px;border:0!important;border-bottom:1px solid rgba(255,255,255,.11)!important}
+  .editorial-nav-group:last-child{border-bottom:0!important}
+  .editorial-nav-label{margin:0 8px 6px;color:#9eb3c9;font-size:9px;letter-spacing:.13em}
+  .editorial-nav-label:before{background:#7f9bb7!important}
+  .editorial-nav .tab{min-height:38px;padding:9px 11px;color:#e3ebf4;border:1px solid transparent;border-radius:7px;font-size:12px;font-weight:570}
+  .editorial-nav .tab:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1);color:#fff}
+  .editorial-nav .tab.active{background:#fff;border-color:#fff;color:#102b4e;box-shadow:none;font-weight:760}
+  .tabview{margin-left:270px;min-width:0;scroll-margin-top:20px}
+  .editorial-navigation-heading{margin:26px 0 14px 270px}
+  .editorial-navigation-heading h2{font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:760;letter-spacing:-.045em}
+  .editorial-navigation-heading .muted{max-width:620px}
+}
+.wrap{max-width:1480px}
+.welcome{align-items:center;padding:20px 24px;margin-bottom:18px;background:linear-gradient(115deg,#102b4e,#193d62);border:1px solid #24486c;border-radius:14px;color:#fff;box-shadow:0 12px 28px rgba(16,43,78,.12)}
+.welcome .eyebrow{color:#a9c0d7}
+.welcome h1{margin:2px 0 4px;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:clamp(25px,3vw,34px);font-weight:760;letter-spacing:-.045em}
+.welcome #signedInAs{margin:0;color:#c4d2e0}
+.welcome #logoutBtn{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px}
+.maintenance-panel{align-items:flex-start;flex-wrap:wrap;border:1px solid #dfe7ef;border-radius:12px;box-shadow:0 4px 18px rgba(17,39,66,.035)}
+.maintenance-panel-heading{flex:1 1 270px}
+.maintenance-panel-heading h2{font-family:Inter,system-ui,sans-serif;font-size:18px;font-weight:740;letter-spacing:-.025em}
+.maintenance-panel>button{border-radius:8px}
+.maintenance-schedule{flex:1 1 100%;padding-top:16px;border-top:1px solid #e8edf3}
+.maintenance-schedule h3{font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:720}
+.maintenance-schedule-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.maintenance-schedule-actions{display:flex;gap:8px;flex-wrap:wrap}
+.maintenance-schedule-actions button{border-radius:8px}
+.editorial-navigation-heading{padding:4px 0}
+.editorial-navigation-note{border-radius:7px;background:#fff}
+.panel{border-radius:12px;box-shadow:0 4px 18px rgba(17,39,66,.035)}
+.tabview>.section-head{margin:2px 0 16px}
+.tabview>.section-head h2{font-family:Inter,system-ui,sans-serif;font-size:25px;font-weight:760;letter-spacing:-.04em;color:#142b46}
+.tabview>.panel{margin-bottom:16px}
+.overview-grid{gap:12px}
+.overview-grid>*{border-radius:10px}
+#globalMessage{position:sticky;top:8px;z-index:50}
+@media(max-width:980px){
+  .tabview{margin-left:0}
+  .editorial-navigation-heading{margin-left:0}
+  .editorial-nav{position:static;max-height:none}
+}
+@media(max-width:650px){
+  .wrap{margin:18px auto;padding:0 13px}
+  .welcome{padding:17px;align-items:flex-start}
+  .welcome h1{font-size:25px}
+  .maintenance-schedule-fields{grid-template-columns:1fr}
+  .editorial-navigation-heading{margin-top:22px}
+  .editorial-nav{display:grid;grid-template-columns:1fr;border-radius:10px}
+  .editorial-nav-group{padding:12px;border-right:0;border-bottom:1px solid #e8edf3}
+  .editorial-nav-group:last-child{border-bottom:0}
+}

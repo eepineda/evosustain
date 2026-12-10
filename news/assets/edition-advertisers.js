@@ -22,6 +22,7 @@ try{selectedAdId=localStorage.getItem(AD_DRAFT_KEY)||"";}catch(_){}
 function setPdfSelection(){
  window.EvofordPrintAdvertisers=SLOT_KEYS.map((key,index)=>listings.find(item=>String(item.id)===String(selectedIds[index]))||null);
  window.EvofordSelectedPrintAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId))||null;
+ window.EvofordAdSelectionLoaded=true;
 }
 function clearDraft(){
  selectedIds=["","",""];

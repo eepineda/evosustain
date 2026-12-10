@@ -187,3 +187,21 @@ body.evo-home-editorial header.masthead > a.brand{
     font-size:clamp(36px,10vw,58px)!important;
   }
 }
+
+
+/* Section navigation: uppercase labels, centred across both desktop rows. */
+body.evo-home-editorial header.masthead .nav{
+  display:flex!important;
+  width:100%!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+  text-transform:uppercase!important;
+  flex-wrap:wrap!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+body.evo-home-editorial header.masthead .nav a{
+  text-transform:uppercase!important;
+  text-align:center!important;
+}

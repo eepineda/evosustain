@@ -83,7 +83,9 @@ function render(){
    return '<article class="ad-listing-card"><div class="ad-listing-top"><span class="ad-listing-category">'+escape(item.category||"Directorio")+'</span><span class="ad-listing-type">'+escape(item.listing_type||"Entidad")+'</span></div><h4>'+escape(item.name)+'</h4><p class="ad-listing-location">'+escape(item.city||"Ubicación no indicada")+'</p>'+(description?'<p class="ad-listing-description">'+escape(description.slice(0,150))+'</p>':'')+'<label class="ad-assign-label">Asignar a espacio<select data-listing-id="'+escape(item.id)+'"><option value="">No incluir en esta edición</option>'+SLOT_LABELS.map((label,index)=>'<option value="'+index+'" '+(assigned===index?"selected":"")+'>'+escape(label)+'</option>').join("")+'</select></label></article>';
   }).join(""):'<div class="ad-empty-results">No hay fichas que coincidan. Prueba a quitar algún filtro o cambiar el término de búsqueda.</div>';
   const chosen=current.map((id,index)=>({id,index,item:listings.find(row=>String(row.id)===String(id))})).filter(x=>x.item);
-  summary.innerHTML=chosen.length?'<strong>Seleccionados para esta edición</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay entidades seleccionadas para esta edición.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
+  const chosenAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId));
+  summary.innerHTML=(chosen.length?'<strong>Directorio de esta edición</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Sin entidades seleccionadas</strong><p>La página del directorio conservará sus espacios disponibles.</p>')+
+   (chosenAd?'<p><strong>Anuncio:</strong> '+escape(chosenAd.campaign_title||'Campaña publicitaria')+'</p>':'<p><strong>Anuncio:</strong> No se incluirá una campaña comercial.</p>');
   results.querySelectorAll("select[data-listing-id]").forEach(control=>control.addEventListener("change",async()=>{
    const id=control.dataset.listingId,index=control.value===""?-1:Number(control.value);
    const next=current.slice();

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./modern-admin.css?v=20261122-project-review1">
   <link rel="stylesheet" href="./editorial-workspace.css?v=20261122-responsive1">
   <link rel="stylesheet" href="./editorial-command-center.css?v=20261122-premium1">
-  <link rel="stylesheet" href="./editorial-navigation.css?v=20261210-3">
+  <link rel="stylesheet" href="./editorial-navigation.css?v=20261210-4">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/news/admin/admin-auth.js?v=20261210-edition-workspace2"></script>
@@ -137,7 +137,7 @@
           if(action==="format"){var select=d.getElementById("paperSize");if(select){select.value=format.value;select.dispatchEvent(new Event("change",{bubbles:true}));}return;}
           if(action==="language"){var langButton=d.getElementById("languageToggle");if(langButton){langButton.click();language.textContent=langButton.textContent;}return;}
           var actions={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};var item=actions[action];if(!item)return;if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}say(item[1]);}
-        function activate(action){reveal();if(ready){run(action);return;}say("Cargando herramientas de edición…");frame.addEventListener("load",function(){run(action);},{once:true});}
+        function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas de edición…");frame.addEventListener("load",function(){run(action);},{once:true});}
         frame.addEventListener("load",function(){ready=true;var d=doc();if(d){var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}say("Estudio editorial cargado. Elige una herramienta del menú.");});
         document.querySelectorAll("[data-edition-action]").forEach(function(button){button.addEventListener("click",function(){activate(button.dataset.editionAction);});});
         format.addEventListener("change",function(){activate("format");});language.addEventListener("click",function(){activate("language");});

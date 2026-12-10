@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "public_list") {
     const { data: editions, error } = await db.from("published_editions")
-      .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path")
+      .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path,ad_campaign_id")
       .eq("status", "published").order("published_at", { ascending: false }).limit(30);
     if (error) {
       console.error("Public edition list failed:", error.message);
@@ -53,7 +53,16 @@ Deno.serve(async (req: Request) => {
       const directory = (directoryRows || []).map((row: { slot_key: string; listing?: { name?: string; category?: string; city?: string } | null }) => ({
         slot: row.slot_key, name: row.listing?.name || "", category: row.listing?.category || "", city: row.listing?.city || "",
       })).filter((row: { name: string }) => row.name);
-      items.push({ ...publicEdition, pdf_url: signed.signedUrl, directory });
+      let advertisement = null;
+      if (edition.ad_campaign_id) {
+        const { data: ad } = await db.from("published_ad_campaigns")
+          .select("campaign_title,creative_url,target_url").eq("id", edition.ad_campaign_id).maybeSingle();
+        if (ad && /^https:\/\//i.test(ad.creative_url || "")) {
+          advertisement = { title: ad.campaign_title || "", creative_url: ad.creative_url, target_url: ad.target_url || "" };
+        }
+      }
+      const { ad_campaign_id: _adCampaignId, ...editionDetails } = publicEdition;
+      items.push({ ...editionDetails, pdf_url: signed.signedUrl, directory, advertisement });
     }
     return json({ editions: items, signed_url_validity_seconds: 604800 });
   }
@@ -97,6 +106,14 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Una de las entidades seleccionadas ya no está publicada. Actualiza el directorio." }, 400);
       }
     }
+    const adCampaignId = String(payload.ad_campaign_id || "").trim() || null;
+    if (adCampaignId) {
+      const { data: selectedAd, error: adError } = await db.from("published_ad_campaigns")
+        .select("id,creative_url,placement").eq("id", adCampaignId).eq("placement", "print").maybeSingle();
+      if (adError || !selectedAd || !/^https:\/\//i.test(selectedAd.creative_url || "")) {
+        return json({ error: "La campaña publicitaria seleccionada ya no está disponible para impresión." }, 400);
+      }
+    }
     const { data: file, error: fileError } = await db.storage.from("weekly-editions").list("published", {
       search: pdfPath.split("/").pop(),
       limit: 10,
@@ -106,7 +123,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data, error } = await db.from("published_editions").insert({
       issue_number: issueNumber, slug, title, edition_type: editionType,
-      description: description || null, pdf_path: pdfPath, status: "published",
+      description: description || null, pdf_path: pdfPath, ad_campaign_id: adCampaignId, status: "published",
       published_at: new Date().toISOString(), created_by: user.id,
     }).select("id,issue_number,slug,title,edition_type,published_at").single();
     if (error) {

@@ -68,6 +68,24 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 @media(max-width:800px){.wrap{width:min(100% - 32px,680px)}.masthead{padding:18px 18px 0}.nav{gap:3px}.nav a{padding:8px 10px;font-size:11px}.frontpage-grid{grid-template-columns:1fr}.country-grid{grid-template-columns:1fr}.opinion{grid-template-columns:1fr}.topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.wrap{width:calc(100% - 26px)}.topline{font-size:8px;letter-spacing:.09em}.brand{font-size:39px;margin:12px 0 15px}.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:9px 0 11px}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:0 0 auto}.edition{margin:14px 0 10px;padding:9px 10px;font-size:9px}.country-desk,.reader-tools{padding:18px 15px;border-radius:14px}.section-head{align-items:flex-start;flex-direction:column;gap:5px}.section-head h2{font-size:26px}.reader-tools-heading{align-items:flex-start;gap:12px}.reader-tools-heading h2{font-size:22px}.reader-search-row{display:grid;grid-template-columns:1fr}.reader-search-row select{width:100%}.frontpage{margin:18px 0 26px;padding:14px;border-radius:15px}.feature-visual{min-height:180px}.feature-copy{padding:20px 17px}.feature-copy h1{font-size:31px}.feature-copy .dek{font-size:13px}.frontpage-aside{padding:15px}.section{margin:30px 0}.opinion{margin:32px 0;padding:23px 19px}.topics{grid-template-columns:1fr}footer{gap:13px 16px;padding:25px 18px 88px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Masthead alignment: center the complete EVOFORD NEWS wordmark on every viewport. */
+.masthead .brand{
+  display:flex;
+  width:max-content;
+  max-width:100%;
+  justify-content:center;
+  align-items:baseline;
+  margin:14px auto 18px;
+  text-align:center;
+  text-transform:uppercase;
+}
+.masthead .brand .brand-name,
+.masthead .brand em{ text-transform:uppercase; }
+@media(max-width:560px){
+  .masthead .brand{ margin:12px auto 15px; }
+}
+
 </style>
 
 

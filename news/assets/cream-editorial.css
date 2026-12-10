@@ -144,3 +144,24 @@ body.evo-home-editorial .masthead .nav{
     justify-content:flex-start!important;
   }
 }
+
+
+/* Final alignment: centre the complete EVOFORD NEWS masthead across the page width. */
+body.evo-home-editorial header.masthead > a.brand{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  align-self:stretch!important;
+  justify-content:center!important;
+  align-items:baseline!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  text-align:center!important;
+}
+body.evo-home-editorial header.masthead > a.brand .brand-name,
+body.evo-home-editorial header.masthead > a.brand em{
+  flex:0 0 auto!important;
+}

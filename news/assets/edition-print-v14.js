@@ -118,7 +118,7 @@ function generate(returnDocument,includeFeature){
   top+=1.5;var deckSize=a3?9.2:7.8,deckLines=wrapped(leadSummary,deckSize,U*.96,'normal').slice(0,2);font('normal',deckSize,ink);
   deckLines.forEach(function(value){doc.text(value,m,top+2);top+=deckSize*.43;});
   top+=2.2;line(m,top,W-m,top,navy,.8);
-  var photoY=top+4,photoW=U*.68,photoH=a3?150:115,gap=4,sideX=m+photoW+gap,sideW=U-photoW-gap;
+  var photoY=top+4,photoW=U*.68,photoH=a3?116:82,gap=4,sideX=m+photoW+gap,sideW=U-photoW-gap;
   if(image&&image.data){try{doc.addImage(image.data,'JPEG',m,photoY,photoW,photoH,undefined,'FAST');}catch(e){doc.setFillColor.apply(doc,pale);doc.rect(m,photoY,photoW,photoH,'F');}}else{doc.setFillColor.apply(doc,pale);doc.rect(m,photoY,photoW,photoH,'F');}
   line(sideX-2,photoY,sideX-2,photoY+photoH,rule,.35);var sy=photoY+1;
   font('bold',6.1,navy);doc.text(en?'IN THIS EDITION':'EN ESTA EDICIÓN',sideX,sy+2);sy+=8;
@@ -130,19 +130,44 @@ function generate(returnDocument,includeFeature){
   });
   var captionY=photoY+photoH+3;sans('italic',4.7,grey);doc.text(en?'EVOFORD NEWS · COVER PHOTOGRAPH':'EVOFORD NEWS · FOTOGRAFÍA DE PORTADA',m,captionY);
   font('italic',5,grey);doc.text((en?'BY ':'POR ')+leadByline.slice(0,95),W-m,captionY,{align:'right'});
-  var lowerY=captionY+6;line(m,lowerY,W-m,lowerY,navy,.8);lowerY+=4;
-  sans('bold',5.3,red);doc.text(en?'MORE FROM THIS EDITION':'MÁS DE ESTA EDICIÓN',m,lowerY);lowerY+=4;
+  var leadArticle=issueArticles.find(function(article){
+   var t=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
+   return t.toLocaleLowerCase()===leadTitle.toLocaleLowerCase();
+  });
+  var articleTextY=captionY+7,teaserTop=H-m-(a3?43:39),bodyBottom=teaserTop-5;
+  line(m,articleTextY-2,W-m,articleTextY-2,navy,.65);
+  sans('bold',5.1,red);doc.text(en?'THE LEAD STORY':'LA NOTICIA DESARROLLADA',m,articleTextY+1.5);
+  var bodyTop=articleTextY+5,bodyW=(U-7)/2,bodySize=a3?9:7.2,lineH=a3?3.8:3.05;
+  var blocks=leadArticle?articleBlocks(leadArticle).filter(function(block){return block.type!=="heading";}):[];
+  var paragraphs=blocks.map(function(block){return block.text;}).filter(Boolean);
+  if(!paragraphs.length)paragraphs=[leadSummary];
+  var left=[],right=[],leftLen=0,rightLen=0;
+  paragraphs.forEach(function(paragraph){
+   if(leftLen<=rightLen){left.push(paragraph);leftLen+=paragraph.length;}
+   else{right.push(paragraph);rightLen+=paragraph.length;}
+  });
+  [left,right].forEach(function(column,index){
+   var x=m+index*(bodyW+7),cy=bodyTop,used=0;
+   if(index===1)line(x-3.5,bodyTop-1,x-3.5,bodyBottom,[215,218,221],.25);
+   column.forEach(function(paragraph){
+    var lines=wrapped(paragraph,bodySize,bodyW,'normal'),maxLines=Math.floor((bodyBottom-cy)/lineH);
+    if(maxLines<=0)return;
+    var visible=lines.slice(0,maxLines);
+    font('normal',bodySize,ink);
+    doc.text(visible,x,cy+lineH*.76,{align:'justify',maxWidth:bodyW,lineHeightFactor:lineH/(bodySize*25.4/72)});
+    cy+=visible.length*lineH+2;used+=visible.length;
+   });
+  });
+  line(m,teaserTop-2,W-m,teaserTop-2,navy,.7);
+  var lowerY=teaserTop+2;sans('bold',5.1,red);doc.text(en?'MORE FROM THIS EDITION':'MÁS DE ESTA EDICIÓN',m,lowerY);lowerY+=4;
   var extras=issueArticles.filter(function(article){var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));return title&&title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&!side.some(function(s){return clean(s.title).toLocaleLowerCase()===title.toLocaleLowerCase();});}).slice(0,3);
   var teaserGap=6,teaserW=(U-teaserGap*2)/3;
   extras.forEach(function(article,index){
-   var x=m+index*(teaserW+teaserGap);line(x,lowerY,x+teaserW,lowerY,navy,.55);
-   sans('bold',4.7,red);doc.text(clean(article.category||'ACTUALIDAD').toLocaleUpperCase().slice(0,25),x,lowerY+3.3);
+   var x=m+index*(teaserW+teaserGap);line(x,lowerY,x+teaserW,lowerY,navy,.5);
+   sans('bold',4.5,red);doc.text(clean(article.category||'ACTUALIDAD').toLocaleUpperCase().slice(0,25),x,lowerY+3);
    var t=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
-   var ts=a3?9.3:7.1,tl=wrapped(t,ts,teaserW,'bold').slice(0,3);font('bold',ts,navy);
-   tl.forEach(function(value,i){doc.text(value,x,lowerY+8+i*(a3?4:3.15));});
-   var summary=clean(en?(article.summary_en||article.summary||article.summary_es):(article.summary_es||article.summary||article.summary_en));
-   var descY=lowerY+9+tl.length*(a3?4:3.15),descSize=a3?6.7:5.2;font('normal',descSize,grey);
-   wrapped(summary,descSize,teaserW,'normal').slice(0,3).forEach(function(value,i){doc.text(value,x,descY+i*(a3?3:2.35));});
+   var ts=a3?9:6.8,tl=wrapped(t,ts,teaserW,'bold').slice(0,2);font('bold',ts,navy);
+   tl.forEach(function(value,i){doc.text(value,x,lowerY+7+i*(a3?4:3));});
   });
  }
  function drawContents(){

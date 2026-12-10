@@ -456,14 +456,13 @@ async function reconcileStripeSubscriptions(button){
 async function sendOneEditionPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
-  if(!window.confirm("Se enviará un solo PDF al siguiente destinatario pendiente de la cola. No se iniciará un envío masivo. ¿Continuar?"))return;
-  if(output)output.textContent="Preparando el PDF y conectando con el servidor de correo…";
-  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"process_one"}});
+  if(!window.confirm("Se enviará únicamente el PDF de la última edición publicada a eepinedacarrasco@gmail.com. No se consultará ni modificará la cola de suscriptores. ¿Continuar?"))return;
+  if(output)output.textContent="Preparando el PDF de prueba y conectando con el servidor de correo…";
+  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"send_test"}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  if(output)output.textContent=data.processed
-   ?"Envío procesado: "+data.recipient+" · Edición "+data.issue_number+" · Estado: "+data.status+". Comprueba la bandeja de entrada y el registro de entrega."
-   :(data.message||"No hay envíos pendientes en la cola.");
-  await loadEditionDistribution();
+  if(output)output.textContent=data.sent
+   ?"Prueba enviada a "+data.recipient+" · Edición "+data.issue_number+" · PDF adjunto ("+Math.round(data.attachment_bytes/1024)+" KB). Comprueba tu bandeja de entrada y spam."
+   :(data.message||"No se pudo completar el envío de prueba.");
  }catch(error){if(output)output.textContent="No se pudo enviar la prueba: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }

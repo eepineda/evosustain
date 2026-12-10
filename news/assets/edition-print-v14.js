@@ -356,13 +356,14 @@ function generate(returnDocument,includeFeature){
  }
  var selectedFeature=featureArticle();
  var allArticles=Array.isArray(window.EvofordEditionArticles)?window.EvofordEditionArticles:[];
- var issueArticles=allArticles.slice(0,13);
+ var issueArticles=allArticles.slice(0,12);
  var fullStories=issueArticles.filter(function(article){
   var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);
   return String(body||"").replace(/\\n/g," ").trim().length>0;
  });
- /* La revista para suscriptores tiene un máximo editorial de cuatro páginas:
-    portada, sumario, panorama y un reportaje principal. */
+ /* Plantilla editorial genérica para un medio digital: cuatro páginas A4/A3.
+    1) Portada y tema principal. 2) Sumario de la edición. 3) Panorama de noticias.
+    4) Reportaje central con fotografía, firma y texto en dos columnas. */
  if(selectedFeature){
   var selectedIndex=fullStories.findIndex(function(article){
    return (article.id&&article.id===selectedFeature.id)||(article.slug&&article.slug===selectedFeature.slug);
@@ -387,6 +388,9 @@ function generate(returnDocument,includeFeature){
   drawMagazineCover(images[0]);
   doc.addPage();drawContents();
   doc.addPage();drawHeader();
+  sans("bold",5.8,red);doc.text(en?"WEEKLY NEWS REVIEW":"PANORAMA DE LA SEMANA",m,y+1.8);y+=4.5;
+  font("italic",6.2,grey);doc.text(en?"The essential stories, selected by the newsroom":"La selección informativa de la redacción: actualidad, contexto y análisis",m,y+1.5);y+=4.5;
+  line(m,y,W-m,y,navy,.55);y+=3.5;
   drawLead(images[1]);
   var layout=prepareCards(images.slice(2,2+storyNodes.length));
   var available=H-m-9-y;

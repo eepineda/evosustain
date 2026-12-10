@@ -90,9 +90,23 @@
         <div class="section-head">
           <div><p class="eyebrow">PRODUCCIÓN · EDICIÓN SEMANAL</p><h2>Edición impresa</h2><p class="muted">Espacio completo de trabajo: maquetación, publicación, PDF, PNG, promoción, dossier, carta de presentación, redes sociales, suscriptores y distribución.</p></div>
         </div>
-        <section class="panel" id="editionWorkspacePanel">
-          <div class="section-head"><div><p class="eyebrow">ESTUDIO EDITORIAL</p><h3>Maquetación y publicación de la edición</h3><p class="muted">Todas las herramientas de la edición original están disponibles aquí, sin salir del panel editorial.</p></div><a class="button secondary" href="/news/edicion.html" target="_blank" rel="noopener">Abrir en ventana independiente</a></div>
-          <iframe id="editionWorkspaceFrame" title="Estudio completo de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1800px;border:0;border-radius:10px;background:#f5f7fa"></iframe>
+        <section class="panel edition-command-panel" id="editionWorkspacePanel">
+          <div class="section-head"><div><p class="eyebrow">ESTUDIO EDITORIAL</p><h3>Edición impresa</h3><p class="muted">Selecciona una acción. Las herramientas y los formularios aparecerán solo cuando los necesites.</p></div></div>
+          <div class="edition-command-toolbar" role="toolbar" aria-label="Herramientas de edición impresa">
+            <label for="adminEditionFormat">Formato <select id="adminEditionFormat"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
+            <button type="button" class="secondary" id="adminEditionLanguage">English</button>
+            <button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button>
+            <button type="button" class="secondary" data-edition-action="publish">Publicar edición</button>
+            <button type="button" data-edition-action="print">Imprimir / Guardar PDF</button>
+            <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
+            <button type="button" class="secondary" data-edition-action="social">Redes sociales</button>
+            <button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button>
+            <button type="button" class="secondary" data-edition-action="letter">Carta de presentación</button>
+            <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
+            <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
+          </div>
+          <p id="adminEditionWorkspaceStatus" class="muted" role="status">La edición está lista para abrirse desde los botones superiores.</p>
+          <div id="editionWorkspaceStage" hidden><iframe id="editionWorkspaceFrame" title="Herramientas de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
         </section>
         <section class="panel" id="editionDistributionPanel">
           <div class="section-head"><div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Suscriptores y distribución</h3><p class="muted">Seguimiento de la entrega de cada edición semanal por correo electrónico.</p></div><button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar distribución</button></div>
@@ -110,22 +124,25 @@
         </section>
       </section>
       <script>
-  (function(){
-    var frame=document.getElementById("editionWorkspaceFrame");
-    if(!frame)return;
-    frame.addEventListener("load",function(){
-      try{
-        var doc=frame.contentDocument,win=frame.contentWindow;
-        function resize(){var body=doc.body,html=doc.documentElement;frame.style.height=Math.max(900,Math.ceil(Math.max(body.scrollHeight,html.scrollHeight,body.offsetHeight,html.offsetHeight)+32))+"px";}
-        resize();
-        if(win.ResizeObserver){var observer=new win.ResizeObserver(resize);observer.observe(doc.body);observer.observe(doc.documentElement);}
-        win.addEventListener("load",resize);
-        win.addEventListener("resize",resize);
-        [300,900,1800,3500].forEach(function(delay){win.setTimeout(resize,delay);});
-      }catch(error){frame.style.height="2200px";}
-    });
-  })();
-  </script>
+      (function(){
+        var frame=document.getElementById("editionWorkspaceFrame"),stage=document.getElementById("editionWorkspaceStage"),status=document.getElementById("adminEditionWorkspaceStatus"),format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
+        if(!frame||!stage)return;var ready=false;
+        function doc(){try{return frame.contentDocument;}catch(e){return null;}}
+        function click(id){var d=doc(),el=d&&d.getElementById(id);if(el){el.click();return true;}return false;}
+        function reveal(){stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
+        function say(message){if(status)status.textContent=message;}
+        function run(action){var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
+          if(action==="close"){stage.hidden=true;say("Vista cerrada. El menú sigue disponible.");return;}
+          if(action==="newspaper"){["socialHub","editionCampaignPanel","letterStudio"].forEach(function(id){var el=d.getElementById(id);if(el)el.hidden=true;});var dossier=d.getElementById("dossierRoot");if(dossier)dossier.classList.remove("is-active");var paper=d.getElementById("newspaper");if(paper)paper.hidden=false;d.body.classList.remove("dossier-printing","letter-mode","letter-printing");say("Vista de la edición abierta.");return;}
+          if(action==="format"){var select=d.getElementById("paperSize");if(select){select.value=format.value;select.dispatchEvent(new Event("change",{bubbles:true}));}return;}
+          if(action==="language"){var langButton=d.getElementById("languageToggle");if(langButton){langButton.click();language.textContent=langButton.textContent;}return;}
+          var actions={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};var item=actions[action];if(!item)return;if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}say(item[1]);}
+        function activate(action){reveal();if(ready){run(action);return;}say("Cargando herramientas de edición…");frame.addEventListener("load",function(){run(action);},{once:true});}
+        frame.addEventListener("load",function(){ready=true;var d=doc();if(d){var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}say("Estudio editorial cargado. Elige una herramienta del menú.");});
+        document.querySelectorAll("[data-edition-action]").forEach(function(button){button.addEventListener("click",function(){activate(button.dataset.editionAction);});});
+        format.addEventListener("change",function(){activate("format");});language.addEventListener("click",function(){activate("language");});
+      })();
+      </script>
   <section id="opinionAuthorsTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">COLABORADORES EDITORIALES</p><h2>Opinión y autores</h2><p class="muted">Gestiona los perfiles públicos de quienes escriben artículos de opinión. Los cambios no modifican los artículos existentes.</p></div><button type="button" id="newOpinionAuthorBtn">Añadir autor</button></div>
         <section id="opinionAuthorFormPanel" class="panel editor" hidden>

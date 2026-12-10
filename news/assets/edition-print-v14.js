@@ -48,7 +48,7 @@ function generate(returnDocument,includeFeature){
  var leadTitle=clean(plain(titleNode));
  var leadSummary=clean(plain($(".lead-headline .summary",lead)));
  var leadCategory=clean(plain($(".lead-headline .category",lead))).toUpperCase();
- var leadByline=clean(plain($(".lead-headline .byline",lead))).replace(/^POR\\s+/i,"").replace(/^BY\\s+/i,"");
+ var leadByline=clean(plain($(".lead-headline .byline",lead))).replace(/^POR\s+/i,"").replace(/^BY\s+/i,"");
  var leadImg=$(".lead-photo img",lead);
  var side=$$(".side-story",lead).slice(0,3).map(function(n){return{
   category:clean(plain($(".category",n))).toUpperCase(),
@@ -187,14 +187,14 @@ function generate(returnDocument,includeFeature){
   doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
   y+=5.5;
   font("bold",a3?24:19,navy);
-  doc.text(en?"People, organisations and services":"Entidades, organizaciones y servicios",m,y+5.5);
+  doc.text(en?"Organisations, businesses and services":"Organizaciones, negocios e instituciones",m,y+5.5);
   y+=a3?10:8;
   font("italic",7,grey);
-  doc.text(en?"Meet the organisations and spaces featured in this edition of EVOFORD NEWS.":"Conoce las entidades y los espacios que acompañan esta edición de EVOFORD NEWS.",m,y+1.8);
+  doc.text(en?"A selection of organisations and businesses connected with our community.":"Una selección de entidades y negocios vinculados a nuestra comunidad.",m,y+1.8);
   y+=6;
   line(m,y,W-m,y,navy,.8);y+=6;
-  var labels=en?["ADVERTISING PARTNER","BUSINESS DIRECTORY","INSTITUTIONAL PARTNER"]:["ESPACIO PUBLICITARIO","DIRECTORIO DE NEGOCIOS","ENTIDAD INSTITUCIONAL"];
-  var rowGap=4.5,rowH=a3?53:48;
+  var labels=en?["ADVERTISING PARTNER","BUSINESS DIRECTORY","INSTITUTIONAL PARTNER"]:["COLABORACIÓN PUBLICITARIA","DIRECTORIO DE NEGOCIOS","ENTIDAD INSTITUCIONAL"];
+  var gap=4.5,cardH=a3?57:51,cardW=U;
   for(var i=0;i<3;i++){
    var item=selected[i]||null;
    var name=item?clean(item.name):(en?"Space available":"Espacio disponible");
@@ -202,38 +202,35 @@ function generate(returnDocument,includeFeature){
    var type=item?clean(item.listing_type):"";
    var city=item?clean(item.city):"";
    var description=item?clean(item.description):"";
-   var x=m,yy=y+i*(rowH+rowGap),w=U;
-   doc.setFillColor(253,251,245);doc.setDrawColor(222,214,194);doc.setLineWidth(.3);
-   doc.roundedRect(x,yy,w,rowH,2.2,2.2,"FD");
-   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.2,rowH,1,1,"F");
-   doc.setFillColor.apply(doc,pale);doc.circle(x+12,yy+13,6.3,"F");
-   font("bold",8,navy);doc.text(String(i+1).padStart(2,"0"),x+12,yy+14.1,{align:"center"});
-   sans("bold",5.8,red);
-   doc.text(labels[i],x+23,yy+8);
-   if(type){
-    sans("bold",5.1,grey);
-    doc.text(type.toLocaleUpperCase().slice(0,42),x+w-6,yy+8,{align:"right"});
-   }
-   font("bold",a3?17:13.5,navy);
-   var nameLines=wrapped(name,a3?17:13.5,w-31,"bold").slice(0,2);
-   nameLines.forEach(function(t,j){doc.text(t,x+23,yy+(a3?20:18)+j*(a3?7:5.8));});
-   var descY=yy+(nameLines.length>1?(a3?31:29):(a3?26:23));
-   var desc=description||category||(en?"Featured in this edition of EVOFORD NEWS.":"Presente en esta edición de EVOFORD NEWS.");
-   var descLines=wrapped(desc,a3?7.2:6.3,w-31,"normal").slice(0,2);
-   sans("normal",a3?7.2:6.3,grey);
-   descLines.forEach(function(t,j){doc.text(t,x+23,descY+j*(a3?3.5:3.1));});
-   line(x+23,yy+rowH-8,x+w-6,yy+rowH-8,[226,218,198],.25);
-   sans("bold",5.2,red);
-   doc.text(city?(en?"LOCATION":"UBICACIÓN")+"  ·  "+city:(en?"EVOFORD NEWS DIRECTORY":"DIRECTORIO EVOFORD NEWS"),x+23,yy+rowH-3.5);
-   if(category&&description){
-    sans("normal",5.1,grey);
-    doc.text(category.slice(0,40),x+w-6,yy+rowH-3.5,{align:"right"});
-   }
+   var x=m,yy=y+i*(cardH+gap),w=cardW;
+   doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.3);
+   doc.roundedRect(x,yy,w,cardH,2.4,2.4,"FD");
+   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.4,cardH,1.1,1.1,"F");
+   doc.setFillColor.apply(doc,pale);doc.circle(x+12,yy+12,6.5,"F");
+   font("bold",8.2,navy);doc.text(String(i+1).padStart(2,"0"),x+12,yy+13.4,{align:"center"});
+   sans("bold",5.8,red);doc.text(labels[i],x+23,yy+8.5);
+   if(type){sans("bold",5.1,grey);doc.text(type.toLocaleUpperCase().slice(0,40),x+w-7,yy+8.5,{align:"right"});}
+   font("bold",a3?16:12.5,navy);
+   var nameLines=wrapped(name,a3?16:12.5,w-32,"bold").slice(0,2);
+   nameLines.forEach(function(t,j){doc.text(t,x+23,yy+(nameLines.length>1?24:23)+j*(a3?6.5:5.2));});
+   var infoY=yy+cardH-13;
+   line(x+23,infoY-4,x+w-7,infoY-4,[224,216,198],.25);
+   var detail=description||category||(en?"Featured in this edition of EVOFORD NEWS.":"Presente en esta edición de EVOFORD NEWS.");
+   sans("normal",5.9,grey);
+   doc.text(wrapped(detail,5.9,w-52,"normal").slice(0,1),x+23,infoY);
+   sans("bold",5.3,red);
+   doc.text(city?(en?"LOCATION":"UBICACIÓN")+"  ·  "+city:(en?"EVOFORD NEWS DIRECTORY":"DIRECTORIO EVOFORD NEWS"),x+23,yy+cardH-5);
   }
-  var endY=y+3*(rowH+rowGap)-rowGap+7;
-  line(m,endY,W-m,endY,navy,.65);
+  var endY=y+3*(cardH+gap)-gap+7;
+  doc.setFillColor(246,243,233);doc.roundedRect(m,endY,U,21,2,2,"F");
+  sans("bold",6,navy);
+  doc.text(en?"CONNECTED BY COMMUNITY":"UNA COMUNIDAD QUE CONECTA",m+6,endY+7);
+  font("italic",7,grey);
+  doc.text(en?"Business, culture and institutions across borders.":"Negocios, cultura e instituciones que mantienen viva la conexión entre países.",m+6,endY+14);
+  var footerY=endY+29;
+  line(m,footerY,W-m,footerY,navy,.65);
   sans("normal",5.8,grey);
-  doc.text(en?"EVOFORD NEWS · COMMUNITY DIRECTORY":"EVOFORD NEWS · DIRECTORIO DE LA COMUNIDAD",m,endY+4);
+  doc.text(en?"EVOFORD NEWS · COMMUNITY DIRECTORY":"EVOFORD NEWS · DIRECTORIO DE LA COMUNIDAD",m,footerY+4);
   folio(pageNumber);
  }
  function drawCards(layout){
@@ -359,22 +356,6 @@ function generate(returnDocument,includeFeature){
      columns.push({items:items,height:height});remaining-=height;
     }
    }
-   /* Aprovechar el alto de cada columna: repartir el espacio sobrante
-      entre separaciones de párrafo y, de forma moderada, el interlineado. */
-   columns.forEach(function(column){
-    var slack=Math.max(0,maxHeight-column.height);
-    var spacerCount=column.items.filter(function(item){return item.spacer;}).length;
-    var paragraphExtra=spacerCount?Math.min(7.5,slack/spacerCount):0;
-    var usedExtra=paragraphExtra*spacerCount;
-    var textItems=column.items.filter(function(item){return !item.spacer;});
-    var lineCount=textItems.reduce(function(sum,item){return sum+item.lines.length;},0);
-    var leadingExtra=lineCount?Math.min(.65,Math.max(0,slack-usedExtra)/lineCount):0;
-    column.items=column.items.map(function(item){
-     if(item.spacer)return {spacer:true,height:item.height+paragraphExtra};
-     return Object.assign({},item,{lineHeight:item.lineHeight+leadingExtra,
-      height:item.height+leadingExtra*item.lines.length});
-    });
-   });
    var columnTop=startY;
    for(var c=0;c<cols;c++){
     var cx=m+c*(colW+colGap),cy=columnTop;

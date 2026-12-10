@@ -48,42 +48,69 @@ async function saveSelection(ids){
 }
 function render(){
  const current=selectedIds.slice();
- choices.innerHTML='<div style="grid-column:1/-1;display:grid;gap:12px"><div><label for="printAdvertiserSearch" style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">Buscar negocio o institución</label><input id="printAdvertiserSearch" type="search" placeholder="Nombre, actividad, servicio o ciudad…" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd5df;border-radius:8px;font:inherit;background:#fff"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#334155">Categoría<select id="printAdvertiserCategory" style="padding:10px;border:1px solid #cbd5df;border-radius:7px;background:#fff;font:inherit"><option value="">Todas las categorías</option></select></label><label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#334155">Ciudad o zona<select id="printAdvertiserCity" style="padding:10px;border:1px solid #cbd5df;border-radius:7px;background:#fff;font:inherit"><option value="">Todas las ciudades</option></select></label><label style="display:grid;gap:5px;font-size:12px;font-weight:700;color:#334155">Tipo de entidad<select id="printAdvertiserType" style="padding:10px;border:1px solid #cbd5df;border-radius:7px;background:#fff;font:inherit"><option value="">Todos los tipos</option></select></label></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><small id="printAdvertiserCount" style="color:#64748b"></small><button type="button" id="printAdvertiserClearFilters" style="border:1px solid #cbd5df;border-radius:7px;padding:7px 11px;background:#fff;color:#24364a;cursor:pointer">Limpiar filtros</button></div><small style="color:#64748b">Solo aparecen fichas publicadas. Selecciona hasta tres espacios; los cambios quedan guardados en la edición de Supabase y se incorporan al PDF.</small></div><div id="printAdvertiserSlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;grid-column:1/-1"></div><div id="printAdvertiserSelected" style="grid-column:1/-1;padding:12px 14px;border-radius:8px;background:#f7f4eb;border:1px solid #e6dcc2;color:#24364a;font-size:13px"></div>';
- const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount");
- function values(key){return Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));}
- function fillFilter(control,items,placeholder){control.innerHTML='<option value="">'+placeholder+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
- fillFilter(category,values("category"),"Todas las categorías");fillFilter(city,values("city"),"Todas las ciudades");fillFilter(type,values("listing_type"),"Todos los tipos");
+ choices.innerHTML=`
+ <div class="ad-manager-filters">
+  <label class="ad-search"><span>Buscar negocio o institución</span><input id="printAdvertiserSearch" type="search" placeholder="Nombre, actividad, servicio o ciudad…" autocomplete="off"></label>
+  <div class="ad-filter-grid">
+   <label>Categoría<select id="printAdvertiserCategory"><option value="">Todas las categorías</option></select></label>
+   <label>Ciudad o zona<select id="printAdvertiserCity"><option value="">Todas las ciudades</option></select></label>
+   <label>Tipo de entidad<select id="printAdvertiserType"><option value="">Todos los tipos</option></select></label>
+  </div>
+  <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
+  <p class="ad-manager-help">Elige una ficha publicada y asígnala a uno de los tres espacios. La selección se guarda para esta edición y aparecerá en el PDF.</p>
+ </div>
+ <div class="ad-slot-grid" id="printAdvertiserSlots"></div>
+ <div class="ad-results-heading"><h3>Directorio disponible</h3><span>Resultados filtrados</span></div>
+ <div class="ad-results-grid" id="printAdvertiserResults"></div>
+ <div id="printAdvertiserSelected" class="ad-selected-summary"></div>`;
+ const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),results=$("printAdvertiserResults"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount");
+ const norm=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").trim();
+ const values=key=>Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));
+ function fill(control,items,label){control.innerHTML='<option value="">'+label+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
+ fill(category,values("category"),"Todas las categorías");fill(city,values("city"),"Todas las ciudades");fill(type,values("listing_type"),"Todos los tipos");
  function filtered(){
-  const q=search.value.trim().toLocaleLowerCase("es");
+  const q=norm(search.value);
   return listings.filter(item=>{
-   const text=[item.name,item.category,item.city,item.description,item.listing_type].join(" ").toLocaleLowerCase("es");
-   return (!q||text.includes(q))&&(!category.value||String(item.category||"")===category.value)&&(!city.value||String(item.city||"")===city.value)&&(!type.value||String(item.listing_type||"")===type.value);
+   const haystack=norm([item.name,item.category,item.city,item.description,item.listing_type].join(" "));
+   return (!q||haystack.includes(q))&&(!category.value||norm(item.category)===norm(category.value))&&(!city.value||norm(item.city)===norm(city.value))&&(!type.value||norm(item.listing_type)===norm(type.value));
   });
  }
- function optionList(selected,items){
-  const matches=items.slice(),pinned=selected?listings.find(item=>String(item.id)===String(selected)):null;
-  if(pinned&&!matches.some(item=>String(item.id)===String(pinned.id)))matches.unshift(pinned);
-  return '<option value="">Dejar espacio disponible</option>'+matches.map(item=>'<option value="'+escape(item.id)+'" '+(String(selected)===String(item.id)?"selected":"")+'>'+escape(item.name)+' · '+escape(item.category||"Directorio")+(item.city?" · "+escape(item.city):"")+'</option>').join("");
- }
- function updateSummary(){
-  const chosen=Array.from(slots.querySelectorAll("select[data-ad-slot]")).map((control,index)=>({index,item:listings.find(item=>String(item.id)===control.value)})).filter(x=>x.item);
-  summary.innerHTML=chosen.length?'<strong>En esta edición:</strong> '+chosen.map(x=>'<span style="display:inline-block;margin:5px 8px 0 0;padding:5px 8px;background:#fff;border:1px solid #e0d6bd;border-radius:5px">'+escape(SLOT_LABELS[x.index].split(" · ")[0])+': '+escape(x.item.name)+'</span>').join(""):'<strong>Sin anunciantes seleccionados.</strong> Los tres espacios quedan disponibles en el PDF.';
- }
- function drawSlots(){
-  const matches=filtered();count.textContent=matches.length+" de "+listings.length+" fichas publicadas coinciden con los filtros.";
-  slots.innerHTML=SLOT_LABELS.map((label,index)=>'<label style="display:grid;gap:7px;padding:14px;border:1px solid #e0e5eb;border-radius:9px;background:#fcfaf5;font-weight:700;font-size:13px"><span>'+label+'</span><select data-ad-slot="'+index+'" style="width:100%;min-width:0;padding:10px;border:1px solid #cbd5df;border-radius:6px;background:#fff;font:inherit;font-weight:400">'+optionList(current[index]||"",matches)+'</select><small style="color:#64748b;font-weight:400">Selecciona una ficha o deja el espacio libre.</small></label>').join("");
-  slots.querySelectorAll("select[data-ad-slot]").forEach(select=>select.addEventListener("change",async()=>{
-   const controls=Array.from(slots.querySelectorAll("select[data-ad-slot]"));
-   if(select.value&&controls.some(control=>control!==select&&control.value===select.value)){select.value="";status.textContent="Este negocio ya está asignado a otro espacio. Elige una ficha diferente.";return;}
-   const ids=controls.map(control=>control.value);
-   try{status.textContent="Guardando selección en Supabase…";await saveSelection(ids);current.splice(0,3,...ids);updateSummary();}
-   catch(error){status.textContent="No se pudo guardar la selección: "+(error.message||"error");select.value=current[Number(select.dataset.adSlot)]||"";}
+ function draw(){
+  const matches=filtered();
+  count.textContent=matches.length+" de "+listings.length+" fichas publicadas";
+  slots.innerHTML=SLOT_LABELS.map((label,index)=>{
+   const item=listings.find(row=>String(row.id)===String(current[index]));
+   return '<article class="ad-slot-card"><span class="ad-slot-number">0'+(index+1)+'</span><div><small>'+escape(label.split(" · ")[1])+'</small><strong>'+escape(item?item.name:"Espacio disponible")+'</strong><p>'+(item?escape([item.category,item.city].filter(Boolean).join(" · ")):"Selecciona un anunciante del directorio")+'</p></div></article>';
+  }).join("");
+  results.innerHTML=matches.length?matches.map(item=>{
+   const assigned=current.findIndex(id=>String(id)===String(item.id));
+   const description=String(item.description||"").trim();
+   return '<article class="ad-listing-card"><div class="ad-listing-top"><span class="ad-listing-category">'+escape(item.category||"Directorio")+'</span><span class="ad-listing-type">'+escape(item.listing_type||"Entidad")+'</span></div><h4>'+escape(item.name)+'</h4><p class="ad-listing-location">'+escape(item.city||"Ubicación no indicada")+'</p>'+(description?'<p class="ad-listing-description">'+escape(description.slice(0,150))+'</p>':'')+'<label class="ad-assign-label">Asignar a espacio<select data-listing-id="'+escape(item.id)+'"><option value="">No incluir en esta edición</option>'+SLOT_LABELS.map((label,index)=>'<option value="'+index+'" '+(assigned===index?"selected":"")+'>'+escape(label)+'</option>').join("")+'</select></label></article>';
+  }).join(""):'<div class="ad-empty-results">No hay fichas que coincidan. Prueba a quitar algún filtro o cambiar el término de búsqueda.</div>';
+  const chosen=current.map((id,index)=>({id,index,item:listings.find(row=>String(row.id)===String(id))})).filter(x=>x.item);
+  summary.innerHTML=chosen.length?'<strong>Seleccionados para el PDF</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay negocios o instituciones seleccionados.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
+  results.querySelectorAll("select[data-listing-id]").forEach(control=>control.addEventListener("change",async()=>{
+   const id=control.dataset.listingId,index=control.value===""?-1:Number(control.value);
+   const next=current.slice();
+   if(index>=0){
+    const existing=next.findIndex((value,i)=>String(value)===String(id)&&i!==index);
+    if(existing>=0)next[existing]="";
+    next[index]=id;
+   }else{
+    const existing=next.findIndex(value=>String(value)===String(id));
+    if(existing>=0)next[existing]="";
+   }
+   try{
+    status.textContent="Guardando selección…";
+    await saveSelection(next);
+    current.splice(0,3,...next);
+    draw();
+   }catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
   }));
-  updateSummary();
  }
- [search,category,city,type].forEach(control=>control.addEventListener(control===search?"input":"change",drawSlots));
- $("printAdvertiserClearFilters").addEventListener("click",()=>{search.value="";category.value="";city.value="";type.value="";drawSlots();});
- drawSlots();
+ [search,category,city,type].forEach(control=>control.addEventListener(control===search?"input":"change",draw));
+ $("printAdvertiserClearFilters").addEventListener("click",()=>{search.value="";category.value="";city.value="";type.value="";draw();});
+ draw();
 }
 async function loadListings(){
  status.textContent="Consultando negocios e instituciones publicados…";

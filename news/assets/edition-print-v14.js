@@ -350,23 +350,34 @@ function generate(returnDocument,includeFeature){
  }
  
  function drawNewspaperGrid(){
-  var cards=storyNodes.slice(0,10),gap=a3?8:6,colW=(U-gap)/2,half=Math.ceil(cards.length/2);
+  var cards=storyNodes.slice(0,9),gap=a3?8:6,colW=(U-gap)/2;
+  var titleSize=a3?10.5:8.2,summarySize=a3?7.4:6.05;
+  var prepared=cards.map(function(node,index){
+   var title=clean(plain($("h2",node))),summary=clean(plain($("p",node)));
+   var category=clean(plain($(".category",node))).toLocaleUpperCase();
+   var titleLines=wrapped(title,titleSize,colW-1,"bold").slice(0,3);
+   var summaryLines=wrapped(summary,summarySize,colW-1,"normal").slice(0,3);
+   var height=3.5+3.1+titleLines.length*(a3?4.3:3.45)+summaryLines.length*(a3?3.1:2.65)+5.5;
+   return{title:title,summary:summary,category:category,titleLines:titleLines,summaryLines:summaryLines,height:height,index:index};
+  });
+  var total=prepared.reduce(function(sum,item){return sum+item.height;},0),split=0,best=Infinity,acc=0;
+  for(var i=1;i<prepared.length;i++){
+   acc+=prepared[i-1].height;
+   var diff=Math.abs(total-2*acc);
+   if(diff<best){best=diff;split=i;}
+  }
+  var groups=[prepared.slice(0,split),prepared.slice(split)];
   for(var col=0;col<2;col++){
    var x=m+col*(colW+gap),cursor=y;
-   var group=col===0?cards.slice(0,half):cards.slice(half);
-   group.forEach(function(node,index){
-    var title=clean(plain($("h2",node))),summary=clean(plain($("p",node)));
-    var category=clean(plain($(".category",node))).toLocaleUpperCase();
-    line(x,cursor,x+colW,cursor,navy,.65);cursor+=3.4;
-    sans("bold",4.9,red);doc.text(category||"ACTUALIDAD",x,cursor);cursor+=3.2;
-    var titleSize=a3?10.1:7.7,titleLines=wrapped(title,titleSize,colW-1,"bold").slice(0,3);
+   groups[col].forEach(function(item){
+    line(x,cursor,x+colW,cursor,navy,.7);cursor+=3.5;
+    sans("bold",5.1,red);doc.text(item.category||"ACTUALIDAD",x,cursor);cursor+=3.4;
     font("bold",titleSize,ink);
-    titleLines.forEach(function(value){doc.text(value,x,cursor+2.4);cursor+=a3?4.2:3.25;});
-    var summarySize=a3?7:5.6,summaryLines=wrapped(summary,summarySize,colW-1,"normal").slice(0,3);
+    item.titleLines.forEach(function(value){doc.text(value,x,cursor+2.3);cursor+=a3?4.3:3.45;});
     font("normal",summarySize,grey);
-    summaryLines.forEach(function(value){doc.text(value,x,cursor+1.8);cursor+=a3?3:2.45;});
-    sans("italic",4.4,grey);doc.text("EVOFORD NEWS",x,cursor+1.6);
-    cursor+=5.4;
+    item.summaryLines.forEach(function(value){doc.text(value,x,cursor+1.8);cursor+=a3?3.1:2.65;});
+    sans("italic",4.5,grey);doc.text("EVOFORD NEWS",x,cursor+1.6);
+    cursor+=5.5;
    });
    line(x,cursor,x+colW,cursor,rule,.3);
   }
@@ -415,7 +426,7 @@ function generate(returnDocument,includeFeature){
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
   var top=m,currentPage=pageNumber,cols=2,colGap=a3?7:6;
   var colW=(U-colGap*(cols-1))/cols,bottom=H-m-10;
-  var bodySize=a3?10.5:9.2;
+  var bodySize=a3?11:9.8;
   var records=[];
   function addSpacer(height){records.push({spacer:true,height:height});}
   blocks.forEach(function(block){
@@ -425,7 +436,7 @@ function generate(returnDocument,includeFeature){
    var textValue=(list?"•  ":"")+block.text;
    var lines=wrapped(textValue,size,colW-(quote?2:0),style);
    if(heading)addSpacer(2.4);
-   var lineHeight=heading?4.8:quote?4.1:3.85;
+   var lineHeight=heading?5.1:quote?4.35:4.15;
    records.push({text:textValue,lines:lines,height:lineHeight*lines.length,lineHeight:lineHeight,
     size:size,style:style,color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
    addSpacer(heading?2.1:quote?2.8:2.3);
@@ -500,7 +511,7 @@ function generate(returnDocument,includeFeature){
   titleLines.forEach(function(value){doc.text(value,m,top+titleLineH*.78);top+=titleLineH;});
   top+=2;
   line(m,top,W-m,top,navy,.55);top+=3;
-  var photoW=U*.66,infoX=m+photoW+4,infoW=U-photoW-4,heroH=a3?105:68,bandTop=top;
+  var photoW=U*.66,infoX=m+photoW+4,infoW=U-photoW-4,heroH=a3?100:62,bandTop=top;
   if(image&&image.data){
    try{doc.addImage(image.data,"JPEG",m,bandTop,photoW,heroH,undefined,"FAST");}
    catch(e){doc.setFillColor(239,242,245);doc.rect(m,bandTop,photoW,heroH,"F");}

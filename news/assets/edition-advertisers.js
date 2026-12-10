@@ -35,7 +35,9 @@ function render(){
   });
  }
  function optionList(selected,items){
-  const matches=items.filter(item=>String(item.id)===String(selected)||!selected||String(item.id)!==String(selected));
+  const matches=items.slice();
+  const pinned=selected?listings.find(item=>String(item.id)===String(selected)):null;
+  if(pinned&&!matches.some(item=>String(item.id)===String(pinned.id)))matches.unshift(pinned);
   return '<option value="">Dejar espacio disponible</option>'+matches.map(item=>'<option value="'+escape(item.id)+'" '+(String(selected)===String(item.id)?"selected":"")+'>'+escape(item.name)+' · '+escape(item.category||"Directorio")+(item.city?" · "+escape(item.city):"")+'</option>').join("");
  }
  function updateSummary(){

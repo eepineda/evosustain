@@ -213,11 +213,13 @@ async function publishEdition(){
  if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return;}
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return;}
- const title=prompt(language==="en"?"Edition title:":"Título de la edición:",language==="en"?"EVOFORD | The Weekly Edition":"EVOFORD | La Edición Semanal");
- if(!title||!title.trim())return;
+ const title=String($("editionTitleInput")?.value||"").trim();
+ if(!title){alert(language==="en"?"Enter an edition title first.":"Escribe primero el título de la edición.");$("editionTitleInput")?.focus();return;}
+ await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
  const issueNumber=new Date().toISOString().replace(/\D/g,"").slice(0,17);
- const description=prompt(language==="en"?"Short description (optional):":"Descripción breve (opcional):","")||"";
- const editionType=confirm(language==="en"?"Is this a special edition? Choose Cancel for weekly.":"¿Es una edición especial? Pulsa Cancelar para semanal.")?"special":"weekly";
+ const description=String($("editionDescriptionInput")?.value||"").trim();
+ const editionType=$("editionTypeInput")?.value==="special"?"special":"weekly";
+ const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).filter(Boolean).map(item=>String(item.id)).filter(Boolean).slice(0,3);
  const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
  if(!slug){alert(language==="en"?"The title cannot be used as a web address.":"El título no sirve para crear la dirección de la edición.");return;}
  const {data:{session}}=await authClient.auth.getSession();
@@ -236,7 +238,7 @@ async function publishEdition(){
   uploadedPath="published/"+slug+"-"+safeIssue+"-"+Date.now()+".pdf";
   const upload=await authClient.storage.from("weekly-editions").upload(uploadedPath,blob,{contentType:"application/pdf",upsert:false});
   if(upload.error)throw upload.error;
-  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath},headers:{Authorization:"Bearer "+session.access_token}});
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,directory_listing_ids:directoryListingIds},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;
@@ -244,8 +246,10 @@ async function publishEdition(){
   const publishedMessage=language==="en"
    ?"The edition has been published and the master PDF stored privately."+(Number.isInteger(queued)?" "+queued+" active subscriber(s) queued.":"")
    :"La edición se ha publicado y el PDF maestro se ha guardado en almacenamiento privado."+(Number.isInteger(queued)?" "+queued+" suscriptor(es) activo(s) añadidos a la cola.":"");
-  alert(publishedMessage+(warning?"\\n\\n"+warning:"")+(language==="en"?"\\n\\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\\n\\nLos correos NO se han enviado automáticamente. Usa el control de envío individual después de revisar el PDF."));
- }catch(error){
+  if(typeof window.EvofordClearDirectoryDraft==="function")window.EvofordClearDirectoryDraft();
+  const readerUrl=window.location.origin+"/news/ediciones.html";
+  alert(publishedMessage+"\\n\\n"+(language==="en"?"Reader page: ":"Página para lectores: ")+readerUrl+(warning?"\\n\\n"+warning:"")+(language==="en"?"\\n\\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\\n\\nLos correos NO se han enviado automáticamente. Revisa el PDF y usa después el control de envío individual."));
+  catch(error){
   if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);
   alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));

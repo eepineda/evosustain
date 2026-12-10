@@ -399,8 +399,8 @@ function generate(returnDocument,includeFeature){
   top+=5;line(m,top,W-m,top,navy,.8);top+=4;
   var gap=a3?8:6,colGap=a3?8:6,gridCols=entries.length===5?3:2;
   var cardW=(U-colGap*(gridCols-1))/gridCols;
-  var bottom=H-m-12,available=bottom-top,rowGap=a3?7:5,rows=Math.ceil(entries.length/gridCols),rowMax=entries.length===5?(a3?112:96):(a3?124:108),rowH=Math.min(rowMax,(available-rowGap*(rows-1))/rows);
-  var imageH=Math.min(a3?58:39,rowH*.39);
+  var bottom=H-m-12,available=bottom-top,rowGap=a3?7:5,rows=Math.ceil(entries.length/gridCols),compactFour=entries.length===4,rowMax=entries.length===5?(a3?112:96):compactFour?(a3?82:68):(a3?124:108),rowH=Math.min(rowMax,(available-rowGap*(rows-1))/rows);
+  var imageH=compactFour?(a3?34:25):Math.min(a3?58:39,rowH*.39);
   entries.slice(0,6).forEach(function(entry,index){
    var row=Math.floor(index/gridCols),col=index%gridCols;
    var rowCount=Math.min(gridCols,entries.length-row*gridCols);
@@ -415,15 +415,15 @@ function generate(returnDocument,includeFeature){
    var textX=x+4,textW=cardW-8,catY=y0+imageH+7;
    sans("bold",5.2,red);doc.text((clean(plain($(".category",node))).toUpperCase()||"ACTUALIDAD").slice(0,38),textX,catY);
    var title=clean(plain($("h2",node))),summary=clean(plain($("p",node)));
-   var titleSize=a3?15:11.4,titleLines=wrapped(title,titleSize,textW,"bold");
-   while(titleLines.length>3&&titleSize>(a3?11:8.5)){titleSize-=.5;titleLines=wrapped(title,titleSize,textW,"bold");}
-   var titleY=catY+7,titleLH=a3?6:4.7;
+   var titleSize=compactFour?(a3?13:10.2):(a3?15:11.4),titleLines=wrapped(title,titleSize,textW,"bold");
+   while(titleLines.length>(compactFour?4:3)&&titleSize>(a3?11:8.5)){titleSize-=.5;titleLines=wrapped(title,titleSize,textW,"bold");}
+   var titleY=catY+7,titleLH=compactFour?(a3?5.3:4.1):(a3?6:4.7);
    font("bold",titleSize,navy);
    titleLines.slice(0,3).forEach(function(value,i){doc.text(value,textX,titleY+i*titleLH);});
    var summaryY=titleY+Math.min(3,titleLines.length)*titleLH+3;
    var summarySize=a3?9:7.1,summaryLines=wrapped(summary,summarySize,textW,"normal");
    font("normal",summarySize,ink);
-   summaryLines.slice(0,6).forEach(function(value,i){doc.text(value,textX,summaryY+i*(a3?4:3.2));});
+   summaryLines.slice(0,(compactFour?5:6)).forEach(function(value,i){doc.text(value,textX,summaryY+i*(a3?4:3.2));});
    var creditY=y0+rowH-4;
    sans("italic",4.7,grey);doc.text("EVOFORD NEWS",textX,creditY);
    line(textX,creditY+1.5,x+cardW-4,creditY+1.5,rule,.25);

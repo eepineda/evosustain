@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b4e">
+<meta name="description" content="Lee y descarga las ediciones semanales de EVOFORD NEWS.">
+<title>Ediciones publicadas | EVOFORD NEWS</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+:root{--navy:#102b4e;--gold:#c49735;--ink:#17283c;--muted:#64748b;--paper:#f7f5ef}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:var(--ink);font-family:Arial,sans-serif}
+.editions-shell{max-width:1120px;margin:0 auto;padding:24px 22px 64px}
+.editions-head{border-bottom:3px solid var(--navy);padding:8px 0 18px;text-align:center}
+.editions-kicker{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--gold)}
+.editions-brand{font:700 clamp(38px,7vw,62px) Georgia,serif;letter-spacing:-.04em;color:var(--navy);margin:8px 0 2px}
+.editions-brand span{color:#a9232d}
+.editions-tagline{font:italic 14px Georgia,serif;color:var(--muted)}
+.editions-nav{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #d6dde5}
+.editions-nav a{color:var(--navy);font-size:13px;font-weight:700;text-decoration:none}
+.editions-hero{padding:30px 0 20px}
+.editions-hero .eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#a9232d}
+.editions-hero h1{font:700 clamp(28px,4vw,42px) Georgia,serif;color:var(--navy);margin:8px 0}
+.editions-hero p{max-width:680px;color:var(--muted);line-height:1.6;margin:0}
+.editions-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+.edition-card{background:#fff;border:1px solid #dce2e8;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #102b4e0b;display:flex;flex-direction:column}
+.edition-card-top{background:var(--navy);color:#fff;padding:15px 16px 13px;border-bottom:4px solid var(--gold)}
+.edition-card-top small{display:block;color:#e6c778;font-size:9px;font-weight:800;letter-spacing:.16em}
+.edition-card-top h2{font:700 21px/1.2 Georgia,serif;margin:7px 0 0}
+.edition-card-body{padding:15px 16px 17px;display:flex;flex-direction:column;flex:1}
+.edition-meta{font-size:11px;color:var(--muted);font-weight:700}
+.edition-description{font-size:13px;line-height:1.5;color:#435164;min-height:40px}
+.edition-actions{display:flex;gap:9px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.edition-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:7px;text-decoration:none;font-size:12px;font-weight:800}
+.edition-open{background:var(--navy);color:#fff}.edition-share{border:1px solid #cbd5df;color:var(--navy)}
+.editions-state{grid-column:1/-1;padding:25px;background:#fff;border:1px dashed #cbd5df;border-radius:10px;color:var(--muted);text-align:center}
+.editions-footer{margin-top:42px;padding-top:15px;border-top:1px solid #d6dde5;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
+@media(max-width:800px){.editions-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.editions-shell{padding:16px 14px 48px}.editions-list{grid-template-columns:1fr}.editions-nav{align-items:flex-start;flex-direction:column}.edition-description{min-height:0}.editions-footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="editions-shell">
+<header class="editions-head">
+ <div class="editions-kicker">PERIODISMO INDEPENDIENTE · REVISTA SEMANAL</div>
+ <div class="editions-brand">EVOFORD <span>NEWS</span></div>
+ <div class="editions-tagline">Noticias para entender el mundo</div>
+</header>
+<nav class="editions-nav" aria-label="Navegación">
+ <a href="index.html">← Volver a EVOFORD NEWS</a>
+ <a href="directory.html">Directorio de la comunidad</a>
+</nav>
+<section class="editions-hero">
+ <div class="eyebrow">ARCHIVO EDITORIAL</div>
+ <h1>Ediciones para leer y compartir</h1>
+ <p>Consulta las ediciones publicadas de EVOFORD NEWS. Cada número reúne noticias, reportajes, opinión y selección de instituciones y negocios de nuestra comunidad.</p>
+</section>
+<section id="editionsList" class="editions-list" aria-live="polite">
+ <div class="editions-state">Cargando las ediciones publicadas…</div>
+</section>
+<footer class="editions-footer"><strong>EVOFORD NEWS</strong><span>Información · Opinión · Análisis</span><a href="https://www.evoford.com" style="color:var(--navy)">evoford.com</a></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const root=document.getElementById("editionsList");
+ const URL="https://poywsdigujbarvnzbfnz.supabase.co";
+ const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
+ const esc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const date=value=>{try{return new Date(value).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}catch(_){return "";}};
+ try{
+  const client=window.supabase.createClient(URL,KEY);
+  const {data,error}=await client.functions.invoke("print-edition",{body:{action:"public_list"}});
+  if(error)throw error;
+  const editions=data&&Array.isArray(data.editions)?data.editions:[];
+  if(!editions.length){root.innerHTML='<div class="editions-state">Todavía no hay ediciones publicadas. Vuelve pronto.</div>';return;}
+  root.innerHTML=editions.map(item=>{
+   const share=encodeURIComponent("EVOFORD NEWS · "+item.title+" https://www.evoford.com/news/ediciones.html");
+   return '<article class="edition-card"><header class="edition-card-top"><small>'+esc(item.edition_type==="special"?"EDICIÓN ESPECIAL":"EDICIÓN SEMANAL")+' · Nº '+esc(item.issue_number)+'</small><h2>'+esc(item.title)+'</h2></header><div class="edition-card-body"><div class="edition-meta">'+esc(date(item.published_at))+'</div><p class="edition-description">'+esc(item.description||"Noticias, reportajes, opinión y análisis de EVOFORD NEWS.")+'</p><div class="edition-actions"><a class="edition-open" href="'+esc(item.pdf_url)+'" target="_blank" rel="noopener">Leer / Descargar PDF</a><a class="edition-share" href="https://wa.me/?text='+share+'" target="_blank" rel="noopener">Compartir</a></div></div></article>';
+  }).join("");
+ }catch(error){
+  root.innerHTML='<div class="editions-state">No se pudieron cargar las ediciones. Inténtalo de nuevo más tarde.</div>';
+  console.error("Public editions:",error);
+ }
+})();
+</script>
+</body>
+</html>

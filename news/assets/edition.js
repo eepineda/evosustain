@@ -13,14 +13,16 @@ const url=a=>"articles/plantilla-articulo.html?slug="+encodeURIComponent(a.slug|
 const category=a=>{const value=a.category||"ACTUALIDAD";const labels={Internacional:"International",Política:"Politics",Economía:"Economy",Seguridad:"Security",Tecnología:"Technology",Startups:"Startups",Innovación:"Innovation",Opinión:"Opinion",Sociedad:"Society"};return esc(language==="en"?(labels[value]||value):value);};
 function renderPrintAd(){
  const slot=$("printAdSlot");if(!slot)return;
- const safeImage=safeHttps(printAdCampaign?.creative_url);
+ const campaign=window.EvofordAdSelectionLoaded?window.EvofordSelectedPrintAd:printAdCampaign;
+ const safeImage=safeHttps(campaign?.creative_url);
  if(!safeImage){slot.hidden=true;slot.innerHTML="";return;}
  const image=esc(safeImage),target=esc(safeHttps(printAdCampaign.target_url)||safeImage);
- const title=esc(printAdCampaign.campaign_title||"Evoford News");
+ const title=esc(campaign.campaign_title||"Evoford News");
  const isPdf=/\.pdf(?:$|[?#])/i.test(image);
  slot.innerHTML='<div class="print-ad-label">'+(language==="en"?"ADVERTISEMENT":"PUBLICIDAD")+'</div><a class="print-ad-link" href="'+target+'" target="_blank" rel="sponsored noopener noreferrer">'+(isPdf?'<span class="print-ad-pdf">'+(language==="en"?"View advertising material":"Ver material publicitario")+'</span>':'<img src="'+image+'" alt="'+title+'" loading="eager">')+'<span class="print-ad-title">'+title+'</span></a>';
  slot.hidden=false;
 }
+window.EvofordRefreshPrintAd=renderPrintAd;
 async function loadPrintAd(){
  try{
   const client=window.supabase.createClient(URL,KEY);

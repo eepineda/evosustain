@@ -73,6 +73,27 @@
 .premium-nav a{padding:9px 13px;border:1px solid transparent}
 .premium-nav a:hover{border-color:#d9d2c6;background:#f7f2e8}
 .premium-nav a[href="#plans"]{color:#a52d3a;font-weight:800}
+
+/* Checkout summary: compact, aligned and readable on desktop and mobile */
+#subscription-review .premium-checkout-flow{max-width:760px;margin:0 auto;padding:clamp(18px,3vw,30px)}
+#subscription-review .premium-section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);align-items:end;gap:18px}
+#subscription-review .premium-section-head h2{max-width:360px;line-height:1.12}
+#subscription-review .premium-order{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0;padding:22px}
+#subscription-review .premium-order>div{min-width:0;width:100%}
+#subscription-review .premium-order h3{font-size:23px;line-height:1.25;overflow-wrap:anywhere}
+#subscription-review .premium-order p{max-width:560px}
+#subscription-review .premium-order-price{white-space:normal;font-size:clamp(21px,3vw,28px);line-height:1.25;overflow-wrap:anywhere}
+#subscription-review .premium-flow-actions{align-items:center}
+#subscription-review .premium-flow-actions button{min-height:46px}
+#subscription-review .premium-flow-hint{max-width:680px}
+@media(max-width:640px){
+ #subscription-review .premium-section-head{grid-template-columns:1fr;gap:9px}
+ #subscription-review .premium-section-head h2{max-width:none}
+ #subscription-review .premium-order{padding:18px}
+ #subscription-review .premium-order h3{font-size:21px}
+ #subscription-review .premium-flow-actions{display:grid;grid-template-columns:1fr}
+ #subscription-review .premium-flow-actions button{width:100%}
+}
 </style>
 </head>
 <body>
@@ -157,7 +178,9 @@
    "Unauthorized":"Tu sesión ha caducado. Inicia sesión de nuevo.",
    "Invalid JWT":"Tu sesión ha caducado. Inicia sesión de nuevo."
   };
-  return translations[raw]||raw;
+  if(translations[raw])return translations[raw];
+  const matched=Object.keys(translations).find(key=>raw.toLowerCase().includes(key.toLowerCase()));
+  return matched?translations[matched]:raw;
  }
  let client=null;
  if(window.supabase?.createClient){

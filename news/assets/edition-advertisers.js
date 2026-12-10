@@ -102,21 +102,21 @@ async function authorize(){
 }
 async function init(){
  if(!root)return;
- const toggle=$("printAdvertiserToggle");
- if(!toggle)return;
- toggle.hidden=false;toggle.style.display="";toggle.removeAttribute("hidden");
+ const toggles=[$("printAdvertiserToggle"),$("printAdvertiserToggleMain")].filter(Boolean);
+ if(!toggles.length)return;
+ toggles.forEach(toggle=>{toggle.hidden=false;toggle.style.display="";toggle.removeAttribute("hidden");});
  try{
   if(window.supabase&&typeof window.supabase.createClient==="function")client=window.supabase.createClient(URL,KEY);
   if(!client)throw new Error("No se pudo iniciar la conexión con Supabase.");
-  toggle.addEventListener("click",async()=>{
+  toggles.forEach(toggle=>toggle.addEventListener("click",async()=>{
    const open=root.style.display!=="block";
-   if(!open){root.hidden=true;root.style.display="none";toggle.setAttribute("aria-expanded","false");return;}
-   root.hidden=false;root.style.display="block";toggle.setAttribute("aria-expanded","true");
+   if(!open){root.hidden=true;root.style.display="none";toggles.forEach(item=>item.setAttribute("aria-expanded","false"));return;}
+   root.hidden=false;root.style.display="block";toggles.forEach(item=>item.setAttribute("aria-expanded","true"));
    try{
     if(!await authorize()){status.textContent="Acceso restringido. Inicia sesión con un correo autorizado en el Workspace editorial.";return;}
     if(!editionId){await loadCurrentEdition();await loadListings();}else render();
    }catch(error){status.textContent="No se pudo cargar el directorio: "+(error.message||"error");}
-  });
+  }));
   $("reloadPrintAdvertisers").addEventListener("click",async()=>{
    try{if(!await authorize())throw new Error("Acceso restringido.");await loadCurrentEdition();await loadListings();}
    catch(error){status.textContent="No se pudo actualizar: "+(error.message||"error");}

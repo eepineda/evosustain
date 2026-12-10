@@ -45,8 +45,16 @@ async function init(){
   const sessionResult=await client.auth.getSession();
   const email=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user&&sessionResult.data.session.user.email;
   if(!email||!ADMINS.includes(email.toLowerCase()))return;
-  root.hidden=false;root.style.display="block";
+  const toggle=$("printAdvertiserToggle");
+  toggle.hidden=false;toggle.style.display="";
+  toggle.addEventListener("click",()=>{
+   const open=root.style.display!=="block";
+   root.hidden=!open;root.style.display=open?"block":"none";
+   toggle.setAttribute("aria-expanded",String(open));
+   if(open&&listings.length===0)loadListings();
+  });
   $("reloadPrintAdvertisers").addEventListener("click",loadListings);
+  status.textContent="Abre «Publicidad y directorio» para elegir las fichas que aparecerán en el PDF.";
   await loadListings();
  }catch(error){status.textContent="No se pudo iniciar la selección comercial: "+(error.message||"error");}
 }

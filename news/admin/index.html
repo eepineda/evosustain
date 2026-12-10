@@ -119,10 +119,11 @@
             <button type="button" class="edition-subnav-btn" data-edition-subtab="access" aria-selected="false">Accesos autorizados</button>
           </nav>
           <section class="edition-subview" id="editionSubscribersView">
-            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div></div>
+            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
+            <p id="stripeReconcileMessage" class="message" role="status"></p>
             <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
             <p id="editionDistributionMessage" class="message" role="status"></p>
-            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p></div>
+            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><button type="button" id="sendEditionTestBtn">Enviar prueba individual · 1 PDF</button><p id="sendEditionTestMessage" class="muted" role="status">Procesa únicamente el siguiente correo de la cola; no inicia un envío masivo.</p></div></div>
           </section>
           <section class="edition-subview" id="editionHistoryView" hidden>
             <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>

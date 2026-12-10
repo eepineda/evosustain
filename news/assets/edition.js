@@ -240,7 +240,11 @@ async function publishEdition(){
   const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
-  alert(language==="en"?"The edition has been published and stored privately.":"La edición se ha publicado y guardado en almacenamiento privado.");
+  const queued=result.data?.distribution?.queued;
+  const publishedMessage=language==="en"
+   ?"The edition has been published and stored privately."+(Number.isInteger(queued)?" "+queued+" subscriber email(s) queued.":"")
+   :"La edición se ha publicado y guardado en almacenamiento privado."+(Number.isInteger(queued)?" Se han añadido "+queued+" suscriptor(es) a la cola de distribución.":"");
+  alert(publishedMessage+(language==="en"?" Email delivery remains paused until the individual test is verified.":" El envío de correos permanece pausado hasta verificar la prueba individual."));
  }catch(error){
   if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);

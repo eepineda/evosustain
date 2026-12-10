@@ -71,7 +71,7 @@ function render(){
  function filtered(){
   const q=norm(search.value);
   return listings.filter(item=>{
-   const haystack=norm([item.name,item.category,item.city,item.description,item.listing_type].join(" "));
+   const haystack=norm([item.name,item.category,item.city,item.address,item.postcode,item.phone,item.description,item.listing_type].join(" "));
    return (!q||haystack.includes(q))&&(!category.value||norm(item.category)===norm(category.value))&&(!city.value||norm(item.city)===norm(city.value))&&(!type.value||norm(item.listing_type)===norm(type.value));
   });
  }
@@ -114,7 +114,7 @@ function render(){
 }
 async function loadListings(loadSelection=true){
  status.textContent="Consultando negocios e instituciones publicados…";
- const result=await client.from("directory_listings").select("id,name,category,city,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
+ const result=await client.from("directory_listings").select("id,name,category,city,address,postcode,phone,email,website,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
  if(result.error)throw result.error;
  listings=result.data||[];
  let selectionWarning="";

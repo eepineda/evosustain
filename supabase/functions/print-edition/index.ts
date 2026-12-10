@@ -130,7 +130,8 @@ Deno.serve(async (req: Request) => {
         directoryWarning = "La edición se publicó, pero no se pudo guardar el historial de entidades seleccionadas.";
       }
     }
-\n    // Queue one private PDF delivery per active subscriber; do not send automatically.
+
+    // Queue one private PDF delivery per active subscriber; do not send automatically.
     const { data: subscribers, error: subscribersError } = await db
       .from("reader_subscriptions")
       .select("user_id,preferred_language")

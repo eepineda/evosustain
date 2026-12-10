@@ -254,44 +254,56 @@ function generate(returnDocument,includeFeature){
   y+=5.5;font("bold",a3?24:19,navy);
   doc.text(en?"Organisations, businesses and institutions":"Organizaciones, negocios e instituciones",m,y+5.5);
   y+=a3?10:8;font("italic",7,grey);
-  doc.text(en?"Contact details and services for our international community.":"Información de contacto y servicios para nuestra comunidad internacional.",m,y+1.8);
-  y+=6;line(m,y,W-m,y,navy,.8);y+=5.5;
+  doc.text(en?"A selected guide to the organisations connecting our community.":"Una selección de organizaciones que conectan a nuestra comunidad.",m,y+1.8);
+  y+=6;line(m,y,W-m,y,navy,.8);y+=7;
   var fallbackLabel=en?"FEATURED LISTING":"FICHA DESTACADA";
-  var gap=3.5,cardH=a3?59:56,cardW=U;
+  var gap=a3?6:4,cardW=(U-gap*2)/3,cardH=a3?69:61;
   for(var i=0;i<3;i++){
    var item=selected[i]||null;
-   var name=item?clean(item.name):(en?"Space available":"Espacio disponible");
+   var name=item?clean(item.name):(en?"Your organisation here":"Tu institución aquí");
    var city=item?clean(item.city):"",address=item?clean([item.address,item.postcode].filter(Boolean).join(", ")):"";
    var phone=item?clean(item.phone):"",description=item?clean(item.description):"";
-   var country=directoryCountry(item||{}),x=m,yy=y+i*(cardH+gap),w=cardW;
-   doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.3);
-   doc.roundedRect(x,yy,w,cardH,2.2,2.2,"FD");
-   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.3,cardH,1,1,"F");
-   doc.setFillColor.apply(doc,pale);doc.circle(x+11,yy+11,6,"F");
-   font("bold",7.6,navy);doc.text(String(i+1).padStart(2,"0"),x+11,yy+12.3,{align:"center"});
-   sans("bold",5.6,red);doc.text(clean(item.category||fallbackLabel).toLocaleUpperCase(),x+21,yy+7.5);
-   drawDirectoryFlag(country.code,x+w-29,yy+5,9,5.8);
-   sans("bold",5.2,navy);doc.text(country.name.toLocaleUpperCase(),x+w-17,yy+9,{align:"left"});
-   font("bold",a3?15:12,navy);
-   var nameLines=wrapped(name,a3?15:12,w-34,"bold").slice(0,2);
-   nameLines.forEach(function(t,j){doc.text(t,x+21,yy+19+j*(a3?6:5));});
-   var descY=yy+(nameLines.length>1?30:26);
-   if(description){sans("italic",5.5,grey);doc.text(wrapped(description,5.5,w-32,"normal").slice(0,1),x+21,descY);}
-   var lineY=yy+cardH-15;
-   line(x+21,lineY,x+w-7,lineY,[224,216,198],.25);
-   sans("normal",5.8,grey);
+   var country=directoryCountry(item||{}),x=m+i*(cardW+gap),yy=y,w=cardW;
+   doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.35);
+   doc.roundedRect(x,yy,w,cardH,2,2,"FD");
+   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,w,10,1.8,1.8,"F");
+   doc.setFillColor.apply(doc,red);doc.circle(x+7,yy+5,3.2,"F");
+   font("bold",5.2,[255,255,255]);doc.text("E",x+7,yy+6.8,{align:"center"});
+   sans("bold",4.4,[255,255,255]);
+   doc.text(String(i+1).padStart(2,"0")+"  /  EVOFORD",x+13,yy+6.5);
+   drawDirectoryFlag(country.code,x+w-15,yy+2.2,9,5.5);
+   sans("bold",4.5,red);
+   var cat=clean(item&&item.category||fallbackLabel).toLocaleUpperCase();
+   doc.text(wrapped(cat,4.5,w-8,"bold").slice(0,2),x+4,yy+16);
+   font("bold",a3?11:8.8,navy);
+   var nameSize=a3?11:8.8,nameLines=wrapped(name,nameSize,w-8,"bold");
+   while(nameLines.length>3&&nameSize>(a3?8:7)){nameSize-=.4;nameLines=wrapped(name,nameSize,w-8,"bold");}
+   font("bold",nameSize,navy);
+   var nameY=yy+24,nameLH=a3?5:4;
+   nameLines.slice(0,3).forEach(function(t,j){doc.text(t,x+4,nameY+j*nameLH);});
+   var descY=nameY+Math.min(3,nameLines.length)*nameLH+2;
+   if(description){
+    sans("normal",a3?6:5.1,grey);
+    wrapped(description,a3?6:5.1,w-8,"normal").slice(0,3).forEach(function(t,j){doc.text(t,x+4,descY+j*(a3?3.1:2.7));});
+   }
+   var dividerY=yy+cardH-14;
+   line(x+4,dividerY,x+w-4,dividerY,[224,216,198],.3);
+   sans("normal",a3?5.5:4.8,grey);
    var addressText=address||city||(en?"Address not provided":"Dirección no indicada");
-   doc.text(wrapped((en?"ADDRESS  ":"DIRECCIÓN  ")+addressText,5.8,w-42,"normal").slice(0,1),x+21,lineY+4.2);
-   sans("bold",5.6,red);
-   var phoneText=phone?(en?"PHONE  ":"TEL.  ")+phone:(en?"PHONE NOT PROVIDED":"TELÉFONO NO INDICADO");
-   doc.text(phoneText,x+21,yy+cardH-4.5);
-   if(city){sans("normal",5.2,grey);doc.text(city,x+w-7,yy+cardH-4.5,{align:"right"});}
+   wrapped(addressText,a3?5.5:4.8,w-8,"normal").slice(0,2).forEach(function(t,j){doc.text(t,x+4,dividerY+4+j*(a3?3:2.5));});
+   sans("bold",a3?5.6:4.8,red);
+   var phoneText=phone?(en?"TEL ":"TEL. ")+phone:(en?"CONTACT DETAILS":"CONTACTO");
+   doc.text(wrapped(phoneText,a3?5.6:4.8,w-8,"bold").slice(0,1),x+4,yy+cardH-2.8);
+   if(city){sans("italic",4.3,grey);doc.text(city,x+w-4,yy+cardH-2.8,{align:"right"});}
   }
-  var endY=y+3*(cardH+gap)-gap+5;
-  doc.setFillColor(246,243,233);doc.roundedRect(m,endY,U,16,1.8,1.8,"F");
-  sans("bold",5.8,navy);doc.text(en?"CONNECTED BY COMMUNITY":"UNA COMUNIDAD QUE CONECTA",m+5,endY+6);
-  font("italic",6.2,grey);doc.text(en?"Business, culture and institutions across borders.":"Negocios, cultura e instituciones que mantienen viva la conexión entre países.",m+5,endY+11.5);
-  var footerY=endY+21;line(m,footerY,W-m,footerY,navy,.65);
+  var endY=y+cardH+9;
+  doc.setFillColor.apply(doc,navy);doc.roundedRect(m,endY,U,22,2,2,"F");
+  sans("bold",5.5,red);doc.text(en?"EVOFORD COMMUNITY NETWORK":"RED DE LA COMUNIDAD EVOFORD",m+6,endY+7);
+  font("bold",a3?12:9.5,[255,255,255]);
+  doc.text(en?"Business · Culture · Institutions":"Negocios · Cultura · Instituciones",m+6,endY+14);
+  sans("normal",4.8,[235,235,235]);
+  doc.text(en?"Connecting people and organisations across borders.":"Conectamos personas y organizaciones más allá de las fronteras.",W-m-6,endY+14,{align:"right"});
+  var footerY=endY+29;line(m,footerY,W-m,footerY,navy,.65);
   sans("normal",5.6,grey);doc.text(en?"EVOFORD NEWS · COMMUNITY DIRECTORY":"EVOFORD NEWS · DIRECTORIO DE LA COMUNIDAD",m,footerY+4);
   folio(pageNumber);
  }

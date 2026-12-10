@@ -126,3 +126,11 @@
  .edition-access-form{grid-template-columns:1fr}
  .edition-access-form button{width:100%}
 }
+
+.edition-test-send{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.edition-test-send button{border-radius:8px;background:#173b5b;color:#fff;padding:10px 15px;font-weight:700}
+.edition-test-send button:disabled,.edition-subview-heading button:disabled{opacity:.55;cursor:wait}
+#stripeReconcileMessage{margin:8px 0 14px}
+.stripe-reconcile-list{margin:8px 0 0;padding-left:20px;color:#52657a;font-size:13px}
+.stripe-reconcile-list li{margin:5px 0}
+@media(max-width:650px){.edition-test-send{align-items:stretch;flex-direction:column}.edition-test-send button{width:100%}}

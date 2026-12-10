@@ -229,7 +229,7 @@ function generate(returnDocument,includeFeature){
   if(!blocks.length)throw new Error(en?"The selected story has no full article text in this language.":"La noticia seleccionada no contiene el texto completo en este idioma.");
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
   var top=m,currentPage=pageNumber,cols=2,colGap=a3?7:6;
-  var colW=(U-colGap*2)/3,bottom=H-m-10;
+  var colW=(U-colGap*(cols-1))/cols,bottom=H-m-10;
   var bodySize=a3?10.5:9.2;
   var records=[];
   function addSpacer(height){records.push({spacer:true,height:height});}

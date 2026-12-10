@@ -205,7 +205,9 @@ async function renderOverview(){
   ["directoryRequestsTotal","directory_submissions"],["directoryRequestsReceived","directory_submissions","received"],["directoryRequestsPublished","directory_submissions","published"],["directoryRequestsRejected","directory_submissions","rejected"],["directoryPeriod","directory_submissions",null,cutoff],
   ["listingsTotal","directory_listings"],["listingsPublished","directory_listings","published"],["listingsDraft","directory_listings","draft"],
   ["rssTotal","imported_items"],["rssPending","imported_items","pending"],["rssRejected","imported_items","rejected"],["rssPeriod","imported_items",null,cutoff],
-  ["sourcesTotal","rss_sources"],["sourcesActive","rss_sources",true]
+  ["sourcesTotal","rss_sources"],["sourcesActive","rss_sources",true],
+  ["subscribersActive","reader_subscriptions","active"],["subscribersTrialing","reader_subscriptions","trialing"],["subscribersCanceled","reader_subscriptions","canceled"],["subscribersPastDue","reader_subscriptions","past_due"],
+  ["editionsPublished","published_editions","published"],["deliveriesPending","edition_delivery_queue","pending"],["deliveriesSending","edition_delivery_queue","sending"],["deliveriesSent","edition_delivery_queue","sent"],["deliveriesFailed","edition_delivery_queue","failed"]
  ];
  const results=await Promise.all(specs.map(async ([key,table,status,since])=>{
   try{
@@ -233,7 +235,12 @@ async function renderOverview(){
   ["Solicitudes en el periodo",val("submissionsPeriod")+val("coursesPeriod")+val("directoryPeriod"),"Últimos "+range+" días"],
   ["Campañas publicitarias",adVal("adCampaignsTotal"),adVal("adCampaignsActive")+" activas"],
   ["Solicitudes comerciales",adVal("adEnquiriesTotal"),adVal("adEnquiriesReceived")+" recibidas"],
-  ["Campañas pagadas",adVal("adCampaignsPaid"),adVal("adCampaignsUnpaid")+" sin pagar"]
+  ["Campañas pagadas",adVal("adCampaignsPaid"),adVal("adCampaignsUnpaid")+" sin pagar"],
+  ["Suscriptores activos",val("subscribersActive")+val("subscribersTrialing"),val("subscribersActive")+" activos · "+val("subscribersTrialing")+" en prueba"],
+  ["Ediciones publicadas",val("editionsPublished"),"Archivo de la edición semanal"],
+  ["Correos pendientes",val("deliveriesPending")+val("deliveriesSending"),val("deliveriesSending")+" en proceso"],
+  ["Correos enviados",val("deliveriesSent"),"Entregas confirmadas por SMTP"],
+  ["Correos fallidos",val("deliveriesFailed"),"Requieren revisión"]
  ];
  const kpiTone=label=>({
   "Artículos publicados":"success",
@@ -246,7 +253,7 @@ async function renderOverview(){
   "Solicitudes en el periodo":"info",
   "Campañas publicitarias":"info",
   "Solicitudes comerciales":"warning",
-  "Campañas pagadas":"success"
+  "Campañas pagadas":"success","Suscriptores activos":"success","Ediciones publicadas":"info","Correos pendientes":"warning","Correos enviados":"success","Correos fallidos":"danger"
 }[label]||"info");
  kpis.innerHTML=cards.map(([label,value,note])=>'<article class="overview-kpi tone-'+kpiTone(label)+'"><span>'+safe(label)+'</span><strong>'+value+'</strong><small>'+safe(note)+'</small></article>').join("");
  const bins=range===7?7:range===30?10:12;
@@ -311,7 +318,7 @@ async function renderOverview(){
   const rssEntries=Object.entries(states).sort((a,b)=>b[1]-a[1]);let maxRss=1;for(const [,count] of rssEntries)if(count>maxRss)maxRss=count;rssRoot.innerHTML=rssEntries.map(([name,n])=>'<div class="overview-rank"><span>'+safe(name==="pending"?"Pendientes":name==="rejected"?"Descartadas":name)+'</span><div class="overview-bar"><i style="width:'+Math.round(n/maxRss*100)+'%"></i></div><b>'+n+'</b></div>').join("")+'<p class="muted">'+val("sourcesActive")+' fuentes activas de '+val("sourcesTotal")+'</p>';
  }
   const errorTables=new Set();let errorCount=0;for(const result of results){if(result.error){errorCount++;errorTables.add(result.table);}}
- operations.innerHTML='<div class="overview-operation-row"><span>Artículos en total</span><b>'+val("articlesTotal")+'</b><span>Borradores</span><b>'+val("articlesDraft")+'</b></div><div class="overview-operation-row"><span>Artículos aprobados</span><b>'+val("articlesApproved")+'</b><span>Fichas en borrador</span><b>'+val("listingsDraft")+'</b></div><div class="overview-operation-row"><span>Noticias RSS registradas</span><b>'+val("rssTotal")+'</b><span>Fuentes RSS activas</span><b>'+val("sourcesActive")+'</b></div><div class="overview-operation-row"><span>Campañas publicitarias</span><b>'+adVal("adCampaignsTotal")+'</b><span>Solicitudes comerciales</span><b>'+adVal("adEnquiriesTotal")+'</b></div><div class="overview-operation-row"><span>Campañas pagadas</span><b>'+adVal("adCampaignsPaid")+'</b><span>Por cobrar</span><b>'+adVal("adCampaignsUnpaid")+'</b></div>'+(errorCount?'<p class="message">Algunos recuentos no se pudieron consultar: '+safe([...errorTables].join(", "))+'.</p>':'');
+ operations.innerHTML='<div class="overview-operation-row"><span>Artículos en total</span><b>'+val("articlesTotal")+'</b><span>Borradores</span><b>'+val("articlesDraft")+'</b></div><div class="overview-operation-row"><span>Artículos aprobados</span><b>'+val("articlesApproved")+'</b><span>Fichas en borrador</span><b>'+val("listingsDraft")+'</b></div><div class="overview-operation-row"><span>Noticias RSS registradas</span><b>'+val("rssTotal")+'</b><span>Fuentes RSS activas</span><b>'+val("sourcesActive")+'</b></div><div class="overview-operation-row"><span>Campañas publicitarias</span><b>'+adVal("adCampaignsTotal")+'</b><span>Solicitudes comerciales</span><b>'+adVal("adEnquiriesTotal")+'</b></div><div class="overview-operation-row"><span>Campañas pagadas</span><b>'+adVal("adCampaignsPaid")+'</b><span>Por cobrar</span><b>'+adVal("adCampaignsUnpaid")+'</b></div>'+'<div class="overview-operation-row"><span>Suscriptores activos</span><b>'+(val("subscribersActive")+val("subscribersTrialing"))+'</b><span>Pagos pendientes</span><b>'+val("subscribersPastDue")+'</b></div><div class="overview-operation-row"><span>Correos pendientes</span><b>'+val("deliveriesPending")+'</b><span>Correos fallidos</span><b>'+val("deliveriesFailed")+'</b></div>'+(errorCount?'<p class="message">Algunos recuentos no se pudieron consultar: '+safe([...errorTables].join(", "))+'.</p>':'');
  if(updated)updated.textContent="Última actualización: "+new Date().toLocaleString("es-ES")+(errorCount?" · "+errorCount+" consultas con incidencias":"");
 }
 
@@ -397,6 +404,22 @@ async function saveOpinionAuthor(event){
  event.preventDefault();const name=$("opinionAuthorName").value.trim(),photo=$("opinionAuthorPhotoUrl").value.trim();if(!name){say("opinionAuthorMessage","Escribe el nombre del autor.");return;}if(photo&&!/^https:\/\//i.test(photo)){say("opinionAuthorMessage","La URL de fotografía debe comenzar por https://.");return;}
  const id=$("opinionAuthorId").value;const payload={name,profession:$("opinionAuthorProfession").value.trim()||null,bio:$("opinionAuthorBio").value.trim()||null,photo_url:photo||null,display_order:Math.max(0,Math.min(999,Number($("opinionAuthorOrder").value)||0)),active:$("opinionAuthorActive").checked,updated_at:new Date().toISOString()};
  const result=id?await client.from("opinion_authors").update(payload).eq("id",id):await client.from("opinion_authors").insert(payload);if(result.error){say("opinionAuthorMessage","No se pudo guardar: "+result.error.message);return;}say("opinionAuthorMessage","Perfil guardado.");$("opinionAuthorForm").reset();$("opinionAuthorFormPanel").hidden=true;await loadOpinionAuthorsAdmin();
+}
+async function loadEditionDistribution(){
+ const stats=$("editionDistributionStats"),history=$("editionDistributionHistory"),message=$("editionDistributionMessage");
+ if(!stats||!history)return;
+ stats.innerHTML='<p class="muted">Actualizando…</p>';history.innerHTML='<p class="muted">Consultando historial…</p>';
+ const states=["pending","sending","sent","failed"];
+ try{
+  const counts=await Promise.all(states.map(async status=>{const r=await client.from("edition_delivery_queue").select("id",{count:"exact",head:true}).eq("status",status);if(r.error)throw r.error;return [status,r.count||0];}));
+  const editions=await client.from("published_editions").select("id",{count:"exact",head:true}).eq("status","published");if(editions.error)throw editions.error;
+  const labels={pending:"Pendientes",sending:"En proceso",sent:"Enviados",failed:"Fallidos"};
+  stats.innerHTML='<article class="overview-kpi tone-info"><span>Ediciones publicadas</span><strong>'+(editions.count||0)+'</strong><small>Archivo privado</small></article>'+counts.map(([status,n])=>'<article class="overview-kpi tone-'+(status==="sent"?"success":status==="failed"?"danger":status==="pending"?"warning":"info")+'"><span>'+labels[status]+'</span><strong>'+n+'</strong><small>Correos en cola</small></article>').join("");
+  const rows=await client.from("edition_delivery_queue").select("id,recipient_email,language,status,attempts,last_error,sent_at,created_at").order("created_at",{ascending:false}).limit(30);
+  if(rows.error)throw rows.error;
+  history.innerHTML=(rows.data||[]).map(row=>'<article class="list-item"><div><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+row.attempts+'</p>'+(row.last_error?'<p class="message">'+safe(row.last_error)+'</p>':"")+'</div><span class="status-pill">'+labels[row.status]+'</span></article>').join("")||'<p class="muted">Todavía no hay entregas registradas. La cola se genera al publicar una edición.</p>';
+  if(message)message.textContent="Distribución actualizada.";
+ }catch(error){stats.innerHTML='<p class="message">No se pudieron consultar las métricas: '+safe(error.message||"error")+'</p>';history.innerHTML="";if(message)message.textContent="Comprueba los permisos de lectura del panel.";}
 }
 async function loadPrintAccess(){const list=$("printAccessList");if(!list)return;list.innerHTML='<p class="muted">Cargando accesos…</p>';try{const data=await invokePrintEdition("list_access");const entries=data.access||[];list.innerHTML=entries.map(item=>'<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5eaf0"><div><strong>'+safe(item.email)+'</strong><p class="muted">'+(item.approved?"APROBADO":"REVOCADO")+'</p></div>'+(isAdminEmail(item.email)?'<span>Administrador</span>':'<button type="button" class="secondary" data-delete-print-access="'+safe(item.email)+'">Eliminar</button>')+'</div>').join("")||'<p class="muted">No hay correos registrados.</p>';}catch(error){list.textContent="No se pudo cargar la lista: "+(error.message||"error");}}
 async function addPrintAccess(event){event.preventDefault();const email=$("newPrintAccessEmail").value.trim().toLowerCase();try{await invokePrintEdition("add_access",{email});$("newPrintAccessEmail").value="";printAccessMessage("Correo aprobado.");await loadPrintAccess();}catch(error){printAccessMessage(error.message||"No se pudo aprobar el correo.");}}
@@ -1208,7 +1231,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);
+  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));
@@ -1332,7 +1355,7 @@ function wire(){
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
-    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,printEdition:loadPrintAccess};
+    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,printEdition:async()=>{await Promise.all([loadPrintAccess(),loadEditionDistribution()]);}};
     const loader=tabLoaders[b.dataset.tab];
     if(loader)loadAdminTabOnce(b.dataset.tab,loader);
   }));

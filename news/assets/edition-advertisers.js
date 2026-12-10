@@ -10,41 +10,22 @@ const choices=document.getElementById("printAdvertiserChoices");
 const status=document.getElementById("printAdvertiserStatus");
 const $=id=>document.getElementById(id);
 const escape=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let client=null,listings=[],editionId=null,sessionUser=null,selectedIds=["","",""];
+let client=null,listings=[],sessionUser=null;
+const DRAFT_KEY="evoford-edition-directory-selection-v1";
+function readDraft(){
+ try{const value=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]");return Array.isArray(value)?value.slice(0,3).map(String):["","",""];}
+ catch(_){return ["","",""];}
+}
+let selectedIds=readDraft();
 function setPdfSelection(){
  window.EvofordPrintAdvertisers=SLOT_KEYS.map((key,index)=>listings.find(item=>String(item.id)===String(selectedIds[index]))||null);
 }
-async function loadCurrentEdition(){
- const result=await client.from("published_editions").select("id,issue_number,title").eq("status","published").order("published_at",{ascending:false}).limit(1).maybeSingle();
- if(result.error)throw result.error;
- if(!result.data)throw new Error("No hay una edición publicada para asociar los espacios comerciales.");
- editionId=result.data.id;
- return result.data;
-}
-async function loadSavedSelection(){
- const result=await client.from("print_edition_advertiser_slots").select("slot_key,listing_id").eq("edition_id",editionId);
- if(result.error)throw result.error;
- selectedIds=["","",""];
- (result.data||[]).forEach(row=>{const index=SLOT_KEYS.indexOf(row.slot_key);if(index>=0)selectedIds[index]=String(row.listing_id);});
- setPdfSelection();
-}
-async function saveSelection(ids){
- if(!editionId||!sessionUser)throw new Error("No se ha identificado la edición o la sesión editorial.");
- for(let index=0;index<SLOT_KEYS.length;index++){
-  const slot=SLOT_KEYS[index],listingId=ids[index]||"";
-  if(listingId){
-   const result=await client.from("print_edition_advertiser_slots").upsert({
-    edition_id:editionId,slot_key:slot,listing_id:listingId,selected_by:sessionUser.id,updated_at:new Date().toISOString()
-   },{onConflict:"edition_id,slot_key"});
-   if(result.error)throw result.error;
-  }else{
-   const result=await client.from("print_edition_advertiser_slots").delete().eq("edition_id",editionId).eq("slot_key",slot);
-   if(result.error)throw result.error;
-  }
- }
+function saveSelection(ids){
  selectedIds=ids.slice(0,3);
+ try{localStorage.setItem(DRAFT_KEY,JSON.stringify(selectedIds));}
+ catch(_){throw new Error("No se pudo guardar el borrador en este navegador.");}
  setPdfSelection();
- status.textContent="Selección guardada en Supabase para la edición "+editionId+". El PDF utilizará estos espacios.";
+ status.textContent="Selección guardada en el borrador de esta edición. Se registrará al publicar.";
 }
 function render(){
  const current=selectedIds.slice();
@@ -57,7 +38,7 @@ function render(){
    <label>Tipo de entidad<select id="printAdvertiserType"><option value="">Todos los tipos</option></select></label>
   </div>
   <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
-  <p class="ad-manager-help">Elige hasta tres fichas publicadas para destacar en esta edición. La categoría de cada entidad se conserva según su registro en el directorio; no depende del espacio asignado.</p>
+  <p class="ad-manager-help">Selecciona hasta tres negocios o instituciones para esta edición. Esta selección es un borrador independiente: no modifica ediciones ya publicadas.</p>
  </div>
  <div class="ad-slot-grid" id="printAdvertiserSlots"></div>
  <div class="ad-results-heading"><h3>Directorio disponible</h3><span>Resultados filtrados</span></div>
@@ -88,7 +69,7 @@ function render(){
    return '<article class="ad-listing-card"><div class="ad-listing-top"><span class="ad-listing-category">'+escape(item.category||"Directorio")+'</span><span class="ad-listing-type">'+escape(item.listing_type||"Entidad")+'</span></div><h4>'+escape(item.name)+'</h4><p class="ad-listing-location">'+escape(item.city||"Ubicación no indicada")+'</p>'+(description?'<p class="ad-listing-description">'+escape(description.slice(0,150))+'</p>':'')+'<label class="ad-assign-label">Asignar a espacio<select data-listing-id="'+escape(item.id)+'"><option value="">No incluir en esta edición</option>'+SLOT_LABELS.map((label,index)=>'<option value="'+index+'" '+(assigned===index?"selected":"")+'>'+escape(label)+'</option>').join("")+'</select></label></article>';
   }).join(""):'<div class="ad-empty-results">No hay fichas que coincidan. Prueba a quitar algún filtro o cambiar el término de búsqueda.</div>';
   const chosen=current.map((id,index)=>({id,index,item:listings.find(row=>String(row.id)===String(id))})).filter(x=>x.item);
-  summary.innerHTML=chosen.length?'<strong>Seleccionados para el PDF</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay entidades seleccionadas para esta edición.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
+  summary.innerHTML=chosen.length?'<strong>Seleccionados para esta edición</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay entidades seleccionadas para esta edición.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
   results.querySelectorAll("select[data-listing-id]").forEach(control=>control.addEventListener("change",async()=>{
    const id=control.dataset.listingId,index=control.value===""?-1:Number(control.value);
    const next=current.slice();
@@ -101,8 +82,8 @@ function render(){
     if(existing>=0)next[existing]="";
    }
    try{
-    status.textContent="Guardando selección…";
-    await saveSelection(next);
+    status.textContent="Guardando borrador…";
+    saveSelection(next);
     current.splice(0,3,...next);
     draw();
    }catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
@@ -112,22 +93,15 @@ function render(){
  $("printAdvertiserClearFilters").addEventListener("click",()=>{search.value="";category.value="";city.value="";type.value="";draw();});
  draw();
 }
-async function loadListings(loadSelection=true){
+async function loadListings(){
  status.textContent="Consultando negocios e instituciones publicados…";
  const result=await client.from("directory_listings").select("id,name,category,city,address,postcode,phone,email,website,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
  if(result.error)throw result.error;
  listings=result.data||[];
- let selectionWarning="";
- if(loadSelection){
-  try{await loadSavedSelection();}
-  catch(error){
-   selectedIds=["","",""];
-   setPdfSelection();
-   selectionWarning=" No se pudo recuperar la selección guardada: "+(error.message||"error")+".";
-  }
- }
+ selectedIds=readDraft();
+ setPdfSelection();
  render();
- status.textContent=(listings.length?listings.length+" fichas publicadas disponibles.":"No hay fichas publicadas disponibles. Comprueba que los negocios estén publicados en el Directorio.") + selectionWarning;
+ status.textContent=(listings.length?listings.length+" fichas publicadas disponibles.":"No hay fichas publicadas disponibles. Comprueba que los negocios estén publicados en el Directorio.");
 }
 async function authorize(){
  const result=await client.auth.getSession();
@@ -148,33 +122,24 @@ async function init(){
    if(!open){root.hidden=true;root.style.display="none";toggles.forEach(item=>item.setAttribute("aria-expanded","false"));return;}
    root.hidden=false;root.style.display="block";toggles.forEach(item=>item.setAttribute("aria-expanded","true"));
    try{
-    // El directorio publicado es de lectura pública. Cargarlo primero evita que
-    // un fallo de sesión o de permisos de edición deje la lista completamente vacía.
-    await loadListings(false);
     if(!await authorize()){
-     status.textContent=listings.length+" fichas públicas visibles. Inicia sesión con un correo autorizado para asignarlas a los espacios del PDF.";
+     status.textContent="Inicia sesión con un correo editorial autorizado para preparar la selección.";
      return;
     }
-    try{
-     if(!editionId)await loadCurrentEdition();
-     await loadSavedSelection();
-     render();
-     status.textContent=listings.length+" fichas publicadas disponibles. Puedes asignar hasta tres espacios.";
-    }catch(error){
-     status.textContent=listings.length+" fichas visibles, pero no se pudieron cargar los espacios de esta edición: "+(error.message||"error");
-    }
+    await loadListings();
+    status.textContent=listings.length+" fichas disponibles. La selección pertenece al borrador actual y no altera ediciones anteriores.";
    }catch(error){status.textContent="No se pudo consultar el directorio: "+(error.message||"error");}
   }));
   $("reloadPrintAdvertisers").addEventListener("click",async()=>{
-   try{if(!await authorize())throw new Error("Acceso restringido.");await loadCurrentEdition();await loadListings();}
+   try{if(!await authorize())throw new Error("Acceso restringido.");await loadListings();}
    catch(error){status.textContent="No se pudo actualizar: "+(error.message||"error");}
   });
   window.EvofordPrintAdvertisersReady=(async()=>{
-   if(await authorize()){await loadCurrentEdition();await loadListings();}
+   if(await authorize()){await loadListings();}
    else{window.EvofordPrintAdvertisers=[];}
    return window.EvofordPrintAdvertisers||[];
   })().catch(error=>{console.warn("Evoford advertiser selection:",error);window.EvofordPrintAdvertisers=[];return [];});
-  status.textContent="Pulsa «Publicidad y directorio» para gestionar los anunciantes de la edición.";
+  status.textContent="Pulsa «Preparar edición» para elegir las entidades que aparecerán en el próximo PDF.";
  }catch(error){
   window.EvofordPrintAdvertisersReady=Promise.resolve([]);
   status.textContent="No se pudo iniciar la selección comercial: "+(error.message||"error");

@@ -219,7 +219,7 @@ async function publishEdition(){
  const issueNumber=new Date().toISOString().replace(/\D/g,"").slice(0,17);
  const description=String($("editionDescriptionInput")?.value||"").trim();
  const editionType=$("editionTypeInput")?.value==="special"?"special":"weekly";
- const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).filter(Boolean).map(item=>String(item.id)).filter(Boolean).slice(0,3);
+ const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).slice(0,3).map(item=>item?String(item.id):"");
  const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
  if(!slug){alert(language==="en"?"The title cannot be used as a web address.":"El título no sirve para crear la dirección de la edición.");return;}
  const {data:{session}}=await authClient.auth.getSession();

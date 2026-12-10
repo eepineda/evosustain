@@ -24,7 +24,7 @@ function render(){
  const search= $("printAdvertiserSearch"),slots=$("printAdvertiserSlots"),summary=$("printAdvertiserSelected");
  function optionList(selected,query){
   const q=String(query||"").trim().toLocaleLowerCase("es");
-  const matches=listings.filter(item=>!q||[item.name,item.category,item.city,item.description,item.listing_type].join(" ").toLocaleLowerCase("es").includes(q));
+  const matches=listings.filter(item=>String(item.id)===String(selected)||!q||[item.name,item.category,item.city,item.description,item.listing_type].join(" ").toLocaleLowerCase("es").includes(q));
   return '<option value="">Dejar espacio disponible</option>'+matches.map(item=>'<option value="'+escape(item.id)+'" '+(selected===String(item.id)?"selected":"")+'>'+escape(item.name)+' · '+escape(item.category||"Directorio")+(item.city?" · "+escape(item.city):"")+'</option>').join("");
  }
  function updateSummary(){

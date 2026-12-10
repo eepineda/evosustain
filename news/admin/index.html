@@ -88,9 +88,12 @@
 
       <section id="printEditionTab" class="tabview" hidden>
         <div class="section-head">
-          <div><p class="eyebrow">PRODUCCIÓN · EDICIÓN SEMANAL</p><h2>Edición impresa</h2><p class="muted">Un único espacio para preparar la edición, gestionar suscriptores y controlar la distribución.</p></div>
-          <a class="button secondary" href="/news/edicion.html" target="_blank" rel="noopener">Abrir edición</a>
+          <div><p class="eyebrow">PRODUCCIÓN · EDICIÓN SEMANAL</p><h2>Edición impresa</h2><p class="muted">Espacio completo de trabajo: maquetación, publicación, PDF, PNG, promoción, dossier, carta de presentación, redes sociales, suscriptores y distribución.</p></div>
         </div>
+        <section class="panel" id="editionWorkspacePanel">
+          <div class="section-head"><div><p class="eyebrow">ESTUDIO EDITORIAL</p><h3>Maquetación y publicación de la edición</h3><p class="muted">Todas las herramientas de la edición original están disponibles aquí, sin salir del panel editorial.</p></div><a class="button secondary" href="/news/edicion.html" target="_blank" rel="noopener">Abrir en ventana independiente</a></div>
+          <iframe id="editionWorkspaceFrame" title="Estudio completo de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1800px;border:0;border-radius:10px;background:#f5f7fa"></iframe>
+        </section>
         <section class="panel" id="editionDistributionPanel">
           <div class="section-head"><div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Suscriptores y distribución</h3><p class="muted">Seguimiento de la entrega de cada edición semanal por correo electrónico.</p></div><button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar distribución</button></div>
           <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
@@ -106,7 +109,24 @@
           <div id="printAccessList"><p class="muted">Pulsa Actualizar para consultar los accesos.</p></div>
         </section>
       </section>
-      <section id="opinionAuthorsTab" class="tabview" hidden>
+      <script>
+  (function(){
+    var frame=document.getElementById("editionWorkspaceFrame");
+    if(!frame)return;
+    frame.addEventListener("load",function(){
+      try{
+        var doc=frame.contentDocument,win=frame.contentWindow;
+        function resize(){var body=doc.body,html=doc.documentElement;frame.style.height=Math.max(900,Math.ceil(Math.max(body.scrollHeight,html.scrollHeight,body.offsetHeight,html.offsetHeight)+32))+"px";}
+        resize();
+        if(win.ResizeObserver){var observer=new win.ResizeObserver(resize);observer.observe(doc.body);observer.observe(doc.documentElement);}
+        win.addEventListener("load",resize);
+        win.addEventListener("resize",resize);
+        [300,900,1800,3500].forEach(function(delay){win.setTimeout(resize,delay);});
+      }catch(error){frame.style.height="2200px";}
+    });
+  })();
+  </script>
+  <section id="opinionAuthorsTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">COLABORADORES EDITORIALES</p><h2>Opinión y autores</h2><p class="muted">Gestiona los perfiles públicos de quienes escriben artículos de opinión. Los cambios no modifican los artículos existentes.</p></div><button type="button" id="newOpinionAuthorBtn">Añadir autor</button></div>
         <section id="opinionAuthorFormPanel" class="panel editor" hidden>
           <div class="section-head"><h3 id="opinionAuthorFormTitle">Nuevo autor</h3><button type="button" id="cancelOpinionAuthorBtn" class="secondary">Cerrar</button></div>

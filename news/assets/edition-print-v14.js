@@ -8,6 +8,27 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function paper(){return select&&select.value==="A3"?"a3":"a4";}
 function clean(s){return String(s||"").replace(/\u00a0/g," ").replace(/[\t ]+/g," ").replace(/[\u2010-\u2015]/g,"-").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,"...").trim();}
 function plain(n){return clean(n&&n.innerText||"");}
+function cropCircularImage(url){
+ if(!url||!/^https:\/\//i.test(url))return Promise.resolve(null);
+ return fetch(url,{mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw Error("favicon");return r.blob();}).then(function(blob){
+  return new Promise(function(resolve){
+   var objectUrl=URL.createObjectURL(blob),img=new Image();
+   img.onload=function(){
+    try{
+     var size=256,canvas=document.createElement("canvas");canvas.width=size;canvas.height=size;
+     var ctx=canvas.getContext("2d");ctx.clearRect(0,0,size,size);
+     var side=Math.min(img.naturalWidth||img.width,img.naturalHeight||img.height);
+     var sx=((img.naturalWidth||img.width)-side)/2,sy=((img.naturalHeight||img.height)-side)/2;
+     ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.closePath();ctx.clip();
+     ctx.drawImage(img,sx,sy,side,side,0,0,size,size);ctx.restore();
+     var data=canvas.toDataURL("image/png");URL.revokeObjectURL(objectUrl);
+     resolve({data:data,type:"PNG"});
+    }catch(e){URL.revokeObjectURL(objectUrl);resolve(null);}
+   };
+   img.onerror=function(){URL.revokeObjectURL(objectUrl);resolve(null);};img.src=objectUrl;
+  });
+ }).catch(function(){return null;});
+}
 function cropImage(url,aspect){
  if(!url||!/^https:\/\//i.test(url))return Promise.resolve(null);
  return fetch(url,{mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw Error("image");return r.blob();}).then(function(blob){
@@ -247,7 +268,7 @@ function generate(returnDocument,includeFeature){
   }
   doc.setDrawColor(205,205,205);doc.setLineWidth(.15);doc.rect(x,y,w,h,"S");
  }
- function drawDirectoryPage(pageNumber){
+ function drawDirectoryPage(pageNumber,brandFavicon){
   var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
   y=m;drawHeader();
   sans("bold",6.2,red);doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
@@ -267,8 +288,12 @@ function generate(returnDocument,includeFeature){
    doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.35);
    doc.roundedRect(x,yy,w,cardH,2,2,"FD");
    doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,w,10,1.8,1.8,"F");
-   doc.setFillColor.apply(doc,red);doc.circle(x+7,yy+5,3.2,"F");
-   font("bold",5.2,[255,255,255]);doc.text("E",x+7,yy+6.8,{align:"center"});
+   doc.setFillColor.apply(doc,[196,151,53]);doc.circle(x+7,yy+5,3.2,"F");
+   if(brandFavicon&&brandFavicon.data){
+    try{doc.addImage(brandFavicon.data,"PNG",x+4,yy+2,6,6,undefined,"FAST");}catch(e){}
+   }else{
+    font("bold",5.2,[255,255,255]);doc.text("E",x+7,yy+6.8,{align:"center"});
+   }
    sans("bold",4.4,[255,255,255]);
    doc.text(String(i+1).padStart(2,"0")+"  /  EVOFORD",x+13,yy+6.5);
    drawDirectoryFlag(country.code,x+w-15,yy+2.2,9,5.5);
@@ -610,7 +635,8 @@ function generate(returnDocument,includeFeature){
   var photoRatio=(U*(isOpinion?.43:isBriefing?.52:.66))/(isOpinion?(a3?72:47):isBriefing?(a3?82:52):(a3?100:62));
   return cropImage(article.image_url,photoRatio);
  });
- var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs);
+ var brandFaviconJob=cropCircularImage("https://www.evoford.com/img/favicon-32.png");
+ var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs,[brandFaviconJob]);
  return Promise.all(imageJobs).then(function(images){
   drawMagazineCover(images[0]);
   var storyImageStartFeature=2+storyNodes.length;
@@ -628,7 +654,7 @@ function generate(returnDocument,includeFeature){
    sectionPage++;
   }
   doc.addPage();
-  drawDirectoryPage(doc.internal.getNumberOfPages());
+  drawDirectoryPage(doc.internal.getNumberOfPages(),images[images.length-1]);
 
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");

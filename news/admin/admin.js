@@ -291,7 +291,7 @@ async function loadBriefings(){
 }
 function openNewBriefing(){
   document.querySelectorAll(".tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.tab==="articles"));
-  ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
+  ["overview","articles","comments","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition"].forEach(key=>{const panel=$(key+"Tab");if(panel)panel.hidden=key!=="articles";});
   editArticle(null);$("category").value="Evoford Briefing";$("formHeading").textContent="Nueva edición · Evoford Briefing";$("author").value="Evoford News";
   $("summary").placeholder="Resumen breve de la edición semanal…";
   $("content").placeholder="Escribe aquí el guion y la transcripción de la edición. Incluye apertura, noticias seleccionadas, contexto, cierre y fuentes verificadas…";

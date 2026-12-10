@@ -70,44 +70,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
 
-<style>
-/* EVOFORD NEWS — compact, collapsible section menu */
-.masthead-main{display:flex;align-items:center;justify-content:space-between;gap:18px}
-.masthead-main .brand{margin:14px 0 18px}
-.menu-toggle{display:inline-flex;align-items:center;gap:10px;padding:10px 15px;border:1px solid #dce2e8;border-radius:999px;background:#fff;color:#102b4e;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 12px rgba(16,43,78,.05)}
-.menu-toggle:hover,.menu-toggle[aria-expanded=true]{background:#102b4e;border-color:#102b4e;color:#fff}
-.menu-toggle-lines{display:grid;gap:4px;width:17px}
-.menu-toggle-lines i{display:block;width:17px;height:2px;border-radius:2px;background:currentColor;transition:transform .18s ease,opacity .18s ease}
-.menu-toggle[aria-expanded=true] .menu-toggle-lines i:first-child{transform:translateY(6px) rotate(45deg)}
-.menu-toggle[aria-expanded=true] .menu-toggle-lines i:nth-child(2){opacity:0}
-.menu-toggle[aria-expanded=true] .menu-toggle-lines i:last-child{transform:translateY(-6px) rotate(-45deg)}
-.nav[hidden]{display:none!important}
-.nav:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 16px;padding:15px;border:1px solid #e1e7ed;border-radius:15px;background:#fff;box-shadow:0 12px 30px rgba(16,43,78,.09);animation:menuDrop .16s ease-out}
-.nav:not([hidden]) a{display:flex;align-items:center;min-height:42px;padding:10px 13px;border-radius:9px;background:#f6f8fa;color:#24384f;font-size:12px;font-weight:700;text-decoration:none}
-.nav:not([hidden]) a:hover,.nav:not([hidden]) a:focus-visible{background:#e9eff5;color:#102b4e}
-.nav:not([hidden]) a.nav-subscribe{background:#f5e9e9;color:#a52d3a}
-@keyframes menuDrop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:700px){.masthead-main .brand{font-size:36px}.menu-toggle{padding:9px 12px}.nav:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:11px;gap:6px}.nav:not([hidden]) a{font-size:11px;min-height:42px;padding:9px 10px}}
-@media(prefers-reduced-motion:reduce){.nav:not([hidden]),.menu-toggle-lines i{animation:none;transition:none}}
-</style>
-<script>
-(function(){
- const button=document.querySelector('.menu-toggle');
- const menu=document.getElementById('primaryMenu');
- if(!button||!menu||button.dataset.ready==='1')return;
- button.dataset.ready='1';
- const close=()=>{menu.hidden=true;button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Abrir menú');};
- button.addEventListener('click',()=>{
-  const opening=menu.hidden;
-  menu.hidden=!opening;
-  button.setAttribute('aria-expanded',String(opening));
-  button.setAttribute('aria-label',opening?'Cerrar menú':'Abrir menú');
- });
- menu.addEventListener('click',event=>{if(event.target.closest('a'))close();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){close();button.focus();}});
- document.addEventListener('click',event=>{if(!menu.hidden&&!event.target.closest('.masthead'))close();});
-})();
-</script>
+
 </head>
 <body class="evo-home-editorial">
 <!-- Google Tag Manager (noscript) -->
@@ -118,26 +81,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 <!-- Main navigation: single subscriber entry; updated 2026-12-10 -->
 <header class="masthead">
   <div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div>
-  <div class="masthead-main">
-    <a class="brand" href="a.html?i=aW5kZXguaHRtbA"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primaryMenu" aria-label="Abrir menú">
-      <span class="menu-toggle-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-toggle-label">Menú</span>
-    </button>
-  </div>
-  <nav class="nav" id="primaryMenu" aria-label="Secciones" data-nav-version="collapsible-menu-20261210" hidden>
-    <a href="a.html?i=aW5kZXguaHRtbA">Portada</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw">Internacional</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh">Política</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh">Economía</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA">Seguridad</a>
-    <a href="startups.html">Startups e innovación</a>
-    <a href="briefing.html">Evoford Briefing</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM">Opinión</a>
-    <a href="a.html?i=dHUtcmVwdWJsaWNhLmh0bWw">Tu República</a>
-    <a href="a.html?i=ZGlyZWN0b3J5Lmh0bWw">Directorio</a>
-    <a href="participa.html">Participa</a>
-    <a class="nav-subscribe" href="premium.html" aria-label="Suscríbete a EVOFORD NEWS">Suscríbete</a>
-  </nav>
+  <a class="brand" href="a.html?i=aW5kZXguaHRtbA"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a>
 </header>
 <div class="ad-slot ad-slot-banner" data-ad-slot="banner" hidden aria-label="Publicidad" style="width:min(814px,calc(100% - 36px));max-width:814px;margin:18px auto;padding:0;box-sizing:border-box"></div>
 <main class="wrap">

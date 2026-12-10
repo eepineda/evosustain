@@ -64,7 +64,7 @@ function render(){
  <div class="ad-results-grid" id="printAdvertiserResults"></div>
  <div id="printAdvertiserSelected" class="ad-selected-summary"></div>`;
  const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),results=$("printAdvertiserResults"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount");
- const norm=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("es").trim();
+ const norm=value=>String(value||"").normalize("NFD").replace(/\\p{Diacritic}/gu,"").toLocaleLowerCase("es").trim();
  const values=key=>Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));
  function fill(control,items,label){control.innerHTML='<option value="">'+label+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
  fill(category,values("category"),"Todas las categorías");fill(city,values("city"),"Todas las ciudades");fill(type,values("listing_type"),"Todos los tipos");

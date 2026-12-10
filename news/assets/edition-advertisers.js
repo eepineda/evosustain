@@ -4,7 +4,7 @@ const URL="https://poywsdigujbarvnzbfnz.supabase.co";
 const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
 const ADMINS=["eepinedacarrasco@gmail.com","speepineda@gmail.com"];
 const SLOT_KEYS=["advertising","businesses","institutions"];
-const SLOT_LABELS=["Espacio 1 · Publicidad","Espacio 2 · Negocios","Espacio 3 · Instituciones"];
+const SLOT_LABELS=["Ficha destacada 1","Ficha destacada 2","Ficha destacada 3"];
 const root=document.getElementById("printAdvertiserManager");
 const choices=document.getElementById("printAdvertiserChoices");
 const status=document.getElementById("printAdvertiserStatus");
@@ -57,7 +57,7 @@ function render(){
    <label>Tipo de entidad<select id="printAdvertiserType"><option value="">Todos los tipos</option></select></label>
   </div>
   <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
-  <p class="ad-manager-help">Elige una ficha publicada y asígnala a uno de los tres espacios. La selección se guarda para esta edición y aparecerá en el PDF.</p>
+  <p class="ad-manager-help">Elige hasta tres fichas publicadas para destacar en esta edición. La categoría de cada entidad se conserva según su registro en el directorio; no depende del espacio asignado.</p>
  </div>
  <div class="ad-slot-grid" id="printAdvertiserSlots"></div>
  <div class="ad-results-heading"><h3>Directorio disponible</h3><span>Resultados filtrados</span></div>
@@ -80,7 +80,7 @@ function render(){
   count.textContent=matches.length+" de "+listings.length+" fichas publicadas";
   slots.innerHTML=SLOT_LABELS.map((label,index)=>{
    const item=listings.find(row=>String(row.id)===String(current[index]));
-   return '<article class="ad-slot-card"><span class="ad-slot-number">0'+(index+1)+'</span><div><small>'+escape(label.split(" · ")[1])+'</small><strong>'+escape(item?item.name:"Espacio disponible")+'</strong><p>'+(item?escape([item.category,item.city].filter(Boolean).join(" · ")):"Selecciona un anunciante del directorio")+'</p></div></article>';
+   return '<article class="ad-slot-card"><span class="ad-slot-number">0'+(index+1)+'</span><div><small>'+escape(label)+'</small><strong>'+escape(item?item.name:"Espacio disponible")+'</strong><p>'+(item?escape([item.category,item.city].filter(Boolean).join(" · ")):"Selecciona un anunciante del directorio")+'</p></div></article>';
   }).join("");
   results.innerHTML=matches.length?matches.map(item=>{
    const assigned=current.findIndex(id=>String(id)===String(item.id));
@@ -88,7 +88,7 @@ function render(){
    return '<article class="ad-listing-card"><div class="ad-listing-top"><span class="ad-listing-category">'+escape(item.category||"Directorio")+'</span><span class="ad-listing-type">'+escape(item.listing_type||"Entidad")+'</span></div><h4>'+escape(item.name)+'</h4><p class="ad-listing-location">'+escape(item.city||"Ubicación no indicada")+'</p>'+(description?'<p class="ad-listing-description">'+escape(description.slice(0,150))+'</p>':'')+'<label class="ad-assign-label">Asignar a espacio<select data-listing-id="'+escape(item.id)+'"><option value="">No incluir en esta edición</option>'+SLOT_LABELS.map((label,index)=>'<option value="'+index+'" '+(assigned===index?"selected":"")+'>'+escape(label)+'</option>').join("")+'</select></label></article>';
   }).join(""):'<div class="ad-empty-results">No hay fichas que coincidan. Prueba a quitar algún filtro o cambiar el término de búsqueda.</div>';
   const chosen=current.map((id,index)=>({id,index,item:listings.find(row=>String(row.id)===String(id))})).filter(x=>x.item);
-  summary.innerHTML=chosen.length?'<strong>Seleccionados para el PDF</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay negocios o instituciones seleccionados.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
+  summary.innerHTML=chosen.length?'<strong>Seleccionados para el PDF</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Aún no hay entidades seleccionadas para esta edición.</strong><p>Los espacios permanecerán vacíos en el PDF.</p>';
   results.querySelectorAll("select[data-listing-id]").forEach(control=>control.addEventListener("change",async()=>{
    const id=control.dataset.listingId,index=control.value===""?-1:Number(control.value);
    const next=current.slice();

@@ -10,6 +10,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=074a00a">
+<script>
+/* Respect the reader's saved language; otherwise follow the browser language. */
+(function(){
+ try{
+  const saved=localStorage.getItem("evoford-news-language");
+  if(saved==="es"||saved==="en"){document.documentElement.lang=saved;return;}
+ }catch(_){}
+ const preferences=Array.isArray(navigator.languages)&&navigator.languages.length
+  ?navigator.languages:[navigator.language||"es"];
+ const preferred=preferences.map(value=>String(value||"").toLowerCase().split("-")[0]);
+ document.documentElement.lang=preferred.includes("en")?"en":"es";
+})();
+</script>
 <script src="assets/news-core.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -97,7 +110,7 @@
 </style>
 </head>
 <body>
-<div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="EVOFORD NEWS · LONDRES" data-en="EVOFORD NEWS · LONDON">EVOFORD NEWS · LONDRES</a><div class="premium-language" aria-label="Language"><button type="button" data-premium-lang="es" aria-pressed="true">ES</button><button type="button" data-premium-lang="en" aria-pressed="false">EN</button></div></div></div>
+<div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="EVOFORD NEWS · LONDRES" data-en="EVOFORD NEWS · LONDON">EVOFORD NEWS · LONDRES</a><div class="premium-language" aria-label="Idioma / Language"><button type="button" data-premium-lang="es" aria-label="Español" title="Español" aria-pressed="true">ES</button><button type="button" data-premium-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button></div></div></div>
 <header class="premium-masthead"><a class="premium-brand" href="index.html">EVOFORD <span>NEWS</span></a><nav class="premium-nav" aria-label="Navegación de suscriptores"><a href="index.html" data-es="Noticias" data-en="News">Noticias</a><a href="#plans" data-es="Suscríbete" data-en="Subscribe">Suscríbete</a><a href="#reader-account" data-es="Mi cuenta" data-en="My account">Mi cuenta</a></nav></header>
 <main class="premium-wrap">
 <section class="premium-hero"><div class="premium-eyebrow" data-es="UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL" data-en="AN OPEN NEWS OUTLET · AN EDITORIAL PUBLICATION">UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL</div><h1 data-es="La actualidad que nos conecta, cada semana en una sola edición." data-en="The stories that connect us, brought together every week.">La actualidad que nos conecta, cada semana en una sola edición.</h1><p data-es="EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos." data-en="EVOFORD NEWS informs the Dominican community in the UK, Spain and Europe, readers in the Dominican Republic, and international audiences interested in our shared stories. News and public sections of the website will remain open to everyone.">EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos.</p><div class="premium-hero-note" data-es="REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA" data-en="UNITED KINGDOM · SPAIN · EUROPE · DOMINICAN REPUBLIC">REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA</div>
@@ -281,7 +294,7 @@
     if(!data.editions?.length){box.textContent=document.documentElement.lang==="en"?"No published editions are available yet.":"Todavía no hay ediciones publicadas.";return;}
     data.editions.forEach(item=>{
      const article=document.createElement("article");article.style.cssText="padding:14px 0;border-top:1px solid #dce1e6";
-     const heading=document.createElement("h3");heading.textContent=item.title||("Edition "+item.issue_number);
+     const heading=document.createElement("h3");heading.textContent=item.title||(document.documentElement.lang==="en"?"Edition ":"Edición ")+item.issue_number;
      const link=document.createElement("a");link.href=item.download_url;link.target="_blank";link.rel="noopener";link.textContent=document.documentElement.lang==="en"?"Open PDF":"Abrir PDF";
      article.append(heading,link);box.append(article);
     });

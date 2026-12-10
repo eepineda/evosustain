@@ -165,3 +165,25 @@ body.evo-home-editorial header.masthead > a.brand .brand-name,
 body.evo-home-editorial header.masthead > a.brand em{
   flex:0 0 auto!important;
 }
+
+
+/* Hard-centre the wordmark against the viewport, independently of header padding/layout. */
+body.evo-home-editorial header.masthead > a.brand{
+  position:relative!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  display:flex!important;
+  width:max-content!important;
+  max-width:calc(100vw - 32px)!important;
+  margin:34px 0 38px!important;
+  padding:0!important;
+  justify-content:center!important;
+  align-items:baseline!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  body.evo-home-editorial header.masthead > a.brand{
+    margin:25px 0 28px!important;
+    font-size:clamp(36px,10vw,58px)!important;
+  }
+}

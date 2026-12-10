@@ -172,3 +172,9 @@
 /* Artículo: edición cómoda y texto justificado, sin alterar el contenido guardado. */
 #articleForm textarea[id="content"],#articleForm textarea[id="contentEn"],#articleForm textarea[id="contentEs"]{text-align:justify;text-justify:inter-word;line-height:1.8;min-height:260px;padding:16px;font-family:Georgia,"Times New Roman",serif;font-size:15px;}
 .editor-format-help{display:block;margin:8px 0 14px;color:#667085;font-size:12px;line-height:1.55;font-weight:400;}
+
+/* Complete, responsive article formatting toolbar */
+.rich-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0 12px;padding:10px;background:#f5f7fa;border:1px solid #e1e7ef;border-radius:10px}
+.rich-toolbar button{min-height:42px;padding:8px 13px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#173451;font-weight:600;cursor:pointer}
+.rich-toolbar button:hover,.rich-toolbar button:focus-visible{background:#eaf1f8;border-color:#7892ad;outline:2px solid transparent}
+@media(max-width:600px){.rich-toolbar{gap:6px;padding:8px}.rich-toolbar button{min-height:40px;padding:7px 10px;font-size:13px}}

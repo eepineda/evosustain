@@ -2,7 +2,7 @@
 "use strict";
 const URL="https://poywsdigujbarvnzbfnz.supabase.co";
 const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
-const $=id=>document.getElementById(id);let language=(window.EvofordNews&&window.EvofordNews.language)||((localStorage.getItem("evoford-news-language")==="en")?"en":"es"),articles=[],printAdCampaign=null,editionLoadPromise=Promise.resolve();
+const $=id=>document.getElementById(id);let language="es",articles=[],printAdCampaign=null,editionLoadPromise=Promise.resolve();
 const ui={
 es:{back:"← Volver a Evoford News",format:"Formato",a4:"A4 · Estándar",a3:"A3 · Periódico",refresh:"Actualizar edición",publish:"Publicar edición",print:"Imprimir / Guardar PDF",png:"Exportar PNG",campaign:"Promocionar edición",other:"English",date:"EDICIÓN DEL",descriptor:"INFORMACIÓN · OPINIÓN · ANÁLISIS",kicker:"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",motto:"Noticias para entender el mundo",sections:"INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN",otherNews:"OTRAS NOTICIAS",paperFooter:"Edición digital preparada para impresión",empty:"Todavía no hay artículos publicados para esta edición.",noMore:"No hay más noticias en esta edición.",stories:"noticias",by:"POR"},
 en:{back:"← Back to Evoford News",format:"Paper size",a4:"A4 · Standard",a3:"A3 · Newspaper",refresh:"Refresh edition",publish:"Publish edition",print:"Print / Save PDF",png:"Export PNG",campaign:"Promote edition",other:"Español",date:"EDITION OF",descriptor:"INFORMATION · OPINION · ANALYSIS",kicker:"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT",motto:"News to understand the world",sections:"INTERNATIONAL · ECONOMY · SOCIETY · TECHNOLOGY · OPINION",otherNews:"MORE STORIES",paperFooter:"Digital edition prepared for print",empty:"There are no published articles in this edition yet.",noMore:"There are no more stories in this edition.",stories:"stories",by:"BY"}};
@@ -272,9 +272,7 @@ async function printEdition(){
  finally{button.disabled=false;}
 }
 $("printBtn").addEventListener("click",printEdition);
-$("languageToggle").addEventListener("click",()=>{const next=language==="es"?"en":"es";if(window.EvofordNews&&window.EvofordNews.setLanguage)window.EvofordNews.setLanguage(next);else{language=next;try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();}});
-if(window.EvofordNews&&window.EvofordNews.onLanguageChange){window.EvofordNews.onLanguageChange(next=>{language=next;applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});}
-else{window.addEventListener("evoford:languagechange",event=>{language=event.detail&&event.detail.language==="en"?"en":"es";applyLanguage();render();});}
+$("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});
 $("refreshBtn").addEventListener("click",()=>{$("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';editionLoadPromise=load();});
 syncPrintPaper();
 applyLanguage();editionLoadPromise=load();

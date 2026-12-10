@@ -31,7 +31,7 @@
  <nav class="tools" aria-label="Herramientas de edición">
   <label for="paperSize"><span id="formatLabel">Formato</span><select id="paperSize"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
     <button id="languageToggle" type="button" aria-label="Change edition language">English</button>
-  <button id="printAdvertiserToggle" class="secondary-tool" type="button" aria-expanded="false" aria-controls="printAdvertiserManager">Preparar edición</button>
+  <button id="printAdvertiserToggle" class="secondary-tool" type="button" aria-expanded="true" aria-controls="printAdvertiserManager">Directorio y anuncios</button>
   <a class="secondary-tool" href="ediciones.html" target="_blank" rel="noopener">Ver ediciones para lectores</a>
   <button id="refreshBtn" class="secondary-tool" type="button">Actualizar edición</button>\n  <button id="publishEditionBtn" class="secondary-tool" type="button">Publicar para lectores</button>
   <button id="printBtn" type="button">Imprimir / Guardar PDF</button>
@@ -40,7 +40,7 @@
  </nav>
 </header>
 
-<section id="printAdvertiserManager" hidden aria-label="Preparar edición" style="display:none;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
+<section id="printAdvertiserManager" aria-label="Directorio y anuncios para esta edición" style="display:block;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
  <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><p style="margin:0 0 5px;color:#a27a24;font-size:11px;font-weight:800;letter-spacing:.16em">WORKSPACE EDITORIAL</p><h2 style="margin:0;font:600 24px Georgia,serif">Preparar la próxima edición</h2><p style="margin:6px 0 0;color:#64748b">Revisa los datos, selecciona el directorio y comprueba la revista antes de publicarla para los lectores.</p></div><button id="reloadPrintAdvertisers" type="button">Actualizar directorio</button></div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0">
   <label style="display:grid;gap:6px;font-weight:700;font-size:13px">Título de la edición<input id="editionTitleInput" maxlength="180" value="EVOFORD | La Edición Semanal" style="padding:11px;border:1px solid #d5dce4;border-radius:7px;font:inherit;font-weight:400"></label>
@@ -132,11 +132,11 @@ window.addEventListener("unhandledrejection",function(event){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'"></script>
-<script src="/news/assets/edition-print-v14.js?v=42"></script>
+<script src="/news/assets/edition-print-v14.js?v=43"></script>
 <script src="/news/assets/edition-png.js?v=6"></script>
 <script src="/news/assets/news-core.js?v=20261209-langbridge1"></script>
-<script src="/news/assets/edition.js?v=53"></script>
-<script src="/news/assets/edition-advertisers.js?v=17"></script>
+<script src="/news/assets/edition.js?v=54"></script>
+<script src="/news/assets/edition-advertisers.js?v=18"></script>
 <script src="/news/assets/edition-campaign.js?v=26"></script>
 <script src="/news/assets/social-graphic.js?v=14"></script>
 <script src="/news/assets/social-hub.js?v=2"></script>

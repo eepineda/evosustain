@@ -25,7 +25,15 @@ function render(){
   return '<label style="display:grid;gap:7px;padding:14px;border:1px solid #e0e5eb;border-radius:9px;background:#fcfaf5;font-weight:700;font-size:13px"><span>'+label+'</span><select data-ad-slot="'+index+'" style="width:100%;min-width:0;padding:10px;border:1px solid #cbd5df;border-radius:6px;background:#fff;font:inherit;font-weight:400">'+options+'</select><small style="color:#64748b;font-weight:400">Solo fichas publicadas del directorio EVOFORD.</small></label>';
  }).join("");
  choices.querySelectorAll("select[data-ad-slot]").forEach(select=>select.addEventListener("change",()=>{
-  const ids=Array.from(choices.querySelectorAll("select")).map(control=>control.value);
+  const controls=Array.from(choices.querySelectorAll("select"));
+  const changed=select.value;
+  const otherIds=controls.filter(control=>control!==select).map(control=>control.value);
+  if(changed&&otherIds.includes(changed)){
+   select.value="";
+   status.textContent="Cada anunciante solo puede ocupar un espacio. Elige una ficha diferente.";
+   return;
+  }
+  const ids=controls.map(control=>control.value);
   publishSelection(ids);
  }));
  publishSelection(current);

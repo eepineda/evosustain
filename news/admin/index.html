@@ -108,23 +108,47 @@
           <p id="adminEditionWorkspaceStatus" class="muted" role="status">La edición está lista para abrirse desde los botones superiores.</p>
           <div id="editionWorkspaceStage" hidden><iframe id="editionWorkspaceFrame" title="Herramientas de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
         </section>
-        <section class="panel" id="editionDistributionPanel">
-          <div class="section-head"><div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Suscriptores y distribución</h3><p class="muted">Seguimiento de la entrega de cada edición semanal por correo electrónico.</p></div><button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar distribución</button></div>
-          <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
-          <div class="section-head"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>
-          <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
-          <p id="editionDistributionMessage" class="message" role="status"></p>
-          <p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p>
+        <section class="panel edition-subscription-workspace" id="editionDistributionPanel">
+          <div class="section-head">
+            <div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Centro de suscripciones</h3><p class="muted">Gestiona la base de suscriptores, supervisa los envíos semanales y controla quién puede acceder a la edición privada.</p></div>
+            <button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button>
+          </div>
+          <nav class="edition-subnav" aria-label="Gestión de suscripción">
+            <button type="button" class="edition-subnav-btn active" data-edition-subtab="subscribers" aria-selected="true">Suscriptores</button>
+            <button type="button" class="edition-subnav-btn" data-edition-subtab="history" aria-selected="false">Historial de entregas</button>
+            <button type="button" class="edition-subnav-btn" data-edition-subtab="access" aria-selected="false">Accesos autorizados</button>
+          </nav>
+          <section class="edition-subview" id="editionSubscribersView">
+            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div></div>
+            <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
+            <p id="editionDistributionMessage" class="message" role="status"></p>
+            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p></div>
+          </section>
+          <section class="edition-subview" id="editionHistoryView" hidden>
+            <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>
+            <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
+          </section>
+          <section class="edition-subview" id="editionAccessView" hidden>
+            <div class="edition-subview-heading"><div><h3>Correos autorizados</h3><p class="muted">Administra los correos que pueden acceder a la edición impresa.</p></div><button type="button" id="refreshPrintAccessBtn" class="secondary">Actualizar accesos</button></div>
+            <form id="addPrintAccessForm" class="edition-access-form"><label for="newPrintAccessEmail">Correo electrónico<input id="newPrintAccessEmail" type="email" maxlength="254" required placeholder="correo@ejemplo.com"></label><button type="submit">Aprobar correo</button></form>
+            <p id="printAccessMessage" class="muted" role="status"></p>
+            <div id="printAccessList"><p class="muted">Pulsa Actualizar accesos para consultar los permisos.</p></div>
+          </section>
         </section>
-        <section class="panel" id="printAccessPanel">
-          <div class="section-head"><div><p class="eyebrow">CONTROL DE ACCESO</p><h3>Correos autorizados</h3><p class="muted">Administra los correos que pueden acceder a la edición impresa.</p></div><button type="button" id="refreshPrintAccessBtn" class="secondary">Actualizar</button></div>
-          <form id="addPrintAccessForm" class="form-grid"><label>Correo electrónico<input id="newPrintAccessEmail" type="email" maxlength="254" required placeholder="correo@ejemplo.com"></label><button type="submit">Aprobar correo</button></form>
-          <p id="printAccessMessage" class="muted" role="status"></p>
-          <div id="printAccessList"><p class="muted">Pulsa Actualizar para consultar los accesos.</p></div>
-        </section>
-      </section>
       <script>
       (function(){
+        var root=document.getElementById("editionDistributionPanel");
+        if(!root)return;
+        var buttons=root.querySelectorAll("[data-edition-subtab]");
+        var views={subscribers:document.getElementById("editionSubscribersView"),history:document.getElementById("editionHistoryView"),access:document.getElementById("editionAccessView")};
+        buttons.forEach(function(button){button.addEventListener("click",function(){
+          var selected=button.getAttribute("data-edition-subtab");
+          buttons.forEach(function(item){var active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");});
+          Object.keys(views).forEach(function(key){if(views[key])views[key].hidden=key!==selected;});
+        });});
+      })();
+      </script>
+function(){
         var frame=document.getElementById("editionWorkspaceFrame"),stage=document.getElementById("editionWorkspaceStage"),status=document.getElementById("adminEditionWorkspaceStatus"),format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
         if(!frame||!stage)return;var ready=false;
         function doc(){try{return frame.contentDocument;}catch(e){return null;}}

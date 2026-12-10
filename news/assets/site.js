@@ -61,9 +61,10 @@ function renderStaticLanguage(){
   });
   const footerText=footer.querySelector(":scope > span");
   if(footerText)footerText.textContent=tr("footer");
-  if(adLink)adLink.textContent=en?"Advertise":"Anúnciate";
-  if(adLink&&accessLink)accessLink.textContent=en?"Editorial access":"Acceso editorial";
-  if(adLink&&aboutLink)aboutLink.textContent=en?"About Evoford News":"Sobre / About Evoford News";
+  const setFooterLabel=(link,label)=>{if(!link)return;const textNode=link.querySelector("span");if(textNode)textNode.textContent=label;else link.textContent=label;};
+  setFooterLabel(adLink,en?"Advertise":"Anúnciate");
+  setFooterLabel(accessLink,en?"Editorial access":"Acceso editorial");
+  setFooterLabel(aboutLink,en?"About Evoford News":"Sobre / About Evoford News");
   const yearLabel=footer.querySelector("span:last-child");
   if(yearLabel && yearLabel.querySelector("#year"))yearLabel.innerHTML="© <span id='year'>"+new Date().getFullYear()+"</span> Evoford";
  }

@@ -23,10 +23,11 @@ function setPdfSelection(){
  window.EvofordPrintAdvertisers=SLOT_KEYS.map((key,index)=>listings.find(item=>String(item.id)===String(selectedIds[index]))||null);
  window.EvofordSelectedPrintAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId))||null;
  window.EvofordAdSelectionLoaded=true;
+ if(typeof window.EvofordRefreshPrintAd==="function")window.EvofordRefreshPrintAd();
 }
 function clearDraft(){
- selectedIds=["","",""];
- try{localStorage.removeItem(DRAFT_KEY);}catch(_){}
+ selectedIds=["","",""];selectedAdId="";
+ try{localStorage.removeItem(DRAFT_KEY);localStorage.removeItem(AD_DRAFT_KEY);}catch(_){}
  setPdfSelection();
  if(choices&&listings.length)render();
  status.textContent="Borrador de directorio limpio. Puedes preparar la próxima edición.";

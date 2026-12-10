@@ -391,16 +391,16 @@ function generate(returnDocument,includeFeature){
   sans("bold",5.2,grey);
   doc.text(new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase(),m,top+2.5);
   doc.text(en?"EVOFORD NEWS · WEEKLY JOURNAL":"EVOFORD NEWS · REVISTA SEMANAL",W-m,top+2.5,{align:"right"});
-  top+=5;line(m,top,W-m,top,navy,.8);top+=9;
+  top+=4;line(m,top,W-m,top,navy,.8);top+=6;
   sans("bold",5.3,red);doc.text(en?"THE NEWSROOM":"ACTUALIDAD",m,top);
-  top+=5;font("bold",a3?29:23,navy);doc.text(sectionTitle,m,top+5.5);top+=10;
+  top+=3;font("bold",a3?27:21,navy);doc.text(sectionTitle,m,top+5);top+=7;
   font("italic",a3?8:6.8,grey);
   doc.text(en?"Reporting, context and voices from our international community.":"Información, contexto y voces de nuestra comunidad internacional.",m,top+2);
-  top+=8;line(m,top,W-m,top,navy,.8);top+=6;
+  top+=5;line(m,top,W-m,top,navy,.8);top+=4;
   var gap=a3?8:6,colGap=a3?8:6,gridCols=entries.length===5?3:2;
   var cardW=(U-colGap*(gridCols-1))/gridCols;
-  var bottom=H-m-12,available=bottom-top,rowGap=a3?9:7,rows=Math.ceil(entries.length/gridCols),rowH=(available-rowGap*(rows-1))/rows;
-  var imageH=Math.min(a3?62:43,rowH*.39);
+  var bottom=H-m-12,available=bottom-top,rowGap=a3?7:5,rows=Math.ceil(entries.length/gridCols),rowMax=entries.length===5?(a3?112:96):(a3?124:108),rowH=Math.min(rowMax,(available-rowGap*(rows-1))/rows);
+  var imageH=Math.min(a3?58:39,rowH*.39);
   entries.slice(0,6).forEach(function(entry,index){
    var row=Math.floor(index/gridCols),col=index%gridCols;
    var rowCount=Math.min(gridCols,entries.length-row*gridCols);
@@ -474,7 +474,7 @@ function generate(returnDocument,includeFeature){
   var isOpinion=/OPINI[ÓO]N/.test(category),isBriefing=/BRIEFING/.test(category);
   var top=m,currentPage=pageNumber,cols=(isBriefing&&a3)?3:2,colGap=a3?7:6;
   var colW=(U-colGap*(cols-1))/cols,bottom=H-m-10;
-  var bodySize=isBriefing?(a3?11:10.2):(a3?12:10.8);
+  var bodySize=isBriefing?(a3?10.8:9.8):(a3?11.2:10.2);
   var records=[];
   function addSpacer(height){records.push({spacer:true,height:height});}
   blocks.forEach(function(block){
@@ -484,10 +484,10 @@ function generate(returnDocument,includeFeature){
    var textValue=(list?"•  ":"")+block.text;
    var lines=wrapped(textValue,size,colW-(quote?2:0),style);
    if(heading)addSpacer(2.4);
-   var lineHeight=heading?5.8:quote?5.1:4.75;
+   var lineHeight=heading?5.1:quote?4.55:4.25;
    records.push({text:textValue,lines:lines,height:lineHeight*lines.length,lineHeight:lineHeight,
     size:size,style:style,color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
-   addSpacer(heading?2.8:quote?3.4:3.1);
+   addSpacer(heading?1.8:quote?2.1:1.7);
   });
   function drawMasthead(continuation){
    font("normal",5.8,grey);doc.text(dateText,m,top+2.2);
@@ -559,7 +559,7 @@ function generate(returnDocument,includeFeature){
   titleLines.forEach(function(value){doc.text(value,m,top+titleLineH*.78);top+=titleLineH;});
   top+=2;
   line(m,top,W-m,top,navy,.55);top+=3;
-  var photoW=U*(isOpinion?.43:isBriefing?.52:.66),infoX=m+photoW+4,infoW=U-photoW-4,heroH=isOpinion?(a3?72:47):isBriefing?(a3?82:52):(a3?100:62),bandTop=top;
+  var photoW=U*(isOpinion?.43:isBriefing?.52:.66),infoX=m+photoW+4,infoW=U-photoW-4,heroH=isOpinion?(a3?68:43):isBriefing?(a3?76:48):(a3?88:54),bandTop=top;
   if(image&&image.data){
    try{doc.addImage(image.data,"JPEG",m,bandTop,photoW,heroH,undefined,"FAST");}
    catch(e){doc.setFillColor(239,242,245);doc.rect(m,bandTop,photoW,heroH,"F");}

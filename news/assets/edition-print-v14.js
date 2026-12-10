@@ -240,7 +240,7 @@ function generate(returnDocument,includeFeature){
   var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
   var category=clean(article.category||"ACTUALIDAD").toUpperCase();
   var summary=clean(en?(article.summary_en||article.summary_es||article.summary):(article.summary_es||article.summary||article.summary_en));
-  var author=clean(article.author||"Evoford News");
+  var author=clean(article.author||"Evoford News").replace(/^POR\\s+/i,"").replace(/^BY\\s+/i,"");
   var blocks=articleBlocks(article);
   if(!blocks.length)throw new Error(en?"The selected story has no full article text in this language.":"La noticia seleccionada no contiene el texto completo en este idioma.");
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
@@ -275,17 +275,33 @@ function generate(returnDocument,includeFeature){
   function drawFooter(){folio(currentPage); }
   function makeColumns(pageRecords,startY,maxHeight){
    var total=pageRecords.reduce(function(sum,item){return sum+item.height;},0);
-   var remaining=total,index=0,columns=[];
-   for(var c=0;c<cols;c++){
-    var target=remaining/(cols-c),height=0,items=[];
-    while(index<pageRecords.length){
-     var item=pageRecords[index];
-     if(items.length&&height+item.height>target&&c<cols-1)break;
-     if(height+item.height>maxHeight&&items.length)break;
-     items.push(item);height+=item.height;index++;
-     if(height>=target&&c<cols-1)break;
+   var columns=[];
+   if(cols===2){
+    /* Corte editorial por párrafos: buscar el punto que deja ambas columnas
+       con una altura lo más parecida posible, sin dividir bloques de texto. */
+    var cumulative=0,splitAt=0,bestDifference=Infinity;
+    for(var i=1;i<pageRecords.length;i++){
+     cumulative+=pageRecords[i-1].height;
+     var difference=Math.abs(total-2*cumulative);
+     if(difference<bestDifference){bestDifference=difference;splitAt=i;}
     }
-    columns.push({items:items,height:height});remaining-=height;
+    columns=[
+     {items:pageRecords.slice(0,splitAt),height:pageRecords.slice(0,splitAt).reduce(function(s,item){return s+item.height;},0)},
+     {items:pageRecords.slice(splitAt),height:pageRecords.slice(splitAt).reduce(function(s,item){return s+item.height;},0)}
+    ];
+   }else{
+    var remaining=total,index=0;
+    for(var c=0;c<cols;c++){
+     var target=remaining/(cols-c),height=0,items=[];
+     while(index<pageRecords.length){
+      var item=pageRecords[index];
+      if(items.length&&height+item.height>target&&c<cols-1)break;
+      if(height+item.height>maxHeight&&items.length)break;
+      items.push(item);height+=item.height;index++;
+      if(height>=target&&c<cols-1)break;
+     }
+     columns.push({items:items,height:height});remaining-=height;
+    }
    }
    /* Aprovechar el alto de cada columna: repartir el espacio sobrante
       entre separaciones de párrafo y, de forma moderada, el interlineado. */
@@ -342,14 +358,13 @@ function generate(returnDocument,includeFeature){
   font("normal",deckSize,ink);
   var deckY=bandTop+9,deckLineH=deckSize*.43;
   deckLines.slice(0,a3?15:12).forEach(function(value){doc.text(value,infoX,deckY+2);deckY+=deckLineH;});
-  deckY=Math.max(deckY+2,bandTop+heroH-15);
-  line(infoX,deckY,infoX+infoW,deckY,rule,.3);deckY+=4;
+  deckY+=2;
+  line(infoX,deckY,infoX+infoW,deckY,rule,.3);deckY+=3;
   font("italic",5.8,grey);doc.text(wrapped((en?"BY ":"POR ")+author,5.8,infoW,"italic").slice(0,2),infoX,deckY+1.8);
   font("italic",4.8,grey);doc.text(en?"EVOFORD NEWS · EDITORIAL PHOTOGRAPH":"EVOFORD NEWS · FOTOGRAFÍA EDITORIAL",m,bandTop+heroH+2);
   top=bandTop+heroH+7;
   line(m,top,W-m,top,navy,.65);top+=5;
-  font("bold",5.5,red);doc.text(en?"THE FULL STORY":"EL TEXTO ÍNTEGRO",m,top-1.5);
-  var firstBodyTop=top+1,firstCapacity=bottom-firstBodyTop;
+  var firstBodyTop=top-1,firstCapacity=bottom-firstBodyTop;
   /* Reservar el cuarto folio al reportaje y ajustar el texto para que no
      desborde a una quinta página. Se conserva el comienzo y la lectura
      en dos columnas del artículo. */

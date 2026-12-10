@@ -119,6 +119,118 @@
 </style>
 <link rel="icon" type="image/svg+xml" href="/news/favicon.svg?v=2">
 <link rel="shortcut icon" href="/news/favicon.svg?v=2">
+
+<style>
+/* EVOFORD PREMIUM — refreshed reader-first layout */
+:root{--p-navy:#102b4e;--p-ink:#182536;--p-red:#a52d3a;--p-muted:#627184;--p-line:#e1e7ee;--p-paper:#f5f7fa;--p-gold:#d5b47d}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{background:var(--p-paper);color:var(--p-ink);font-family:"DM Sans",Arial,sans-serif}
+.premium-top{background:#0b2039}
+.premium-top-inner{max-width:1180px;padding:12px 24px;font-size:10px;letter-spacing:.12em}
+.premium-language button{border-radius:999px;padding:7px 11px}
+.premium-masthead{max-width:1180px;padding:26px 24px 0}
+.premium-brand{font-size:clamp(34px,5vw,52px);letter-spacing:-.055em}
+.premium-brand span{color:var(--p-red)}
+.premium-nav{margin-top:22px;padding:10px 0;border-top:1px solid var(--p-line);border-bottom:1px solid var(--p-line);gap:8px}
+.premium-nav a{border-radius:999px;padding:10px 16px;font-size:12px}
+.premium-nav a:hover,.premium-nav a:focus-visible{background:#eaf0f6;border-color:#d7e0ea}
+.premium-nav a[href="#plans"]{background:#f8edf0;color:var(--p-red)}
+.premium-wrap{max-width:1120px;padding:0 24px}
+.premium-hero{position:relative;isolation:isolate;overflow:hidden;margin:28px 0 8px;padding:clamp(42px,7vw,82px) clamp(22px,6vw,72px);border:0;border-radius:22px;background:linear-gradient(120deg,#102b4e 0%,#173e68 68%,#245276 100%);text-align:left;box-shadow:0 20px 55px rgba(16,43,78,.14)}
+.premium-hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-130px;top:-145px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.premium-hero .premium-eyebrow{color:#e7c58f;font-size:10px;letter-spacing:.18em}
+.premium-hero h1{max-width:760px;margin:18px 0;color:#fff;font-size:clamp(36px,5.4vw,62px);line-height:1.06;letter-spacing:-.04em}
+.premium-hero p{max-width:690px;margin:0;color:#e0e8f0;font-size:clamp(15px,1.6vw,17px);line-height:1.75}
+.premium-hero-note{margin-top:24px;color:#c8d6e4;font-size:10px;letter-spacing:.13em}
+.premium-entry-actions{justify-content:flex-start;margin:30px 0 0;gap:10px}
+.premium-entry-actions button{min-height:46px;border-radius:999px;padding:13px 19px;font-size:12px}
+.premium-entry-primary{background:#fff;border-color:#fff;color:var(--p-navy)}
+.premium-entry-primary:hover{background:#f1e8da;border-color:#f1e8da;transform:translateY(-1px)}
+.premium-entry-secondary{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.48);color:#fff}
+.premium-entry-secondary:hover{background:rgba(255,255,255,.16)}
+.premium-entry-link{color:#fff;text-decoration-color:#b9c9d9}
+.premium-section{padding:44px 0}
+.premium-section-head{align-items:end;border:0;margin-bottom:22px;padding:0}
+.premium-section-head h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;letter-spacing:-.025em}
+.premium-section-head p{font-size:13px;line-height:1.7}
+.premium-model{gap:18px;align-items:stretch}
+.premium-card{border:1px solid #e0e6ed;border-radius:18px;padding:clamp(22px,3vw,32px);box-shadow:0 8px 28px rgba(16,43,78,.045)}
+.premium-card.featured{border:1px solid #d6e0eb;border-top:4px solid var(--p-navy);box-shadow:0 14px 38px rgba(16,43,78,.09)}
+.premium-card-label{letter-spacing:.13em}
+.premium-card h3{font-size:clamp(24px,3vw,30px)}
+.premium-card p,.premium-card li{font-size:13px;line-height:1.7}
+.premium-card ul{gap:11px}
+.premium-price{font-size:30px;letter-spacing:-.03em}
+.premium-plan-options{gap:12px}
+.premium-plan-option{border-radius:13px;padding:19px;background:#f7f9fc;border-color:#e0e6ed}
+.monthly-launch-offer{background:#fff8ed;border-color:#ead9bd}
+.launch-ribbon{border-radius:999px;padding:7px 10px}
+.premium-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:15px;padding:12px 18px;border-radius:999px;background:var(--p-navy);border:1px solid var(--p-navy);color:#fff;font-size:12px}
+.premium-cta:hover{background:#1b416c;color:#fff}
+.premium-note{max-width:760px;font-size:11px;line-height:1.75}
+.premium-issue{grid-template-columns:.9fr 1.1fr;border-radius:20px;box-shadow:0 16px 40px rgba(16,43,78,.1)}
+.premium-issue-art{min-height:390px}
+.premium-issue-copy{padding:clamp(26px,4vw,44px)}
+.premium-issue-copy p{font-size:14px;line-height:1.8}
+.premium-list{gap:14px}
+.premium-list article{padding:23px;border:1px solid #e0e6ed;border-radius:15px;box-shadow:0 5px 20px rgba(16,43,78,.035)}
+.premium-list h3{font-size:21px}
+.premium-list p{font-size:13px;line-height:1.7}
+#reader-account .premium-card{border-radius:18px}
+#reader-account label{display:block;font-size:12px;font-weight:700;color:var(--p-navy)}
+#readerEmail{min-height:48px;border-radius:10px!important;background:#fff}
+#reader-account .premium-cta{margin:8px 8px 0 0}
+#readerEditions{margin-top:18px}
+.reader-edition-item{border-radius:12px;border-left-width:4px;padding:18px}
+.reader-edition-open{border-radius:999px;padding:12px 18px}
+.premium-checkout-flow{border-radius:18px;padding:clamp(20px,3vw,32px);background:#f4f7fb;border:1px solid #dfe7f0;border-top:4px solid var(--p-navy);box-shadow:0 12px 34px rgba(16,43,78,.07)}
+.premium-flow-step{border-radius:999px;padding:9px 13px}
+.premium-order{border-radius:14px;border-color:#e0e6ed;padding:22px}
+.premium-order-price{font-size:clamp(23px,3vw,30px)}
+.premium-flow-actions button{min-height:46px;border-radius:999px;padding:13px 20px}
+.premium-flow-actions button.secondary{background:#fff}
+.premium-faq{max-width:900px}
+.premium-faq details{padding:19px 20px;border:1px solid #e1e7ee;border-radius:12px;background:#fff;margin:0 0 10px}
+.premium-faq summary{font-family:"DM Sans",Arial,sans-serif;font-size:14px;font-weight:700;list-style-position:inside}
+.premium-faq details p{margin:12px 0 2px;font-size:13px;line-height:1.75}
+.premium-bottom-cta{border:0;border-radius:18px;background:#eaf0f6;padding:34px 22px}
+.premium-bottom-cta h2{font-size:clamp(24px,3vw,32px)}
+.premium-footer{padding:30px max(24px,calc((100% - 1080px)/2));align-items:center}
+button,a,input{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d5a65b;outline-offset:3px}
+@media(max-width:760px){
+ .premium-masthead{padding:20px 18px 0}
+ .premium-wrap{padding:0 17px}
+ .premium-hero{margin-top:18px;padding:40px 24px;border-radius:17px}
+ .premium-hero h1{font-size:clamp(34px,8vw,48px)}
+ .premium-hero p{font-size:15px}
+ .premium-entry-actions{display:grid;grid-template-columns:1fr;width:100%;max-width:420px}
+ .premium-entry-actions button{width:100%;min-height:48px}
+ .premium-section{padding:32px 0}
+ .premium-section-head{display:block}
+ .premium-section-head p{margin-top:9px}
+ .premium-model{grid-template-columns:1fr}
+ .premium-issue{grid-template-columns:1fr}
+ .premium-issue-art{min-height:230px}
+ .premium-issue-copy{padding:27px 23px}
+ .premium-list{grid-template-columns:1fr}
+ .premium-card{padding:23px 20px}
+ .premium-plan-options{grid-template-columns:1fr}
+ .premium-footer{padding:25px 18px}
+}
+@media(max-width:420px){
+ .premium-top-inner{padding:10px 14px}
+ .premium-nav{justify-content:flex-start;gap:4px}
+ .premium-nav a{padding:9px 11px;font-size:11px}
+ .premium-brand{font-size:35px}
+ .premium-hero{padding:34px 19px}
+ .premium-hero-note{font-size:9px;line-height:1.6}
+ .premium-section-head h2{font-size:27px}
+ .premium-faq details{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+
 </head>
 <body>
 <div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="EVOFORD NEWS · LONDRES" data-en="EVOFORD NEWS · LONDON">EVOFORD NEWS · LONDRES</a><div class="premium-language" aria-label="Idioma / Language"><button type="button" data-premium-lang="es" aria-label="Español" title="Español" aria-pressed="true">ES</button><button type="button" data-premium-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button></div></div></div>

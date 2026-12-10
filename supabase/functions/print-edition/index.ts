@@ -43,6 +43,89 @@ Deno.serve(async (req: Request) => {
   try { payload = await req.json(); } catch { return json({ error: "Solicitud no válida." }, 400); }
   const action = String(payload.action || "load");
 
+  if (action === "publish_edition") {
+    if (!isAdmin) return json({ error: "No tienes permiso para publicar ediciones." }, 403);
+    const title = String(payload.title || "").trim().slice(0, 180);
+    const issueNumber = String(payload.issue_number || "").trim().slice(0, 40);
+    const slug = String(payload.slug || "").trim().toLowerCase().slice(0, 120);
+    const description = String(payload.description || "").trim().slice(0, 1000);
+    const editionType = payload.edition_type === "special" ? "special" : "weekly";
+    const pdfPath = String(payload.pdf_path || "");
+    if (!title || !issueNumber || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      return json({ error: "Completa el título, número y dirección de la edición." }, 400);
+    }
+    if (!/^published\/[a-z0-9-]+\.pdf$/.test(pdfPath)) {
+      return json({ error: "La ruta del PDF no es válida." }, 400);
+    }
+    const { data: file, error: fileError } = await db.storage.from("weekly-editions").list("published", {
+      search: pdfPath.split("/").pop(),
+      limit: 10,
+    });
+    if (fileError || !(file || []).some((item: { name?: string }) => item.name === pdfPath.split("/").pop())) {
+      return json({ error: "No se ha encontrado el PDF cargado. Vuelve a intentarlo." }, 400);
+    }
+    const { data, error } = await db.from("published_editions").insert({
+      issue_number: issueNumber, slug, title, edition_type: editionType,
+      description: description || null, pdf_path: pdfPath, status: "published",
+      published_at: new Date().toISOString(), created_by: user.id,
+    }).select("id,issue_number,slug,title,edition_type,published_at").single();
+    if (error) {
+      console.error("Weekly edition publication failed.", error);
+      if (error.code === "23505") return json({ error: "Ya existe una edición con ese número o dirección." }, 409);
+      return json({ error: "No se pudo registrar la publicación." }, 500);
+    }
+    // Queue one private PDF delivery per active subscriber; do not send automatically.
+    const { data: subscribers, error: subscribersError } = await db
+      .from("reader_subscriptions")
+      .select("user_id,preferred_language")
+      .eq("status", "active");
+    let queuedRecipients = 0;
+    let queueWarning: string | null = null;
+    if (subscribersError) {
+      console.error("Could not load active subscribers:", subscribersError.message);
+      queueWarning = "La edición se publicó, pero no se pudo preparar la lista de suscriptores.";
+    } else {
+      const recipients: Array<Record<string, unknown>> = [];
+      for (const subscription of subscribers || []) {
+        const { data: account, error: accountError } = await db.auth.admin.getUserById(subscription.user_id);
+        const recipientEmail = account?.user?.email?.trim().toLowerCase();
+        if (accountError || !recipientEmail) {
+          console.error("Skipping subscriber without account email:", subscription.user_id);
+          continue;
+        }
+        recipients.push({
+          edition_id: data.id,
+          user_id: subscription.user_id,
+          recipient_email: recipientEmail,
+          language: subscription.preferred_language === "en" ? "en" : "es",
+          status: "pending",
+        });
+      }
+      if (recipients.length) {
+        const { data: queued, error: queueError } = await db
+          .from("edition_delivery_queue")
+          .upsert(recipients, { onConflict: "edition_id,user_id", ignoreDuplicates: true })
+          .select("id");
+        if (queueError) {
+          console.error("Could not create subscriber delivery queue:", queueError.message);
+          queueWarning = "La edición se publicó, pero no se pudo crear la cola de distribución.";
+        } else {
+          queuedRecipients = queued?.length ?? 0;
+        }
+      }
+    }
+    return json({
+      ok: true,
+      edition: data,
+      distribution: {
+        queued: queuedRecipients,
+        status: queueWarning ? "needs_attention" : "queued",
+        automatic_sending_enabled: false,
+        warning: queueWarning,
+      },
+    });
+  }
+
   if (action === "load") {
     if (!isAdmin) return json({ error: "La edición impresa está reservada al administrador." }, 403);
 

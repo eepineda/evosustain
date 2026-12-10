@@ -109,7 +109,7 @@ function generate(returnDocument,includeFeature){
   font("bold",a3?29:24,ink);doc.text(en?"IN THIS ISSUE":"EN ESTA EDICIÓN",m,top+7);top+=13;
   font("italic",8,grey);doc.text(en?"A guide to this week's reporting and analysis.":"Una guía de las noticias, reportajes y análisis de esta semana.",m,top+2);top+=12;
   line(m,top,W-m,top,navy,.8);top+=8;
-  var entries=allArticles.filter(function(article){var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);return !!String(body||article.summary||article.summary_es||"").trim();});
+  var entries=issueArticles.filter(function(article){var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);return !!String(body||article.summary||article.summary_es||"").trim();});
   var gap=9,colW=(U-gap)/2,colH=(H-m-top-18)/Math.max(1,Math.ceil(entries.length/2));
   entries.forEach(function(article,index){var half=Math.ceil(entries.length/2),col=index<half?0:1,row=col===0?index:index-half,x=m+col*(colW+gap),y0=top+row*colH;
    line(x,y0,x+colW,y0,rule,.28);font("bold",5.4,red);doc.text((article.category||"ACTUALIDAD").toUpperCase().slice(0,38),x,y0+4);
@@ -349,7 +349,8 @@ function generate(returnDocument,includeFeature){
  }
  var selectedFeature=featureArticle();
  var allArticles=Array.isArray(window.EvofordEditionArticles)?window.EvofordEditionArticles:[];
- var fullStories=allArticles.filter(function(article){
+ var issueArticles=allArticles.slice(0,13);
+ var fullStories=issueArticles.filter(function(article){
   var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);
   return String(body||"").replace(/\\n/g," ").trim().length>0;
  });

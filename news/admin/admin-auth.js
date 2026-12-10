@@ -206,8 +206,6 @@ async function renderOverview(){
   ["listingsTotal","directory_listings"],["listingsPublished","directory_listings","published"],["listingsDraft","directory_listings","draft"],
   ["rssTotal","imported_items"],["rssPending","imported_items","pending"],["rssRejected","imported_items","rejected"],["rssPeriod","imported_items",null,cutoff],
   ["sourcesTotal","rss_sources"],["sourcesActive","rss_sources",true],
-  ["subscribersActive","reader_subscriptions","active"],["subscribersTrialing","reader_subscriptions","trialing"],["subscribersCanceled","reader_subscriptions","canceled"],["subscribersPastDue","reader_subscriptions","past_due"],
-  ["editionsPublished","published_editions","published"],["deliveriesPending","edition_delivery_queue","pending"],["deliveriesSending","edition_delivery_queue","sending"],["deliveriesSent","edition_delivery_queue","sent"],["deliveriesFailed","edition_delivery_queue","failed"]
  ];
  const results=await Promise.all(specs.map(async ([key,table,status,since])=>{
   try{
@@ -220,7 +218,18 @@ async function renderOverview(){
    return {key,table,count:result.count??0,error:result.error||null};
   }catch(error){return {key,table,count:0,error};}
  }));
- const by=Object.fromEntries(results.map(x=>[x.key,x])),val=key=>by[key]?.count??0;
+ const distributionRpc=await client.rpc("admin_edition_distribution_overview");
+ const distributionData=distributionRpc.error?null:distributionRpc.data;
+ const by=Object.fromEntries(results.map(x=>[x.key,x]));
+ if(distributionData){
+  const sub=distributionData.subscriptions||{},delivery=distributionData.deliveries||{};
+  [["subscribersActive",sub.active],["subscribersTrialing",sub.trialing],["subscribersCanceled",sub.canceled],["subscribersPastDue",sub.past_due],
+   ["editionsPublished",distributionData.editions_published],["deliveriesPending",delivery.pending],["deliveriesSending",delivery.sending],["deliveriesSent",delivery.sent],["deliveriesFailed",delivery.failed]
+  ].forEach(([key,count])=>{by[key]={key,count:Number(count)||0,error:null};});
+ }else{
+  by.distributionOverview={key:"distributionOverview",table:"suscripciones y distribución",count:0,error:distributionRpc.error};
+ }
+ const val=key=>by[key]?.count??0;
  const adSpecs=[["adCampaignsTotal","ad_campaigns"],["adCampaignsActive","ad_campaigns","active"],["adCampaignsPaid","ad_campaigns",null,null,"paid"],["adCampaignsUnpaid","ad_campaigns",null,null,"unpaid"],["adEnquiriesTotal","ad_enquiries"],["adEnquiriesReceived","ad_enquiries","received"],["adEnquiriesPeriod","ad_enquiries",null,cutoff]];
  const adResults=await Promise.all(adSpecs.map(async ([key,table,status,since,payment])=>{try{let q=client.from(table).select("id",{count:"exact",head:true});if(status)q=q.eq("status",status);if(payment)q=q.eq("payment_status",payment);if(since)q=q.gte("created_at",since);const run=()=>withTimeout(q,12000,{count:null,error:{message:"Tiempo de espera agotado"}});const r=since?await run():await cachedOverviewQuery("count:"+key,run);return {key,count:r.count??0,error:r.error||null};}catch(error){return {key,count:0,error};}}));
  const adBy=Object.fromEntries(adResults.map(x=>[x.key,x])),adVal=key=>adBy[key]?.count??0;
@@ -418,18 +427,16 @@ async function loadEditionDistribution(){
  const stats=$("editionDistributionStats"),history=$("editionDistributionHistory"),message=$("editionDistributionMessage");
  if(!stats||!history)return;
  stats.innerHTML='<p class="muted">Actualizando…</p>';history.innerHTML='<p class="muted">Consultando historial…</p>';
- const states=["pending","sending","sent","failed"];
  try{
-  const counts=await Promise.all(states.map(async status=>{const r=await client.from("edition_delivery_queue").select("id",{count:"exact",head:true}).eq("status",status);if(r.error)throw r.error;return [status,r.count||0];}));
-  const editions=await client.from("published_editions").select("id",{count:"exact",head:true}).eq("status","published");if(editions.error)throw editions.error;
-  const labels={pending:"Pendientes",sending:"En proceso",sent:"Enviados",failed:"Fallidos"};
-  stats.innerHTML='<article class="overview-kpi tone-info"><span>Ediciones publicadas</span><strong>'+(editions.count||0)+'</strong><small>Archivo privado</small></article>'+counts.map(([status,n])=>'<article class="overview-kpi tone-'+(status==="sent"?"success":status==="failed"?"danger":status==="pending"?"warning":"info")+'"><span>'+labels[status]+'</span><strong>'+n+'</strong><small>Correos en cola</small></article>').join("");
-  const rows=await client.from("edition_delivery_queue").select("id,recipient_email,language,status,attempts,last_error,sent_at,created_at").order("created_at",{ascending:false}).limit(30);
-  if(rows.error)throw rows.error;
-  history.innerHTML=(rows.data||[]).map(row=>'<article class="list-item"><div><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+row.attempts+'</p>'+(row.last_error?'<p class="message">'+safe(row.last_error)+'</p>':"")+'</div><span class="status-pill">'+labels[row.status]+'</span></article>').join("")||'<p class="muted">Todavía no hay entregas registradas. La cola se genera al publicar una edición.</p>';
+  const result=await client.rpc("admin_edition_distribution_overview");
+  if(result.error)throw result.error;
+  const data=result.data||{},delivery=data.deliveries||{},labels={pending:"Pendientes",sending:"En proceso",sent:"Enviados",failed:"Fallidos"};
+  stats.innerHTML='<article class="overview-kpi tone-info"><span>Suscriptores activos</span><strong>'+(Number(data.subscriptions?.active||0)+Number(data.subscriptions?.trialing||0))+'</strong><small>Incluye periodos de prueba</small></article><article class="overview-kpi tone-info"><span>Ediciones publicadas</span><strong>'+(data.editions_published||0)+'</strong><small>Archivo privado</small></article>'+["pending","sending","sent","failed"].map(status=>'<article class="overview-kpi tone-'+(status==="sent"?"success":status==="failed"?"danger":status==="pending"?"warning":"info")+'"><span>'+labels[status]+'</span><strong>'+(delivery[status]||0)+'</strong><small>Correos en cola</small></article>').join("");
+  history.innerHTML=(data.recent||[]).map(row=>'<article class="list-item"><div><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+row.attempts+'</p>'+(row.last_error?'<p class="message">'+safe(row.last_error)+'</p>':"")+'</div><span class="status-pill">'+(labels[row.status]||safe(row.status))+'</span></article>').join("")||'<p class="muted">Todavía no hay entregas registradas. La cola se genera al publicar una edición.</p>';
   if(message)message.textContent="Distribución actualizada.";
- }catch(error){stats.innerHTML='<p class="message">No se pudieron consultar las métricas: '+safe(error.message||"error")+'</p>';history.innerHTML="";if(message)message.textContent="Comprueba los permisos de lectura del panel.";}
+ }catch(error){stats.innerHTML='<p class="message">No se pudieron consultar las métricas: '+safe(error.message||"error")+'</p>';history.innerHTML="";if(message)message.textContent="Comprueba que tu sesión editorial siga activa.";}
 }
+
 async function loadPrintAccess(){const list=$("printAccessList");if(!list)return;list.innerHTML='<p class="muted">Cargando accesos…</p>';try{const data=await invokePrintEdition("list_access");const entries=data.access||[];list.innerHTML=entries.map(item=>'<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5eaf0"><div><strong>'+safe(item.email)+'</strong><p class="muted">'+(item.approved?"APROBADO":"REVOCADO")+'</p></div>'+(isAdminEmail(item.email)?'<span>Administrador</span>':'<button type="button" class="secondary" data-delete-print-access="'+safe(item.email)+'">Eliminar</button>')+'</div>').join("")||'<p class="muted">No hay correos registrados.</p>';}catch(error){list.textContent="No se pudo cargar la lista: "+(error.message||"error");}}
 async function addPrintAccess(event){event.preventDefault();const email=$("newPrintAccessEmail").value.trim().toLowerCase();try{await invokePrintEdition("add_access",{email});$("newPrintAccessEmail").value="";printAccessMessage("Correo aprobado.");await loadPrintAccess();}catch(error){printAccessMessage(error.message||"No se pudo aprobar el correo.");}}
 async function deletePrintAccess(email,button){if(!confirm("¿Eliminar "+email+" de la lista de correos autorizados?"))return;button.disabled=true;try{await invokePrintEdition("delete_access",{email});printAccessMessage("Correo eliminado.");await loadPrintAccess();}catch(error){printAccessMessage(error.message||"No se pudo eliminar el correo.");button.disabled=false;}}

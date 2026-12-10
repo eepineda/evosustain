@@ -95,3 +95,34 @@
   .editorial-nav-group{padding:12px;border-right:0;border-bottom:1px solid #e8edf3}
   .editorial-nav-group:last-child{border-bottom:0}
 }
+
+
+/* Subscription CRM: focused sub-navigation and on-demand work areas */
+.edition-subscription-workspace{padding:24px}
+.edition-subnav{display:flex;flex-wrap:wrap;gap:7px;padding:6px;margin:18px 0 20px;background:#f2f5f9;border:1px solid #e2e8f0;border-radius:10px}
+.edition-subnav-btn{background:transparent!important;color:#52657a!important;border:1px solid transparent!important;border-radius:7px!important;padding:10px 15px!important;font-size:13px;font-weight:680}
+.edition-subnav-btn:hover{background:#e8eef5!important;color:#173653!important}
+.edition-subnav-btn.active{background:#fff!important;color:#123452!important;border-color:#dce4ec!important;box-shadow:0 2px 7px rgba(20,45,70,.08)}
+.edition-subview{padding:4px 0 2px}
+.edition-subview[hidden]{display:none!important}
+.edition-subview-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 16px}
+.edition-subview-heading h3{margin:0 0 5px;font-family:Inter,system-ui,sans-serif;font-size:18px;font-weight:740;letter-spacing:-.025em}
+.edition-subview-heading .muted{margin:0}
+.edition-subview-heading>button{flex:0 0 auto;border-radius:8px}
+.edition-safety-note{margin-top:18px;padding:14px 16px;border:1px solid #e4eaf0;border-left:3px solid #b58a3a;border-radius:8px;background:#fbfaf7}
+.edition-safety-note strong{font-size:13px;color:#755a25}
+.edition-safety-note p{margin:5px 0 0}
+.edition-access-form{display:grid;grid-template-columns:minmax(0,1fr) 220px;align-items:end;gap:14px;margin:12px 0 18px;padding:16px;background:#f7f9fc;border:1px solid #e6ebf1;border-radius:9px}
+.edition-access-form label{margin:0}
+.edition-access-form button{min-height:43px;border-radius:8px}
+#editionDistributionStats{margin-top:12px}
+#editionDistributionHistory .item{border-radius:8px;margin-bottom:8px}
+#printAccessList .item{border-radius:8px;margin:8px 0}
+@media(max-width:650px){
+ .edition-subscription-workspace{padding:16px}
+ .edition-subnav{display:grid;grid-template-columns:1fr;gap:4px}
+ .edition-subnav-btn{text-align:left}
+ .edition-subview-heading{align-items:flex-start;flex-direction:column}
+ .edition-access-form{grid-template-columns:1fr}
+ .edition-access-form button{width:100%}
+}

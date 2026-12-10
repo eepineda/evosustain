@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="./modern-admin.css?v=20261122-project-review1">
   <link rel="stylesheet" href="./editorial-workspace.css?v=20261122-responsive1">
   <link rel="stylesheet" href="./editorial-command-center.css?v=20261122-premium1">
-  <link rel="stylesheet" href="./editorial-navigation.css?v=20261210-stripe-mail1">
+  <link rel="stylesheet" href="./editorial-navigation.css?v=20261210-access-control1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-auth.js?v=20261210-stripe-mail1"></script>
+  <script defer src="/news/admin/admin-auth.js?v=20261210-access-control1"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
 </head>
@@ -63,6 +63,7 @@
         <div class="editorial-nav-group">
           <span class="editorial-nav-label">Control</span>
           <button class="tab active" data-tab="overview">Resumen general</button>
+          <button class="tab" data-tab="printAccess">Accesos autorizados</button>
         </div>
         <div class="editorial-nav-group">
           <span class="editorial-nav-label">Redacción y producción</span>
@@ -116,7 +117,7 @@
           <nav class="edition-subnav" aria-label="Gestión de suscripción">
             <button type="button" class="edition-subnav-btn active" data-edition-subtab="subscribers" aria-selected="true">Suscriptores</button>
             <button type="button" class="edition-subnav-btn" data-edition-subtab="history" aria-selected="false">Historial de entregas</button>
-            <button type="button" class="edition-subnav-btn" data-edition-subtab="access" aria-selected="false">Accesos autorizados</button>
+            
           </nav>
           <section class="edition-subview" id="editionSubscribersView">
             <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
@@ -128,12 +129,6 @@
           <section class="edition-subview" id="editionHistoryView" hidden>
             <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>
             <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
-          </section>
-          <section class="edition-subview" id="editionAccessView" hidden>
-            <div class="edition-subview-heading"><div><h3>Correos autorizados</h3><p class="muted">Administra los correos que pueden acceder a la edición impresa.</p></div><button type="button" id="refreshPrintAccessBtn" class="secondary">Actualizar accesos</button></div>
-            <form id="addPrintAccessForm" class="edition-access-form"><label for="newPrintAccessEmail">Correo electrónico<input id="newPrintAccessEmail" type="email" maxlength="254" required placeholder="correo@ejemplo.com"></label><button type="submit">Aprobar correo</button></form>
-            <p id="printAccessMessage" class="muted" role="status"></p>
-            <div id="printAccessList"><p class="muted">Pulsa Actualizar accesos para consultar los permisos.</p></div>
           </section>
         </section>
       <script>
@@ -170,6 +165,15 @@
         format.addEventListener("change",function(){activate("format");});language.addEventListener("click",function(){activate("language");});
       })();
       </script>
+  <section id="printAccessTab" class="tabview" hidden>
+    <div class="section-head"><div><p class="eyebrow">CONTROL · SEGURIDAD EDITORIAL</p><h2>Accesos autorizados</h2><p class="muted">Administra los correos autorizados para consultar la edición semanal privada. Este control está separado de la producción y distribución.</p></div><button type="button" id="refreshPrintAccessBtn" class="secondary">Actualizar accesos</button></div>
+    <section class="panel edition-subscription-workspace">
+      <div class="edition-subview-heading"><div><h3>Correos autorizados</h3><p class="muted">Aprueba o revoca el acceso al archivo privado de ediciones impresas.</p></div></div>
+      <form id="addPrintAccessForm" class="edition-access-form"><label for="newPrintAccessEmail">Correo electrónico<input id="newPrintAccessEmail" type="email" maxlength="254" required placeholder="correo@ejemplo.com"></label><button type="submit">Aprobar correo</button></form>
+      <p id="printAccessMessage" class="muted" role="status"></p>
+      <div id="printAccessList"><p class="muted">Pulsa Actualizar accesos para consultar los permisos.</p></div>
+    </section>
+  </section>
   <section id="opinionAuthorsTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">COLABORADORES EDITORIALES</p><h2>Opinión y autores</h2><p class="muted">Gestiona los perfiles públicos de quienes escriben artículos de opinión. Los cambios no modifican los artículos existentes.</p></div><button type="button" id="newOpinionAuthorBtn">Añadir autor</button></div>
         <section id="opinionAuthorFormPanel" class="panel editor" hidden>

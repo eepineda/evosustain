@@ -44,7 +44,7 @@ function generate(returnDocument,includeFeature){
  var doc=new JsPDF({orientation:"portrait",unit:"mm",format:a3?"a3":"a4",compress:true});
  var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
  var m=a3?11:7.5,U=W-2*m,y=m;
- var navy=[13,35,62],red=[151,49,54],ink=[27,35,43],grey=[91,99,106],rule=[205,202,194],paperTone=[250,248,243],pale=[242,239,232];
+ var navy=[13,35,62],red=[190,145,48],ink=[27,35,43],grey=[91,99,106],rule=[205,202,194],paperTone=[250,248,243],pale=[248,242,226];
  var leadTitle=clean(plain(titleNode));
  var leadSummary=clean(plain($(".lead-headline .summary",lead)));
  var leadCategory=clean(plain($(".lead-headline .category",lead))).toUpperCase();
@@ -165,6 +165,16 @@ function generate(returnDocument,includeFeature){
   });
   var rowH=a3?49:37.5;
   return{cards:cards,cw:cw,imageH:imageH,rowH:rowH,gap:gap};
+ }
+ function drawCommercialBand(){
+  var bandH=22,bandY=H-m-27,gap=3.2,boxW=(U-gap*2)/3;
+  sans("bold",5.8,red);doc.text(en?"ADVERTISING · BUSINESS DIRECTORY · INSTITUTIONS":"PUBLICIDAD · DIRECTORIO DE NEGOCIOS · INSTITUCIONES",m,bandY-2);
+  ["PUBLICIDAD","NEGOCIOS","INSTITUCIONES"].forEach(function(label,index){
+   var x=m+index*(boxW+gap);doc.setFillColor(252,249,240);doc.setDrawColor.apply(doc,red);doc.setLineWidth(.35);doc.roundedRect(x,bandY,boxW,bandH,1.2,1.2,"FD");
+   sans("bold",5.3,red);doc.text(en?["ADVERTISING","BUSINESSES","INSTITUTIONS"][index]:label,x+3,bandY+5);
+   sans("normal",4.8,grey);doc.text(en?"Reserved space":"Espacio reservado",x+3,bandY+10);
+   line(x+3,bandY+14,x+boxW-3,bandY+14,red,.22);
+  });
  }
  function drawCards(layout){
   var label=en?"MORE STORIES":"OTRAS NOTICIAS";
@@ -393,7 +403,7 @@ function generate(returnDocument,includeFeature){
   line(m,y,W-m,y,navy,.55);y+=3.5;
   drawLead(images[1]);
   var layout=prepareCards(images.slice(2,2+storyNodes.length));
-  var available=H-m-9-y;
+  var available=H-m-36-y;
   var desired=layout.rowH*3+(a3?15:12)+6;
   if(available<desired){
    var factor=Math.max(.84,Math.min(1,(available-18)/(layout.rowH*3+6)));

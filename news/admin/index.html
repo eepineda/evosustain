@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./editorial-navigation.css?v=20261210-access-control1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-auth.js?v=20261210-access-control1"></script>
+  <script defer src="/news/admin/admin-auth.js?v=20261210-pdf-review1"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
 </head>
@@ -124,7 +124,7 @@
             <p id="stripeReconcileMessage" class="message" role="status"></p>
             <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
             <p id="editionDistributionMessage" class="message" role="status"></p>
-            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button><p id="sendEditionTestMessage" class="muted" role="status">Envía la última edición publicada únicamente a eepinedacarrasco@gmail.com. No requiere suscripción y no modifica la cola.</p></div></div>
+            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba</button><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button></div><p id="sendEditionTestMessage" class="muted" role="status">Descarga primero la última edición publicada para revisar el PDF exacto. La descarga no envía correos ni modifica la cola; el envío de prueba sigue limitado a eepinedacarrasco@gmail.com.</p></div></div>
           </section>
           <section class="edition-subview" id="editionHistoryView" hidden>
             <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>

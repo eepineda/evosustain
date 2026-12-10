@@ -688,3 +688,13 @@ footer a:not(.footer-brand){color:#e6c98b;border-bottom-color:rgba(230,201,139,.
 .technology-academy-promo>a:hover{background:#f1e5d1}
 @media(max-width:760px){.technology-academy-promo{grid-template-columns:1fr;gap:10px;margin:18px 0 0;padding:20px}.technology-academy-promo>a{justify-self:start}.technology-academy-mark{font-size:9px}}
 @media print{.technology-academy-promo{break-inside:avoid;background:#102b4e!important}}
+
+
+/* Lectura editorial: justificación y separación constante de párrafos en todos los artículos. */
+body.article-page #articleView .article-body{text-align:justify;text-justify:inter-word;}
+body.article-page #articleView .article-body p{margin:0 0 1.15em!important;line-height:1.8!important;text-align:justify!important;}
+body.article-page #articleView .article-body h2{margin:1.8em 0 .65em!important;line-height:1.25!important;text-align:left!important;}
+body.article-page #articleView .article-body h3{margin:1.45em 0 .55em!important;line-height:1.3!important;text-align:left!important;}
+body.article-page #articleView .article-body ul,body.article-page #articleView .article-body ol{margin:.5em 0 1.25em 1.5em!important;line-height:1.75!important;}
+body.article-page #articleView .article-body blockquote{margin:1.4em 0!important;padding:.25em 1em!important;border-left:3px solid #a52d3a!important;color:#444!important;}
+@media(max-width:640px){body.article-page #articleView .article-body p{line-height:1.7!important;margin-bottom:1em!important;}}

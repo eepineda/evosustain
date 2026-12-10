@@ -222,6 +222,7 @@ async function publishEdition(){
  const description=String($("editionDescriptionInput")?.value||"").trim();
  const editionType=$("editionTypeInput")?.value==="special"?"special":"weekly";
  const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).slice(0,3).map(item=>item?String(item.id):"");
+ const adCampaignId=window.EvofordSelectedPrintAd?.id?String(window.EvofordSelectedPrintAd.id):null;
  const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
  if(!slug){alert(language==="en"?"The title cannot be used as a web address.":"El título no sirve para crear la dirección de la edición.");return;}
  const {data:{session}}=await authClient.auth.getSession();
@@ -240,7 +241,7 @@ async function publishEdition(){
   uploadedPath="published/"+slug+"-"+safeIssue+"-"+Date.now()+".pdf";
   const upload=await authClient.storage.from("weekly-editions").upload(uploadedPath,blob,{contentType:"application/pdf",upsert:false});
   if(upload.error)throw upload.error;
-  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,directory_listing_ids:directoryListingIds},headers:{Authorization:"Bearer "+session.access_token}});
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;

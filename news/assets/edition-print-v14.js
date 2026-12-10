@@ -302,7 +302,7 @@ function generate(returnDocument,includeFeature){
   }
   doc.setDrawColor(205,205,205);doc.setLineWidth(.15);doc.rect(x,y,w,h,"S");
  }
- function drawDirectoryPage(pageNumber,brandFavicon){
+ function drawDirectoryPage(pageNumber,brandFavicon,adCreative){
   var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
   y=m;drawHeader();
   sans("bold",6.2,red);doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
@@ -356,6 +356,16 @@ function generate(returnDocument,includeFeature){
    if(city){sans("italic",4.3,grey);doc.text(city,x+w-4,yy+cardH-2.8,{align:"right"});}
   }
   var endY=y+cardH+9;
+  var selectedAd=window.EvofordSelectedPrintAd||null;
+  if(selectedAd){
+   var adH=a3?27:22;
+   doc.setFillColor(250,248,242);doc.setDrawColor(218,210,190);doc.roundedRect(m,endY,U,adH,1.5,1.5,"FD");
+   if(adCreative&&adCreative.data){try{doc.addImage(adCreative.data,"JPEG",m+1,endY+1,U-2,adH-2,undefined,"FAST");}catch(e){}}
+   doc.setFillColor.apply(doc,navy);doc.roundedRect(m+2,endY+2,24,5,1,1,"F");
+   sans("bold",3.8,[255,255,255]);doc.text(en?"ADVERTISEMENT":"PUBLICIDAD",m+14,endY+5.4,{align:"center"});
+   sans("bold",4.8,navy);doc.text(clean(selectedAd.campaign_title||"EVOFORD NEWS").slice(0,90),m+4,endY+adH-2.5);
+   endY+=adH+4;
+  }
   doc.setFillColor.apply(doc,navy);doc.roundedRect(m,endY,U,22,2,2,"F");
   sans("bold",5.5,red);doc.text(en?"EVOFORD COMMUNITY NETWORK":"RED DE LA COMUNIDAD EVOFORD",m+6,endY+7);
   font("bold",a3?12:9.5,[255,255,255]);
@@ -771,7 +781,9 @@ function generate(returnDocument,includeFeature){
   return cropImage(article.image_url,compactColW/(a3?37:27));
  });
  var brandFaviconJob=cropCircularImage("https://www.evoford.com/img/favicon-32.png");
- var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs,[brandFaviconJob]);
+ var selectedPrintAd=window.EvofordSelectedPrintAd||null;
+ var printAdImageJob=selectedPrintAd?cropImage(selectedPrintAd.creative_url,U/(a3?27:22)):Promise.resolve(null);
+ var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs,[brandFaviconJob,printAdImageJob]);
  return Promise.all(imageJobs).then(function(images){
   drawMagazineCover(images[0]);
   var storyImageStartFeature=2+storyNodes.length;
@@ -785,7 +797,7 @@ function generate(returnDocument,includeFeature){
    drawNewsSectionPage(secondaryStories.slice(0,9),images.slice(storyImageStart,storyImageStart+storyNodes.length),sectionPage,en?'News & current affairs':'Noticias y actualidad');
   }
   doc.addPage();
-  drawDirectoryPage(doc.internal.getNumberOfPages(),images[images.length-1]);
+  drawDirectoryPage(doc.internal.getNumberOfPages(),images[images.length-2],images[images.length-1]);
 
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");

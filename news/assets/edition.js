@@ -215,8 +215,7 @@ async function publishEdition(){
  if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return;}
  const title=prompt(language==="en"?"Edition title:":"Título de la edición:",language==="en"?"EVOFORD | The Weekly Edition":"EVOFORD | La Edición Semanal");
  if(!title||!title.trim())return;
- const issueNumber=prompt(language==="en"?"Issue number (unique):":"Número de edición (único):","");
- if(!issueNumber||!issueNumber.trim())return;
+ const issueNumber=new Date().toISOString().replace(/\D/g,"").slice(0,17);
  const description=prompt(language==="en"?"Short description (optional):":"Descripción breve (opcional):","")||"";
  const editionType=confirm(language==="en"?"Is this a special edition? Choose Cancel for weekly.":"¿Es una edición especial? Pulsa Cancelar para semanal.")?"special":"weekly";
  const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);

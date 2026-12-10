@@ -256,10 +256,9 @@ function generate(returnDocument,includeFeature){
    var textValue=(list?"•  ":"")+block.text;
    var lines=wrapped(textValue,size,colW-(quote?2:0),style);
    if(heading)addSpacer(2.4);
-   lines.forEach(function(value){
-    records.push({text:value,height:heading?4.8:quote?4.1:3.85,size:size,style:style,
-      color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
-   });
+   var lineHeight=heading?4.8:quote?4.1:3.85;
+   records.push({text:textValue,lines:lines,height:lineHeight*lines.length,lineHeight:lineHeight,
+    size:size,style:style,color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
    addSpacer(heading?2.1:quote?2.8:2.3);
   });
   function drawMasthead(continuation){
@@ -299,7 +298,10 @@ function generate(returnDocument,includeFeature){
       doc.setDrawColor.apply(doc,red);doc.setLineWidth(.55);doc.line(cx,cy,cx,cy+item.height);
      }
      font(item.style,item.size,item.color);
-     doc.text(item.text,cx+(item.type==="quote"?2:0),cy+item.height*.76);
+     var lineFactor=item.lineHeight/(item.size*25.4/72);
+     doc.text(item.lines,cx+(item.type==="quote"?2:0),cy+item.lineHeight*.76,{
+      align:"justify",maxWidth:colW-(item.type==="quote"?2:0),lineHeightFactor:lineFactor
+     });
      cy+=item.height;
     });
    }

@@ -117,9 +117,18 @@ async function loadListings(){
  const result=await client.from("directory_listings").select("id,name,category,city,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
  if(result.error)throw result.error;
  listings=result.data||[];
- await loadSavedSelection();
- if(root.style.display==="block")render();
- status.textContent=listings.length?listings.length+" fichas publicadas disponibles. Selecciona hasta tres espacios.":"No hay fichas publicadas disponibles. Publica primero los negocios o instituciones en el directorio.";
+ // La lectura de la selección guardada es independiente del directorio:
+ // si la tabla de espacios aún no existe o su política RLS falla, no ocultar los negocios.
+ let selectionWarning="";
+ try{
+  await loadSavedSelection();
+ }catch(error){
+  selectedIds=["","",""];
+  setPdfSelection();
+  selectionWarning=" El listado sí está disponible, pero no se pudo recuperar la selección guardada: "+(error.message||"error")+".";
+ }
+ render();
+ status.textContent=(listings.length?listings.length+" fichas publicadas disponibles. Selecciona hasta tres espacios.":"No hay fichas publicadas disponibles. Comprueba que los negocios estén publicados en el Directorio.") + selectionWarning;
 }
 async function authorize(){
  const result=await client.auth.getSession();

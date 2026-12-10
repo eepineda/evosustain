@@ -52,7 +52,7 @@ function render(){
   </div>
   <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
   <p class="ad-manager-help">Selecciona hasta tres negocios o instituciones para esta edición. Esta selección es un borrador independiente: no modifica ediciones ya publicadas.</p>
-  <label class="ad-search"><span>Anuncio comercial para esta edición</span><select id="printEditionAdSelect"><option value="">Sin anuncio seleccionado</option>${adCampaigns.map(ad=>'<option value="'+escape(ad.id)+'" '+(String(ad.id)===String(selectedAdId)?'selected':'')+'>'+escape(ad.campaign_title||'Campaña publicitaria')+'</option>').join('')}</select></label>
+  <label class="ad-search"><span>Anuncio comercial para esta edición</span><select id="printEditionAdSelect"><option value="">Sin anuncio seleccionado</option>${adCampaigns.map(ad=>'<option value="'+escape(ad.id)+'" '+(String(ad.id)===String(selectedAdId)?'selected':'')+'>'+escape(ad.campaign_title||'Campaña publicitaria')+'</option>').join('')}</select></label>${adCampaigns.length?'':'<p class="ad-manager-help">No hay campañas de impresión activas en este momento. Activa o crea una campaña con ubicación «Impresión» desde Publicidad para que aparezca aquí.</p>'}
  </div>
  <div class="ad-slot-grid" id="printAdvertiserSlots"></div>
  <div class="ad-results-heading"><h3>Directorio disponible</h3><span>Resultados filtrados</span></div>

@@ -71,9 +71,9 @@ async function loadListings(){
  status.textContent=listings.length?listings.length+" fichas publicadas disponibles. Elige hasta tres espacios.":"No hay fichas publicadas disponibles. Publica primero los negocios o instituciones en el directorio.";
 }
 async function init(){
- if(!root||!window.supabase)return;
+ if(!root)return;
  try{
-  client=window.supabase.createClient(URL,KEY);
+  if(window.supabase&&typeof window.supabase.createClient==="function")client=window.supabase.createClient(URL,KEY);
   const toggle=$("printAdvertiserToggle");
   if(!toggle||!root)return;
   // El acceso se valida al abrir el módulo, no al cargar la página.
@@ -83,6 +83,7 @@ async function init(){
   toggle.addEventListener("click",async()=>{
    const open=root.style.display!=="block";
    if(!open){root.hidden=true;root.style.display="none";toggle.setAttribute("aria-expanded","false");return;}
+   if(!client){root.hidden=false;root.style.display="block";status.textContent="No se pudo conectar con el servicio de acceso. Recarga la página e inténtalo de nuevo.";toggle.setAttribute("aria-expanded","true");return;}
    const sessionResult=await client.auth.getSession();
    const email=sessionResult.data&&sessionResult.data.session&&sessionResult.data.session.user&&sessionResult.data.session.user.email;
    if(!email||!ADMINS.includes(email.toLowerCase())){

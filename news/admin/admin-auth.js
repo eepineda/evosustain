@@ -437,6 +437,36 @@ async function loadEditionDistribution(){
  }catch(error){stats.innerHTML='<p class="message">No se pudieron consultar las métricas: '+safe(error.message||"error")+'</p>';history.innerHTML="";if(message)message.textContent="Comprueba que tu sesión editorial siga activa.";}
 }
 
+async function reconcileStripeSubscriptions(button){
+ const output=$("stripeReconcileMessage");if(button)button.disabled=true;
+ if(output)output.textContent="Consultando Stripe y comparando los registros de Supabase…";
+ try{
+  const {data,error}=await client.functions.invoke("stripe-reconcile",{body:{}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  const s=data.summary||{};
+  const headline="Conciliación completada · "+s.matched+" coincidentes · "+s.mismatched+" con diferencias · "+s.stripe_only+" solo en Stripe · "+s.supabase_only+" solo en Supabase.";
+  const details=(data.subscriptions||[]).map(row=>{
+   const failed=Object.entries(row.checks||{}).filter(([,ok])=>!ok).map(([key])=>key);
+   return '<li><strong>'+safe(row.plan||"Plan")+'</strong>: '+safe(row.local_status||"—")+' / '+safe(row.stripe_status||"—")+(failed.length?' · Revisar: '+safe(failed.join(", ")):" · Coincide")+'</li>';
+  }).join("");
+  if(output)output.innerHTML='<strong>'+safe(headline)+'</strong><p class="muted">Modo Stripe: '+safe(data.stripe_mode||"no determinado")+' · '+safe(new Date(data.checked_at).toLocaleString("es-ES"))+'</p>'+(details?'<ul class="stripe-reconcile-list">'+details+'</ul>':"");
+ }catch(error){if(output)output.textContent="No se pudo completar la conciliación: "+safe(error.message||"Error desconocido");}
+ finally{if(button)button.disabled=false;}
+}
+async function sendOneEditionPdf(button){
+ const output=$("sendEditionTestMessage");if(button)button.disabled=true;
+ try{
+  if(!window.confirm("Se enviará un solo PDF al siguiente destinatario pendiente de la cola. No se iniciará un envío masivo. ¿Continuar?"))return;
+  if(output)output.textContent="Preparando el PDF y conectando con el servidor de correo…";
+  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"process_one"}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(output)output.textContent=data.processed
+   ?"Envío procesado: "+data.recipient+" · Edición "+data.issue_number+" · Estado: "+data.status+". Comprueba la bandeja de entrada y el registro de entrega."
+   :(data.message||"No hay envíos pendientes en la cola.");
+  await loadEditionDistribution();
+ }catch(error){if(output)output.textContent="No se pudo enviar la prueba: "+safe(error.message||"Error desconocido");}
+ finally{if(button)button.disabled=false;}
+}
 async function loadPrintAccess(){const list=$("printAccessList");if(!list)return;list.innerHTML='<p class="muted">Cargando accesos…</p>';try{const data=await invokePrintEdition("list_access");const entries=data.access||[];list.innerHTML=entries.map(item=>'<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5eaf0"><div><strong>'+safe(item.email)+'</strong><p class="muted">'+(item.approved?"APROBADO":"REVOCADO")+'</p></div>'+(isAdminEmail(item.email)?'<span>Administrador</span>':'<button type="button" class="secondary" data-delete-print-access="'+safe(item.email)+'">Eliminar</button>')+'</div>').join("")||'<p class="muted">No hay correos registrados.</p>';}catch(error){list.textContent="No se pudo cargar la lista: "+(error.message||"error");}}
 async function addPrintAccess(event){event.preventDefault();const email=$("newPrintAccessEmail").value.trim().toLowerCase();try{await invokePrintEdition("add_access",{email});$("newPrintAccessEmail").value="";printAccessMessage("Correo aprobado.");await loadPrintAccess();}catch(error){printAccessMessage(error.message||"No se pudo aprobar el correo.");}}
 async function deletePrintAccess(email,button){if(!confirm("¿Eliminar "+email+" de la lista de correos autorizados?"))return;button.disabled=true;try{await invokePrintEdition("delete_access",{email});printAccessMessage("Correo eliminado.");await loadPrintAccess();}catch(error){printAccessMessage(error.message||"No se pudo eliminar el correo.");button.disabled=false;}}
@@ -1247,7 +1277,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

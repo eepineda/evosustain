@@ -1400,7 +1400,7 @@ function wire(){
   $("runRssBtn").addEventListener("click",runRssImport);
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
-    ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
+    ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","printAccess"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
     const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,printEdition:loadEditionDistribution,printAccess:loadPrintAccess};
     const loader=tabLoaders[b.dataset.tab];
     if(loader)loadAdminTabOnce(b.dataset.tab,loader);

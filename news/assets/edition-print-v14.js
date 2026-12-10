@@ -167,7 +167,7 @@ function generate(returnDocument,includeFeature){
   return{cards:cards,cw:cw,imageH:imageH,rowH:rowH,gap:gap};
  }
  function drawCommercialBand(){
-  var bandH=22,bandY=H-m-27,gap=3.2,boxW=(U-gap*2)/3;
+  var bandH=19,bandY=H-m-31,gap=3.2,boxW=(U-gap*2)/3;
   var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
   sans("bold",5.8,red);doc.text(en?"ADVERTISING · BUSINESS DIRECTORY · INSTITUTIONS":"PUBLICIDAD · DIRECTORIO DE NEGOCIOS · INSTITUCIONES",m,bandY-2);
   ["PUBLICIDAD","NEGOCIOS","INSTITUCIONES"].forEach(function(label,index){
@@ -415,6 +415,7 @@ function generate(returnDocument,includeFeature){
    layout.cards.forEach(function(card){card.titleSize*=factor;card.summarySize*=factor;});
   }
   drawCards(layout);
+  drawCommercialBand();
   footer();
   var storyImageStart=2+storyNodes.length;
   fullStories.forEach(function(article,index){

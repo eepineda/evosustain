@@ -230,8 +230,14 @@ async function publishEdition(){
  const old=button.textContent;button.disabled=true;button.textContent=language==="en"?"Generating and publishing…":"Generando y publicando…";
  let uploadedPath="";
  try{
+  /* La copia para lectores utiliza siempre el formato A4 aprobado.
+     El selector A3 se conserva únicamente para impresión interna. */
+  const previousPaper=$("paperSize").value;
+  $("paperSize").value="A4";
   syncPrintPaper();
-  const doc=await window.EvoPrintController.createDocument();
+  let doc;
+  try{doc=await window.EvoPrintController.createDocument();}
+  finally{$("paperSize").value=previousPaper;syncPrintPaper();}
   if(!doc)throw new Error("No se pudo generar el PDF.");
   const blob=doc.output("blob");
   if(!blob||!blob.size)throw new Error("El PDF generado está vacío.");

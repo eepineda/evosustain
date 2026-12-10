@@ -251,7 +251,7 @@ async function publishEdition(){
   if(typeof window.EvofordClearDirectoryDraft==="function")window.EvofordClearDirectoryDraft();
   const readerUrl=window.location.origin+"/news/ediciones.html";
   alert(publishedMessage+"\\n\\n"+(language==="en"?"Reader page: ":"Página para lectores: ")+readerUrl+(warning?"\\n\\n"+warning:"")+(language==="en"?"\\n\\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\\n\\nLos correos NO se han enviado automáticamente. Revisa el PDF y usa después el control de envío individual."));
-  catch(error){
+ }catch(error){
   if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);
   alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));

@@ -180,57 +180,90 @@ function generate(returnDocument,includeFeature){
    sans("normal",4.5,grey);doc.text(doc.splitTextToSize(detail,boxW-6).slice(0,1),x+3,bandY+15);
   });
  }
+ function directoryCountry(item){
+  var text=[item&&item.city,item&&item.address,item&&item.postcode].join(" ").toLocaleLowerCase();
+  var countries=[
+   {name:"Grecia",code:"GR",terms:["grecia","greece","atenas","athens"]},
+   {name:"Italia",code:"IT",terms:["italia","italy","roma","rome","bolonia","bologna","nápoles","napoles","milan","milán"]},
+   {name:"Reino Unido",code:"GB",terms:["reino unido","united kingdom","london","londres","england","escocia","scotland","wales"]},
+   {name:"España",code:"ES",terms:["españa","spain","madrid","barcelona"]},
+   {name:"Francia",code:"FR",terms:["francia","france","paris","parís"]},
+   {name:"Alemania",code:"DE",terms:["alemania","germany","berlin","berlín"]},
+   {name:"Países Bajos",code:"NL",terms:["países bajos","netherlands","amsterdam","rotterdam"]},
+   {name:"Portugal",code:"PT",terms:["portugal","lisboa","lisbon"]},
+   {name:"Bélgica",code:"BE",terms:["bélgica","belgica","belgium","bruselas","brussels"]},
+   {name:"Suiza",code:"CH",terms:["suiza","switzerland","zurich","zúrich","geneva","ginebra"]}
+  ];
+  for(var i=0;i< countries.length;i++)if(countries[i].terms.some(function(t){return text.indexOf(t)>=0;}))return countries[i];
+  return {name:"País no indicado",code:""};
+ }
+ function drawDirectoryFlag(code,x,y,w,h){
+  var stripe;
+  if(code==="IT"||code==="FR"||code==="BE"||code==="IE"){
+   var colors=code==="IT"?[[0,146,70],[255,255,255],[206,43,55]]:code==="FR"?[[0,35,149],[255,255,255],[237,41,57]]:code==="BE"?[[0,0,0],[250,224,66],[237,41,57]]:[[22,155,98],[255,255,255],[255,136,62]];
+   colors.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x+i*w/3,y,w/3,h,"F");});
+  }else if(code==="GR"){
+   for(var i=0;i<9;i++){doc.setFillColor.apply(doc,i%2===0?[13,94,175]:[255,255,255]);doc.rect(x,y+i*h/9,w,h/9,"F");}
+   doc.setFillColor(13,94,175);doc.rect(x,y,w*.42,h*5/9,"F");
+   doc.setFillColor(255,255,255);doc.rect(x+w*.17,y,w*.09,h*5/9,"F");doc.rect(x,y+h*2/9,w*.42,h/9,"F");
+  }else if(code==="ES"||code==="DE"||code==="NL"||code==="RU"){
+   var rows=code==="ES"?[[170,21,27],[241,191,0],[170,21,27]]:code==="DE"?[[0,0,0],[221,0,0],[255,206,0]]:code==="NL"?[[174,28,40],[255,255,255],[33,70,139]]:[[255,255,255],[0,57,166],[213,43,30]];
+   rows.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/3,w,h/3,"F");});
+  }else if(code==="PT"){
+   doc.setFillColor(0,102,0);doc.rect(x,y,w*.4,h,"F");doc.setFillColor(255,0,0);doc.rect(x+w*.4,y,w*.6,h,"F");
+  }else if(code==="GB"){
+   doc.setFillColor(1,33,105);doc.rect(x,y,w,h,"F");doc.setDrawColor(255,255,255);doc.setLineWidth(h*.27);doc.line(x,y,x+w,y+h);doc.line(x+w,y,x,y+h);doc.setDrawColor(200,16,46);doc.setLineWidth(h*.11);doc.line(x,y,x+w,y+h);doc.line(x+w,y,x,y+h);doc.setFillColor(255,255,255);doc.rect(x+w*.39,y,w*.22,h,"F");doc.rect(x,y+h*.36,w,h*.28,"F");doc.setFillColor(200,16,46);doc.rect(x+w*.44,y,w*.12,h,"F");doc.rect(x,y+h*.42,w,h*.16,"F");
+  }else{
+   doc.setFillColor(235,235,235);doc.rect(x,y,w,h,"F");
+  }
+  doc.setDrawColor(205,205,205);doc.setLineWidth(.15);doc.rect(x,y,w,h,"S");
+ }
  function drawDirectoryPage(pageNumber){
   var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
   y=m;drawHeader();
-  sans("bold",6.2,red);
-  doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
-  y+=5.5;
-  font("bold",a3?24:19,navy);
-  doc.text(en?"Organisations, businesses and services":"Organizaciones, negocios e instituciones",m,y+5.5);
-  y+=a3?10:8;
-  font("italic",7,grey);
-  doc.text(en?"A selection of organisations and businesses connected with our community.":"Una selección de entidades y negocios vinculados a nuestra comunidad.",m,y+1.8);
-  y+=6;
-  line(m,y,W-m,y,navy,.8);y+=6;
+  sans("bold",6.2,red);doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
+  y+=5.5;font("bold",a3?24:19,navy);
+  doc.text(en?"Organisations, businesses and institutions":"Organizaciones, negocios e instituciones",m,y+5.5);
+  y+=a3?10:8;font("italic",7,grey);
+  doc.text(en?"Contact details and services for our international community.":"Información de contacto y servicios para nuestra comunidad internacional.",m,y+1.8);
+  y+=6;line(m,y,W-m,y,navy,.8);y+=5.5;
   var labels=en?["ADVERTISING PARTNER","BUSINESS DIRECTORY","INSTITUTIONAL PARTNER"]:["COLABORACIÓN PUBLICITARIA","DIRECTORIO DE NEGOCIOS","ENTIDAD INSTITUCIONAL"];
-  var gap=4.5,cardH=a3?57:51,cardW=U;
+  var gap=3.5,cardH=a3?59:56,cardW=U;
   for(var i=0;i<3;i++){
    var item=selected[i]||null;
    var name=item?clean(item.name):(en?"Space available":"Espacio disponible");
-   var category=item?clean(item.category):"";
-   var type=item?clean(item.listing_type):"";
-   var city=item?clean(item.city):"";
-   var description=item?clean(item.description):"";
-   var x=m,yy=y+i*(cardH+gap),w=cardW;
+   var city=item?clean(item.city):"",address=item?clean([item.address,item.postcode].filter(Boolean).join(", ")):"";
+   var phone=item?clean(item.phone):"",description=item?clean(item.description):"";
+   var country=directoryCountry(item||{}),x=m,yy=y+i*(cardH+gap),w=cardW;
    doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.3);
-   doc.roundedRect(x,yy,w,cardH,2.4,2.4,"FD");
-   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.4,cardH,1.1,1.1,"F");
-   doc.setFillColor.apply(doc,pale);doc.circle(x+12,yy+12,6.5,"F");
-   font("bold",8.2,navy);doc.text(String(i+1).padStart(2,"0"),x+12,yy+13.4,{align:"center"});
-   sans("bold",5.8,red);doc.text(labels[i],x+23,yy+8.5);
-   if(type){sans("bold",5.1,grey);doc.text(type.toLocaleUpperCase().slice(0,40),x+w-7,yy+8.5,{align:"right"});}
-   font("bold",a3?16:12.5,navy);
-   var nameLines=wrapped(name,a3?16:12.5,w-32,"bold").slice(0,2);
-   nameLines.forEach(function(t,j){doc.text(t,x+23,yy+(nameLines.length>1?24:23)+j*(a3?6.5:5.2));});
-   var infoY=yy+cardH-13;
-   line(x+23,infoY-4,x+w-7,infoY-4,[224,216,198],.25);
-   var detail=description||category||(en?"Featured in this edition of EVOFORD NEWS.":"Presente en esta edición de EVOFORD NEWS.");
-   sans("normal",5.9,grey);
-   doc.text(wrapped(detail,5.9,w-52,"normal").slice(0,1),x+23,infoY);
-   sans("bold",5.3,red);
-   doc.text(city?(en?"LOCATION":"UBICACIÓN")+"  ·  "+city:(en?"EVOFORD NEWS DIRECTORY":"DIRECTORIO EVOFORD NEWS"),x+23,yy+cardH-5);
+   doc.roundedRect(x,yy,w,cardH,2.2,2.2,"FD");
+   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,2.3,cardH,1,1,"F");
+   doc.setFillColor.apply(doc,pale);doc.circle(x+11,yy+11,6,"F");
+   font("bold",7.6,navy);doc.text(String(i+1).padStart(2,"0"),x+11,yy+12.3,{align:"center"});
+   sans("bold",5.6,red);doc.text(labels[i],x+21,yy+7.5);
+   drawDirectoryFlag(country.code,x+w-29,yy+5,9,5.8);
+   sans("bold",5.2,navy);doc.text(country.name.toLocaleUpperCase(),x+w-17,yy+9,{align:"left"});
+   font("bold",a3?15:12,navy);
+   var nameLines=wrapped(name,a3?15:12,w-34,"bold").slice(0,2);
+   nameLines.forEach(function(t,j){doc.text(t,x+21,yy+19+j*(a3?6:5));});
+   var descY=yy+(nameLines.length>1?30:26);
+   if(description){sans("italic",5.5,grey);doc.text(wrapped(description,5.5,w-32,"normal").slice(0,1),x+21,descY);}
+   var lineY=yy+cardH-15;
+   line(x+21,lineY,x+w-7,lineY,[224,216,198],.25);
+   sans("normal",5.8,grey);
+   var addressText=address||city||(en?"Address not provided":"Dirección no indicada");
+   doc.text(wrapped((en?"ADDRESS  ":"DIRECCIÓN  ")+addressText,5.8,w-42,"normal").slice(0,1),x+21,lineY+4.2);
+   sans("bold",5.6,red);
+   var phoneText=phone?(en?"PHONE  ":"TEL.  ")+phone:(en?"PHONE NOT PROVIDED":"TELÉFONO NO INDICADO");
+   doc.text(phoneText,x+21,yy+cardH-4.5);
+   if(city){sans("normal",5.2,grey);doc.text(city,x+w-7,yy+cardH-4.5,{align:"right"});}
   }
-  var endY=y+3*(cardH+gap)-gap+7;
-  doc.setFillColor(246,243,233);doc.roundedRect(m,endY,U,21,2,2,"F");
-  sans("bold",6,navy);
-  doc.text(en?"CONNECTED BY COMMUNITY":"UNA COMUNIDAD QUE CONECTA",m+6,endY+7);
-  font("italic",7,grey);
-  doc.text(en?"Business, culture and institutions across borders.":"Negocios, cultura e instituciones que mantienen viva la conexión entre países.",m+6,endY+14);
-  var footerY=endY+29;
-  line(m,footerY,W-m,footerY,navy,.65);
-  sans("normal",5.8,grey);
-  doc.text(en?"EVOFORD NEWS · COMMUNITY DIRECTORY":"EVOFORD NEWS · DIRECTORIO DE LA COMUNIDAD",m,footerY+4);
+  var endY=y+3*(cardH+gap)-gap+5;
+  doc.setFillColor(246,243,233);doc.roundedRect(m,endY,U,16,1.8,1.8,"F");
+  sans("bold",5.8,navy);doc.text(en?"CONNECTED BY COMMUNITY":"UNA COMUNIDAD QUE CONECTA",m+5,endY+6);
+  font("italic",6.2,grey);doc.text(en?"Business, culture and institutions across borders.":"Negocios, cultura e instituciones que mantienen viva la conexión entre países.",m+5,endY+11.5);
+  var footerY=endY+21;line(m,footerY,W-m,footerY,navy,.65);
+  sans("normal",5.6,grey);doc.text(en?"EVOFORD NEWS · COMMUNITY DIRECTORY":"EVOFORD NEWS · DIRECTORIO DE LA COMUNIDAD",m,footerY+4);
   folio(pageNumber);
  }
  function drawCards(layout){

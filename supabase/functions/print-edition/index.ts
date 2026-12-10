@@ -46,7 +46,14 @@ Deno.serve(async (req: Request) => {
         continue;
       }
       const { pdf_path: _privatePath, ...publicEdition } = edition;
-      items.push({ ...publicEdition, pdf_url: signed.signedUrl });
+      const { data: directoryRows, error: directoryError } = await db.from("print_edition_advertiser_slots")
+        .select("slot_key,listing:directory_listings(name,category,city)")
+        .eq("edition_id", edition.id);
+      if (directoryError) console.error("Could not load edition directory:", edition.id);
+      const directory = (directoryRows || []).map((row: { slot_key: string; listing?: { name?: string; category?: string; city?: string } | null }) => ({
+        slot: row.slot_key, name: row.listing?.name || "", category: row.listing?.category || "", city: row.listing?.city || "",
+      })).filter((row: { name: string }) => row.name);
+      items.push({ ...publicEdition, pdf_url: signed.signedUrl, directory });
     }
     return json({ editions: items, signed_url_validity_seconds: 604800 });
   }

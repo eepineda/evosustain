@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="assets/edition-print-final.css?v=12">
 <link rel="stylesheet" href="assets/edition-dossier.css?v=139">
 <link rel="stylesheet" href="assets/edition-letter.css?v=11">
-<link rel="stylesheet" href="assets/edition-toolbar.css?v=3">
+<link rel="stylesheet" href="assets/edition-toolbar.css?v=4">
  <link id="paperA4" rel="stylesheet" href="assets/edition-paper-a4.css?v=1" media="print">
  <link id="paperA3" rel="stylesheet" href="assets/edition-paper-a3.css?v=1" media="not all">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -41,7 +41,7 @@
 
 <section id="printAdvertiserManager" hidden aria-label="Publicidad y directorio" style="display:none;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
  <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap"><div><p style="margin:0 0 5px;color:#a27a24;font-size:11px;font-weight:800;letter-spacing:.16em">WORKSPACE EDITORIAL</p><h2 style="margin:0;font:600 24px Georgia,serif">Publicidad y espacios institucionales</h2><p style="margin:6px 0 0;color:#64748b">Selecciona hasta tres fichas publicadas del directorio para esta edición.</p></div><button id="reloadPrintAdvertisers" type="button">Actualizar directorio</button></div>
- <div id="printAdvertiserChoices" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px"></div>
+ <div id="printAdvertiserChoices" style="display:block;width:100%;margin-top:18px;box-sizing:border-box"></div>
  <p id="printAdvertiserStatus" role="status" style="margin:12px 0 0;color:#64748b;font-size:13px">Solo visible para administradores autorizados.</p>
 </section>
 <section id="socialHub" class="social-hub" aria-label="Herramientas de redes sociales" hidden style="display:none"><div class="social-hub__intro"><p>EVOFORD NEWS · DISTRIBUCIÓN DIGITAL</p><h2>Redes sociales</h2><span>Elige qué quieres compartir: una noticia individual o la edición completa.</span></div><nav class="social-hub__tabs" aria-label="Tipo de publicación"><button type="button" id="socialTabCover" class="is-active" aria-selected="true">Portada de una noticia</button><button type="button" id="socialTabEdition" aria-selected="false">Promoción de la edición</button></nav><section id="socialGraphicPanel" style="max-width:1180px;margin:20px auto;padding:22px;background:#fff;border:1px solid #d8e0e8;border-radius:12px;color:#17283c;box-sizing:border-box">

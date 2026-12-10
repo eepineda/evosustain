@@ -611,6 +611,23 @@ function generate(returnDocument,includeFeature){
   var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
   return title&&title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&String(body||"").replace(/\\n/g," ").trim().length>0;
  });
+ function articleTitle(article){return clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));}
+ function articleCategory(article){return clean(article.category||"").toLocaleUpperCase();}
+ function isOpinionArticle(article){return /OPINI[ÓO]N|OPINION|ANÁLISIS|ANALISIS/.test(articleCategory(article));}
+ function isBriefingArticle(article){return /BRIEFING/.test(articleCategory(article))||/EVOFORD BRIEFING/i.test(articleTitle(article));}
+ function isNewsArticle(article){return !isOpinionArticle(article)&&!isBriefingArticle(article);}
+ var editorialStories=[];
+ function addEditorialStory(article){
+  if(!article)return;
+  var title=articleTitle(article).toLocaleLowerCase();
+  if(title&&editorialStories.every(function(existing){return articleTitle(existing).toLocaleLowerCase()!==title;}))editorialStories.push(article);
+ }
+ /* Orden editorial fijo: noticia desarrollada, opinión y Evoford Briefing.
+    Si no existe un Briefing publicado, se completa con el siguiente artículo íntegro. */
+ addEditorialStory(fullStories.find(isNewsArticle));
+ addEditorialStory(fullStories.find(isOpinionArticle));
+ addEditorialStory(fullStories.find(isBriefingArticle));
+ fullStories.forEach(addEditorialStory);
  /* La portada queda en la página 1. Las páginas siguientes priorizan lectura
     completa: tres artículos editoriales, uno por página, antes del panorama. */
  if(selectedFeature){
@@ -623,7 +640,7 @@ function generate(returnDocument,includeFeature){
    else if(selectedIndex<0){fullStories.unshift(selectedFeature);}
   }
  }
- fullStories=fullStories.slice(0,3);
+ fullStories=editorialStories.slice(0,3);
  var leadAspect=(U*.69)/(a3?135:99);
  var cardImageJobs=storyNodes.map(function(node){
   var img=$("img",node),cw=(U-(a3?8:6))/2;

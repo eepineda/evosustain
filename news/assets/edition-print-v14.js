@@ -433,5 +433,6 @@ function generate(returnDocument,includeFeature){
   return null;
  });
 }
-function readyGenerate(returnDocument,includeFeature){var ready=window.EvofordPrintAdvertisersReady||Promise.resolve([]);return Promise.resolve(ready).then(function(){return generate(returnDocument,includeFeature);});}\nwindow.EvoPrintController={setSize:function(){return paper();},print:function(){return readyGenerate(false,false);},createDocument:function(){return readyGenerate(true,false);},createSocialDocument:function(){return readyGenerate(true,false);},createCampaignDocument:function(){return readyGenerate(true,true);}};
+function readyGenerate(returnDocument,includeFeature){var ready=window.EvofordPrintAdvertisersReady||Promise.resolve([]);return Promise.resolve(ready).then(function(){return generate(returnDocument,includeFeature);});}
+window.EvoPrintController={setSize:function(){return paper();},print:function(){return readyGenerate(false,false);},createDocument:function(){return readyGenerate(true,false);},createSocialDocument:function(){return readyGenerate(true,false);},createCampaignDocument:function(){return readyGenerate(true,true);}};
 })();

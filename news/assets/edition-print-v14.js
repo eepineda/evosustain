@@ -168,12 +168,16 @@ function generate(returnDocument,includeFeature){
  }
  function drawCommercialBand(){
   var bandH=22,bandY=H-m-27,gap=3.2,boxW=(U-gap*2)/3;
+  var selected=Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[];
   sans("bold",5.8,red);doc.text(en?"ADVERTISING · BUSINESS DIRECTORY · INSTITUTIONS":"PUBLICIDAD · DIRECTORIO DE NEGOCIOS · INSTITUCIONES",m,bandY-2);
   ["PUBLICIDAD","NEGOCIOS","INSTITUCIONES"].forEach(function(label,index){
-   var x=m+index*(boxW+gap);doc.setFillColor(252,249,240);doc.setDrawColor.apply(doc,red);doc.setLineWidth(.35);doc.roundedRect(x,bandY,boxW,bandH,1.2,1.2,"FD");
-   sans("bold",5.3,red);doc.text(en?["ADVERTISING","BUSINESSES","INSTITUTIONS"][index]:label,x+3,bandY+5);
-   sans("normal",4.8,grey);doc.text(en?"Reserved space":"Espacio reservado",x+3,bandY+10);
-   line(x+3,bandY+14,x+boxW-3,bandY+14,red,.22);
+   var item=selected[index]||null,x=m+index*(boxW+gap);
+   doc.setFillColor(252,249,240);doc.setDrawColor.apply(doc,red);doc.setLineWidth(.35);doc.roundedRect(x,bandY,boxW,bandH,1.2,1.2,"FD");
+   sans("bold",5.1,red);doc.text(en?["ADVERTISING","BUSINESS DIRECTORY","INSTITUTIONS"][index]:label,x+3,bandY+5);
+   var name=item?clean(item.name):"";
+   font("bold",6.1,navy);doc.text(doc.splitTextToSize(name||(en?"Space available":"Espacio disponible"),boxW-6).slice(0,1),x+3,bandY+10);
+   var detail=item?clean([item.category,item.city].filter(Boolean).join(" · ")):(en?"Contact us":"Contacta con EVOFORD");
+   sans("normal",4.5,grey);doc.text(doc.splitTextToSize(detail,boxW-6).slice(0,1),x+3,bandY+15);
   });
  }
  function drawCards(layout){

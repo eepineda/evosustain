@@ -12,13 +12,16 @@ const $=id=>document.getElementById(id);
 const escape=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let client=null,listings=[],sessionUser=null;
 const DRAFT_KEY="evoford-edition-directory-selection-v1";
+const AD_DRAFT_KEY="evoford-edition-print-ad-v1";
 function readDraft(){
  try{const value=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]");return Array.isArray(value)?value.slice(0,3).map(String):["","",""];}
  catch(_){return ["","",""];}
 }
-let selectedIds=readDraft();
+let selectedIds=readDraft(),adCampaigns=[],selectedAdId="";
+try{selectedAdId=localStorage.getItem(AD_DRAFT_KEY)||"";}catch(_){}
 function setPdfSelection(){
  window.EvofordPrintAdvertisers=SLOT_KEYS.map((key,index)=>listings.find(item=>String(item.id)===String(selectedIds[index]))||null);
+ window.EvofordSelectedPrintAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId))||null;
 }
 function clearDraft(){
  selectedIds=["","",""];
@@ -47,12 +50,13 @@ function render(){
   </div>
   <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
   <p class="ad-manager-help">Selecciona hasta tres negocios o instituciones para esta edición. Esta selección es un borrador independiente: no modifica ediciones ya publicadas.</p>
+  <label class="ad-search"><span>Anuncio comercial para esta edición</span><select id="printEditionAdSelect"><option value="">Sin anuncio seleccionado</option>${adCampaigns.map(ad=>'<option value="'+escape(ad.id)+'" '+(String(ad.id)===String(selectedAdId)?'selected':'')+'>'+escape(ad.campaign_title||'Campaña publicitaria')+'</option>').join('')}</select></label>
  </div>
  <div class="ad-slot-grid" id="printAdvertiserSlots"></div>
  <div class="ad-results-heading"><h3>Directorio disponible</h3><span>Resultados filtrados</span></div>
  <div class="ad-results-grid" id="printAdvertiserResults"></div>
  <div id="printAdvertiserSelected" class="ad-selected-summary"></div>`;
- const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),results=$("printAdvertiserResults"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount");
+ const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),results=$("printAdvertiserResults"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount"),adSelect=$("printEditionAdSelect");
  const norm=value=>String(value||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("es").trim();
  const values=key=>Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));
  function fill(control,items,label){control.innerHTML='<option value="">'+label+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
@@ -97,15 +101,26 @@ function render(){
    }catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
   }));
  }
+ adSelect.addEventListener("change",()=>{
+  selectedAdId=adSelect.value;
+  try{if(selectedAdId)localStorage.setItem(AD_DRAFT_KEY,selectedAdId);else localStorage.removeItem(AD_DRAFT_KEY);}catch(_){}
+  setPdfSelection();
+  if(typeof window.EvofordRefreshPrintAd==="function")window.EvofordRefreshPrintAd();
+  status.textContent=selectedAdId?"Anuncio seleccionado para el borrador de esta edición.":"No se incluirá un anuncio comercial en esta edición.";
+ });
  [search,category,city,type].forEach(control=>control.addEventListener(control===search?"input":"change",draw));
  $("printAdvertiserClearFilters").addEventListener("click",()=>{search.value="";category.value="";city.value="";type.value="";draw();});
  draw();
 }
 async function loadListings(){
  status.textContent="Consultando negocios e instituciones publicados…";
- const result=await client.from("directory_listings").select("id,name,category,city,address,postcode,phone,email,website,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250);
- if(result.error)throw result.error;
- listings=result.data||[];
+ const [listingResult,adResult]=await Promise.all([
+  client.from("directory_listings").select("id,name,category,city,address,postcode,phone,email,website,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250),
+  client.from("published_ad_campaigns").select("id,campaign_title,placement,creative_url,target_url").eq("placement","print")
+ ]);
+ if(listingResult.error)throw listingResult.error;
+ listings=listingResult.data||[];
+ adCampaigns=(adResult.data||[]).filter(item=>/^https:\/\//i.test(item.creative_url||""));
  selectedIds=readDraft();
  setPdfSelection();
  render();

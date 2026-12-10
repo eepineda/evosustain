@@ -297,6 +297,34 @@ function generate(returnDocument,includeFeature){
   }
  }
  
+ function drawNewspaperGrid(){
+  var cards=storyNodes.slice(0,9),columns=2,gap=a3?7:5.2;
+  var cw=(U-gap)/columns,rows=Math.ceil(cards.length/columns);
+  var bottomY=H-m-10,available=bottomY-y;
+  var rowGap=a3?4:2.8,rowH=(available-rowGap*(rows-1))/Math.max(1,rows);
+  cards.forEach(function(node,index){
+   var col=index%columns,row=Math.floor(index/columns);
+   var x=m+col*(cw+gap),top=y+row*(rowH+rowGap);
+   var title=clean(plain($("h2",node))),summary=clean(plain($("p",node)));
+   var category=clean(plain($(".category",node))).toLocaleUpperCase();
+   var titleSize=a3?10.2:7.7,summarySize=a3?7.3:5.8;
+   var titleLines=wrapped(title,titleSize,cw-2,"bold").slice(0,2);
+   var summaryLines=wrapped(summary,summarySize,cw-2,"normal").slice(0,2);
+   line(x,top,x+cw,top,navy,.55);
+   sans("bold",5,red);doc.text(category||"ACTUALIDAD",x,top+3.4);
+   font("bold",titleSize,ink);
+   var titleY=top+7.1,titleLH=a3?4.1:3.15;
+   titleLines.forEach(function(value,i){doc.text(value,x,titleY+i*titleLH);});
+   var summaryY=titleY+titleLines.length*titleLH+1.1;
+   font("normal",summarySize,grey);
+   var summaryLH=a3?3.1:2.45;
+   summaryLines.forEach(function(value,i){doc.text(value,x,summaryY+i*summaryLH);});
+   var bottom=top+rowH;
+   if(rowH>23){sans("normal",4.5,grey);doc.text("EVOFORD NEWS · REDACCIÓN",x,bottom-2.1);}
+   line(x,bottom,x+cw,bottom,rule,.22);
+  });
+  y=bottomY;
+ }
  function featureArticle(){
   if(!includeFeature)return null;
   var control=document.getElementById("featureArticleSelect");
@@ -513,19 +541,11 @@ function generate(returnDocument,includeFeature){
   drawMagazineCover(images[0]);
   doc.addPage();drawContents();
   doc.addPage();drawHeader();
-  sans("bold",5.8,red);doc.text(en?"WEEKLY NEWS REVIEW":"PANORAMA DE LA SEMANA",m,y+1.8);y+=4.5;
-  font("italic",6.2,grey);doc.text(en?"The essential stories, selected by the newsroom":"La selección informativa de la redacción: actualidad, contexto y análisis",m,y+1.5);y+=4.5;
-  line(m,y,W-m,y,navy,.55);y+=3.5;
+  sans("bold",5.8,red);doc.text(en?"THE NEWSPAPER":"PANORAMA · EDICIÓN DE PERIÓDICO",m,y+1.8);y+=4.5;
+  font("italic",6.2,grey);doc.text(en?"The day's essential reporting, arranged in newspaper columns":"Actualidad, contexto y análisis en una composición de prensa",m,y+1.5);y+=4.5;
+  line(m,y,W-m,y,navy,.7);y+=3.5;
   drawLead(images[1]);
-  var layout=prepareCards(images.slice(2,2+storyNodes.length));
-  var available=H-m-36-y;
-  var desired=layout.rowH*3+(a3?15:12)+6;
-  if(available<desired){
-   var factor=Math.max(.84,Math.min(1,(available-18)/(layout.rowH*3+6)));
-   layout.imageH*=factor;layout.rowH*=factor;
-   layout.cards.forEach(function(card){card.titleSize*=factor;card.summarySize*=factor;});
-  }
-  drawCards(layout);
+  drawNewspaperGrid();
   footer();
   var storyImageStart=2+storyNodes.length;
   fullStories.forEach(function(article,index){

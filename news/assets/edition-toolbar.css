@@ -153,3 +153,33 @@ body.print-edition #printAdvertiserChoices{display:grid;gap:18px}
 @media(max-width:850px){.ad-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-slot-grid{grid-template-columns:1fr}}
 @media(max-width:560px){body.print-edition #printAdvertiserManager{margin:12px!important;padding:15px!important}.ad-filter-grid,.ad-results-grid{grid-template-columns:1fr}.ad-results-heading{align-items:flex-start;flex-direction:column}}
 @media print{body.print-edition #printAdvertiserManager{display:none!important}}
+
+
+/* Corrección de jerarquía: el contenedor raíz no debe repartir sus secciones en columnas. */
+body.print-edition #printAdvertiserManager,
+body.print-edition #printAdvertiserManager *{box-sizing:border-box}
+body.print-edition #printAdvertiserChoices{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin-top:20px!important;
+}
+body.print-edition #printAdvertiserChoices > .ad-manager-filters,
+body.print-edition #printAdvertiserChoices > .ad-slot-grid,
+body.print-edition #printAdvertiserChoices > .ad-results-heading,
+body.print-edition #printAdvertiserChoices > .ad-results-grid,
+body.print-edition #printAdvertiserChoices > .ad-selected-summary{
+ width:100%!important;margin:0 0 18px!important;
+}
+body.print-edition #printAdvertiserChoices .ad-manager-filters{display:grid!important;grid-template-columns:1fr!important}
+body.print-edition #printAdvertiserChoices .ad-filter-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.print-edition #printAdvertiserChoices .ad-slot-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.print-edition #printAdvertiserChoices .ad-results-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.print-edition #printAdvertiserChoices .ad-results-heading{display:flex!important}
+body.print-edition #printAdvertiserChoices .ad-listing-card{display:flex!important;flex-direction:column!important}
+@media(max-width:850px){
+ body.print-edition #printAdvertiserChoices .ad-filter-grid{grid-template-columns:1fr!important}
+ body.print-edition #printAdvertiserChoices .ad-slot-grid{grid-template-columns:1fr!important}
+ body.print-edition #printAdvertiserChoices .ad-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ body.print-edition #printAdvertiserChoices .ad-results-grid{grid-template-columns:1fr!important}
+}

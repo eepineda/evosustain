@@ -287,6 +287,22 @@ function generate(returnDocument,includeFeature){
     }
     columns.push({items:items,height:height});remaining-=height;
    }
+   /* Aprovechar el alto de cada columna: repartir el espacio sobrante
+      entre separaciones de párrafo y, de forma moderada, el interlineado. */
+   columns.forEach(function(column){
+    var slack=Math.max(0,maxHeight-column.height);
+    var spacerCount=column.items.filter(function(item){return item.spacer;}).length;
+    var paragraphExtra=spacerCount?Math.min(7.5,slack/spacerCount):0;
+    var usedExtra=paragraphExtra*spacerCount;
+    var textItems=column.items.filter(function(item){return !item.spacer;});
+    var lineCount=textItems.reduce(function(sum,item){return sum+item.lines.length;},0);
+    var leadingExtra=lineCount?Math.min(.65,Math.max(0,slack-usedExtra)/lineCount):0;
+    column.items=column.items.map(function(item){
+     if(item.spacer)return {spacer:true,height:item.height+paragraphExtra};
+     return Object.assign({},item,{lineHeight:item.lineHeight+leadingExtra,
+      height:item.height+leadingExtra*item.lines.length});
+    });
+   });
    var columnTop=startY;
    for(var c=0;c<cols;c++){
     var cx=m+c*(colW+colGap),cy=columnTop;

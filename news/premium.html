@@ -200,7 +200,7 @@
    if(!email){message(document.documentElement.lang==="en"?"Enter your email address.":"Introduce tu correo electrónico.");return;}
    message(document.documentElement.lang==="en"?"Sending sign-in link…":"Enviando enlace de acceso…");
    const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://evoford.com/news/premium.html"}});
-   message(error?error.message:(document.documentElement.lang==="en"?"Check your inbox and follow the sign-in link.":"Revisa tu correo y abre el enlace de acceso."));
+   message(error?localizedError(error):(document.documentElement.lang==="en"?"Check your inbox and follow the sign-in link.":"Revisa tu correo y abre el enlace de acceso."));
    if(!error&&selectedPlan){setTimeout(()=>{const lang=document.documentElement.lang==="en"?"en":"es";const details=planDetails[selectedPlan];$("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;$("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;$("subscription-review").hidden=false;$("subscription-review").scrollIntoView({behavior:"smooth"});},800);}
   });
   async function callFunction(name,body={}){
@@ -286,7 +286,7 @@
      article.append(heading,link);box.append(article);
     });
     message("");
-   }catch(e){message(e.message);}
+   }catch(e){message(localizedError(e));}
   });
   $("readerLogout").addEventListener("click",async()=>{await client.auth.signOut();$("readerEditions").innerHTML="";message("");});
  }else{message("No se pudo cargar el servicio de acceso. Recarga la página.");}
@@ -296,6 +296,7 @@
   lang=lang==="en"?"en":"es";
   document.documentElement.lang=lang;
   nodes.forEach(node=>{const value=node.getAttribute("data-"+lang);if(value!==null)node.textContent=value;});
+  if(selectedPlan&&planDetails[selectedPlan]){const details=planDetails[selectedPlan];$("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;$("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;}
   controls.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.premiumLang===lang)));
  }
  controls.forEach(button=>button.addEventListener("click",()=>window.EvofordNews?.setLanguage(button.dataset.premiumLang)));

@@ -442,9 +442,9 @@ function generate(returnDocument,includeFeature){
   var blocks=articleBlocks(article);
   if(!blocks.length)throw new Error(en?"The selected story has no full article text in this language.":"La noticia seleccionada no contiene el texto completo en este idioma.");
   var dateText=new Date().toLocaleDateString(en?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
-  var top=m,currentPage=pageNumber,cols=2,colGap=a3?7:6;
+  var isOpinion=/OPINI[ÓO]N/.test(category),isBriefing=/EVOFORD\\s+BRIEFING|BRIEFING/.test(category);\n  var top=m,currentPage=pageNumber,cols=(isBriefing&&a3)?3:2,colGap=a3?7:6;
   var colW=(U-colGap*(cols-1))/cols,bottom=H-m-10;
-  var bodySize=a3?11:9.8;
+  var bodySize=isBriefing?(a3?10:8.8):(a3?11:9.6);
   var records=[];
   function addSpacer(height){records.push({spacer:true,height:height});}
   blocks.forEach(function(block){
@@ -461,7 +461,7 @@ function generate(returnDocument,includeFeature){
   });
   function drawMasthead(continuation){
    font("normal",5.8,grey);doc.text(dateText,m,top+2.2);
-   doc.text(continuation?(en?"EVOFORD NEWS · CONTINUED":"EVOFORD NEWS · CONTINUACIÓN"):(en?"EVOFORD NEWS · SPECIAL REPORT":"EVOFORD NEWS · REPORTAJE ESPECIAL"),W-m,top+2.2,{align:"right"});
+   doc.text(continuation?(en?"EVOFORD NEWS · CONTINUED":"EVOFORD NEWS · CONTINUACIÓN"):(isBriefing?"EVOFORD BRIEFING":isOpinion?(en?"EVOFORD NEWS · OPINION":"EVOFORD NEWS · OPINIÓN"):(en?"EVOFORD NEWS · SPECIAL REPORT":"EVOFORD NEWS · REPORTAJE ESPECIAL")),W-m,top+2.2,{align:"right"});
    top+=4;line(m,top,W-m,top,navy,.8);top+=2.8;
    font("italic",5.5,grey);doc.text(en?"THE GLOBAL NEWSPAPER · INFORMATION WITH CONTEXT":"EL PERIÓDICO GLOBAL · INFORMACIÓN CON CONTEXTO",W/2,top+1.5,{align:"center"});
    top+=4.4;font("bold",a3?34:29,ink);doc.text("EVOFORD NEWS",W/2,top+(a3?9:8),{align:"center"});
@@ -529,14 +529,14 @@ function generate(returnDocument,includeFeature){
   titleLines.forEach(function(value){doc.text(value,m,top+titleLineH*.78);top+=titleLineH;});
   top+=2;
   line(m,top,W-m,top,navy,.55);top+=3;
-  var photoW=U*.66,infoX=m+photoW+4,infoW=U-photoW-4,heroH=a3?100:62,bandTop=top;
+  var photoW=U*(isOpinion?.43:isBriefing?.52:.66),infoX=m+photoW+4,infoW=U-photoW-4,heroH=isOpinion?(a3?72:47):isBriefing?(a3?82:52):(a3?100:62),bandTop=top;
   if(image&&image.data){
    try{doc.addImage(image.data,"JPEG",m,bandTop,photoW,heroH,undefined,"FAST");}
    catch(e){doc.setFillColor(239,242,245);doc.rect(m,bandTop,photoW,heroH,"F");}
   }else{doc.setFillColor(239,242,245);doc.rect(m,bandTop,photoW,heroH,"F");}
   line(infoX-2,bandTop,infoX-2,bandTop+heroH,navy,.45);
-  font("bold",5.8,red);doc.text(en?"THE STORY":"EL REPORTAJE",infoX,bandTop+3);
-  var deckSize=a3?10.5:8.8,deckLines=wrapped(summary||title,deckSize,infoW,"normal");
+  font("bold",5.8,red);doc.text(isBriefing?"EVOFORD BRIEFING":isOpinion?(en?"THE ARGUMENT":"EL ANÁLISIS"):(en?"THE STORY":"EL REPORTAJE"),infoX,bandTop+3);
+  var deckSize=isBriefing?(a3?9.5:8):(a3?10.5:8.8),deckLines=wrapped(summary||title,deckSize,infoW,"normal");
   font("normal",deckSize,ink);
   var deckY=bandTop+9,deckLineH=deckSize*.43;
   deckLines.slice(0,a3?15:12).forEach(function(value){doc.text(value,infoX,deckY+2);deckY+=deckLineH;});
@@ -583,45 +583,50 @@ function generate(returnDocument,includeFeature){
  var issueArticles=allArticles.slice(0,12);
  var fullStories=issueArticles.filter(function(article){
   var body=en?(article.content_en||article.content||article.content_es):(article.content_es||article.content||article.content_en);
-  return String(body||"").replace(/\\n/g," ").trim().length>0;
+  var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
+  return title&&title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&String(body||"").replace(/\\n/g," ").trim().length>0;
  });
- /* Plantilla editorial genérica para un medio digital: cuatro páginas A4/A3.
-    1) Portada y tema principal. 2) Sumario de la edición. 3) Panorama de noticias.
-    4) Reportaje central con fotografía, firma y texto en dos columnas. */
+ /* La portada queda en la página 1. Las páginas siguientes priorizan lectura
+    completa: tres artículos editoriales, uno por página, antes del panorama. */
  if(selectedFeature){
-  var selectedIndex=fullStories.findIndex(function(article){
-   return (article.id&&article.id===selectedFeature.id)||(article.slug&&article.slug===selectedFeature.slug);
-  });
-  if(selectedIndex>0){fullStories.unshift(fullStories.splice(selectedIndex,1)[0]);}
-  else if(selectedIndex<0){fullStories.unshift(selectedFeature);}
+  var selectedTitle=clean(en?(selectedFeature.title_en||selectedFeature.title_es||selectedFeature.title):(selectedFeature.title_es||selectedFeature.title||selectedFeature.title_en));
+  if(selectedTitle.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()){
+   var selectedIndex=fullStories.findIndex(function(article){
+    return (article.id&&article.id===selectedFeature.id)||(article.slug&&article.slug===selectedFeature.slug);
+   });
+   if(selectedIndex>0){fullStories.unshift(fullStories.splice(selectedIndex,1)[0]);}
+   else if(selectedIndex<0){fullStories.unshift(selectedFeature);}
+  }
  }
- fullStories=fullStories.slice(0,1);
+ fullStories=fullStories.slice(0,3);
  var leadAspect=(U*.69)/(a3?135:99);
  var cardImageJobs=storyNodes.map(function(node){
   var img=$("img",node),cw=(U-(a3?8:6))/2;
   return cropImage(img&&(img.currentSrc||img.src),cw/(a3?66:47));
  });
  var fullStoryImageJobs=fullStories.map(function(article){
-  return cropImage(article.image_url,(U*.66)/(a3?105:68));
+  var isOpinion=/OPINI[ÓO]N/.test(clean(article.category||"").toUpperCase());
+  var isBriefing=/BRIEFING/.test(clean(article.category||"").toUpperCase());
+  var photoRatio=(U*(isOpinion?.43:isBriefing?.52:.66))/(isOpinion?(a3?72:47):isBriefing?(a3?82:52):(a3?100:62));
+  return cropImage(article.image_url,photoRatio);
  });
  var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs);
- if(selectedFeature&&!fullStories.some(function(article){return article.id&&article.id===selectedFeature.id||article.slug&&article.slug===selectedFeature.slug;})){
-  imageJobs.push(cropImage(selectedFeature.image_url,(U*.66)/(a3?105:68)));
- }
  return Promise.all(imageJobs).then(function(images){
   drawMagazineCover(images[0]);
-  doc.addPage();drawContents();
-  var secondaryStories=storyNodes.map(function(node,index){return{node:node,index:index,title:clean(plain($('h2',node)))};}).filter(function(entry){return entry.title&&entry.title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase();});
-  var sectionPage=3,storyImageStart=2;
-  for(var newsStart=0;newsStart<secondaryStories.length;newsStart+=4){
-   drawNewsSectionPage(secondaryStories.slice(newsStart,newsStart+4),images.slice(storyImageStart,storyImageStart+storyNodes.length),sectionPage,newsStart===0?(en?'News & current affairs':'Noticias y actualidad'):(en?'More stories & analysis':'Más noticias y análisis'));
-   sectionPage++;
-  }
   var storyImageStartFeature=2+storyNodes.length;
   fullStories.forEach(function(article,index){
    doc.addPage();
    drawFeaturePage(article,images[storyImageStartFeature+index],doc.internal.getNumberOfPages());
   });
+  var featuredTitles=fullStories.map(function(article){return clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en)).toLocaleLowerCase();});
+  var secondaryStories=storyNodes.map(function(node,index){return{node:node,index:index,title:clean(plain($('h2',node)))};}).filter(function(entry){
+   return entry.title&&entry.title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&featuredTitles.indexOf(entry.title.toLocaleLowerCase())<0;
+  });
+  var sectionPage=doc.internal.getNumberOfPages()+1,storyImageStart=2;
+  for(var newsStart=0;newsStart<secondaryStories.length;newsStart+=4){
+   drawNewsSectionPage(secondaryStories.slice(newsStart,newsStart+4),images.slice(storyImageStart,storyImageStart+storyNodes.length),sectionPage,newsStart===0?(en?'News & current affairs':'Noticias y actualidad'):(en?'More stories & analysis':'Más noticias y análisis'));
+   sectionPage++;
+  }
   doc.addPage();
   drawDirectoryPage(doc.internal.getNumberOfPages());
 

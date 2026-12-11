@@ -454,6 +454,10 @@ async function reconcileStripeSubscriptions(button){
  finally{if(button)button.disabled=false;}
 }
 async function createEditorialReviewPdf(){
+ const {data,error}=await client.auth.getSession();
+ if(error)throw error;
+ const accessToken=data?.session?.access_token;
+ if(!accessToken)throw new Error("La sesión editorial ha caducado. Cierra sesión, vuelve a entrar e inténtalo de nuevo.");
  const frame=document.createElement("iframe");
  frame.title="Generador aislado de PDF editorial";
  frame.setAttribute("aria-hidden","true");
@@ -468,7 +472,7 @@ async function createEditorialReviewPdf(){
   });
   const generator=frame.contentWindow?.EvofordCreateReviewPdf;
   if(typeof generator!=="function")throw new Error("La herramienta editorial se abrió, pero no inicializó el generador de PDF.");
-  return await generator();
+  return await generator(accessToken);
  }finally{
   frame.remove();
  }

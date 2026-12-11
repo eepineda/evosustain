@@ -99,7 +99,7 @@ async function showApp(user){
   }
   currentUser=user; $("loginView").hidden=true; $("appView").hidden=false;
   $("signedInAs").textContent=user.email;
-  await Promise.all([loadArticles(),loadArticleComments(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings()]);
+  await Promise.all([loadArticles(),loadArticleComments(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings(),loadAudience()]);
 }
 async function login(e){
   e.preventDefault();
@@ -720,6 +720,61 @@ function adStatusText(s){return ({draft:"Borrador",pending:"Pendiente",active:"A
 function editAd(a){
  $("adForm").hidden=false;$("adId").value=a?.id||"";$("adAdvertiser").value=a?.advertiser_name||"";$("adContact").value=a?.contact_name||"";$("adEmail").value=a?.contact_email||"";$("adPhone").value=a?.contact_phone||"";$("adTitle").value=a?.campaign_title||"";$("adPlacement").value=a?.placement||"banner";renderAdPlacementPreview();$("adStatus").value=a?.status||"draft";$("adCreative").value=a?.creative_url||"";$("adTarget").value=a?.target_url||"";$("adStart").value=a?.start_date||"";$("adEnd").value=a?.end_date||"";$("adAmount").value=a?.amount??0;$("adCurrency").value=a?.currency||"GBP";$("adPayment").value=a?.payment_status||"unpaid";$("adInvoice").value=a?.invoice_reference||"";$("adNotes").value=a?.internal_notes||"";$("adForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
+async function loadAudience(){
+ const kpis=$("audienceKpis"),newsletterRoot=$("newsletterAudienceList"),paidRoot=$("paidAudienceList");
+ if(!kpis||!newsletterRoot||!paidRoot)return;
+ kpis.innerHTML='<p class="muted">Consultando audiencia…</p>';
+ newsletterRoot.innerHTML='<p class="muted">Cargando lectores…</p>';
+ paidRoot.innerHTML='<p class="muted">Cargando suscripciones…</p>';
+ const [newsletterResult,paidResult]=await Promise.all([
+  client.from("newsletter_subscribers").select("id,email,language,consent,status,frequency,created_at,consent_at").order("created_at",{ascending:false}).limit(1000),
+  client.from("reader_subscriptions").select("id,user_id,plan_id,status,current_period_start,current_period_end,cancel_at_period_end,canceled_at,preferred_language,created_at").order("created_at",{ascending:false}).limit(500)
+ ]);
+ if(newsletterResult.error||paidResult.error){
+  const error=newsletterResult.error||paidResult.error;
+  kpis.innerHTML='<p class="muted">No se pudo consultar la audiencia: '+safe(error.message)+'</p>';
+  newsletterRoot.innerHTML='<p class="muted">Comprueba los permisos de lectura del panel.</p>';
+  paidRoot.innerHTML='<p class="muted">No se pudieron cargar las suscripciones.</p>';
+  return;
+ }
+ const newsletter=newsletterResult.data||[],paid=paidResult.data||[];
+ const activeReaders=newsletter.filter(x=>x.status==="active"&&x.consent===true).length;
+ const paidActive=paid.filter(x=>x.status==="active").length;
+ const pending=paid.filter(x=>x.status==="past_due"||x.status==="incomplete"||x.status==="unpaid").length;
+ const stats=[["Lectores del boletín",newsletter.length],["Lectores activos",activeReaders],["Suscriptores de pago",paidActive],["Suscripciones por revisar",pending]];
+ kpis.innerHTML=stats.map(([label,value])=>'<div class="course-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
+ window.evofordAudienceData={newsletter,paid};
+ renderNewsletterAudience();
+ paidRoot.innerHTML=paid.length?paid.map(x=>{
+  const statusLabels={active:"Activa",trialing:"Prueba",past_due:"Pago pendiente",incomplete:"Incompleta",unpaid:"Sin pagar",canceled:"Cancelada",paused:"Pausada",incomplete_expired:"Expirada"};
+  const user=String(x.user_id||"");
+  return '<article class="item"><div><h3>'+safe(x.plan_id||"Plan de suscripción")+'</h3><p><span class="pill">'+safe(statusLabels[x.status]||x.status||"Sin estado")+'</span> · '+safe(x.preferred_language||"Idioma no indicado")+'</p><p>Cuenta: '+safe(user?user.slice(0,8)+"…"+user.slice(-4):"No disponible")+' · Alta: '+(x.created_at?new Date(x.created_at).toLocaleDateString("es-GB"):"—")+'</p><p>Periodo: '+(x.current_period_start?new Date(x.current_period_start).toLocaleDateString("es-GB"):"—")+' → '+(x.current_period_end?new Date(x.current_period_end).toLocaleDateString("es-GB"):"—")+(x.cancel_at_period_end?" · Cancelación al final del periodo":"")+'</p></div></article>';
+ }).join(""):'<p class="muted">Todavía no hay suscripciones digitales registradas.</p>';
+}
+function renderNewsletterAudience(){
+ const root=$("newsletterAudienceList"),count=$("newsletterAudienceCount");
+ if(!root)return;
+ const rows=window.evofordAudienceData?.newsletter||[];
+ const query=($("audienceSearch")?.value||"").trim().toLowerCase();
+ const status=$("audienceStatusFilter")?.value||"";
+ const filtered=rows.filter(x=>(!query||String(x.email||"").toLowerCase().includes(query))&&(!status||x.status===status));
+ if(count)count.textContent=filtered.length+" de "+rows.length+" registros";
+ root.innerHTML=filtered.length?filtered.map(x=>{
+  const statusLabels={active:"Activo",unsubscribed:"Baja",pending:"Pendiente",inactive:"Inactivo"};
+  return '<article class="item"><div><h3>'+safe(x.email)+'</h3><p><span class="pill">'+safe(statusLabels[x.status]||x.status||"Sin estado")+'</span> · '+safe((x.language||"").toUpperCase()||"Idioma no indicado")+' · Frecuencia: '+safe(x.frequency||"No indicada")+'</p><p>Consentimiento: '+(x.consent?"Sí":"No")+' · Alta: '+(x.created_at?new Date(x.created_at).toLocaleDateString("es-GB"):"—")+'</p></div></article>';
+ }).join(""):'<p class="muted">No hay lectores que coincidan con el filtro.</p>';
+}
+function exportNewsletterAudienceCsv(){
+ const rows=window.evofordAudienceData?.newsletter||[];
+ if(!rows.length){say("audienceMessage","No hay registros para exportar.");return;}
+ const columns=["email","language","consent","status","frequency","created_at","consent_at"];
+ const csv=[columns.join(","),...rows.map(row=>columns.map(key=>'"'+String(row[key]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="evoford-news-lectores-boletin.csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ say("audienceMessage","Exportación CSV preparada. Incluye los registros del boletín y sus estados de consentimiento.");
+}
+
 async function loadAds(){
  const campaignRoot=$("adCampaignList"),enquiryRoot=$("adEnquiryList"),statsRoot=$("adStats");
  if(!campaignRoot||!enquiryRoot||!statsRoot)return;
@@ -852,6 +907,10 @@ function wire(){
   $("sourceForm").addEventListener("submit",addSource);
   $("refreshSourcesBtn")?.addEventListener("click",loadSources);
   $("refreshArticleCommentsBtn")?.addEventListener("click",loadArticleComments);
+  $("refreshAudienceBtn")?.addEventListener("click",loadAudience);
+  $("audienceSearch")?.addEventListener("input",renderNewsletterAudience);
+  $("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);
+  $("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);
   $("articleCommentsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-article-comment]");if(button)deleteArticleComment(button.dataset.deleteArticleComment,button);});
   $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
   $("refreshDirectoryBtn").addEventListener("click",loadDirectoryAdmin);
@@ -966,11 +1025,11 @@ function wire(){
   $("runRssBtn").addEventListener("click",runRssImport);$("newAdBtn").addEventListener("click",()=>editAd(null));$("cancelAdBtn").addEventListener("click",()=>{$("adForm").hidden=true;});$("cancelAdBtn2").addEventListener("click",()=>{$("adForm").hidden=true;});$("adForm").addEventListener("submit",saveAd);$("adPlacement").addEventListener("change",renderAdPlacementPreview);
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
-    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
+    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads","audience"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
     if(b.dataset.tab==="comments")loadArticleComments();
     if(b.dataset.tab==="briefing")loadBriefings();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
-    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();
+    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();if(b.dataset.tab==="audience")loadAudience();
   }));
 }
 window.addEventListener("error",event=>{

@@ -70,6 +70,10 @@
           <button class="tab" data-tab="articles">Artículos</button>
           <button class="tab" data-tab="briefing">Evoford Briefing</button>
           <button class="tab" data-tab="printEdition">Edición impresa</button>
+          <button class="tab" data-tab="editionPublish">Publicación y exportación</button>
+          <button class="tab" data-tab="editionPromotion">Promoción y materiales</button>
+          <button class="tab" data-tab="editionAudience">Audiencia</button>
+          <button class="tab" data-tab="editionSubscriptions">Suscripciones y distribución</button>
         </div>
         <div class="editorial-nav-group">
           <span class="editorial-nav-label">Relaciones y comunidad</span>
@@ -87,47 +91,22 @@
         </div>
       </nav>
 
-      <section id="printEditionTab" class="tabview" hidden>
+      <section id="printEditionTab" class="tabview" hidden><section id="printEditionTab" class="tabview" hidden>
         <div class="section-head">
           <div><p class="eyebrow">WORKSPACE · PRODUCCIÓN EDITORIAL</p><h2>Edición impresa</h2><p class="muted">Espacio completo de trabajo: maquetación, publicación, PDF, PNG, promoción, dossier, carta de presentación, redes sociales, suscriptores y distribución.</p></div>
         </div>
-        <section class="panel edition-command-panel" id="editionWorkspacePanel">
-          <div class="section-head"><div><p class="eyebrow">ESTUDIO EDITORIAL</p><h3>Edición impresa</h3><p class="muted">Selecciona una acción. Las herramientas y los formularios aparecerán solo cuando los necesites.</p></div></div>
-          <div class="edition-command-toolbar" role="toolbar" aria-label="Herramientas de edición impresa">
+<section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Preparar edición</h3><p class="muted">Configura el formato y abre la edición para revisar y preparar el contenido.</p></div></div>          <div class="edition-command-toolbar" role="toolbar" aria-label="Herramientas de edición impresa">
             <label for="adminEditionFormat">Formato <select id="adminEditionFormat"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
             <button type="button" class="secondary" id="adminEditionLanguage">English</button>
             <button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button>
             <button type="button" class="secondary" data-edition-action="publish">Publicar edición</button>
-            <button type="button" data-edition-action="print">Imprimir / Guardar PDF</button>
-            <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
-            <button type="button" class="secondary" data-edition-action="social">Redes sociales</button>
-            <button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button>
-            <button type="button" class="secondary" data-edition-action="letter">Carta de presentación</button>
             <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
             <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
           </div>
-          <p id="adminEditionWorkspaceStatus" class="muted" role="status">La edición está lista para abrirse desde los botones superiores.</p>
-          <div id="editionWorkspaceStage" hidden><iframe id="editionWorkspaceFrame" title="Herramientas de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
-        </section>
-        <section class="panel edition-subscription-workspace" id="editionDistributionPanel">
-          <div class="section-head">
-            <div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Centro de suscripciones</h3><p class="muted">Gestiona la base de suscriptores, supervisa los envíos semanales y controla quién puede acceder a la edición privada.</p></div>
-            <button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button>
-          </div>
-          <nav class="edition-subnav" aria-label="Gestión de suscripción">
-            <button type="button" class="edition-subnav-btn" data-edition-subtab="audience" aria-selected="false">Audiencia</button>
-            <button type="button" class="edition-subnav-btn active" data-edition-subtab="subscribers" aria-selected="true">Centro de suscripciones</button>
-            <button type="button" class="edition-subnav-btn" data-edition-subtab="history" aria-selected="false">Distribución actualizada</button>
-            
-          </nav>
-          <section class="edition-subview" id="editionSubscribersView">
-            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
-            <p id="stripeReconcileMessage" class="message" role="status"></p>
-            <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
-            <p id="editionDistributionMessage" class="message" role="status"></p>
-            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba</button><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button></div><p id="sendEditionTestMessage" class="muted" role="status">Descarga primero la última edición publicada para revisar el PDF exacto. La descarga no envía correos ni modifica la cola; el envío de prueba sigue limitado a eepinedacarrasco@gmail.com.</p></div></div>
-          </section>
-          <section class="edition-subview" id="editionAudienceView" hidden>
+</section></section>
+<section id="editionPublishTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Controla la publicación y los formatos de salida.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PUBLICACIÓN Y EXPORTACIÓN</p><h3>Publicar y exportar</h3><p class="muted">Publica la edición y genera los archivos para impresión y distribución.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button><button type="button" class="secondary" data-edition-action="publish">Publicar edición</button><button type="button" data-edition-action="print">Imprimir / Guardar PDF</button><button type="button" class="secondary" data-edition-action="png">Exportar PNG</button><button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button></div></section></section>
+<section id="editionPromotionTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h2>Promoción y materiales</h2><p class="muted">Gestiona los recursos de comunicación de cada edición.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">COMUNICACIÓN Y MATERIALES</p><h3>Promoción editorial</h3><p class="muted">Prepara materiales institucionales y contenidos para difusión.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="social">Redes sociales</button><button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button><button type="button" class="secondary" data-edition-action="letter">Cartas de presentación</button></div></section></section>
+<section id="editionAudienceTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">LECTORES</p><h2>Audiencia</h2><p class="muted">Lectores del boletín y suscriptores de la edición digital.</p></div></div>          <section class="edition-subview" id="editionAudienceView" hidden>
         <div class="edition-subview-heading">
           <div><p class="eyebrow">EVOFORD NEWS · COMUNIDAD</p><h3>Audiencia y lectores</h3><p class="muted">Gestiona los lectores del boletín y consulta las suscripciones de pago desde la edición impresa.</p></div>
           <button type="button" id="refreshAudienceBtn" class="secondary">Actualizar audiencia</button>
@@ -142,6 +121,27 @@
           <p id="newsletterAudienceCount" class="muted">Cargando lectores…</p>
           <div id="newsletterAudienceList" class="list"><p class="muted">Cargando…</p></div>
             </section>
+        <section class="panel overview-panel">
+          <p class="eyebrow">SUSCRIPTORES · EDICIÓN DIGITAL</p><h3>Suscripciones de pago</h3>
+          <p class="muted">Datos procedentes de Stripe sincronizados en Supabase. La consulta es de solo lectura y no modifica pagos, renovaciones ni accesos.</p>
+          <div id="paidAudienceList" class="list"><p class="muted">Cargando suscripciones…</p></div>
+        </section>
+        <p id="audienceMessage" class="message" role="status"></p>
+      </section>
+</section>
+<section id="editionSubscriptionsTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">SUSCRIPCIONES</p><h2>Suscripciones y distribución</h2><p class="muted">Control de suscripciones, pruebas e historial de entregas.</p></div></div>        <section class="panel edition-subscription-workspace" id="editionDistributionPanel">
+          <div class="section-head">
+            <div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Centro de suscripciones</h3><p class="muted">Gestiona la base de suscriptores, supervisa los envíos semanales y controla quién puede acceder a la edición privada.</p></div>
+            <button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button>
+          </div>
+          
+          <section class="edition-subview" id="editionSubscribersView">
+            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
+            <p id="stripeReconcileMessage" class="message" role="status"></p>
+            <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
+            <p id="editionDistributionMessage" class="message" role="status"></p>
+            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba</button><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button></div><p id="sendEditionTestMessage" class="muted" role="status">Descarga primero la última edición publicada para revisar el PDF exacto. La descarga no envía correos ni modifica la cola; el envío de prueba sigue limitado a eepinedacarrasco@gmail.com.</p></div></div>
+          </section>
         <section class="panel overview-panel">
           <p class="eyebrow">SUSCRIPTORES · EDICIÓN DIGITAL</p><h3>Suscripciones de pago</h3>
           <p class="muted">Datos procedentes de Stripe sincronizados en Supabase. La consulta es de solo lectura y no modifica pagos, renovaciones ni accesos.</p>
@@ -169,7 +169,8 @@
       })();
       </script>
       </section>
-      <script>
+</section>
+<section class="panel edition-command-panel" id="editionSharedWorkspace" hidden><div class="section-head"><div><p class="eyebrow">HERRAMIENTA EDITORIAL</p><h3>Espacio de trabajo</h3><p id="adminEditionWorkspaceStatus" class="muted" role="status">Selecciona una herramienta.</p></div><button type="button" class="secondary" data-edition-action="close">Cerrar herramienta</button></div><div id="editionWorkspaceStage" hidden><iframe id="editionWorkspaceFrame" title="Herramientas de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section>      <script>
       (function(){
         var frame=document.getElementById("editionWorkspaceFrame"),stage=document.getElementById("editionWorkspaceStage"),status=document.getElementById("adminEditionWorkspaceStatus"),format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
         if(!frame||!stage)return;var ready=false;

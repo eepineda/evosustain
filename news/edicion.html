@@ -76,7 +76,11 @@
     <label for="campaignDrafts">Campañas guardadas</label>
     <select id="campaignDrafts"><option value="">Nueva campaña</option></select>
     <button id="campaignLoadBtn" type="button" class="secondary-tool">Cargar campaña</button>
-    <span class="campaign-studio__hint">Los borradores anteriores se conservan.</span>
+    <button id="campaignHistoryBtn" type="button" class="secondary-tool">Ver campañas y publicaciones</button>
+    <span class="campaign-studio__hint">Consulta el estado real de publicación en cada red.</span>
+  </div>
+  <section id="campaignHistoryPanel" class="campaign-history" hidden aria-live="polite"><div class="campaign-history__head"><h3>Historial de campañas</h3><button id="campaignHistoryRefreshBtn" type="button" class="secondary-tool">Actualizar</button></div><div id="campaignHistoryList"><p>Selecciona «Ver campañas y publicaciones» para consultar el historial.</p></div></section>
+  <div class="campaign-studio__grid">
   </div>
   <div class="campaign-studio__grid">
     <div class="campaign-studio__editor">

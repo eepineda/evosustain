@@ -176,7 +176,7 @@
         if(!frame||!stage)return;var ready=false;
         function doc(){try{return frame.contentDocument;}catch(e){return null;}}
         function click(id){var d=doc(),el=d&&d.getElementById(id);if(el){el.click();return true;}return false;}
-        function reveal(){stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
+        function reveal(){var shared=document.getElementById("editionSharedWorkspace");if(shared)shared.hidden=false;stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
         function say(message){if(status)status.textContent=message;}
         function run(action){var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
           if(action==="close"){stage.hidden=true;say("Vista cerrada. El menú sigue disponible.");return;}

@@ -131,6 +131,20 @@ body.print-edition #printAdvertiserChoices{display:grid;gap:18px}
 .ad-manager-help{margin:0;color:#607286;font-size:13px;line-height:1.5}
 .ad-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ad-slot-card{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:15px;border:1px solid #e2d7bb;border-top:3px solid #b89545;border-radius:10px;background:#fffdf7}
+.ad-slot-select{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;
+ min-width:0;padding:15px;border:1px solid #e2d7bb;border-top:3px solid #b89545;
+ border-radius:10px;background:#fffdf7;color:#263b52;font-size:13px;font-weight:700;
+}
+.ad-slot-select select{
+ display:block;width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;padding:11px 34px 11px 12px;border:1px solid #ccd7e2;
+ border-radius:8px;background:#fff;color:#172b45;font:500 13px/1.4 inherit;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ad-slot-select small{display:block;min-width:0;color:#718093;font-size:11px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+body.print-edition #printAdvertiserChoices .ad-slot-select{min-width:0;width:100%}
+
 .ad-slot-number{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#f3e9ce;color:#8d6a23;font-weight:800;font-size:12px}
 .ad-slot-card div{display:grid;gap:5px;min-width:0}
 .ad-slot-card small,.ad-listing-category{color:#94712c;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}

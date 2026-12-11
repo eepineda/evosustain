@@ -1025,11 +1025,11 @@ function wire(){
   $("runRssBtn").addEventListener("click",runRssImport);$("newAdBtn").addEventListener("click",()=>editAd(null));$("cancelAdBtn").addEventListener("click",()=>{$("adForm").hidden=true;});$("cancelAdBtn2").addEventListener("click",()=>{$("adForm").hidden=true;});$("adForm").addEventListener("submit",saveAd);$("adPlacement").addEventListener("change",renderAdPlacementPreview);
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
-    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads","audience"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
+    ["overview","articles","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments","opinionAuthors"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
     if(b.dataset.tab==="comments")loadArticleComments();
     if(b.dataset.tab==="briefing")loadBriefings();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
-    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();if(b.dataset.tab==="printEdition")loadAudience();
+    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();if(b.dataset.tab==="editionAudience"||b.dataset.tab==="editionSubscriptions")loadAudience();
   }));
 }
 window.addEventListener("error",event=>{

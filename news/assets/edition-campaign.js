@@ -150,7 +150,7 @@
     let pdf;
     if (selectedPublishedEdition) {
       const pdfUrl = selectedPublishedEdition.pdf_url;
-      if (!pdfUrl || !/^https:\\/\\//i.test(pdfUrl)) throw new Error("La edición seleccionada no tiene un PDF disponible.");
+      if (!pdfUrl || !/^https:\/\//i.test(pdfUrl)) throw new Error("La edición seleccionada no tiene un PDF disponible.");
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
       pdf = await window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
     } else {

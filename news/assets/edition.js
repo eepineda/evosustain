@@ -178,12 +178,13 @@ function hideAccessPanel(){
  $("backLink").hidden=false;$("newspaper").hidden=false;document.querySelector(".toolbar").hidden=false;
  const socialHub=$("socialHub");if(socialHub){socialHub.hidden=false;socialHub.style.display="";}
 }
-async function load(){
+async function load(accessTokenOverride){
  try{
   showAccessPanel(accessText("checking"));
   const {data:{session}}=await authClient.auth.getSession();
-  if(!session){showAccessPanel(accessText("login"));return;}
-  const {data,error}=await authClient.functions.invoke("print-edition",{body:{action:"load"},headers:{Authorization:"Bearer "+session.access_token}});
+  const accessToken=accessTokenOverride||session?.access_token;
+  if(!accessToken){showAccessPanel(accessText("login"));return;}
+  const {data,error}=await authClient.functions.invoke("print-edition",{body:{action:"load"},headers:{Authorization:"Bearer "+accessToken}});
   if(error)throw error;
   if(data&&data.error)throw new Error(data.error);
   articles=data.articles||[];printAdCampaign=data.printAd||null;window.EvofordEditionArticles=articles;populateFeatureArticleOptions();document.dispatchEvent(new CustomEvent("edition:articlesloaded",{detail:{articles}}));
@@ -295,7 +296,8 @@ async function printEdition(){
 $("printBtn").addEventListener("click",printEdition);
 $("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});
 $("refreshBtn").addEventListener("click",()=>{$("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';editionLoadPromise=load();});
-window.EvofordCreateReviewPdf=async function(){
+window.EvofordCreateReviewPdf=async function(accessToken){
+ if(accessToken)editionLoadPromise=load(accessToken);
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading"))throw new Error("La edición todavía no está cargada. Pulsa «Actualizar edición» e inténtalo de nuevo.");
  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);

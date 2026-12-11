@@ -60,37 +60,42 @@
       </section>
       <div class="editorial-navigation-heading"><div><p class="eyebrow">PRIVATE WORKSPACE</p><h2>Centro de operaciones</h2><p class="muted">Control editorial, producción, comunidad y rendimiento desde un único entorno.</p></div><span class="editorial-navigation-note">EVOFORD NEWS <span aria-hidden="true">/</span> WORKSPACE</span></div>
       <nav class="editorial-nav" aria-label="Gestión editorial">
-        <div class="editorial-nav-group">
-          <span class="editorial-nav-label">Control</span>
+        <details class="editorial-nav-group" open>
+          <summary class="editorial-nav-label">Inicio</summary>
           <button class="tab active" data-tab="overview">Resumen general</button>
-          <button class="tab" data-tab="printAccess">Accesos autorizados</button>
-        </div>
-        <div class="editorial-nav-group">
-          <span class="editorial-nav-label">Redacción y producción</span>
+        </details>
+        <details class="editorial-nav-group" open>
+          <summary class="editorial-nav-label">Redacción</summary>
           <button class="tab" data-tab="articles">Artículos</button>
           <button class="tab" data-tab="briefing">Evoford Briefing</button>
+          <button class="tab" data-tab="submissions">Envíos recibidos</button>
+          <button class="tab" data-tab="opinionAuthors">Autores</button>
+          <button class="tab" data-tab="comments">Comentarios</button>
+        </details>
+        <details class="editorial-nav-group" open>
+          <summary class="editorial-nav-label">Edición y publicación</summary>
           <button class="tab" data-tab="printEdition">Edición impresa</button>
           <button class="tab" data-tab="editionPublish">Publicación y exportación</button>
           <button class="tab" data-tab="editionAudience">Audiencia</button>
           <button class="tab" data-tab="editionSubscriptions">Suscripciones y distribución</button>
           <button class="tab" data-tab="editionPromotion">Promoción y materiales</button>
-        </div>
-        <div class="editorial-nav-group">
-          <span class="editorial-nav-label">Relaciones y comunidad</span>
-          <button class="tab" data-tab="comments">Comentarios</button>
-          <button class="tab" data-tab="opinionAuthors">Autores</button>
-          <button class="tab" data-tab="submissions">Envíos recibidos</button>
+        </details>
+        <details class="editorial-nav-group">
+          <summary class="editorial-nav-label">Comunidad y formación</summary>
           <button class="tab" data-tab="directory">Directorio</button>
           <button class="tab" data-tab="courses">Academy</button>
-        </div>
-        <div class="editorial-nav-group">
-          <span class="editorial-nav-label">Inteligencia e ingresos</span>
+        </details>
+        <details class="editorial-nav-group">
+          <summary class="editorial-nav-label">Fuentes e ingresos</summary>
           <button class="tab" data-tab="inbox">Noticias RSS</button>
           <button class="tab" data-tab="sources">Fuentes RSS</button>
           <button class="tab" data-tab="ads">Publicidad</button>
-        </div>
+        </details>
+        <details class="editorial-nav-group">
+          <summary class="editorial-nav-label">Administración y seguridad</summary>
+          <button class="tab" data-tab="printAccess">Accesos autorizados</button>
+        </details>
       </nav>
-
       <section id="printEditionTab" class="tabview" hidden>
         <div class="section-head">
           <div><p class="eyebrow">WORKSPACE · PRODUCCIÓN EDITORIAL</p><h2>Edición impresa</h2><p class="muted">Preparación y maquetación de la edición semanal.</p></div>

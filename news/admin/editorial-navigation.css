@@ -52,6 +52,7 @@
   .editorial-nav .tab:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1);color:#fff}
   .editorial-nav .tab.active{background:#fff;border-color:#fff;color:#102b4e;box-shadow:none;font-weight:760}
   .tabview{margin-left:300px!important;padding-left:0!important;min-width:0;box-sizing:border-box;scroll-margin-top:20px}
+  #editionSharedWorkspace{margin-left:300px!important;min-width:0;box-sizing:border-box}
   .editorial-navigation-heading{margin:26px 0 14px 300px}
   .editorial-navigation-heading h2{font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:760;letter-spacing:-.045em}
   .editorial-navigation-heading .muted{max-width:620px}
@@ -82,6 +83,7 @@
 #globalMessage{position:sticky;top:8px;z-index:50}
 @media(max-width:980px){
   .tabview{margin-left:0}
+  #editionSharedWorkspace{margin-left:0!important}
   .editorial-navigation-heading{margin-left:0}
   .editorial-nav{position:static;max-height:none}
 }

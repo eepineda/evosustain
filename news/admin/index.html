@@ -157,9 +157,19 @@
         function reveal(){var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=false;shared.style.display="block";}stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
         function say(message){if(status)status.textContent=message;}
         function isolate(action){
+          var d=doc();
           var ids=["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"];
-          ids.forEach(function(id){var el=doc().getElementById(id);if(el){el.hidden=true;if(id==="socialHub")el.style.display="none";if(id==="dossierRoot")el.classList.remove("is-active");}});
-          var d=doc();d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
+          ids.forEach(function(id){var el=d.getElementById(id);if(el){el.hidden=true;if(id==="socialHub")el.style.display="none";if(id==="dossierRoot")el.classList.remove("is-active");}});
+          d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
+          var toolbar=d.querySelector(".toolbar");
+          var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
+          if(action==="refresh"||action==="publish"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
+          else if(action==="print"||action==="png"||action==="newspaper"){["paperSize","languageToggle","printBtn","pngBtn"].forEach(function(id){controls[id]=true;});}
+          else if(action==="social"){controls.campaignBtn=true;}
+          else if(action==="dossier"){controls.dossierOpenBtn=true;}
+          else if(action==="letter"){controls.letterOpenBtn=true;}
+          Object.keys(controls).forEach(function(id){var el=d.getElementById(id);if(el)el.style.display=controls[id]?"":"none";});
+          if(toolbar)toolbar.style.display="none";
           var show=function(id){var el=d.getElementById(id);if(el){el.hidden=false;if(id==="socialHub")el.style.display="";if(id==="dossierRoot")el.classList.add("is-active");}};
           if(action==="refresh"||action==="publish"){show("printAdvertiserManager");show("newspaper");}
           else if(action==="print"||action==="png"||action==="newspaper"){show("newspaper");}

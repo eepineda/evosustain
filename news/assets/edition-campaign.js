@@ -429,7 +429,7 @@
         body: {
           action: instagramAlreadyFailedAfterFacebook ? "repair_instagram_images" : (campaignId ? "update" : "save"),
           campaign_id: campaignId,
-          title: $("campaignTitle").value.trim(),
+          title: ( $("campaignTitle").value.trim() + (selectedPublishedEdition ? " · " + String(selectedPublishedEdition.issue_number || selectedPublishedEdition.title || "").trim() : "") ).slice(0, 180),
           caption: $("campaignCaption").value.trim(),
           images_base64: savedImage.pages,
           instagram_images_base64: savedImage.instagramPages

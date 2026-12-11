@@ -13,6 +13,8 @@
   let selectedPages = new Set();
   let currentCampaignStatus = null;
   let instagramAlreadyFailedAfterFacebook = false;
+  let publishedEditions = [];
+  let selectedPublishedEdition = null;
 
   let currentLanguage = document.documentElement.lang === "en" ? "en" : "es";
   const defaultTitle = { es: "Nueva edición de EVOFORD NEWS", en: "New EVOFORD NEWS edition" };
@@ -92,6 +94,7 @@
       : "Idioma cambiado. Genera de nuevo la vista previa para reconstruir todas las páginas en el idioma seleccionado.");
   });
   setLanguage(currentLanguage);
+  loadPublishedEditions();
   async function readableFunctionError(error) {
     const context = error?.context;
     if (context) {
@@ -108,7 +111,7 @@
   }
 
   function campaignCanBePrepared() {
-    const hasStory = !!$("featureArticleSelect")?.value;
+    const hasStory = Boolean(selectedPublishedEdition) || !!$("featureArticleSelect")?.value;
     const hasText = !!$("campaignTitle")?.value.trim() && !!$("campaignCaption")?.value.trim();
     const editable = !campaignId || currentCampaignStatus === "draft" || instagramAlreadyFailedAfterFacebook;
     const validSelection = !previewPages || (previewPages.pages.length >= 2 && previewPages.pages.length <= 10 && selectedPages.size === previewPages.pages.length);
@@ -119,54 +122,105 @@
     $("campaignPublishBtn").disabled = value || !campaignId || currentCampaignStatus === "published";
   };
 
+  async function loadPublishedEditions() {
+    const select = $("campaignEditionSelect");
+    if (!select) return;
+    try {
+      const { data, error } = await client.functions.invoke("print-edition", { body: { action: "public_list" } });
+      if (error) throw new Error(await readableFunctionError(error));
+      publishedEditions = Array.isArray(data?.editions) ? data.editions : [];
+      select.innerHTML = '<option value="">Edición actual</option>';
+      publishedEditions.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        const date = item.published_at ? new Date(item.published_at).toLocaleDateString(currentLanguage === "en" ? "en-GB" : "es-ES") : "";
+        option.textContent = [item.issue_number, item.title, date].filter(Boolean).join(" · ");
+        select.appendChild(option);
+      });
+      if (selectedPublishedEdition && publishedEditions.some(item => item.id === selectedPublishedEdition.id)) {
+        select.value = selectedPublishedEdition.id;
+      }
+    } catch (error) {
+      status((currentLanguage === "en" ? "Could not load published editions: " : "No se pudieron cargar las ediciones publicadas: ") + (error.message || "Error de conexión."));
+    }
+  }
+
   async function makeEditionPages() {
-    if (!window.EvoPrintController?.createCampaignDocument || !window.pdfjsLib) {
-      throw new Error("No está disponible el motor PDF. Actualiza la página.");
+    if (!window.pdfjsLib) throw new Error("No está disponible el motor PDF. Actualiza la página.");
+    let pdf;
+    if (selectedPublishedEdition) {
+      const pdfUrl = selectedPublishedEdition.pdf_url;
+      if (!pdfUrl || !/^https:\\/\\//i.test(pdfUrl)) throw new Error("La edición seleccionada no tiene un PDF disponible.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      pdf = await window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
+    } else {
+      if (!window.EvoPrintController?.createCampaignDocument) throw new Error("No está disponible el generador de la edición actual.");
+      if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
+        throw new Error("La edición todavía se está cargando.");
+      }
+      const storySelect = $("featureArticleSelect");
+      if (!storySelect || storySelect.value === "") throw new Error(copy[currentLanguage].storyRequired);
+      const doc = await window.EvoPrintController.createCampaignDocument();
+      if (!doc) throw new Error("No se pudo preparar el documento de la campaña.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
     }
-    if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
-      throw new Error("La edición todavía se está cargando.");
-    }
-    const storySelect = $("featureArticleSelect");
-    if (!storySelect || storySelect.value === "") throw new Error(copy[currentLanguage].storyRequired);
-    const doc = await window.EvoPrintController.createCampaignDocument();
-    if (!doc) throw new Error("No se pudo preparar el documento de la campaña.");
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-    const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
     if (pdf.numPages < 2 || pdf.numPages > 10) {
       if (pdf.destroy) await pdf.destroy();
       throw new Error(copy[currentLanguage].twoPagesOnly);
     }
     const pages = [];
     const instagramPages = [];
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-      const page = await pdf.getPage(pageNumber);
-      status((currentLanguage === "en" ? "Rendering page " : "Generando página ") + pageNumber + " / " + pdf.numPages + "…");
-      const viewport = page.getViewport({ scale: 2 });
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      const ctx = canvas.getContext("2d", { alpha: false });
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport, background: "#fff" }).promise;
-      pages.push(canvas.toDataURL("image/jpeg", 0.86));
-      const instagramCanvas = document.createElement("canvas");
-      instagramCanvas.width = 1440;
-      instagramCanvas.height = 1800;
-      const instagramContext = instagramCanvas.getContext("2d", { alpha: false });
-      instagramContext.fillStyle = "#fff";
-      instagramContext.fillRect(0, 0, 1440, 1800);
-      const scale = Math.min(1440 / canvas.width, 1800 / canvas.height);
-      const fittedWidth = Math.round(canvas.width * scale);
-      const fittedHeight = Math.round(canvas.height * scale);
-      instagramContext.drawImage(canvas, Math.round((1440 - fittedWidth) / 2), Math.round((1800 - fittedHeight) / 2), fittedWidth, fittedHeight);
-      instagramPages.push(instagramCanvas.toDataURL("image/jpeg", 0.86));
-      canvas.width = canvas.height = 1;
-      instagramCanvas.width = instagramCanvas.height = 1;
+    try {
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        status((currentLanguage === "en" ? "Rendering page " : "Generando página ") + pageNumber + " / " + pdf.numPages + "…");
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext("2d", { alpha: false });
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, background: "#fff" }).promise;
+        pages.push(canvas.toDataURL("image/jpeg", 0.86));
+        const instagramCanvas = document.createElement("canvas");
+        instagramCanvas.width = 1440;
+        instagramCanvas.height = 1800;
+        const instagramContext = instagramCanvas.getContext("2d", { alpha: false });
+        instagramContext.fillStyle = "#fff";
+        instagramContext.fillRect(0, 0, 1440, 1800);
+        const scale = Math.min(1440 / canvas.width, 1800 / canvas.height);
+        const fittedWidth = Math.round(canvas.width * scale);
+        const fittedHeight = Math.round(canvas.height * scale);
+        instagramContext.drawImage(canvas, Math.round((1440 - fittedWidth) / 2), Math.round((1800 - fittedHeight) / 2), fittedWidth, fittedHeight);
+        instagramPages.push(instagramCanvas.toDataURL("image/jpeg", 0.86));
+        canvas.width = canvas.height = 1;
+        instagramCanvas.width = instagramCanvas.height = 1;
+      }
+    } finally {
+      if (pdf.destroy) await pdf.destroy();
     }
-    if (pdf.destroy) await pdf.destroy();
     return { pages, instagramPages };
   }
+
+  $("campaignEditionSelect")?.addEventListener("change", () => {
+    const id = $("campaignEditionSelect").value;
+    selectedPublishedEdition = publishedEditions.find(item => item.id === id) || null;
+    const feature = $("featureArticleSelect");
+    if (feature) {
+      feature.disabled = Boolean(selectedPublishedEdition);
+      feature.closest("label")?.classList.toggle("is-disabled", Boolean(selectedPublishedEdition));
+    }
+    previewPages = null;
+    savedImage = null;
+    selectedPages.clear();
+    showPagePreviews([]);
+    $("campaignSaveBtn").disabled = !campaignCanBePrepared();
+    status(selectedPublishedEdition
+      ? (currentLanguage === "en" ? "Historical edition selected. The published PDF will be used as the campaign source." : "Edición anterior seleccionada. Se utilizará su PDF publicado como origen de la campaña.")
+      : (currentLanguage === "en" ? "Current edition selected." : "Se utilizará la edición actual."));
+  });
 
   function updateSelectionCount(total) {
     const chosen = selectedPages.size;

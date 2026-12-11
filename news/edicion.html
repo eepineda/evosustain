@@ -159,4 +159,16 @@ window.addEventListener("unhandledrejection",function(event){
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",removeStray);else removeStray();
 })();
 </script>
+<script>
+(function(){
+ var workspace=new URLSearchParams(location.search).get("workspace");
+ if(!workspace)return;
+ document.body.setAttribute("data-admin-workspace",workspace);
+ var style=document.createElement("style");
+ style.textContent=workspace==="publish"
+ ? "#socialHub,#editionCampaignPanel,#campaignBtn,#dossierRoot,#letterStudio{display:none!important}"
+ : "#printAdvertiserManager,#newspaper,#paperSize,#languageToggle,#printAdvertiserToggle,#refreshBtn,#publishEditionBtn,#printBtn,#pngBtn,#dossierRoot,#letterStudio{display:none!important}";
+ document.head.appendChild(style);
+})();
+</script>
 </body></html>

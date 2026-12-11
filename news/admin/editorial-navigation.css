@@ -51,8 +51,8 @@
   .editorial-nav .tab{min-height:38px;padding:9px 11px;color:#e3ebf4;border:1px solid transparent;border-radius:7px;font-size:12px;font-weight:570}
   .editorial-nav .tab:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1);color:#fff}
   .editorial-nav .tab.active{background:#fff;border-color:#fff;color:#102b4e;box-shadow:none;font-weight:760}
-  .tabview{margin-left:270px;padding-left:24px;min-width:0;box-sizing:border-box;scroll-margin-top:20px}
-  .editorial-navigation-heading{margin:26px 0 14px 294px}
+  .tabview{margin-left:300px!important;padding-left:0!important;min-width:0;box-sizing:border-box;scroll-margin-top:20px}
+  .editorial-navigation-heading{margin:26px 0 14px 300px}
   .editorial-navigation-heading h2{font-family:Inter,system-ui,sans-serif;font-size:24px;font-weight:760;letter-spacing:-.045em}
   .editorial-navigation-heading .muted{max-width:620px}
 }

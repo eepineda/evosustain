@@ -210,6 +210,19 @@ function syncPrintPaper(){
 }
 $("paperSize").addEventListener("change",syncPrintPaper);
 window.addEventListener("beforeprint",syncPrintPaper);
+/* Reader and subscriber master PDF: use the same styled document generator
+   as the "Imprimir / Guardar PDF" control, always in the approved A4 format. */
+async function createReaderEditionPdf(){
+ const paperSelect=$("paperSize");
+ const previousPaper=paperSelect?.value||"A4";
+ if(paperSelect){paperSelect.value="A4";syncPrintPaper();}
+ try{
+  if(!window.EvoPrintController||!window.EvoPrintController.createDocument)throw new Error("No está disponible el generador PDF editorial.");
+  return await window.EvoPrintController.createDocument();
+ }finally{
+  if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}
+ }
+}
 async function publishEdition(){
  const button=$("publishEditionBtn");
  if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return;}
@@ -230,14 +243,8 @@ async function publishEdition(){
  const old=button.textContent;button.disabled=true;button.textContent=language==="en"?"Generating and publishing…":"Generando y publicando…";
  let uploadedPath="";
  try{
-  /* La copia para lectores utiliza siempre el formato A4 aprobado.
-     El selector A3 se conserva únicamente para impresión interna. */
-  const previousPaper=$("paperSize").value;
-  $("paperSize").value="A4";
-  syncPrintPaper();
-  let doc;
-  try{doc=await window.EvoPrintController.createDocument();}
-  finally{$("paperSize").value=previousPaper;syncPrintPaper();}
+  // Genera el PDF maestro de lectores y suscriptores con el mismo motor visual del botón Imprimir / Guardar PDF.
+  const doc=await createReaderEditionPdf();
   if(!doc)throw new Error("No se pudo generar el PDF.");
   const blob=doc.output("blob");
   if(!blob||!blob.size)throw new Error("El PDF generado está vacío.");

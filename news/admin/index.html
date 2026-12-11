@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#102b4e">
   <meta name="robots" content="noindex,nofollow">
   <title>Acceso editorial | Evoford News</title>
-  <link rel="stylesheet" href="./admin.css?v=20261210-full-toolbar1">
+  <link rel="stylesheet" href="./admin.css?v=20261211-audience1">
   <link rel="stylesheet" href="./modern-admin.css?v=20261122-project-review1">
   <link rel="stylesheet" href="./editorial-workspace.css?v=20261122-responsive1">
   <link rel="stylesheet" href="./editorial-command-center.css?v=20261122-premium1">
@@ -84,6 +84,7 @@
           <button class="tab" data-tab="inbox">Noticias RSS</button>
           <button class="tab" data-tab="sources">Fuentes RSS</button>
           <button class="tab" data-tab="ads">Publicidad</button>
+          <button class="tab" data-tab="audience">Audiencia</button>
         </div>
       </nav>
 
@@ -206,6 +207,28 @@
           <section class="panel overview-panel"><p class="eyebrow">CURACIÓN DE CONTENIDOS</p><h3>Cola de noticias RSS</h3><div id="overviewRss"><p class="muted">Cargando…</p></div></section>
         </div>
         <section class="panel overview-panel"><p class="eyebrow">OPERACIÓN EDITORIAL</p><h3>Contenido y comunidad</h3><div id="overviewOperations"><p class="muted">Cargando…</p></div></section>
+      </section>
+      <section id="audienceTab" class="tabview" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow">EVOFORD NEWS · COMUNIDAD</p><h2>Audiencia</h2><p class="muted">Consulta y analiza por separado a los lectores del boletín y a los suscriptores de la edición digital.</p></div>
+          <button type="button" id="refreshAudienceBtn" class="secondary">Actualizar audiencia</button>
+        </div>
+        <div id="audienceKpis" class="overview-grid"><p class="muted">Cargando indicadores…</p></div>
+        <section class="panel overview-panel">
+          <div class="section-head"><div><p class="eyebrow">LECTORES · BOLETÍN</p><h3>Lectores registrados</h3><p class="muted">Personas que han solicitado recibir el boletín. Se respeta el consentimiento y el estado de cada registro.</p></div><button type="button" id="exportNewsletterCsvBtn" class="secondary">Exportar CSV</button></div>
+          <div class="audience-filters">
+            <label for="audienceSearch">Buscar correo<input id="audienceSearch" type="search" placeholder="nombre@correo.com"></label>
+            <label for="audienceStatusFilter">Estado<select id="audienceStatusFilter"><option value="">Todos</option><option value="active">Activos</option><option value="unsubscribed">Baja</option><option value="pending">Pendientes</option></select></label>
+          </div>
+          <p id="newsletterAudienceCount" class="muted">Cargando lectores…</p>
+          <div id="newsletterAudienceList" class="list"><p class="muted">Cargando…</p></div>
+        </section>
+        <section class="panel overview-panel">
+          <p class="eyebrow">SUSCRIPTORES · EDICIÓN DIGITAL</p><h3>Suscripciones de pago</h3>
+          <p class="muted">Datos procedentes de Stripe sincronizados en Supabase. La consulta es de solo lectura y no modifica pagos, renovaciones ni accesos.</p>
+          <div id="paidAudienceList" class="list"><p class="muted">Cargando suscripciones…</p></div>
+        </section>
+        <p id="audienceMessage" class="message" role="status"></p>
       </section>
       <section id="briefingTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">BOLETÍN EDITORIAL · PERIODICIDAD SEMANAL</p><h2>Evoford Briefing</h2><p class="muted">Prepara ediciones propias, conserva el guion y la transcripción, y publícalas solo después de la revisión editorial.</p></div><button type="button" id="newBriefingBtn">Nueva edición</button></div>

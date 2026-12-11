@@ -236,7 +236,7 @@ async function publishEdition(){
  const editionType=$("editionTypeInput")?.value==="special"?"special":"weekly";
  const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).slice(0,3).map(item=>item?String(item.id):"");
  const adCampaignId=window.EvofordSelectedPrintAd?.id?String(window.EvofordSelectedPrintAd.id):null;
- const slug=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+ const slugBase=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);\n const slug=slugBase+"-"+issueNumber;
  if(!slug){alert(language==="en"?"The title cannot be used as a web address.":"El título no sirve para crear la dirección de la edición.");return;}
  const {data:{session}}=await authClient.auth.getSession();
  if(!session){alert(language==="en"?"Your session has expired. Sign in again.":"Tu sesión ha caducado. Inicia sesión de nuevo.");return;}

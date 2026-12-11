@@ -84,7 +84,6 @@
           <button class="tab" data-tab="inbox">Noticias RSS</button>
           <button class="tab" data-tab="sources">Fuentes RSS</button>
           <button class="tab" data-tab="ads">Publicidad</button>
-          <button class="tab" data-tab="audience">Audiencia</button>
         </div>
       </nav>
 
@@ -116,8 +115,9 @@
             <button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button>
           </div>
           <nav class="edition-subnav" aria-label="Gestión de suscripción">
-            <button type="button" class="edition-subnav-btn active" data-edition-subtab="subscribers" aria-selected="true">Suscriptores</button>
-            <button type="button" class="edition-subnav-btn" data-edition-subtab="history" aria-selected="false">Historial de entregas</button>
+            <button type="button" class="edition-subnav-btn" data-edition-subtab="audience" aria-selected="false">Audiencia</button>
+            <button type="button" class="edition-subnav-btn active" data-edition-subtab="subscribers" aria-selected="true">Centro de suscripciones</button>
+            <button type="button" class="edition-subnav-btn" data-edition-subtab="history" aria-selected="false">Distribución actualizada</button>
             
           </nav>
           <section class="edition-subview" id="editionSubscribersView">
@@ -127,6 +127,28 @@
             <p id="editionDistributionMessage" class="message" role="status"></p>
             <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba</button><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button></div><p id="sendEditionTestMessage" class="muted" role="status">Descarga primero la última edición publicada para revisar el PDF exacto. La descarga no envía correos ni modifica la cola; el envío de prueba sigue limitado a eepinedacarrasco@gmail.com.</p></div></div>
           </section>
+          <section class="edition-subview" id="editionAudienceView" hidden>
+        <div class="edition-subview-heading">
+          <div><p class="eyebrow">EVOFORD NEWS · COMUNIDAD</p><h3>Audiencia y lectores</h3><p class="muted">Gestiona los lectores del boletín y consulta las suscripciones de pago desde la edición impresa.</p></div>
+          <button type="button" id="refreshAudienceBtn" class="secondary">Actualizar audiencia</button>
+        </div>
+        <div id="audienceKpis" class="overview-grid"><p class="muted">Cargando indicadores…</p></div>
+        <section class="panel overview-panel">
+          <div class="section-head"><div><p class="eyebrow">LECTORES · BOLETÍN</p><h3>Lectores registrados</h3><p class="muted">Personas que han solicitado recibir el boletín. Se respeta el consentimiento y el estado de cada registro.</p></div><button type="button" id="exportNewsletterCsvBtn" class="secondary">Exportar CSV</button></div>
+          <div class="audience-filters">
+            <label for="audienceSearch">Buscar correo<input id="audienceSearch" type="search" placeholder="nombre@correo.com"></label>
+            <label for="audienceStatusFilter">Estado<select id="audienceStatusFilter"><option value="">Todos</option><option value="active">Activos</option><option value="unsubscribed">Baja</option><option value="pending">Pendientes</option></select></label>
+          </div>
+          <p id="newsletterAudienceCount" class="muted">Cargando lectores…</p>
+          <div id="newsletterAudienceList" class="list"><p class="muted">Cargando…</p></div>
+            </section>
+        <section class="panel overview-panel">
+          <p class="eyebrow">SUSCRIPTORES · EDICIÓN DIGITAL</p><h3>Suscripciones de pago</h3>
+          <p class="muted">Datos procedentes de Stripe sincronizados en Supabase. La consulta es de solo lectura y no modifica pagos, renovaciones ni accesos.</p>
+          <div id="paidAudienceList" class="list"><p class="muted">Cargando suscripciones…</p></div>
+        </section>
+        <p id="audienceMessage" class="message" role="status"></p>
+      </section>
           <section class="edition-subview" id="editionHistoryView" hidden>
             <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>
             <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
@@ -137,11 +159,12 @@
         var root=document.getElementById("editionDistributionPanel");
         if(!root)return;
         var buttons=root.querySelectorAll("[data-edition-subtab]");
-        var views={subscribers:document.getElementById("editionSubscribersView"),history:document.getElementById("editionHistoryView"),access:document.getElementById("editionAccessView")};
+        var views={audience:document.getElementById("editionAudienceView"),subscribers:document.getElementById("editionSubscribersView"),history:document.getElementById("editionHistoryView")};
         buttons.forEach(function(button){button.addEventListener("click",function(){
           var selected=button.getAttribute("data-edition-subtab");
           buttons.forEach(function(item){var active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-selected",active?"true":"false");});
           Object.keys(views).forEach(function(key){if(views[key])views[key].hidden=key!==selected;});
+          if(selected==="audience"&&typeof loadAudience==="function")loadAudience();
         });});
       })();
       </script>
@@ -207,28 +230,6 @@
           <section class="panel overview-panel"><p class="eyebrow">CURACIÓN DE CONTENIDOS</p><h3>Cola de noticias RSS</h3><div id="overviewRss"><p class="muted">Cargando…</p></div></section>
         </div>
         <section class="panel overview-panel"><p class="eyebrow">OPERACIÓN EDITORIAL</p><h3>Contenido y comunidad</h3><div id="overviewOperations"><p class="muted">Cargando…</p></div></section>
-      </section>
-      <section id="audienceTab" class="tabview" hidden>
-        <div class="section-head">
-          <div><p class="eyebrow">EVOFORD NEWS · COMUNIDAD</p><h2>Audiencia</h2><p class="muted">Consulta y analiza por separado a los lectores del boletín y a los suscriptores de la edición digital.</p></div>
-          <button type="button" id="refreshAudienceBtn" class="secondary">Actualizar audiencia</button>
-        </div>
-        <div id="audienceKpis" class="overview-grid"><p class="muted">Cargando indicadores…</p></div>
-        <section class="panel overview-panel">
-          <div class="section-head"><div><p class="eyebrow">LECTORES · BOLETÍN</p><h3>Lectores registrados</h3><p class="muted">Personas que han solicitado recibir el boletín. Se respeta el consentimiento y el estado de cada registro.</p></div><button type="button" id="exportNewsletterCsvBtn" class="secondary">Exportar CSV</button></div>
-          <div class="audience-filters">
-            <label for="audienceSearch">Buscar correo<input id="audienceSearch" type="search" placeholder="nombre@correo.com"></label>
-            <label for="audienceStatusFilter">Estado<select id="audienceStatusFilter"><option value="">Todos</option><option value="active">Activos</option><option value="unsubscribed">Baja</option><option value="pending">Pendientes</option></select></label>
-          </div>
-          <p id="newsletterAudienceCount" class="muted">Cargando lectores…</p>
-          <div id="newsletterAudienceList" class="list"><p class="muted">Cargando…</p></div>
-        </section>
-        <section class="panel overview-panel">
-          <p class="eyebrow">SUSCRIPTORES · EDICIÓN DIGITAL</p><h3>Suscripciones de pago</h3>
-          <p class="muted">Datos procedentes de Stripe sincronizados en Supabase. La consulta es de solo lectura y no modifica pagos, renovaciones ni accesos.</p>
-          <div id="paidAudienceList" class="list"><p class="muted">Cargando suscripciones…</p></div>
-        </section>
-        <p id="audienceMessage" class="message" role="status"></p>
       </section>
       <section id="briefingTab" class="tabview" hidden>
         <div class="section-head"><div><p class="eyebrow">BOLETÍN EDITORIAL · PERIODICIDAD SEMANAL</p><h2>Evoford Briefing</h2><p class="muted">Prepara ediciones propias, conserva el guion y la transcripción, y publícalas solo después de la revisión editorial.</p></div><button type="button" id="newBriefingBtn">Nueva edición</button></div>

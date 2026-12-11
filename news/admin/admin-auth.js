@@ -454,14 +454,25 @@ async function reconcileStripeSubscriptions(button){
  finally{if(button)button.disabled=false;}
 }
 async function createEditorialReviewPdf(){
- const frame=$("editionWorkspaceFrame");
- if(!frame)throw new Error("No se encontró el espacio de trabajo de Publicación y exportación.");
- if(!frame.contentWindow||!frame.contentDocument||frame.contentDocument.readyState!=="complete"){
-  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("El espacio editorial no terminó de cargar. Abre «Imprimir / Guardar PDF» y vuelve a intentarlo.")),30000);frame.addEventListener("load",()=>{clearTimeout(timer);resolve();},{once:true});if(!frame.src)frame.src="/news/edicion.html?adminEmbed=1";});
+ const frame=$("editionWorkspaceFrame"),shared=$("editionSharedWorkspace"),stage=$("editionWorkspaceStage");
+ if(!frame||!shared||!stage)throw new Error("No se encontró el espacio de trabajo de Publicación y exportación.");
+ let restore=null;
+ if(typeof frame.contentWindow?.EvofordCreateReviewPdf!=="function"){
+  restore={sharedHidden:shared.hidden,sharedDisplay:shared.style.display,stageHidden:stage.hidden,loading:frame.loading};
+  shared.hidden=false;shared.style.display="block";stage.hidden=false;frame.loading="eager";
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error("El espacio editorial no terminó de cargar. Inténtalo de nuevo.")),45000);
+   frame.addEventListener("load",()=>{clearTimeout(timer);resolve();},{once:true});
+   frame.src="/news/edicion.html?adminEmbed=1&reviewPdf=1";
+  });
  }
- const generator=frame.contentWindow?.EvofordCreateReviewPdf;
- if(typeof generator!=="function")throw new Error("El generador editorial aún no está listo. Actualiza el espacio de trabajo e inténtalo de nuevo.");
- return await generator();
+ try{
+  const generator=frame.contentWindow?.EvofordCreateReviewPdf;
+  if(typeof generator!=="function")throw new Error("El generador editorial aún no está listo. Actualiza la página e inténtalo de nuevo.");
+  return await generator();
+ }finally{
+  if(restore){shared.hidden=restore.sharedHidden;shared.style.display=restore.sharedDisplay;stage.hidden=restore.stageHidden;frame.loading=restore.loading;}
+ }
 }
 async function downloadEditionTestPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;

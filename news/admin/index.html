@@ -71,9 +71,9 @@
           <button class="tab" data-tab="briefing">Evoford Briefing</button>
           <button class="tab" data-tab="printEdition">Edición impresa</button>
           <button class="tab" data-tab="editionPublish">Publicación y exportación</button>
-          <button class="tab" data-tab="editionPromotion">Promoción y materiales</button>
           <button class="tab" data-tab="editionAudience">Audiencia</button>
           <button class="tab" data-tab="editionSubscriptions">Suscripciones y distribución</button>
+          <button class="tab" data-tab="editionPromotion">Promoción y materiales</button>
         </div>
         <div class="editorial-nav-group">
           <span class="editorial-nav-label">Relaciones y comunidad</span>
@@ -156,12 +156,25 @@
         function click(id){var d=doc(),el=d&&d.getElementById(id);if(el){el.click();return true;}return false;}
         function reveal(){var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=false;shared.style.display="block";}stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
         function say(message){if(status)status.textContent=message;}
+        function isolate(action){
+          var ids=["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"];
+          ids.forEach(function(id){var el=doc().getElementById(id);if(el){el.hidden=true;if(id==="socialHub")el.style.display="none";if(id==="dossierRoot")el.classList.remove("is-active");}});
+          var d=doc();d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
+          var show=function(id){var el=d.getElementById(id);if(el){el.hidden=false;if(id==="socialHub")el.style.display="";if(id==="dossierRoot")el.classList.add("is-active");}};
+          if(action==="refresh"||action==="publish"){show("printAdvertiserManager");show("newspaper");}
+          else if(action==="print"||action==="png"||action==="newspaper"){show("newspaper");}
+          else if(action==="social"){show("socialHub");}
+        }
         function run(action){var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
           if(action==="close"){stage.hidden=true;var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=true;shared.style.display="none";}say("Vista cerrada. El menú sigue disponible.");return;}
-          if(action==="newspaper"){["socialHub","editionCampaignPanel","letterStudio"].forEach(function(id){var el=d.getElementById(id);if(el)el.hidden=true;});var dossier=d.getElementById("dossierRoot");if(dossier)dossier.classList.remove("is-active");var paper=d.getElementById("newspaper");if(paper)paper.hidden=false;d.body.classList.remove("dossier-printing","letter-mode","letter-printing");say("Vista de la edición abierta.");return;}
           if(action==="format"){var select=d.getElementById("paperSize");if(select){select.value=format.value;select.dispatchEvent(new Event("change",{bubbles:true}));}return;}
           if(action==="language"){var langButton=d.getElementById("languageToggle");if(langButton){langButton.click();language.textContent=langButton.textContent;}return;}
-          var actions={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};var item=actions[action];if(!item)return;if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}say(item[1]);}
+          isolate(action);
+          if(action==="newspaper"){say("Vista de la edición abierta.");return;}
+          var actions={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};var item=actions[action];if(!item)return;
+          if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
+          if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}
+          say(item[1]);}
         function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas de edición…");frame.addEventListener("load",function(){run(action);},{once:true});}
         frame.addEventListener("load",function(){ready=true;var d=doc();if(d){var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}say("Estudio editorial cargado. Elige una herramienta del menú.");});
         document.querySelectorAll("[data-edition-action]").forEach(function(button){button.addEventListener("click",function(){activate(button.dataset.editionAction);});});

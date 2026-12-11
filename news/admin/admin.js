@@ -99,7 +99,7 @@ async function showApp(user){
   }
   currentUser=user; $("loginView").hidden=true; $("appView").hidden=false;
   $("signedInAs").textContent=user.email;
-  await Promise.all([loadArticles(),loadArticleComments(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings(),loadAudience()]);
+  await Promise.all([loadArticles(),loadArticleComments(),loadInbox(),loadSources(),loadSubmissions(),loadCourses(),loadAcademyProjects(),loadMaintenanceControl(),loadAds(),loadBriefings()]);
 }
 async function login(e){
   e.preventDefault();
@@ -1029,7 +1029,7 @@ function wire(){
     if(b.dataset.tab==="comments")loadArticleComments();
     if(b.dataset.tab==="briefing")loadBriefings();
     if(b.dataset.tab==="directory")loadDirectoryAdmin();
-    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();if(b.dataset.tab==="audience")loadAudience();
+    if(b.dataset.tab==="courses"){loadCourses();loadAcademyProjects();}if(b.dataset.tab==="ads")loadAds();if(b.dataset.tab==="printEdition")loadAudience();
   }));
 }
 window.addEventListener("error",event=>{

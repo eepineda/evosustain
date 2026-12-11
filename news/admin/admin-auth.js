@@ -453,48 +453,42 @@ async function reconcileStripeSubscriptions(button){
  }catch(error){if(output)output.textContent="No se pudo completar la conciliación: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
+async function createEditorialReviewPdf(){
+ const frame=$("editionWorkspaceFrame");
+ if(!frame)throw new Error("No se encontró el espacio de trabajo de Publicación y exportación.");
+ if(!frame.contentWindow||!frame.contentDocument||frame.contentDocument.readyState!=="complete"){
+  await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error("El espacio editorial no terminó de cargar. Abre «Imprimir / Guardar PDF» y vuelve a intentarlo.")),30000);frame.addEventListener("load",()=>{clearTimeout(timer);resolve();},{once:true});if(!frame.src)frame.src="/news/edicion.html?adminEmbed=1";});
+ }
+ const generator=frame.contentWindow?.EvofordCreateReviewPdf;
+ if(typeof generator!=="function")throw new Error("El generador editorial aún no está listo. Actualiza el espacio de trabajo e inténtalo de nuevo.");
+ return await generator();
+}
 async function downloadEditionTestPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
-  if(!window.confirm("Se descargará el PDF de la última edición publicada para que puedas revisarlo antes de autorizar la distribución. No se enviará ningún correo ni se modificará la cola. ¿Continuar?"))return;
-  if(output)output.textContent="Preparando la descarga del PDF de revisión…";
-  const {data:sessionData,error:sessionError}=await client.auth.getSession();
-  if(sessionError)throw sessionError;
-  const token=sessionData?.session?.access_token;
-  if(!token)throw new Error("Tu sesión ha caducado. Inicia sesión de nuevo.");
-  const response=await fetch(SUPABASE_URL+"/functions/v1/send-edition-email",{
-   method:"POST",
-   headers:{"Authorization":"Bearer "+token,"apikey":SUPABASE_PUBLISHABLE_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({action:"download_test_pdf"})
-  });
-  if(!response.ok){
-   let detail="No se pudo descargar el PDF.";
-   try{const body=await response.json();if(body?.error)detail=body.error;}catch(_){}
-   throw new Error(detail+" (HTTP "+response.status+")");
-  }
-  const blob=await response.blob();
-  if(!blob.size||blob.type!=="application/pdf")throw new Error("El servidor no devolvió un PDF válido.");
-  const disposition=response.headers.get("Content-Disposition")||"";
-  const match=disposition.match(/filename="?([^"]+)"?/i);
-  const filename=match?.[1]||"Evoford-News-PRUEBA.pdf";
-  const url=URL.createObjectURL(blob),link=document.createElement("a");
-  link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  if(output)output.textContent="PDF descargado ("+Math.round(blob.size/1024)+" KB). Revísalo antes de autorizar la distribución. No se ha enviado ningún correo.";
- }catch(error){if(output)output.textContent="No se pudo descargar el PDF: "+safe(error.message||"Error desconocido");}
+  if(!window.confirm("Se generará una copia de revisión con el mismo diseño de «Imprimir / Guardar PDF» en Publicación y exportación. No se publicará ni se enviará a suscriptores. ¿Continuar?"))return;
+  if(output)output.textContent="Generando el PDF de revisión desde el espacio editorial…";
+  const result=await createEditorialReviewPdf();
+  if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
+  const url=URL.createObjectURL(result.blob),link=document.createElement("a");link.href=url;link.download=result.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(output)output.textContent="PDF de revisión descargado: "+result.filename+" ("+Math.round(result.blob.size/1024)+" KB). No se ha publicado ni enviado a suscriptores.";
+ }catch(error){if(output)output.textContent="No se pudo generar el PDF de revisión: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
 async function sendOneEditionPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
-  if(!window.confirm("Se enviará únicamente el PDF de la última edición publicada a eepinedacarrasco@gmail.com. No se consultará ni modificará la cola de suscriptores. ¿Continuar?"))return;
-  if(output)output.textContent="Preparando el PDF de prueba y conectando con el servidor de correo…";
-  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"send_test"}});
+  if(!window.confirm("Se generará el PDF con el mismo diseño de «Imprimir / Guardar PDF» y se enviará únicamente a eepinedacarrasco@gmail.com. No se publicará ni se modificará la cola de suscriptores. ¿Continuar?"))return;
+  if(output)output.textContent="Generando el PDF editorial de revisión…";
+  const result=await createEditorialReviewPdf();
+  if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
+  if(output)output.textContent="Enviando el PDF de revisión a tu correo…";
+  const bytes=new Uint8Array(await result.blob.arrayBuffer());let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+  const pdf_base64=btoa(binary);
+  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"send_test_generated",pdf_base64,filename:result.filename,edition_title:result.title}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  if(output)output.textContent=data.sent
-   ?"Prueba enviada a "+data.recipient+" · Edición "+data.issue_number+" · PDF adjunto ("+Math.round(data.attachment_bytes/1024)+" KB). Comprueba tu bandeja de entrada y spam."
-   :(data.message||"No se pudo completar el envío de prueba.");
- }catch(error){if(output)output.textContent="No se pudo enviar la prueba: "+safe(error.message||"Error desconocido");}
+  if(output)output.textContent=data.sent?"PDF de revisión enviado a "+data.recipient+" · "+result.filename+" ("+Math.round(data.attachment_bytes/1024)+" KB). No se ha publicado ni distribuido a suscriptores.":(data.message||"No se pudo completar el envío de prueba.");
+ }catch(error){if(output)output.textContent="No se pudo enviar el PDF de revisión: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
 async function loadPrintAccess(){const list=$("printAccessList");if(!list)return;list.innerHTML='<p class="muted">Cargando accesos…</p>';try{const data=await invokePrintEdition("list_access");const entries=data.access||[];list.innerHTML=entries.map(item=>'<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5eaf0"><div><strong>'+safe(item.email)+'</strong><p class="muted">'+(item.approved?"APROBADO":"REVOCADO")+'</p></div>'+(isAdminEmail(item.email)?'<span>Administrador</span>':'<button type="button" class="secondary" data-delete-print-access="'+safe(item.email)+'">Eliminar</button>')+'</div>').join("")||'<p class="muted">No hay correos registrados.</p>';}catch(error){list.textContent="No se pudo cargar la lista: "+(error.message||"error");}}

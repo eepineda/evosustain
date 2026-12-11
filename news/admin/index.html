@@ -106,7 +106,12 @@
             <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
             <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
           </div>
-</section></section>
+</section>
+<section class="panel edition-command-panel edition-workspace-panel" id="editionPrintWorkspace" hidden>
+  <div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Vista de edición impresa</h3><p id="editionPrintWorkspaceStatus" class="muted" role="status">Preparando el estudio de maquetación.</p></div><button type="button" class="secondary" data-workspace-close="print">Cerrar herramienta</button></div>
+  <div id="editionPrintWorkspaceStage" hidden><iframe id="editionPrintWorkspaceFrame" title="Edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=print" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
+</section>
+</section>
 <section id="editionPublishTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Controla la publicación y los formatos de salida.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PUBLICACIÓN Y EXPORTACIÓN</p><h3>Publicar y exportar</h3><p class="muted">Publica la edición y genera los archivos para impresión y distribución.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button><button type="button" class="secondary" data-edition-action="publish">Publicar edición</button><button type="button" data-edition-action="print">Imprimir / Guardar PDF</button><button type="button" class="secondary" data-edition-action="png">Exportar PNG</button><button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden><div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div><div id="editionPublishWorkspaceStage" hidden><iframe id="editionPublishWorkspaceFrame" title="Publicación y exportación de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=publish" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
 <section id="editionPromotionTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h2>Promoción y materiales</h2><p class="muted">Gestiona los recursos de comunicación de cada edición.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">COMUNICACIÓN Y MATERIALES</p><h3>Promoción editorial</h3><p class="muted">Prepara materiales institucionales y contenidos para difusión.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="social">Redes sociales</button><button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button><button type="button" class="secondary" data-edition-action="letter">Cartas de presentación</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPromotionWorkspace" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h3>Espacio de promoción y materiales</h3><p id="editionPromotionWorkspaceStatus" class="muted" role="status">Elige una herramienta de promoción.</p></div><button type="button" class="secondary" data-workspace-close="promotion">Cerrar herramienta</button></div><div id="editionPromotionWorkspaceStage" hidden><iframe id="editionPromotionWorkspaceFrame" title="Promoción y materiales de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=promotion" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
 <section id="editionAudienceTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">LECTORES</p><h2>Audiencia</h2><p class="muted">Lectores del boletín y suscriptores de la edición digital.</p></div></div>          <section class="edition-subview" id="editionAudienceView">
@@ -155,7 +160,7 @@
 (function(){
  var format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
  function setup(kind,actions){
-  var prefix=kind==="publish"?"editionPublishWorkspace":"editionPromotionWorkspace";
+  var prefix=kind==="publish"?"editionPublishWorkspace":kind==="print"?"editionPrintWorkspace":"editionPromotionWorkspace";
   var panel=document.getElementById(prefix),stage=document.getElementById(prefix+"Stage"),frame=document.getElementById(prefix+"Frame"),status=document.getElementById(prefix+"Status");
   if(!panel||!stage||!frame)return;
   var ready=false;
@@ -194,15 +199,18 @@
    say(item[1]);
   }
   function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas…");frame.addEventListener("load",function(){ready=true;run(action);},{once:true});}
-  frame.addEventListener("load",function(){ready=true;var d=doc();if(d){isolate(kind==="publish"?"refresh":"social");var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);if(kind==="publish"){var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}}say("Estudio editorial cargado. Elige una herramienta.");});
+  frame.addEventListener("load",function(){ready=true;var d=doc();if(d){isolate(kind==="publish"?"refresh":kind==="print"?"newspaper":"social");var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);if(kind==="publish"){var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}}say("Estudio editorial cargado. Elige una herramienta.");});
   document.querySelectorAll("[data-edition-action]").forEach(function(button){if(actions.indexOf(button.dataset.editionAction)>=0)button.addEventListener("click",function(){activate(button.dataset.editionAction);});});
   panel.querySelector("[data-workspace-close]").addEventListener("click",function(){run("close");});
   return activate;
  }
+ var print=setup("print",["newspaper"]);
  var publish=setup("publish",["refresh","publish","print","png","newspaper"]);
  setup("promotion",["social","dossier","letter"]);
- if(format)format.addEventListener("change",function(){if(publish)publish("format");});
- if(language)language.addEventListener("click",function(){if(publish)publish("language");});
+ if(format){format.addEventListener("change",function(){if(publish)publish("format");});}
+ if(language){language.addEventListener("click",function(){if(publish)publish("language");});}
+ var printTab=document.getElementById("printEditionTab");
+ if(printTab){var printFormat=document.getElementById("adminEditionFormat"),printLanguage=document.getElementById("adminEditionLanguage");if(printFormat)printFormat.addEventListener("change",function(){if(print)print("format");});if(printLanguage)printLanguage.addEventListener("click",function(){if(print)print("language");});}
  document.querySelectorAll(".tab").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".edition-workspace-panel").forEach(function(panel){panel.hidden=true;});});});
 })();
 </script>

@@ -244,6 +244,30 @@
     }
   });
 
+  const campaignStatusLabel = value => ({published:"Publicada",partial:"Publicación parcial",publishing:"Publicando / confirmación pendiente",failed:"Fallida",draft:"Borrador · no publicada",pending:"Pendiente"})[value] || value || "Sin estado";
+  function renderCampaignHistory(campaigns) {
+    const holder=$("campaignHistoryList"); holder.innerHTML="";
+    if(!campaigns.length){const p=document.createElement("p");p.className="muted";p.textContent="Todavía no hay campañas registradas.";holder.appendChild(p);return;}
+    const list=document.createElement("div");list.className="campaign-history__items";
+    campaigns.forEach(item=>{
+      const card=document.createElement("article");card.className="campaign-history__item";
+      const head=document.createElement("div");head.className="campaign-history__title";
+      const title=document.createElement("strong");title.textContent=item.title||"Campaña sin título";
+      const date=document.createElement("time");date.dateTime=item.created_at||"";date.textContent=item.created_at?new Date(item.created_at).toLocaleString("es-ES"):"";head.append(title,date);
+      const overall=document.createElement("span");overall.className="campaign-history__badge campaign-history__badge--"+String(item.status||"unknown").replace(/[^a-z]/g,"");overall.textContent=campaignStatusLabel(item.status);
+      const platforms=document.createElement("div");platforms.className="campaign-history__platforms";
+      [["Facebook",item.facebook_status,item.facebook_post_url],["Instagram",item.instagram_status,null]].forEach(([name,state,url])=>{const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=name+": ";const span=document.createElement("span");span.textContent=campaignStatusLabel(state);p.append(strong,span);if(state==="published"&&url){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación";p.append(" · ",a);}platforms.appendChild(p);});
+      card.append(head,overall,platforms);list.appendChild(card);
+    });holder.appendChild(list);
+  }
+  async function refreshCampaignHistory(){
+    const panel=$("campaignHistoryPanel"),holder=$("campaignHistoryList");panel.hidden=false;holder.textContent="Cargando historial de campañas…";
+    try{const {data:{session}}=await client.auth.getSession();if(!session)throw new Error(copy[currentLanguage].login);const {data,error}=await client.functions.invoke("print-edition-campaign",{body:{action:"list"},headers:{Authorization:"Bearer "+session.access_token}});if(error)throw new Error(await readableFunctionError(error));if(data?.error)throw new Error(data.error);renderCampaignHistory(Array.isArray(data?.campaigns)?data.campaigns:[]);}
+    catch(error){holder.textContent="No se pudo cargar el historial: "+(error.message||"Error de conexión.");}
+  }
+  $("campaignHistoryBtn").addEventListener("click",refreshCampaignHistory);
+  $("campaignHistoryRefreshBtn").addEventListener("click",refreshCampaignHistory);
+
   async function loadCampaignList() {
     const select = $("campaignDrafts");
     status(currentLanguage === "en" ? "Loading saved campaigns…" : "Cargando las campañas guardadas…");

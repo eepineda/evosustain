@@ -210,11 +210,33 @@
  function languageButton(kind){var panel=document.getElementById(kind==="print"?"editionPrintWorkspace":kind==="publish"?"editionPublishWorkspace":"editionPromotionWorkspace");return panel&&panel.querySelector("[data-workspace-language]");}
  function syncLanguage(kind){
   var frame=document.getElementById(kind==="print"?"editionPrintWorkspaceFrame":kind==="publish"?"editionPublishWorkspaceFrame":"editionPromotionWorkspaceFrame");
-  var d;try{d=frame&&frame.contentDocument;}catch(e){d=null;}
-  if(!d)return;
-  var current=d.documentElement.lang==="en"?"en":"es",next=current==="es"?"en":"es",toggle=d.getElementById("languageToggle");
-  if(toggle&&current!==next)toggle.click();
-  var button=languageButton(kind);if(button)button.textContent=next==="en"?"English":"Español";
+  var button=languageButton(kind);
+  if(!frame||!button)return;
+  function apply(){
+   try{
+    var d=frame.contentDocument;
+    if(!d||!d.getElementById("languageToggle")){
+     var status=document.getElementById(kind==="print"?"editionPrintWorkspaceStatus":kind==="publish"?"editionPublishWorkspaceStatus":"editionPromotionWorkspaceStatus");
+     if(status)status.textContent="No se pudo cargar el selector de idioma. Actualiza la herramienta e inténtalo de nuevo.";
+     return;
+    }
+    d.getElementById("languageToggle").click();
+    var current=d.documentElement.lang==="en"?"en":"es";
+    button.textContent=current==="en"?"Español":"English";
+    var status=document.getElementById(kind==="print"?"editionPrintWorkspaceStatus":kind==="publish"?"editionPublishWorkspaceStatus":"editionPromotionWorkspaceStatus");
+    if(status)status.textContent=current==="en"?"Workspace language: English.":"Idioma del espacio de trabajo: español.";
+   }catch(error){
+    var status=document.getElementById(kind==="print"?"editionPrintWorkspaceStatus":kind==="publish"?"editionPublishWorkspaceStatus":"editionPromotionWorkspaceStatus");
+    if(status)status.textContent="No se pudo cambiar el idioma. Cierra y vuelve a abrir la herramienta.";
+   }
+  }
+  try{
+   if(frame.contentDocument&&frame.contentDocument.readyState==="complete"&&frame.contentDocument.getElementById("languageToggle")){apply();return;}
+  }catch(error){}
+  button.disabled=true;
+  var status=document.getElementById(kind==="print"?"editionPrintWorkspaceStatus":kind==="publish"?"editionPublishWorkspaceStatus":"editionPromotionWorkspaceStatus");
+  if(status)status.textContent="Cargando el selector de idioma…";
+  frame.addEventListener("load",function(){button.disabled=false;apply();},{once:true});
  }
  ["print","publish","promotion"].forEach(function(kind){
   var button=languageButton(kind);if(!button)return;

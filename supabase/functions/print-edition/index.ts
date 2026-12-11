@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
   if (action === "public_list") {
     const { data: editions, error } = await db.from("published_editions")
       .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path,ad_campaign_id")
-      .eq("status", "published").order("published_at", { ascending: false }).limit(30);
+      .eq("status", "published").order("published_at", { ascending: false }).limit(1000);
     if (error) {
       console.error("Public edition list failed:", error.message);
       return json({ error: "No se pudieron cargar las ediciones publicadas." }, 500);

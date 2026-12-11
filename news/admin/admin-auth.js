@@ -454,24 +454,23 @@ async function reconcileStripeSubscriptions(button){
  finally{if(button)button.disabled=false;}
 }
 async function createEditorialReviewPdf(){
- const frame=$("editionWorkspaceFrame"),shared=$("editionSharedWorkspace"),stage=$("editionWorkspaceStage");
- if(!frame||!shared||!stage)throw new Error("No se encontró el espacio de trabajo de Publicación y exportación.");
- let restore=null;
- if(typeof frame.contentWindow?.EvofordCreateReviewPdf!=="function"){
-  restore={sharedHidden:shared.hidden,sharedDisplay:shared.style.display,stageHidden:stage.hidden,loading:frame.loading};
-  shared.hidden=false;shared.style.display="block";stage.hidden=false;frame.loading="eager";
+ const frame=document.createElement("iframe");
+ frame.title="Generador aislado de PDF editorial";
+ frame.setAttribute("aria-hidden","true");
+ frame.tabIndex=-1;
+ frame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;border:0;visibility:hidden;pointer-events:none";
+ document.body.appendChild(frame);
+ try{
   await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(new Error("El espacio editorial no terminó de cargar. Inténtalo de nuevo.")),45000);
+   const timer=setTimeout(()=>reject(new Error("El generador editorial no terminó de cargar en 45 segundos. Comprueba la conexión e inténtalo de nuevo.")),45000);
    frame.addEventListener("load",()=>{clearTimeout(timer);resolve();},{once:true});
    frame.src="/news/edicion.html?adminEmbed=1&reviewPdf=1";
   });
- }
- try{
   const generator=frame.contentWindow?.EvofordCreateReviewPdf;
-  if(typeof generator!=="function")throw new Error("El generador editorial aún no está listo. Actualiza la página e inténtalo de nuevo.");
+  if(typeof generator!=="function")throw new Error("La herramienta editorial se abrió, pero no inicializó el generador de PDF.");
   return await generator();
  }finally{
-  if(restore){shared.hidden=restore.sharedHidden;shared.style.display=restore.sharedDisplay;stage.hidden=restore.stageHidden;frame.loading=restore.loading;}
+  frame.remove();
  }
 }
 async function downloadEditionTestPdf(button){

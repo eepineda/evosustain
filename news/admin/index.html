@@ -107,8 +107,8 @@
             <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
           </div>
 </section></section>
-<section id="editionPublishTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Controla la publicación y los formatos de salida.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PUBLICACIÓN Y EXPORTACIÓN</p><h3>Publicar y exportar</h3><p class="muted">Publica la edición y genera los archivos para impresión y distribución.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button><button type="button" class="secondary" data-edition-action="publish">Publicar edición</button><button type="button" data-edition-action="print">Imprimir / Guardar PDF</button><button type="button" class="secondary" data-edition-action="png">Exportar PNG</button><button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button></div></section></section>
-<section id="editionPromotionTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h2>Promoción y materiales</h2><p class="muted">Gestiona los recursos de comunicación de cada edición.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">COMUNICACIÓN Y MATERIALES</p><h3>Promoción editorial</h3><p class="muted">Prepara materiales institucionales y contenidos para difusión.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="social">Redes sociales</button><button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button><button type="button" class="secondary" data-edition-action="letter">Cartas de presentación</button></div></section></section>
+<section id="editionPublishTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Controla la publicación y los formatos de salida.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PUBLICACIÓN Y EXPORTACIÓN</p><h3>Publicar y exportar</h3><p class="muted">Publica la edición y genera los archivos para impresión y distribución.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button><button type="button" class="secondary" data-edition-action="publish">Publicar edición</button><button type="button" data-edition-action="print">Imprimir / Guardar PDF</button><button type="button" class="secondary" data-edition-action="png">Exportar PNG</button><button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden><div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div><div id="editionPublishWorkspaceStage" hidden><iframe id="editionPublishWorkspaceFrame" title="Publicación y exportación de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
+<section id="editionPromotionTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h2>Promoción y materiales</h2><p class="muted">Gestiona los recursos de comunicación de cada edición.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">COMUNICACIÓN Y MATERIALES</p><h3>Promoción editorial</h3><p class="muted">Prepara materiales institucionales y contenidos para difusión.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="social">Redes sociales</button><button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button><button type="button" class="secondary" data-edition-action="letter">Cartas de presentación</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPromotionWorkspace" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h3>Espacio de promoción y materiales</h3><p id="editionPromotionWorkspaceStatus" class="muted" role="status">Elige una herramienta de promoción.</p></div><button type="button" class="secondary" data-workspace-close="promotion">Cerrar herramienta</button></div><div id="editionPromotionWorkspaceStage" hidden><iframe id="editionPromotionWorkspaceFrame" title="Promoción y materiales de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
 <section id="editionAudienceTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">LECTORES</p><h2>Audiencia</h2><p class="muted">Lectores del boletín y suscriptores de la edición digital.</p></div></div>          <section class="edition-subview" id="editionAudienceView">
         <div class="edition-subview-heading">
           <div><p class="eyebrow">EVOFORD NEWS · COMUNIDAD</p><h3>Audiencia y lectores</h3><p class="muted">Gestiona los lectores del boletín y consulta las suscripciones de pago desde la edición impresa.</p></div>
@@ -151,50 +151,61 @@
           </section>
         </section>
       </section>
-<section class="panel edition-command-panel" id="editionSharedWorkspace" hidden style="display:none"><div class="section-head"><div><p class="eyebrow">HERRAMIENTA EDITORIAL</p><h3>Espacio de trabajo</h3><p id="adminEditionWorkspaceStatus" class="muted" role="status">Selecciona una herramienta.</p></div><button type="button" class="secondary" data-edition-action="close">Cerrar herramienta</button></div><div id="editionWorkspaceStage" hidden><iframe id="editionWorkspaceFrame" title="Herramientas de edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section>      <script>
-      (function(){
-        var frame=document.getElementById("editionWorkspaceFrame"),stage=document.getElementById("editionWorkspaceStage"),status=document.getElementById("adminEditionWorkspaceStatus"),format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
-        if(!frame||!stage)return;var ready=false;
-        function doc(){try{return frame.contentDocument;}catch(e){return null;}}
-        function click(id){var d=doc(),el=d&&d.getElementById(id);if(el){el.click();return true;}return false;}
-        function reveal(){var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=false;shared.style.display="block";}stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
-        function say(message){if(status)status.textContent=message;}
-        function isolate(action){
-          var d=doc();
-          var ids=["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"];
-          ids.forEach(function(id){var el=d.getElementById(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");if(id==="dossierRoot")el.classList.remove("is-active");}});
-          d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
-          var toolbar=d.querySelector(".toolbar");
-          var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
-          if(action==="refresh"||action==="publish"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
-          else if(action==="print"||action==="png"||action==="newspaper"){["paperSize","languageToggle","printBtn","pngBtn"].forEach(function(id){controls[id]=true;});}
-          else if(action==="social"){controls.campaignBtn=true;}
-          else if(action==="dossier"){controls.dossierOpenBtn=true;}
-          else if(action==="letter"){controls.letterOpenBtn=true;}
-          Object.keys(controls).forEach(function(id){var el=d.getElementById(id);if(el)el.style.display=controls[id]?"":"none";});
-          if(toolbar)toolbar.style.display="none";
-          var show=function(id){var el=d.getElementById(id);if(el){el.hidden=false;el.style.removeProperty("display");if(id==="dossierRoot")el.classList.add("is-active");}};
-          if(action==="refresh"||action==="publish"){show("printAdvertiserManager");show("newspaper");}
-          else if(action==="print"||action==="png"||action==="newspaper"){show("newspaper");}
-          else if(action==="social"){show("socialHub");}
-        }
-        function run(action){var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
-          if(action==="close"){stage.hidden=true;var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=true;shared.style.display="none";}say("Vista cerrada. El menú sigue disponible.");return;}
-          if(action==="format"){var select=d.getElementById("paperSize");if(select){select.value=format.value;select.dispatchEvent(new Event("change",{bubbles:true}));}return;}
-          if(action==="language"){var langButton=d.getElementById("languageToggle");if(langButton){langButton.click();language.textContent=langButton.textContent;}return;}
-          isolate(action);
-          if(action==="newspaper"){say("Vista de la edición abierta.");return;}
-          var actions={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};var item=actions[action];if(!item)return;
-          if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
-          if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}
-          say(item[1]);}
-        function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas de edición…");frame.addEventListener("load",function(){run(action);},{once:true});}
-        frame.addEventListener("load",function(){ready=true;var d=doc();if(d){isolate("refresh");var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}say("Estudio editorial cargado. Elige una herramienta del menú.");});
-        document.querySelectorAll("[data-edition-action]").forEach(function(button){button.addEventListener("click",function(){activate(button.dataset.editionAction);});});
-        document.querySelectorAll(".tab").forEach(function(button){button.addEventListener("click",function(){var shared=document.getElementById("editionSharedWorkspace");if(shared){shared.hidden=true;shared.style.display="none";}});});
-        format.addEventListener("change",function(){activate("format");});language.addEventListener("click",function(){activate("language");});
-      })();
-      </script>
+<script>
+(function(){
+ var format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");
+ function setup(kind,actions){
+  var prefix=kind==="publish"?"editionPublishWorkspace":"editionPromotionWorkspace";
+  var panel=document.getElementById(prefix),stage=document.getElementById(prefix+"Stage"),frame=document.getElementById(prefix+"Frame"),status=document.getElementById(prefix+"Status");
+  if(!panel||!stage||!frame)return;
+  var ready=false;
+  function doc(){try{return frame.contentDocument;}catch(e){return null;}}
+  function click(id){var d=doc(),el=d&&d.getElementById(id);if(el){el.click();return true;}return false;}
+  function reveal(){panel.hidden=false;stage.hidden=false;stage.scrollIntoView({behavior:"smooth",block:"start"});}
+  function say(message){if(status)status.textContent=message;}
+  function isolate(action){
+   var d=doc();if(!d)return;
+   ["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"].forEach(function(id){var el=d.getElementById(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");if(id==="dossierRoot")el.classList.remove("is-active");}});
+   d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
+   var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
+   if(action==="refresh"||action==="publish"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
+   else if(action==="print"||action==="png"||action==="newspaper"){["paperSize","languageToggle","printBtn","pngBtn"].forEach(function(id){controls[id]=true;});}
+   else if(action==="social")controls.campaignBtn=true;
+   else if(action==="dossier")controls.dossierOpenBtn=true;
+   else if(action==="letter")controls.letterOpenBtn=true;
+   Object.keys(controls).forEach(function(id){var el=d.getElementById(id);if(el)el.style.display=controls[id]?"":"none";});
+   var toolbar=d.querySelector(".toolbar");if(toolbar)toolbar.style.display="none";
+   function show(id){var el=d.getElementById(id);if(el){el.hidden=false;el.style.removeProperty("display");if(id==="dossierRoot")el.classList.add("is-active");}}
+   if(action==="refresh"||action==="publish") {show("printAdvertiserManager");show("newspaper");}
+   else if(action==="print"||action==="png"||action==="newspaper")show("newspaper");
+   else if(action==="social")show("socialHub");
+  }
+  function run(action){
+   var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
+   if(action==="close"){stage.hidden=true;panel.hidden=true;say("Herramienta cerrada.");return;}
+   if(action==="format"){var sel=d.getElementById("paperSize");if(sel){sel.value=format.value;sel.dispatchEvent(new Event("change",{bubbles:true}));}return;}
+   if(action==="language"){var b=d.getElementById("languageToggle");if(b){b.click();language.textContent=b.textContent;}return;}
+   isolate(action);
+   if(action==="newspaper"){say("Vista de la edición abierta.");return;}
+   var map={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};
+   var item=map[action];if(!item)return;
+   if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
+   if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}
+   say(item[1]);
+  }
+  function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas…");frame.addEventListener("load",function(){ready=true;run(action);},{once:true});}
+  frame.addEventListener("load",function(){ready=true;var d=doc();if(d){isolate(kind==="publish"?"refresh":"social");var style=d.createElement("style");style.textContent=".toolbar{display:none!important}body.print-edition{padding-top:0!important}";d.head.appendChild(style);if(kind==="publish"){var paper=d.getElementById("paperSize");if(paper){paper.value=format.value;paper.addEventListener("change",function(){format.value=paper.value;});}}}say("Estudio editorial cargado. Elige una herramienta.");});
+  document.querySelectorAll("[data-edition-action]").forEach(function(button){if(actions.indexOf(button.dataset.editionAction)>=0)button.addEventListener("click",function(){activate(button.dataset.editionAction);});});
+  panel.querySelector("[data-workspace-close]").addEventListener("click",function(){run("close");});
+  return activate;
+ }
+ var publish=setup("publish",["refresh","publish","print","png","newspaper"]);
+ setup("promotion",["social","dossier","letter"]);
+ if(format)format.addEventListener("change",function(){if(publish)publish("format");});
+ if(language)language.addEventListener("click",function(){if(publish)publish("language");});
+ document.querySelectorAll(".tab").forEach(function(button){button.addEventListener("click",function(){document.querySelectorAll(".edition-workspace-panel").forEach(function(panel){panel.hidden=true;});});});
+})();
+</script>
   <section id="printAccessTab" class="tabview" hidden>
     <div class="section-head"><div><p class="eyebrow">CONTROL · SEGURIDAD EDITORIAL</p><h2>Accesos autorizados</h2><p class="muted">Administra los correos autorizados para consultar la edición semanal privada. Este control está separado de la producción y distribución.</p></div><button type="button" id="refreshPrintAccessBtn" class="secondary">Actualizar accesos</button></div>
     <section class="panel edition-subscription-workspace">

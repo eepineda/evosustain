@@ -99,14 +99,6 @@ function render(){
   const chosenAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId));
   summary.innerHTML=(chosen.length?'<strong>Directorio de esta edición</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Sin entidades seleccionadas</strong><p>La página del directorio conservará sus espacios disponibles.</p>')+
    (chosenAd?'<p><strong>Anuncio:</strong> '+escape(chosenAd.campaign_title||'Campaña publicitaria')+'</p>':'<p><strong>Anuncio:</strong> No se incluirá una campaña comercial.</p>');
-   }
-   try{
-    status.textContent="Guardando borrador…";
-    saveSelection(next);
-    current.splice(0,3,...next);
-    draw();
-   }catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
-  }));
  }
  adSelect.addEventListener("change",()=>{
   selectedAdId=adSelect.value;

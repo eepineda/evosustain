@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./editorial-navigation.css?v=20261211-workspace-panel3">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-auth.js?v=20261212-review-multipart1"></script>
+  <script defer src="/news/admin/admin-auth.js?v=20261212-central-language1"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
 </head>
@@ -149,6 +149,13 @@
             <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
             <p id="editionDistributionMessage" class="message" role="status"></p>
             <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba</button><button type="button" id="sendEditionTestBtn">Enviar PDF de prueba a mi correo</button></div><p id="sendEditionTestMessage" class="muted" role="status">La descarga y el correo de prueba generan una copia de revisión con el mismo diseño y motor de «Imprimir / Guardar PDF» de Publicación y exportación. No publican la edición ni modifican la cola. El correo de prueba solo se envía a eepinedacarrasco@gmail.com.</p></div></div>
+          </section>
+          <section class="edition-subview" id="subscriberLanguageSettings">
+            <div class="edition-subview-heading"><div><h3>Idioma y distribución</h3><p class="muted">Centro único de preferencias. Cada lector recibirá la edición en el idioma guardado en su suscripción.</p></div><button type="button" id="refreshSubscriberLanguagesBtn" class="secondary">Actualizar idiomas</button></div>
+            <div id="subscriberLanguageStats" class="overview-grid"><p class="muted">Cargando preferencias…</p></div>
+            <p id="subscriberLanguageMessage" class="message" role="status"></p>
+            <div id="subscriberLanguageList" class="list"><p class="muted">Consultando preferencias de lectores…</p></div>
+            <p class="muted">Los cambios afectan a las próximas distribuciones. No modifican envíos anteriores ni activan el envío automático.</p>
           </section>
           <section class="edition-subview" id="editionHistoryView">
             <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>

@@ -1140,6 +1140,34 @@ function editAd(a){
  $("adNotes").value=a?.internal_notes||"";
  $("adForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
+async function loadSubscriberLanguageSettings(){
+ const root=$("subscriberLanguageList"),stats=$("subscriberLanguageStats"),message=$("subscriberLanguageMessage");
+ if(!root||!stats)return;
+ root.innerHTML='<p class="muted">Consultando preferencias…</p>';
+ stats.innerHTML='<p class="muted">Cargando recuentos…</p>';
+ const {data,error}=await client.functions.invoke("print-edition",{body:{action:"list_subscriber_languages"}});
+ if(error||data?.error){root.innerHTML='<p class="muted">No se pudieron cargar las preferencias: '+safe(error?.message||data?.error||"Error")+'</p>';return;}
+ const rows=data?.subscribers||[];
+ const es=rows.filter(x=>x.language==="es").length,en=rows.filter(x=>x.language==="en").length;
+ stats.innerHTML=[["Español",es],["English",en],["Total de lectores",rows.length]].map(([label,value])=>'<div class="course-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
+ root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><h3>'+safe(x.email)+'</h3><p>'+safe(x.source_label)+' · '+safe(x.status_label)+'</p></div><div class="item-actions"><label class="field">Idioma<select data-subscriber-language data-source="'+safe(x.source)+'" data-id="'+safe(x.id)+'"><option value="es" '+(x.language==="es"?"selected":"")+'>Español</option><option value="en" '+(x.language==="en"?"selected":"")+'>English</option></select></label></div></article>').join(""):'<p class="muted">No hay lectores registrados con preferencias de idioma.</p>';
+ if(message)message.textContent="Preferencias cargadas. Los cambios se aplicarán a próximas distribuciones.";
+}
+async function updateSubscriberLanguage(control){
+ const message=$("subscriberLanguageMessage"),previous=control.dataset.previous||control.value;
+ control.disabled=true;
+ if(message)message.textContent="Guardando preferencia…";
+ const {data,error}=await client.functions.invoke("print-edition",{body:{action:"update_subscriber_language",source:control.dataset.source,subscriber_id:control.dataset.id,language:control.value}});
+ if(error||data?.error){
+  control.value=previous;
+  if(message)message.textContent="No se pudo guardar: "+(error?.message||data?.error||"Error");
+ }else{
+  control.dataset.previous=control.value;
+  if(message)message.textContent="Idioma actualizado. Se utilizará en las próximas distribuciones.";
+  await loadSubscriberLanguageSettings();
+ }
+ control.disabled=false;
+}
 async function loadAudience(){
  const kpis=$("audienceKpis"),newsletterRoot=$("newsletterAudienceList"),paidRoot=$("paidAudienceList");
  if(!kpis||!newsletterRoot||!paidRoot)return;
@@ -1374,7 +1402,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));
@@ -1500,7 +1528,7 @@ function wire(){
     if(sharedWorkspace){sharedWorkspace.hidden=true;sharedWorkspace.style.display="none";}
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
-    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:loadEditionDistribution,printAccess:loadPrintAccess};
+    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:async()=>{await Promise.all([loadEditionDistribution(),loadSubscriberLanguageSettings()]);},printAccess:loadPrintAccess};
     const loader=tabLoaders[b.dataset.tab];
     if(loader)loadAdminTabOnce(b.dataset.tab,loader);
   }));

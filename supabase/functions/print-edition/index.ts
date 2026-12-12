@@ -78,6 +78,52 @@ Deno.serve(async (req: Request) => {
   const adminEmails = ["eepinedacarrasco@gmail.com", "speepineda@gmail.com"];
   const isAdmin = adminEmails.includes(email);
 
+  if (action === "list_subscriber_languages") {
+    if (!isAdmin) return json({ error: "No tienes permiso para consultar las preferencias de lectores." }, 403);
+    const [newsletterResult, paidResult] = await Promise.all([
+      db.from("newsletter_subscribers").select("id,email,language,status").order("created_at", { ascending: false }).limit(1000),
+      db.from("reader_subscriptions").select("id,user_id,preferred_language,status,plan_id").order("created_at", { ascending: false }).limit(500),
+    ]);
+    if (newsletterResult.error || paidResult.error) {
+      console.error("Subscriber language list failed:", newsletterResult.error || paidResult.error);
+      return json({ error: "No se pudieron consultar las preferencias de idioma." }, 500);
+    }
+    const subscribers: Array<Record<string, unknown>> = (newsletterResult.data || []).map((row: { id: string; email: string; language: string; status: string }) => ({
+      id: row.id, email: row.email, language: row.language === "en" ? "en" : "es",
+      source: "newsletter", source_label: "Boletín", status_label: row.status,
+    }));
+    for (const row of paidResult.data || []) {
+      const { data: account, error: accountError } = await db.auth.admin.getUserById(row.user_id);
+      const email = account?.user?.email?.trim().toLowerCase();
+      if (accountError || !email) continue;
+      subscribers.push({
+        id: row.id, email, language: row.preferred_language === "en" ? "en" : "es",
+        source: "reader", source_label: "Suscripción digital", status_label: row.status,
+      });
+    }
+    return json({ subscribers });
+  }
+
+  if (action === "update_subscriber_language") {
+    if (!isAdmin) return json({ error: "No tienes permiso para cambiar preferencias de lectores." }, 403);
+    const source = String(payload.source || "");
+    const subscriberId = String(payload.subscriber_id || "");
+    const language = payload.language === "en" ? "en" : payload.language === "es" ? "es" : "";
+    if (!subscriberId || !language || !["newsletter", "reader"].includes(source)) {
+      return json({ error: "Datos de preferencia no válidos." }, 400);
+    }
+    const table = source === "newsletter" ? "newsletter_subscribers" : "reader_subscriptions";
+    const column = source === "newsletter" ? "language" : "preferred_language";
+    const { data: updated, error: updateError } = await db.from(table)
+      .update({ [column]: language, updated_at: new Date().toISOString() })
+      .eq("id", subscriberId).select("id").maybeSingle();
+    if (updateError || !updated) {
+      console.error("Subscriber language update failed:", updateError?.message || "row not found");
+      return json({ error: "No se pudo guardar el idioma del lector." }, 500);
+    }
+    return json({ ok: true, language });
+  }
+
   if (action === "publish_edition") {
     if (!isAdmin) return json({ error: "No tienes permiso para publicar ediciones." }, 403);
     const title = String(payload.title || "").trim().slice(0, 180);

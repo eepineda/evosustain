@@ -497,9 +497,12 @@ async function sendOneEditionPdf(button){
   const result=await createEditorialReviewPdf();
   if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
   if(output)output.textContent="Enviando el PDF de revisión a tu correo…";
-  const bytes=new Uint8Array(await result.blob.arrayBuffer());let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
-  const pdf_base64=btoa(binary);
-  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"send_test_generated",pdf_base64,filename:result.filename,edition_title:result.title}});
+  const form=new FormData();
+  form.append("action","send_test_generated");
+  form.append("filename",result.filename);
+  form.append("edition_title",result.title||"Evoford News");
+  form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
+  const {data,error}=await client.functions.invoke("send-edition-email",{body:form});
   if(error)throw error;if(data?.error)throw new Error(data.error);
   if(output)output.textContent=data.sent?"PDF de revisión enviado a "+data.recipient+" · "+result.filename+" ("+Math.round(data.attachment_bytes/1024)+" KB). No se ha publicado ni distribuido a suscriptores.":(data.message||"No se pudo completar el envío de prueba.");
  }catch(error){if(output)output.textContent="No se pudo enviar el PDF de revisión: "+safe(error.message||"Error desconocido");}

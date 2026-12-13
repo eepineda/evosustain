@@ -120,16 +120,16 @@
   </div>
 </section></section>
 <section id="coverPreviewPanel" hidden style="max-width:1180px;margin:18px auto;padding:18px;background:#eef1f4;border:1px solid #cbd5df;border-radius:12px;color:#17283c;box-sizing:border-box">
- <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><p style="margin:0;color:#9a4d3c;font-size:11px;font-weight:800;letter-spacing:.14em">CONTROL DE PORTADA · ANTES DE EXPORTAR</p><h2 style="margin:4px 0;font:700 22px Georgia,serif">Previsualización de impresión</h2><p style="margin:0;color:#5d6874;font-size:13px">Esta imagen se genera desde el mismo PDF que se exportará. Comprueba los espacios y los cortes.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="refreshCoverPreviewBtn" type="button" class="secondary-tool">Actualizar vista previa</button><button id="closeCoverPreviewBtn" type="button" class="secondary-tool">Cerrar</button></div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><p style="margin:0;color:#9a4d3c;font-size:11px;font-weight:800;letter-spacing:.14em">CONTROL DE PORTADA · ANTES DE EXPORTAR</p><h2 style="margin:4px 0;font:700 22px Georgia,serif">Vista completa de la edición</h2><p style="margin:0;color:#5d6874;font-size:13px">Documento PDF completo generado por el mismo motor de exportación. Revisa todas las páginas antes de guardar o imprimir.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="refreshCoverPreviewBtn" type="button" class="secondary-tool">Actualizar vista previa</button><button id="closeCoverPreviewBtn" type="button" class="secondary-tool">Cerrar</button></div></div>
  <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:18px;align-items:start">
-  <div style="background:#dce2e8;padding:12px;border-radius:8px;text-align:center"><p id="coverPreviewStatus" role="status" style="margin:0 0 10px;color:#536170;font-size:12px">Pulsa «Actualizar vista previa» para generar la portada.</p><canvas id="coverPreviewCanvas" style="display:block;width:100%;height:auto;max-width:900px;margin:auto;background:white;box-shadow:0 3px 14px #18283a33"></canvas></div>
-  <aside style="background:white;border:1px solid #d8dee5;border-radius:8px;padding:14px"><h3 style="margin:0 0 12px;font:700 16px Georgia,serif">Distribución de la portada</h3><ol style="margin:0;padding-left:20px;display:grid;gap:12px;font-size:13px;line-height:1.4">
+  <div style="background:#dce2e8;padding:12px;border-radius:8px;text-align:center"><p id="coverPreviewStatus" role="status" style="margin:0 0 10px;color:#536170;font-size:12px">Pulsa «Actualizar vista previa» para generar todas las páginas de la edición.</p><div id="coverPreviewPages" style="display:grid;gap:18px;justify-items:center;width:100%"></div></div>
+  <aside style="background:white;border:1px solid #d8dee5;border-radius:8px;padding:14px"><h3 style="margin:0 0 12px;font:700 16px Georgia,serif">Contenido de la edición</h3><ol style="margin:0;padding-left:20px;display:grid;gap:12px;font-size:13px;line-height:1.4">
    <li><strong>Cabecera y fecha</strong><br><span style="color:#65717d">Fecha, nombre EVOFORD NEWS, lema y secciones.</span></li>
    <li><strong>Franja publicitaria</strong><br><span style="color:#65717d">Anuncio seleccionado o espacio reservado.</span></li>
    <li><strong>Noticia principal</strong><br><span style="color:#65717d">Categoría, titular, resumen y fotografía en dos columnas.</span></li>
    <li><strong>Noticias secundarias</strong><br><span style="color:#65717d">Tres tarjetas con imagen, categoría, titular y resumen.</span></li>
    <li><strong>Pie y folio</strong><br><span style="color:#65717d">Identificación de la revista y número de página.</span></li>
-  </ol><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e6ea;color:#65717d;font-size:12px">La vista previa refleja el idioma y formato seleccionados. Si cambias noticias, anuncios o tamaño de papel, actualízala de nuevo.</p></aside>
+  </ol><p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #e2e6ea;color:#65717d;font-size:12px">Se muestran todas las páginas del PDF, no una maqueta web. Si cambias noticias, anuncios, idioma o formato, actualiza la vista antes de exportar.</p></aside>
  </div>
 </section>
 <main class="newspaper" id="newspaper">
@@ -155,7 +155,7 @@ window.addEventListener("unhandledrejection",function(event){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'"></script>
-<script src="/news/assets/edition-print-v14.js?v=20261213-cover-preview1"></script>
+<script src="/news/assets/edition-print-v14.js?v=20261213-full-edition-preview2"></script>
 <script src="/news/assets/edition-png.js?v=7"></script>
 <script src="/news/assets/news-core.js?v=20261211-langbridge2"></script>
 <script src="/news/assets/edition.js?v=20261213-single-pdf-engine5"></script>

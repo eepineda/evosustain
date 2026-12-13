@@ -486,6 +486,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    message(document.documentElement.lang==="en"?"Opening billing portal…":"Abriendo el portal de suscripción…");
    try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(localizedError(e));}
   });
+  function renderReaderAccountLanguage(language){
+   const lang=language==="en"?"en":"es";
+   const root=$("reader-account");
+   root.querySelectorAll("[data-es][data-en]").forEach(node=>{
+    const value=node.getAttribute("data-"+lang);
+    if(value!==null)node.textContent=value;
+   });
+   $("readerLanguage").setAttribute("aria-label",lang==="en"?"Reading language":"Idioma de lectura");
+   if($("readerSubscriptionStatus").dataset.plan){
+    const plan=$("readerSubscriptionStatus").dataset.plan;
+    const status=$("readerSubscriptionStatus").dataset.status;
+    $("readerSubscriptionStatus").textContent=(lang==="en"?(status==="active"?"Active":"Trial"):(status==="active"?"Activa":"En prueba"))+" · "+(plan==="yearly"?(lang==="en"?"Annual":"Anual"):(lang==="en"?"Monthly":"Mensual"));
+   }
+  }
   function renderReaderEditions(editions){
    const box=$("readerEditions"),lang=$("readerLanguage").value==="en"?"en":"es";
    box.innerHTML="";
@@ -533,12 +547,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   $("readerLanguage").addEventListener("change",async()=>{
    const select=$("readerLanguage"),chosen=select.value;
    select.disabled=true;
-   message(document.documentElement.lang==="en"?"Saving language…":"Guardando idioma…");
+   renderReaderAccountLanguage(chosen);
+   message(chosen==="en"?"Saving language…":"Guardando idioma…");
    try{
     const saved=await callFunction("subscriber-editions",{action:"set_language",language:chosen});
     const refreshed=await callFunction("subscriber-editions");
     readerEditionCache=refreshed.editions||[];
     renderReaderEditions(readerEditionCache);
+    renderReaderAccountLanguage(chosen);
     const activeLanguage=chosen==="en"?"en":"es";
     const pending=Number(saved?.pending_deliveries_updated||0);
     message(activeLanguage==="en"
@@ -558,10 +574,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     // Set the saved subscription language before rendering edition links.
     // Otherwise the first render can use the selector's stale/default value.
     $("readerLanguage").value=sub.preferred_language==="en"?"en":"es";
+    renderReaderAccountLanguage($("readerLanguage").value);
     renderReaderEditions(readerEditionCache);
-    const lang=document.documentElement.lang==="en"?"en":"es";
-    const plan=sub.plan_id==="yearly"?(lang==="en"?"Annual":"Anual"):(lang==="en"?"Monthly":"Mensual");
-    $("readerSubscriptionStatus").textContent=(sub.status==="active"?(lang==="en"?"Active":"Activa"):(lang==="en"?"Trial":"En prueba"))+" · "+plan;
+    $("readerSubscriptionStatus").dataset.plan=sub.plan_id==="yearly"?"yearly":"monthly";
+    $("readerSubscriptionStatus").dataset.status=sub.status;
+    renderReaderAccountLanguage($("readerLanguage").value);
     message("");
    }catch(e){message(localizedError(e));}
   });

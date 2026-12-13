@@ -505,13 +505,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
      ? (rawTitle.replace(/La Edición Semanal/gi,"The Weekly Edition").replace(/Edición Semanal/gi,"Weekly Edition")||"The Weekly Edition")
      : (rawTitle||"La Edición Semanal");
     const description=document.createElement("p");
-    const typeLabels={special:lang==="en"?"Special issue":"Edición especial",weekly:lang==="en"?"Weekly edition":"Edición semanal"};
+    const typeLabels={special:lang==="en"?"special issue":"especial",weekly:lang==="en"?"weekly edition":"semanal"};
     const type=typeLabels[String(item.edition_type||"").toLowerCase()]||String(item.edition_type||"");
     const rawDescription=String(item.description||"");
-    const localizedDescription=lang==="en"
-     ? rawDescription.replace(/edición digital semanal/gi,"Digital weekly edition").replace(/edición semanal/gi,"Weekly edition").replace(/especial/gi,"special issue")
-     : rawDescription.replace(/digital weekly edition/gi,"Edición digital semanal").replace(/weekly edition/gi,"Edición semanal").replace(/special issue/gi,"Edición especial");
-    description.textContent=localizedDescription||((lang==="en"?"Digital weekly edition":"Edición digital semanal")+(type?" · "+type:""));
+    const isStandardDescription=/^(digital weekly edition|edición digital semanal)/i.test(rawDescription.trim());
+    if(isStandardDescription){
+     description.textContent=(lang==="en"?"Digital weekly edition":"Edición digital semanal")+(type?" · "+type:"");
+    }else{
+     description.textContent=rawDescription
+      .replace(/La Edición Semanal/gi,lang==="en"?"The Weekly Edition":"La Edición Semanal")
+      .replace(/Digital weekly edition/gi,lang==="en"?"Digital weekly edition":"Edición digital semanal")
+      .replace(/Edición digital semanal/gi,lang==="en"?"Digital weekly edition":"Edición digital semanal");
+    }
     details.append(meta,heading,description);
     if(item.download_url){
      const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";

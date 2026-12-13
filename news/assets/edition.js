@@ -380,7 +380,7 @@ document.addEventListener("click",event=>{
 $("reloadEditionReviews")?.addEventListener("click",loadEditionReviews);
 loadEditionReviews();
 
- $("publishEditionBtn").addEventListener("click",()=>publishEdition("deploy"));
+ $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));
 $("submitEditionReviewBtn")?.addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
  const button=$("printBtn");button.disabled=true;

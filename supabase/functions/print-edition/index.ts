@@ -95,6 +95,46 @@ Deno.serve(async (req: Request) => {
   const adminEmails = ["eepinedacarrasco@gmail.com", "speepineda@gmail.com"];
   const isAdmin = adminEmails.includes(email);
 
+  if (action === "cleanup_old_edition_pdfs") {
+    if (!isAdmin) return json({ error: "No tienes permiso para limpiar archivos." }, 403);
+    const keep = new Set([
+      "a-dicio-n-emanal-20261213215924950-es-1797199164950.pdf",
+      "a-dicio-n-emanal-20261213215924950-en-1797199164950.pdf",
+    ]);
+    const bucket = db.storage.from("weekly-editions");
+    const { data: listed, error: listError } = await bucket.list("published", {
+      limit: 1000, sortBy: { column: "name", order: "asc" },
+    });
+    if (listError) {
+      console.error("Storage cleanup listing failed:", listError.message);
+      return json({ error: "No se pudieron enumerar los archivos del bucket." }, 500);
+    }
+    const files = (listed || []).filter((item: { name?: string; id?: string | null }) =>
+      item.name && item.id && item.name.toLowerCase().endsWith(".pdf")
+    );
+    const keepFound = [...keep].every((name) => files.some((item: { name?: string }) => item.name === name));
+    if (!keepFound) return json({ error: "No se encuentran ambos PDF que deben conservarse. No se ha borrado nada." }, 409);
+    const pathsToRemove = files.map((item: { name: string }) => `published/${item.name}`)
+      .filter((path: string) => !keep.has(path.split("/").pop() || ""));
+    let removed = 0;
+    for (let i = 0; i < pathsToRemove.length; i += 100) {
+      const batch = pathsToRemove.slice(i, i + 100);
+      const { data: result, error: removeError } = await bucket.remove(batch);
+      if (removeError) {
+        console.error("Storage cleanup removal failed:", removeError.message);
+        return json({ error: "La limpieza quedó incompleta. Revisa el bucket antes de repetirla.", removed, remaining_candidates: pathsToRemove.length - removed }, 502);
+      }
+      removed += (result || []).length;
+    }
+    const { data: after, error: verifyError } = await bucket.list("published", { limit: 1000 });
+    if (verifyError) return json({ error: "Se borraron archivos, pero no se pudo verificar el resultado.", removed }, 502);
+    const remainingPdfs = (after || []).filter((item: { name?: string; id?: string | null }) =>
+      item.name && item.id && item.name.toLowerCase().endsWith(".pdf")
+    ).map((item: { name: string }) => item.name);
+    const exactKeep = remainingPdfs.length === 2 && [...keep].every((name) => remainingPdfs.includes(name));
+    return json({ ok: exactKeep, removed, remaining_pdf_count: remainingPdfs.length, preserved: remainingPdfs, verified: exactKeep });
+  }
+
   if (action === "replace_published_pdf") {
     if (!isAdmin) return json({ error: "No tienes permiso para reemplazar el PDF publicado." }, 403);
     if (!uploadedPdf || uploadedPdf.size < 8 || uploadedPdf.size > 30 * 1024 * 1024) {
@@ -188,6 +228,77 @@ Deno.serve(async (req: Request) => {
       pendingDeliveriesUpdated = queueRows?.length || 0;
     }
     return json({ ok: true, language, pending_deliveries_updated: pendingDeliveriesUpdated });
+  }
+
+
+  if (action === "list_review_editions") {
+    if (!isAdmin) return json({ error: "No tienes permiso para consultar las ediciones en revisión." }, 403);
+    const { data, error } = await db.from("published_editions")
+      .select("id,issue_number,title,edition_type,description,created_at,distribution_status,pdf_path,pdf_path_en")
+      .eq("status", "draft").eq("distribution_status", "in_review")
+      .order("created_at", { ascending: false }).limit(50);
+    if (error) return json({ error: "No se pudieron cargar las ediciones en revisión." }, 500);
+    const editions = [];
+    for (const row of data || []) {
+      const es = await db.storage.from("weekly-editions").createSignedUrl(row.pdf_path, 3600, { download: false });
+      const en = row.pdf_path_en ? await db.storage.from("weekly-editions").createSignedUrl(row.pdf_path_en, 3600, { download: false }) : null;
+      editions.push({ id: row.id, issue_number: row.issue_number, title: row.title, edition_type: row.edition_type,
+        description: row.description, created_at: row.created_at,
+        preview_pdf_url_es: es.error ? null : es.data?.signedUrl || null,
+        preview_pdf_url_en: en?.error ? null : en?.data?.signedUrl || null,
+        spanish_pdf_available: !es.error, english_pdf_available: !row.pdf_path_en || !en?.error });
+    }
+    return json({ editions });
+  }
+
+  if (action === "approve_review_edition") {
+    if (!isAdmin) return json({ error: "No tienes permiso para aprobar ediciones." }, 403);
+    const editionId = String(payload.edition_id || "").trim();
+    if (!editionId) return json({ error: "Falta el identificador de la edición." }, 400);
+    const { data: edition, error: editionError } = await db.from("published_editions")
+      .select("id,issue_number,title,pdf_path,pdf_path_en,status,distribution_status,distribution_approved_at")
+      .eq("id", editionId).eq("status", "draft").eq("distribution_status", "in_review").maybeSingle();
+    if (editionError || !edition) return json({ error: "La edición ya no está pendiente de aprobación o no existe." }, 409);
+    const checkFile = async (path: string | null) => {
+      if (!path) return false;
+      const result = await db.storage.from("weekly-editions").list("published", { search: path.split("/").pop(), limit: 10 });
+      return !result.error && (result.data || []).some((item: { name?: string }) => item.name === path.split("/").pop());
+    };
+    if (!(await checkFile(edition.pdf_path)) || (edition.pdf_path_en && !(await checkFile(edition.pdf_path_en)))) {
+      return json({ error: "No se encuentran los PDF originales de esta edición. No se ha publicado ni distribuido." }, 409);
+    }
+    const { count: englishSubscribers, error: languageError } = await db.from("reader_subscriptions")
+      .select("id", { count: "exact", head: true }).in("status", ["active", "trialing"]).eq("preferred_language", "en");
+    if (languageError) return json({ error: "No se pudo comprobar el idioma de los suscriptores." }, 500);
+    if ((englishSubscribers || 0) > 0 && !edition.pdf_path_en) {
+      return json({ error: "Hay lectores en inglés. La edición necesita su PDF inglés antes de aprobarse." }, 409);
+    }
+    const now = new Date().toISOString();
+    const { data: approved, error: approveError } = await db.from("published_editions").update({
+      status: "published", published_at: now, distribution_status: "distributing",
+      distribution_approved_at: now, distribution_approved_by: user.id,
+    }).eq("id", edition.id).eq("status", "draft").eq("distribution_status", "in_review")
+      .select("id,issue_number,title,pdf_path,pdf_path_en,published_at,distribution_status").maybeSingle();
+    if (approveError || !approved) return json({ error: "No se pudo aprobar la edición. No se ha iniciado la distribución." }, 500);
+    const { data: subscribers, error: subscribersError } = await db.from("reader_subscriptions")
+      .select("user_id,preferred_language").in("status", ["active", "trialing"]);
+    if (subscribersError) return json({ ok: true, edition: approved, distribution: { status: "needs_attention", warning: "Edición aprobada, pero no se pudo preparar la cola de distribución." } });
+    const recipients = [];
+    for (const subscription of subscribers || []) {
+      const language = subscription.preferred_language === "en" ? "en" : "es";
+      if (language === "en" && !approved.pdf_path_en) continue;
+      const { data: account, error: accountError } = await db.auth.admin.getUserById(subscription.user_id);
+      const recipientEmail = account?.user?.email?.trim().toLowerCase();
+      if (!accountError && recipientEmail) recipients.push({ edition_id: approved.id, user_id: subscription.user_id,
+        recipient_email: recipientEmail, language, status: "pending", auto_send: true });
+    }
+    if (recipients.length) {
+      const { error: queueError } = await db.from("edition_delivery_queue")
+        .upsert(recipients, { onConflict: "edition_id,user_id", ignoreDuplicates: true });
+      if (queueError) return json({ ok: true, edition: approved, distribution: { status: "needs_attention", warning: "Edición aprobada, pero falló la creación de la cola de envíos." } });
+    }
+    const { count } = await db.from("edition_delivery_queue").select("id", { count: "exact", head: true }).eq("edition_id", approved.id);
+    return json({ ok: true, edition: approved, distribution: { status: "distributing", queued: count || 0, automatic_sending_enabled: true } });
   }
 
   if (action === "publish_edition") {

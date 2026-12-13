@@ -192,15 +192,16 @@ async function load(accessTokenOverride){
   showAccessPanel(accessText("checking"));
   const {data:{session}}=await authClient.auth.getSession();
   const accessToken=accessTokenOverride||session?.access_token;
-  if(!accessToken){showAccessPanel(accessText("login"));return;}
+  if(!accessToken){showAccessPanel(accessText("login"));return false;}
   const {data,error}=await authClient.functions.invoke("print-edition",{body:{action:"load"},headers:{Authorization:"Bearer "+accessToken}});
   if(error)throw error;
   if(data&&data.error)throw new Error(data.error);
   articles=data.articles||[];printAdCampaign=data.printAd||null;window.EvofordEditionArticles=articles;populateFeatureArticleOptions();document.dispatchEvent(new CustomEvent("edition:articlesloaded",{detail:{articles}}));
-  hideAccessPanel();render();renderPrintAd();
+  hideAccessPanel();render();renderPrintAd();return true;
  }catch(error){
   showAccessPanel(accessText("denied"));
-  console.warn("Evoford print edition access check failed.");
+  console.error("Evoford print edition access check failed:",error);
+  return false;
  }
 }
 authClient.auth.onAuthStateChange((event,session)=>{
@@ -346,7 +347,12 @@ async function printEdition(){
 }
 $("printBtn").addEventListener("click",printEdition);
 $("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});
-$("refreshBtn").addEventListener("click",()=>{$("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';editionLoadPromise=load();});
+$("refreshBtn").addEventListener("click",()=>{window.EvofordReloadEdition();});
+window.EvofordReloadEdition=async function(){
+ $("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';
+ editionLoadPromise=load();
+ return await editionLoadPromise;
+};
 window.EvofordCreateReviewPdf=async function(accessToken){
  if(accessToken)editionLoadPromise=load(accessToken);
  await editionLoadPromise;

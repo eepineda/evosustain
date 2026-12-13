@@ -313,6 +313,7 @@ async function publishEdition(distributionMode){
   const readerUrl=window.location.origin+"/news/ediciones.html";
   if(distributionMode==="review"){const previewEs=result.data?.distribution?.preview_pdf_url_es;const previewEn=result.data?.distribution?.preview_pdf_url_en;if(previewEs)window.open(previewEs,"_blank","noopener");if(previewEn)window.open(previewEn,"_blank","noopener");alert(publishedMessage+(previewEs&&previewEn?"\nSe han abierto los PDF en español e inglés. Los enlaces caducan en una hora.":"\nNo se pudieron abrir las dos versiones PDF."));}
   else alert(publishedMessage+"\n"+readerUrl+(warning?"\n"+warning:""));
+  if(distributionMode==="review")await loadEditionReviews();
   return true;
  }catch(error){
   if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}

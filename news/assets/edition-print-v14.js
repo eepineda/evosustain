@@ -122,10 +122,31 @@ function generate(returnDocument,includeFeature){
   if(image&&image.data){try{doc.addImage(image.data,'JPEG',m,photoY,photoW,photoH,undefined,'FAST');}catch(e){doc.setFillColor.apply(doc,pale);doc.rect(m,photoY,photoW,photoH,'F');}}else{doc.setFillColor.apply(doc,pale);doc.rect(m,photoY,photoW,photoH,'F');}
   line(sideX-2,photoY,sideX-2,photoY+photoH,rule,.35);var sy=photoY+1;
   font('bold',6.1,navy);doc.text(en?'IN THIS EDITION':'EN ESTA EDICIÓN',sideX,sy+2);sy+=8;
+  var selectedAd=window.EvofordSelectedPrintAd||null;
+  var adPlacement=selectedAd?String(selectedAd.print_placement||selectedAd.print_slot||selectedAd.placement||'').toLowerCase():'';
+  var adIsCover=!!selectedAd&&(!adPlacement||['sidebar','lateral','side','column','columna_lateral','cover','portada'].indexOf(adPlacement)>=0);
+  var adBottom=sy;
+  if(adIsCover){
+   var available=Math.max(16,photoH-(sy-photoY)-4),maxAdH=Math.min(a3?64:46,available*.58);
+   var ratio=selectedAd.creative_width&&selectedAd.creative_height?Number(selectedAd.creative_width)/Number(selectedAd.creative_height):.72;
+   if(!isFinite(ratio)||ratio<=0)ratio=.72;
+   var creativeH=Math.min(maxAdH,sideW/ratio);
+   creativeH=Math.max(Math.min(18,available),creativeH);
+   sans('bold',4.8,red);doc.text(en?'ADVERTISEMENT':'PUBLICIDAD',sideX,sy);sy+=2.5;
+   doc.setFillColor(250,248,242);doc.setDrawColor(218,210,190);doc.roundedRect(sideX,sy,sideW,creativeH+7,1,1,'FD');
+   if(window.EvofordPrintAdCreative&&window.EvofordPrintAdCreative.data){
+    try{doc.addImage(window.EvofordPrintAdCreative.data,'JPEG',sideX+1,sy+1,sideW-2,creativeH,undefined,'FAST');}catch(e){}
+   }
+   font('bold',4.5,navy);
+   wrapped(clean(selectedAd.campaign_title||'EVOFORD NEWS'),4.5,sideW-4,'bold').slice(0,2).forEach(function(t,k){doc.text(t,sideX+2,sy+creativeH+3+k*2.1);});
+   adBottom=sy+creativeH+7;
+  }
   side.slice(0,3).forEach(function(item){
+   if(adIsCover)sy=Math.max(sy,adBottom+3);
+   if(sy>photoY+photoH-8)return;
    sans('bold',4.9,red);doc.text(clean(item.category||'ACTUALIDAD').toLocaleUpperCase(),sideX,sy);sy+=3.2;
    var lines=wrapped(item.title,a3?9.2:7.2,sideW,'bold').slice(0,4);font('bold',a3?9.2:7.2,navy);
-   lines.forEach(function(value){sy+=a3?4.1:3.35;doc.text(value,sideX,sy);});
+   lines.forEach(function(value){if(sy<photoY+photoH-2){sy+=a3?4.1:3.35;doc.text(value,sideX,sy);}});
    sy+=3;line(sideX,sy,sideX+sideW,sy,rule,.25);sy+=4;
   });
   var captionY=photoY+photoH+3;sans('italic',4.7,grey);doc.text(en?'EVOFORD NEWS · COVER PHOTOGRAPH':'EVOFORD NEWS · FOTOGRAFÍA DE PORTADA',m,captionY);
@@ -367,7 +388,9 @@ function generate(returnDocument,includeFeature){
   }
   var endY=y+cardH+9;
   var selectedAd=window.EvofordSelectedPrintAd||null;
-  if(selectedAd){
+  var chosenPlacement=selectedAd?String(selectedAd.print_placement||selectedAd.print_slot||selectedAd.placement||"").toLowerCase():"";
+  var alreadyOnCover=!!selectedAd&&(!chosenPlacement||["sidebar","lateral","side","column","columna_lateral","cover","portada"].indexOf(chosenPlacement)>=0);
+  if(selectedAd&&!alreadyOnCover){
    var adH=a3?27:22;
    doc.setFillColor(250,248,242);doc.setDrawColor(218,210,190);doc.roundedRect(m,endY,U,adH,1.5,1.5,"FD");
    if(adCreative&&adCreative.data){try{doc.addImage(adCreative.data,"JPEG",m+1,endY+1,U-2,adH-2,undefined,"FAST");}catch(e){}}
@@ -795,9 +818,10 @@ function generate(returnDocument,includeFeature){
  });
  var brandFaviconJob=cropCircularImage("https://www.evoford.com/img/favicon-32.png");
  var selectedPrintAd=window.EvofordSelectedPrintAd||null;
- var printAdImageJob=selectedPrintAd?cropImage(selectedPrintAd.creative_url,U/(a3?27:22)):Promise.resolve(null);
+ var printAdImageJob=selectedPrintAd?cropImage(selectedPrintAd.creative_url,selectedPrintAd.creative_width&&selectedPrintAd.creative_height?Number(selectedPrintAd.creative_width)/Number(selectedPrintAd.creative_height):U/(a3?27:22)):Promise.resolve(null);
  var imageJobs=[cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),(U*.68)/(a3?150:115)),cropImage(leadImg&&(leadImg.currentSrc||leadImg.src),leadAspect)].concat(cardImageJobs,fullStoryImageJobs,[brandFaviconJob,printAdImageJob]);
  return Promise.all(imageJobs).then(function(images){
+  window.EvofordPrintAdCreative=images[images.length-1]||null;
   drawMagazineCover(images[0]);
   var storyImageStartFeature=2+storyNodes.length;
   if(fullStories.length)drawCompactEditorialPage(fullStories,images.slice(storyImageStartFeature,storyImageStartFeature+fullStories.length),doc.internal.getNumberOfPages()+1);

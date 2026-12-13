@@ -12,6 +12,7 @@ const ADMIN_EMAILS = new Set(["eepinedacarrasco@gmail.com", "speepineda@gmail.co
 const MAX_SOURCES = 50;
 const UPSERT_BATCH_SIZE = 100;
 const MAX_FEED_BYTES = 2_000_000;
+const MAX_ARTICLE_AGE_MS = 5 * 24 * 60 * 60 * 1000;
 
 function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
@@ -165,11 +166,13 @@ Deno.serve(async (req) => {
       const items = extractItems(parsed);
 
       // Keep at most five pending items per source in the editorial queue.
+      const cutoffIso = new Date(Date.now() - MAX_ARTICLE_AGE_MS).toISOString();
       const { count: pendingCount, error: pendingCountError } = await admin
         .from("imported_items")
         .select("id", { count: "exact", head: true })
         .eq("source_id", String(source.id))
-        .eq("status", "pending");
+        .eq("status", "pending")
+        .gte("published_at", cutoffIso);
       if (pendingCountError) throw pendingCountError;
 
       const availableSlots = Math.max(0, 5 - (pendingCount || 0));
@@ -195,10 +198,17 @@ Deno.serve(async (req) => {
           continue;
         }
 
+        const publishedTime = item.published_at ? Date.parse(item.published_at) : NaN;
+        const ageMs = Date.now() - publishedTime;
+        if (!Number.isFinite(publishedTime) || ageMs > MAX_ARTICLE_AGE_MS || ageMs < -24 * 60 * 60 * 1000) {
+          result.skipped++;
+          continue;
+        }
+
         candidates.push({ item, index });
       }
 
-      // Prefer the most recently published valid entries; retain feed order for undated entries.
+      // Only dated entries from the last five days are eligible; newest first.
       candidates.sort((a, b) => {
         const aDate = a.item.published_at ? Date.parse(a.item.published_at) : -Infinity;
         const bDate = b.item.published_at ? Date.parse(b.item.published_at) : -Infinity;

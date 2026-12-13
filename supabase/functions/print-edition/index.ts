@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
 
   if (action === "public_list") {
     const { data: editions, error } = await db.from("published_editions")
-      .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path,ad_campaign_id")
+      .select("id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en,ad_campaign_id")
       .eq("status", "published").order("published_at", { ascending: false }).limit(1000);
     if (error) {
       console.error("Public edition list failed:", error.message);
@@ -47,13 +47,22 @@ Deno.serve(async (req: Request) => {
     }
     const items = [];
     for (const edition of editions || []) {
-      const { data: signed, error: signedError } = await db.storage.from("weekly-editions")
-        .createSignedUrl(edition.pdf_path, 604800, { download: false });
-      if (signedError || !signed?.signedUrl) {
-        console.error("Could not sign published edition PDF:", edition.id);
-        continue;
+      let pdfUrlEs: string | null = null;
+      let pdfUrlEn: string | null = null;
+      if (edition.pdf_path) {
+        const { data: signedEs, error: signedEsError } = await db.storage.from("weekly-editions")
+          .createSignedUrl(edition.pdf_path, 604800, { download: false });
+        if (!signedEsError && signedEs?.signedUrl) pdfUrlEs = signedEs.signedUrl;
+        else console.error("Could not sign Spanish edition PDF:", edition.id);
       }
-      const { pdf_path: _privatePath, ...publicEdition } = edition;
+      if (edition.pdf_path_en) {
+        const { data: signedEn, error: signedEnError } = await db.storage.from("weekly-editions")
+          .createSignedUrl(edition.pdf_path_en, 604800, { download: false });
+        if (!signedEnError && signedEn?.signedUrl) pdfUrlEn = signedEn.signedUrl;
+        else console.error("Could not sign English edition PDF:", edition.id);
+      }
+      if (!pdfUrlEs && !pdfUrlEn) continue;
+      const { pdf_path: _privatePathEs, pdf_path_en: _privatePathEn, ...publicEdition } = edition;
       const { data: directoryRows, error: directoryError } = await db.from("print_edition_advertiser_slots")
         .select("slot_key,listing:directory_listings(name,category,city)")
         .eq("edition_id", edition.id);
@@ -70,7 +79,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       const { ad_campaign_id: _adCampaignId, ...editionDetails } = publicEdition;
-      items.push({ ...editionDetails, pdf_url: signed.signedUrl, directory, advertisement });
+      items.push({ ...editionDetails, pdf_url: pdfUrlEs, pdf_url_es: pdfUrlEs, pdf_url_en: pdfUrlEn, directory, advertisement });
     }
     return json({ editions: items, signed_url_validity_seconds: 604800 });
   }
@@ -157,12 +166,23 @@ Deno.serve(async (req: Request) => {
     const column = source === "newsletter" ? "language" : "preferred_language";
     const { data: updated, error: updateError } = await db.from(table)
       .update({ [column]: language, updated_at: new Date().toISOString() })
-      .eq("id", subscriberId).select("id").maybeSingle();
+      .eq("id", subscriberId).select("id,user_id").maybeSingle();
     if (updateError || !updated) {
       console.error("Subscriber language update failed:", updateError?.message || "row not found");
       return json({ error: "No se pudo guardar el idioma del lector." }, 500);
     }
-    return json({ ok: true, language });
+    let pendingDeliveriesUpdated = 0;
+    if (source === "reader" && updated.user_id) {
+      const { data: pendingRows, error: queueError } = await db.from("edition_delivery_queue")
+        .update({ language, updated_at: new Date().toISOString() })
+        .eq("user_id", updated.user_id).eq("status", "pending").select("id");
+      if (queueError) {
+        console.error("Pending delivery language update failed:", queueError.message);
+        return json({ error: "El idioma se guardó, pero no se pudieron actualizar los envíos pendientes." }, 502);
+      }
+      pendingDeliveriesUpdated = pendingRows?.length || 0;
+    }
+    return json({ ok: true, language, pending_deliveries_updated: pendingDeliveriesUpdated });
   }
 
   if (action === "publish_edition") {

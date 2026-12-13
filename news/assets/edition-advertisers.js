@@ -38,7 +38,7 @@ function saveSelection(ids){
  try{localStorage.setItem(DRAFT_KEY,JSON.stringify(selectedIds));}
  catch(_){throw new Error("No se pudo guardar el borrador en este navegador.");}
  setPdfSelection();
- status.textContent="Selección guardada en el borrador de esta edición. Se registrará al publicar.";
+ status.textContent="Selección guardada en este navegador. Quedará vinculada a la edición al guardar el borrador para revisión.";
 }
 function render(){
  const current=selectedIds.slice();

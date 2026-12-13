@@ -43,6 +43,22 @@ function cleanHtml(value: string): string {
     .slice(0, 4000);
 }
 
+
+function detectRssLanguage(title: string, summary: string, declared = "") {
+  const tag = String(declared || "").trim().toLowerCase().replace("_", "-");
+  if (/^es(?:-|$)/.test(tag)) return { language: "es", confidence: 0.99 };
+  if (/^en(?:-|$)/.test(tag)) return { language: "en", confidence: 0.99 };
+  const words = (title + " " + summary).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").match(/[a-z]+/g) || [];
+  const es = new Set(["el","la","los","las","de","del","en","por","para","con","que","una","un","sobre","segun","desde","entre","tambien","pero","como","este","esta","fue","son","han","sus","mas","al"]);
+  const en = new Set(["the","of","to","in","for","with","on","by","from","that","this","these","a","an","and","or","is","are","was","were","has","have","their","after","before","about","also","but","as","at"]);
+  let esScore = 0, enScore = 0;
+  for (const word of words) { if (es.has(word)) esScore++; if (en.has(word)) enScore++; }
+  const total = esScore + enScore, difference = Math.abs(esScore - enScore);
+  if (total < 3 || difference < 2) return { language: null, confidence: 0 };
+  const confidence = Math.min(0.94, 0.55 + difference / (total + 2) * 0.4);
+  return confidence >= 0.68 ? { language: esScore > enScore ? "es" : "en", confidence } : { language: null, confidence };
+}
+
 function normalizeDate(value: unknown): string | null {
   const raw = text(value);
   if (!raw) return null;
@@ -50,7 +66,7 @@ function normalizeDate(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-function normalizeItem(item: Record<string, unknown>) {
+function normalizeItem(item: Record<string, unknown>, feedLanguage = "") {
   const linkValue = item.link;
   let link = "";
   if (typeof linkValue === "string") link = linkValue;
@@ -66,11 +82,15 @@ function normalizeItem(item: Record<string, unknown>) {
   const guid = text(item.guid ?? item.id) || link || title;
   const description = text(item["content:encoded"] ?? item.content ?? item.description ?? item.summary);
   const date = normalizeDate(item.pubDate ?? item.published ?? item.updated ?? item["dc:date"]);
+  const declaredLanguage = text(item.language ?? item.lang ?? item["@_xml:lang"] ?? item["@_lang"] ?? feedLanguage);
+  const languageResult = detectRssLanguage(title, cleanHtml(description), declaredLanguage);
   return {
     title: title.slice(0, 500),
     article_url: link.slice(0, 2000),
     feed_guid: guid.slice(0, 2000),
     summary: cleanHtml(description),
+    source_language: languageResult.language,
+    classification_confidence: languageResult.confidence,
     published_at: date,
     raw_payload: item,
   };
@@ -163,6 +183,8 @@ Deno.serve(async (req) => {
         throw new Error("Feed exceeds the 2 MB safety limit.");
       }
       const parsed = parser.parse(xml) as Record<string, unknown>;
+      const feedRoot = (parsed.rss as Record<string, unknown> | undefined)?.channel ?? parsed.feed as Record<string, unknown> | undefined;
+      const feedLanguage = feedRoot && typeof feedRoot === "object" ? text((feedRoot as Record<string, unknown>).language ?? (feedRoot as Record<string, unknown>)["@_xml:lang"] ?? (feedRoot as Record<string, unknown>)["@_lang"]) : "";
       const items = extractItems(parsed);
 
       // Keep at most five pending items per source in the editorial queue.
@@ -180,7 +202,7 @@ Deno.serve(async (req) => {
       const candidates: Array<{ item: ReturnType<typeof normalizeItem>; index: number }> = [];
 
       for (let index = 0; index < items.length; index++) {
-        const item = normalizeItem(items[index]);
+        const item = normalizeItem(items[index], feedLanguage);
         if (!item.title || !item.article_url || !item.feed_guid) {
           result.skipped++;
           continue;
@@ -225,6 +247,8 @@ Deno.serve(async (req) => {
           title: item.title,
           article_url: item.article_url,
           summary: item.summary,
+          source_language: item.source_language,
+          classification_confidence: item.classification_confidence,
           published_at: item.published_at,
           raw_payload: item.raw_payload,
           status: "pending",

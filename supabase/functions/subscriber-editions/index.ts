@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
   const allowedOrigins = new Set(["https://evoford.com", "https://www.evoford.com"]);
   const cors = {
     "Access-Control-Allow-Origin": allowedOrigins.has(requestOrigin) ? requestOrigin : "https://evoford.com",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -68,12 +68,55 @@ Deno.serve(async (req: Request) => {
       }
       const updatedRows = await updateRes.json();
       if (!updatedRows?.length) return reply({ error: "No active subscription was found." }, 404);
-      return reply({ ok: true, language });
+      // A language change applies to deliveries not yet sent. Sent history remains immutable.
+      const queueRes = await db(`edition_delivery_queue?user_id=eq.${user.id}&status=eq.pending`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ language }),
+      });
+      if (!queueRes.ok) {
+        console.error("Pending delivery language sync failed:", await queueRes.text());
+        return reply({ error: "Preference saved, but pending deliveries could not be synchronized. Contact editorial support." }, 502);
+      }
+      const updatedQueue = await queueRes.json();
+      return reply({ ok: true, language, pending_deliveries_updated: updatedQueue.length });
     }
     const subRes = await db(`reader_subscriptions?user_id=eq.${user.id}&status=in.(active,trialing)&select=id,status,current_period_end,preferred_language,plan_id&order=created_at.desc&limit=1`);
     if (!subRes.ok) throw new Error("Could not verify subscription");
     const subscription = (await subRes.json())[0];
     if (!subscription) return reply({error:"An active subscription is required"},403);
+    if (payload?.action === "reading") {
+      // Reading mode is restricted to the exact edition most recently delivered to this subscriber.
+      const deliveryRes = await db(`edition_delivery_queue?user_id=eq.${user.id}&status=eq.sent&select=edition_id,language,sent_at,recipient_email&order=sent_at.desc&limit=1`);
+      if (!deliveryRes.ok) throw new Error("Could not verify your delivered editions");
+      const delivery = (await deliveryRes.json())[0];
+      if (!delivery?.edition_id) return reply({ error: "No delivered edition was found for this subscription." }, 404);
+      const editionRes = await db(`published_editions?id=eq.${delivery.edition_id}&status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&limit=1`);
+      if (!editionRes.ok) throw new Error("Could not load your delivered edition");
+      const edition = (await editionRes.json())[0];
+      if (!edition) return reply({ error: "The delivered edition is no longer available." }, 404);
+      const deliveredLanguage = delivery.language === "en" ? "en" : "es";
+      const selectedPdfPath = deliveredLanguage === "en" ? (edition.pdf_path_en || "") : (edition.pdf_path || "");
+      if (!selectedPdfPath) return reply({ error: deliveredLanguage === "en" ? "The English PDF for your delivered edition is not available." : "The PDF for your delivered edition is not available." }, 404);
+      const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${selectedPdfPath.split("/").map(encodeURIComponent).join("/")}`, {
+        method: "POST",
+        headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresIn: 3600 }),
+      });
+      if (!signedRes.ok) {
+        console.error("Could not sign delivered edition PDF:", await signedRes.text());
+        throw new Error("Could not open the PDF for your delivered edition");
+      }
+      const signed = await signedRes.json();
+      const signedUrl = signed.signedURL?.startsWith("http") ? signed.signedURL : `${SUPABASE_URL}/storage/v1${signed.signedURL}`;
+      const pdfUrl = signedUrl ? `${signedUrl}${signedUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : null;
+      return reply({
+        subscription: { status: subscription.status, preferred_language: deliveredLanguage },
+        delivery: { sent_at: delivery.sent_at, language: deliveredLanguage },
+        edition: { id: edition.id, issue_number: edition.issue_number, slug: edition.slug, title: edition.title, edition_type: edition.edition_type, description: edition.description, published_at: edition.published_at },
+        pdf_url: pdfUrl,
+      });
+    }
     const editionsRes = await db("published_editions?status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&order=published_at.desc");
     if (!editionsRes.ok) throw new Error("Could not load published editions");
     const editions = await editionsRes.json();

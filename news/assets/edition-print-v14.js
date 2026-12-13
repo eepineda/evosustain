@@ -190,7 +190,8 @@ function generate(returnDocument,includeFeature){
   var target=Math.ceil(lineCount(records)/2),columns=[[],[]],used=[0,0],column=0;
   records.forEach(function(r){var weight=r.lines.length+r.gap/lineH;if(column===0&&used[0]>0&&used[0]+weight>target)column=1;columns[column].push(r);used[column]+=weight;});
   var columnEnds=[bodyTop,bodyTop];
-  columns.forEach(function(items,index){var x=m+index*(colW+colGap),cy=bodyTop;if(index===1)line(x-colGap/2,bodyTop-1,x-colGap/2,articleBottom,[195,195,195],.3);items.forEach(function(r){font(r.style,r.size,[43,43,43]);r.lines.forEach(function(t){doc.text(t,x,cy);cy+=r.lineH;});cy+=r.gap;});columnEnds[index]=cy;});
+  columns.forEach(function(items,index){var x=m+index*(colW+colGap),cy=bodyTop;items.forEach(function(r){font(r.style,r.size,[43,43,43]);r.lines.forEach(function(t){doc.text(t,x,cy);cy+=r.lineH;});cy+=r.gap;});columnEnds[index]=cy;});
+  if(columns[0].length&&columns[1].length){var dividerX=m+colW+colGap/2;line(dividerX,bodyTop-1,dividerX,Math.max(columnEnds[0],columnEnds[1]),[195,195,195],.3);}
   var lowerY=Math.max(columnEnds[0],columnEnds[1])+5,cardTop=lowerY+7,footerTop=H-m-8;
   var coverItems=(coverExtraArticles||[]).slice(0,3),coverGap=4,coverCardW=(U-coverGap*2)/3,cardH=Math.min(a3?52:43,footerTop-cardTop);
   line(m,lowerY,W-m,lowerY,navy,.7);sans('bold',5.1,[165,35,35]);doc.text(en?'IN THIS EDITION':'EN ESTA EDICIÓN',m,lowerY+4);
@@ -787,7 +788,10 @@ function generate(returnDocument,includeFeature){
  var selectedFeature=featureArticle();
  var allArticles=Array.isArray(window.EvofordEditionArticles)?window.EvofordEditionArticles:[];
  var issueArticles=allArticles.slice(0,12);
- var leadFullArticle=issueArticles.find(function(article){
+ /* El titular principal procede siempre de articles[0], igual que el render del lector.
+    No depender de comparar textos traducidos: entidades HTML, signos o traducciones
+    pueden hacer que falle la coincidencia y dejar la portada solo con la entradilla. */
+ var leadFullArticle=allArticles[0]||issueArticles.find(function(article){
   var candidate=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
   return candidate&&candidate.toLocaleLowerCase()===leadTitle.toLocaleLowerCase();
  })||null;
@@ -797,7 +801,7 @@ function generate(returnDocument,includeFeature){
   var original=String(article.language||"es").toLowerCase().startsWith(en?"en":"es");
   var body=en?(original?article.content:(article.content_en||"")):(original?article.content:(article.content_es||""));
   var title=clean(en?(original?article.title:(article.title_en||"")):(original?article.title:(article.title_es||"")));
-  return title&&title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&String(body||"").replace(/\\n/g," ").trim().length>0;
+  return article!==leadFullArticle&&title&&title.toLocaleLowerCase()!==leadTitle.toLocaleLowerCase()&&String(body||"").replace(/\\n/g," ").trim().length>0;
  });
  function articleTitle(article){var original=String(article.language||"es").toLowerCase().startsWith(en?"en":"es");return clean(en?(original?article.title:(article.title_en||"")):(original?article.title:(article.title_es||"")));}
  function articleCategory(article){return clean(article.category||"").toLocaleUpperCase();}

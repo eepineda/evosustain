@@ -817,14 +817,21 @@ function renderInbox(){
   const source=sourceMap.get(String(n.source_id)),linkedArticle=articleBySource.get(n.article_url),guess=editorialSuggestion(n);
   const suggested=n.suggested_category||guess.category,country=n.country||guess.country,region=n.region||guess.region;
   const workflowLabel=linkedArticle?"Borrador vinculado · "+({draft:"Borrador",pending:"En revisión",approved:"Aprobado",published:"Publicado",rejected:"Descartado"}[linkedArticle.status]||linkedArticle.status):"Pendiente de borrador";
+  const publishedAt=n.published_at?new Date(n.published_at):null;
+  const importedAt=n.imported_at||n.created_at?new Date(n.imported_at||n.created_at):null;
+  const fresh=publishedAt&&!Number.isNaN(publishedAt.getTime())&&(Date.now()-publishedAt.getTime())<=72*60*60*1000&&(Date.now()-publishedAt.getTime())>=-60*60*1000;
+  const justAdded=!fresh&&importedAt&&!Number.isNaN(importedAt.getTime())&&(Date.now()-importedAt.getTime())<=24*60*60*1000;
+  const freshnessLabel=fresh?'<span class="pill rss-fresh-pill">NUEVA · NEW</span>':justAdded?'<span class="pill">RECIÉN IMPORTADA · JUST ADDED</span>':"";
+  const lang=String(n.source_language||"").toLowerCase().startsWith("es")?"es":String(n.source_language||"").toLowerCase().startsWith("en")?"en":"";
+  const languageLabel=lang?'<span class="pill">'+(lang==="es"?"ORIGINAL ES · SPANISH":"ORIGINAL EN · ENGLISH")+'</span><span class="pill">'+(lang==="es"?"INGLÉS PENDIENTE · ENGLISH PENDING":"ESPAÑOL PENDIENTE · SPANISH PENDING")+'</span>':'<span class="pill">IDIOMA POR VERIFICAR · LANGUAGE TO VERIFY</span>';
   const action=linkedArticle?'<button type="button" class="secondary" data-open-article="'+linkedArticle.id+'">Abrir borrador</button>':'<button type="button" class="secondary" data-draft="'+n.id+'">Pasar extracto al editor</button>';
-  return '<article class="item"><div><h3>'+safe(n.title)+'</h3><p>'+safe(source?.name||"Fuente RSS")+' · Sección sugerida: '+safe(suggested)+' · <a href="'+safe(n.article_url)+'" target="_blank" rel="noopener noreferrer">Consultar fuente original</a> · <span class="pill">'+safe(n.status)+'</span> · <span class="rss-workflow-pill '+(linkedArticle?"linked":"waiting")+'">'+safe(workflowLabel)+'</span></p>'+(n.summary?'<p class="rss-extract"><strong>Extracto disponible del RSS ('+n.summary.length+' caracteres):</strong> '+safe(n.summary)+'</p><p class="muted">Este texto es material de consulta de la fuente; no cuenta como redacción propia para aprobar.</p>':"<p class='muted'>El RSS no proporciona un extracto de texto.</p>")+'<p>Clasificación orientativa: '+safe(country||"País por verificar")+' · '+safe(region||"Región por verificar")+'</p></div><div class="item-actions">'+action+'<button class="secondary" data-reject="'+n.id+'">Descartar</button></div></article>';
+  return '<article class="item"><div><h3>'+safe(n.title)+'</h3><p>'+freshnessLabel+' '+languageLabel+' · '+safe(source?.name||"Fuente RSS")+' · Sección sugerida: '+safe(suggested)+' · <a href="'+safe(n.article_url)+'" target="_blank" rel="noopener noreferrer">Consultar fuente original</a> · <span class="pill">'+safe(n.status)+'</span> · <span class="rss-workflow-pill '+(linkedArticle?"linked":"waiting")+'">'+safe(workflowLabel)+'</span></p>'+(n.summary?'<p class="rss-extract"><strong>Extracto RSS:</strong> '+safe(n.summary)+'</p><p class="muted">Material de consulta de la fuente; no es una traducción ni redacción propia.</p>':"<p class='muted'>El RSS no proporciona un extracto de texto.</p>")+'<p>Clasificación orientativa: '+safe(country||"País por verificar")+' · '+safe(region||"Región por verificar")+'</p></div><div class="item-actions">'+action+'<button class="secondary" data-reject="'+n.id+'">Descartar</button></div></article>';
  }).join("");
  $("inboxList").innerHTML=(html||'<p class="muted">No hay noticias importadas. Añade fuentes RSS activas e inicia una importación.</p>')+adminPager(inboxPage,inboxRows.length,"inbox-page");
 }
 async function loadInbox(){
  const [{data,error},{data:sources},{data:articles,error:articlesError}]=await Promise.all([
-  client.from("imported_items").select("id,title,source_id,article_url,status,summary,suggested_category,country,region,created_at").order("created_at",{ascending:false}),
+  client.from("imported_items").select("id,title,source_id,article_url,status,summary,suggested_category,country,region,created_at,imported_at,published_at,source_language").order("created_at",{ascending:false}),
   client.from("rss_sources").select("id,name"),
   client.from("articles").select("id,source_url,status").not("source_url","is",null)
  ]);

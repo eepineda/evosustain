@@ -1214,11 +1214,12 @@ async function loadSubscriberLanguageSettings(){
  stats.innerHTML='<p class="muted">Cargando recuentos…</p>';
  const {data,error}=await client.functions.invoke("print-edition",{body:{action:"list_subscriber_languages"}});
  if(error||data?.error){root.innerHTML='<p class="muted">No se pudieron cargar las preferencias: '+safe(error?.message||data?.error||"Error")+'</p>';return;}
- const rows=data?.subscribers||[];
+ const rows=data?.subscribers||[],edition=data?.latest_edition||{};
  const es=rows.filter(x=>x.language==="es").length,en=rows.filter(x=>x.language==="en").length;
- stats.innerHTML=[["Español",es],["English",en],["Total de lectores",rows.length]].map(([label,value])=>'<div class="course-stat"><strong>'+value+'</strong><span>'+label+'</span></div>').join("");
+ const issue=edition.issue_number?("Edición "+edition.issue_number):"Sin edición publicada";
+ stats.innerHTML=[["Español",es],["English",en],["Total de lectores",rows.length],["PDF español",edition.spanish_pdf_available?"Disponible":"Pendiente"],["PDF inglés",edition.english_pdf_available?"Disponible":"No generado"]].map(([label,value])=>'<div class="course-stat"><strong>'+safe(value)+'</strong><span>'+safe(label)+'</span></div>').join("");
  root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><h3>'+safe(x.email)+'</h3><p>'+safe(x.source_label)+' · '+safe(x.status_label)+'</p></div><div class="item-actions"><label class="field">Idioma<select data-subscriber-language data-source="'+safe(x.source)+'" data-id="'+safe(x.id)+'"><option value="es" '+(x.language==="es"?"selected":"")+'>Español</option><option value="en" '+(x.language==="en"?"selected":"")+'>English</option></select></label></div></article>').join(""):'<p class="muted">No hay lectores registrados con preferencias de idioma.</p>';
- if(message)message.textContent="Preferencias cargadas. Los cambios se aplicarán a próximas distribuciones.";
+ if(message)message.textContent=issue+" · Preferencias cargadas. Los cambios actualizan los envíos pendientes y las próximas distribuciones; los correos enviados no se modifican.";
 }
 async function updateSubscriberLanguage(control){
  const message=$("subscriberLanguageMessage"),previous=control.dataset.previous||control.value;
@@ -1230,7 +1231,7 @@ async function updateSubscriberLanguage(control){
   if(message)message.textContent="No se pudo guardar: "+(error?.message||data?.error||"Error");
  }else{
   control.dataset.previous=control.value;
-  if(message)message.textContent="Idioma actualizado. Se utilizará en las próximas distribuciones.";
+  if(message)message.textContent="Idioma actualizado. Envíos pendientes sincronizados: "+Number(data?.pending_deliveries_updated||0)+". Los correos ya enviados no se modifican.";
   await loadSubscriberLanguageSettings();
  }
  control.disabled=false;

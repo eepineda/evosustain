@@ -141,6 +141,7 @@
       <button type="button" class="edition-action-primary" data-edition-action="print">Imprimir / Guardar PDF</button>
       <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
       <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
+      <button type="button" class="secondary" data-edition-action="coverPreview">Diseño y vista previa de portada</button>
     </div>
     <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Guardar y pasar a revisión</b> crea una versión privada y abre los PDF para comprobarlos; no publica ni envía correos. <b>Desplegar y distribuir</b> hace visible la edición para los lectores y activa la cola de distribución aprobada. <b>Imprimir / Guardar PDF</b> y <b>Exportar PNG</b> son herramientas de exportación independientes.</p></div>
   </section>
@@ -215,9 +216,10 @@
    var d=doc();if(!d)return;
    ["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"].forEach(function(id){var el=d.getElementById(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");if(id==="dossierRoot")el.classList.remove("is-active");}});
    d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
-   var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"submitEditionReviewBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
+   var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"submitEditionReviewBtn":false,"publishEditionBtn":false,"previewCoverBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
    if(action==="refresh"||action==="review"||action==="deploy"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","submitEditionReviewBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
    else if(action==="print"||action==="png"||action==="newspaper"){["paperSize","languageToggle","printBtn","pngBtn"].forEach(function(id){controls[id]=true;});}
+   else if(action==="coverPreview"){["paperSize","languageToggle","previewCoverBtn"].forEach(function(id){controls[id]=true;});}
    else if(action==="social")controls.campaignBtn=true;
    else if(action==="dossier")controls.dossierOpenBtn=true;
    else if(action==="letter")controls.letterOpenBtn=true;
@@ -226,6 +228,7 @@
    function show(id){var el=d.getElementById(id);if(el){el.hidden=false;el.style.removeProperty("display");if(id==="dossierRoot")el.classList.add("is-active");}}
    if(action==="refresh"||action==="review"||action==="deploy") {show("printAdvertiserManager");show("newspaper");}
    else if(action==="print"||action==="png"||action==="newspaper")show("newspaper");
+   else if(action==="coverPreview")show("newspaper");
    else if(action==="social")show("socialHub");
   }
   async function run(action){
@@ -239,6 +242,14 @@
     if(typeof previewFn!=="function"){say("El generador PDF todavía se está cargando. Actualiza la herramienta e inténtalo de nuevo.");return;}
     say("Generando la vista previa del PDF de impresión…");
     try{await previewFn();say("Vista previa PDF abierta. Es el mismo generador que «Imprimir / Guardar PDF».");}
+    catch(error){say("No se pudo abrir la vista previa: "+(error&&error.message?error.message:"error desconocido"));}
+    return;
+   }
+   if(action==="coverPreview"){
+    var coverFn=d.defaultView&&d.defaultView.previewCover;
+    if(typeof coverFn!=="function"){say("El módulo de vista previa de portada aún se está cargando. Actualiza la herramienta e inténtalo de nuevo.");return;}
+    say("Generando la portada desde el PDF de exportación…");
+    try{var previewed=await coverFn();say(previewed?"Vista previa de portada generada. Comprueba la página A4/A3 antes de exportar.":"No se pudo generar la vista previa. Revisa el mensaje dentro del visor.");}
     catch(error){say("No se pudo abrir la vista previa: "+(error&&error.message?error.message:"error desconocido"));}
     return;
    }
@@ -263,7 +274,7 @@
   return activate;
  }
  var print=setup("print",["newspaper"]);
- var publish=setup("publish",["refresh","review","deploy","print","png","newspaper"]);
+ var publish=setup("publish",["refresh","review","deploy","print","png","newspaper","coverPreview"]);
  var promotion=setup("promotion",["social","dossier","letter"]);
  function languageButton(kind){var panel=document.getElementById(kind==="print"?"editionPrintWorkspace":kind==="publish"?"editionPublishWorkspace":"editionPromotionWorkspace");return panel&&panel.querySelector("[data-workspace-language]");}
  function syncLanguage(kind){

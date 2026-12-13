@@ -86,37 +86,35 @@ Deno.serve(async (req: Request) => {
     const subscription = (await subRes.json())[0];
     if (!subscription) return reply({error:"An active subscription is required"},403);
     if (payload?.action === "reading") {
-      // Reading mode is restricted to the exact edition most recently delivered to this subscriber.
-      const deliveryRes = await db(`edition_delivery_queue?user_id=eq.${user.id}&status=eq.sent&select=edition_id,language,sent_at,recipient_email&order=sent_at.desc&limit=1`);
-      if (!deliveryRes.ok) throw new Error("Could not verify your delivered editions");
-      const delivery = (await deliveryRes.json())[0];
-      if (!delivery?.edition_id) return reply({ error: "No delivered edition was found for this subscription." }, 404);
-      const editionRes = await db(`published_editions?id=eq.${delivery.edition_id}&status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&limit=1`);
-      if (!editionRes.ok) throw new Error("Could not load your delivered edition");
-      const edition = (await editionRes.json())[0];
-      if (!edition) return reply({ error: "The delivered edition is no longer available." }, 404);
-      // Open the most recently delivered issue in the reader's saved subscription language.
-      // An explicit language from the reader control takes precedence.
+      // Reading is available to active subscribers; use the newest published PDF that really exists.
       const requestedLanguage = payload.language === "en" ? "en" : payload.language === "es" ? "es" : "";
-      const deliveredLanguage = requestedLanguage || (subscription.preferred_language === "en" ? "en" : "es");
-      const selectedPdfPath = deliveredLanguage === "en" ? (edition.pdf_path_en || "") : (edition.pdf_path || "");
-      if (!selectedPdfPath) return reply({ error: deliveredLanguage === "en" ? "The English PDF for your delivered edition is not available." : "The PDF for your delivered edition is not available." }, 404);
-      const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${selectedPdfPath.split("/").map(encodeURIComponent).join("/")}`, {
-        method: "POST",
-        headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ expiresIn: 3600 }),
-      });
-      if (!signedRes.ok) {
-        console.error("Could not sign delivered edition PDF:", await signedRes.text());
-        throw new Error("Could not open the PDF for your delivered edition");
+      const readingLanguage = requestedLanguage || (subscription.preferred_language === "en" ? "en" : "es");
+      const editionsRes = await db("published_editions?status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&order=published_at.desc&limit=20");
+      if (!editionsRes.ok) throw new Error("Could not load published editions");
+      const editions = await editionsRes.json();
+      let chosenEdition = null;
+      let pdfUrl = null;
+      for (const candidate of editions || []) {
+        const path = readingLanguage === "en" ? candidate.pdf_path_en : candidate.pdf_path;
+        if (!path) continue;
+        const signResponse = await fetch(SUPABASE_URL + "/storage/v1/object/sign/weekly-editions/" + path.split("/").map(encodeURIComponent).join("/"), {
+          method: "POST",
+          headers: { apikey: SERVICE_KEY, Authorization: "Bearer " + SERVICE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 3600 }),
+        });
+        if (!signResponse.ok) { console.warn("Skipping unavailable published PDF", candidate.id, await signResponse.text()); continue; }
+        const signed = await signResponse.json();
+        const signedUrl = signed.signedURL?.startsWith("http") ? signed.signedURL : SUPABASE_URL + "/storage/v1" + signed.signedURL;
+        if (!signedUrl) continue;
+        chosenEdition = candidate;
+        pdfUrl = signedUrl + (signedUrl.includes("?") ? "&" : "?") + "v=" + Date.now();
+        break;
       }
-      const signed = await signedRes.json();
-      const signedUrl = signed.signedURL?.startsWith("http") ? signed.signedURL : `${SUPABASE_URL}/storage/v1${signed.signedURL}`;
-      const pdfUrl = signedUrl ? `${signedUrl}${signedUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : null;
+      if (!chosenEdition || !pdfUrl) return reply({ error: readingLanguage === "en" ? "No published English edition is currently available." : "No hay una edición publicada en español disponible." }, 404);
       return reply({
-        subscription: { status: subscription.status, preferred_language: deliveredLanguage },
-        delivery: { sent_at: delivery.sent_at, language: deliveredLanguage, originally_sent_language: delivery.language === "en" ? "en" : "es" },
-        edition: { id: edition.id, issue_number: edition.issue_number, slug: edition.slug, title: edition.title, edition_type: edition.edition_type, description: edition.description, published_at: edition.published_at },
+        subscription: { status: subscription.status, preferred_language: readingLanguage },
+        delivery: { language: readingLanguage, access_mode: "active_subscription" },
+        edition: { id: chosenEdition.id, issue_number: chosenEdition.issue_number, slug: chosenEdition.slug, title: chosenEdition.title, edition_type: chosenEdition.edition_type, description: chosenEdition.description, published_at: chosenEdition.published_at },
         pdf_url: pdfUrl,
       });
     }

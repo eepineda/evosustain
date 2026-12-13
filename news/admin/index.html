@@ -234,7 +234,14 @@
    if(action==="format"){var sel=d.getElementById("paperSize");if(sel){sel.value=format.value;sel.dispatchEvent(new Event("change",{bubbles:true}));}return;}
    if(action==="language"){var b=d.getElementById("languageToggle");if(b){b.click();language.textContent=b.textContent;}return;}
    isolate(action);
-   if(action==="newspaper"){say("Vista de la edición abierta.");return;}
+   if(action==="newspaper"){
+    var previewFn=d.defaultView&&d.defaultView.EvofordOpenPrintPreview;
+    if(typeof previewFn!=="function"){say("El generador PDF todavía se está cargando. Actualiza la herramienta e inténtalo de nuevo.");return;}
+    say("Generando la vista previa del PDF de impresión…");
+    try{await previewFn();say("Vista previa PDF abierta. Es el mismo generador que «Imprimir / Guardar PDF».");}
+    catch(error){say("No se pudo abrir la vista previa: "+(error&&error.message?error.message:"error desconocido"));}
+    return;
+   }
    var map={refresh:["refreshBtn","Actualizando la edición…"],review:["submitEditionReviewBtn","Guardando la edición para revisión…"],deploy:["publishEditionBtn","Desplegando la edición y activando la distribución…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};
    var item=map[action];if(!item)return;
    if(action==="review"||action==="deploy"){

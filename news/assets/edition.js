@@ -337,7 +337,7 @@ async function printEdition(){
   if(!session)throw new Error("Tu sesión editorial ha caducado. Inicia sesión de nuevo.");
   const lang=language==="en"?"EN":"ES";
   const filename="Evoford-News-A4-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
-  const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",blob,filename);
+  const form=new FormData();form.append("action","replace_published_pdf");form.append("language",language);form.append("pdf",blob,filename);
   const {data,error}=await authClient.functions.invoke("print-edition",{body:form,headers:{Authorization:"Bearer "+session.access_token}});
   if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se pudo sincronizar el PDF con la cuenta de lectores.");
   doc.save(filename);

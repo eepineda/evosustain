@@ -824,7 +824,7 @@ function renderInbox(){
   const freshnessLabel=fresh?'<span class="pill rss-fresh-pill">NUEVA · NEW</span>':justAdded?'<span class="pill">RECIÉN IMPORTADA · JUST ADDED</span>':"";
   const lang=String(n.source_language||"").toLowerCase().startsWith("es")?"es":String(n.source_language||"").toLowerCase().startsWith("en")?"en":"";
   const languageLabel=lang?'<span class="pill">'+(lang==="es"?"ORIGINAL ES · SPANISH":"ORIGINAL EN · ENGLISH")+'</span><span class="pill">'+(lang==="es"?"INGLÉS PENDIENTE · ENGLISH PENDING":"ESPAÑOL PENDIENTE · SPANISH PENDING")+'</span>':'<span class="pill">IDIOMA POR VERIFICAR · LANGUAGE TO VERIFY</span>';
-  const action=linkedArticle?'<button type="button" class="secondary" data-open-article="'+linkedArticle.id+'">Abrir borrador</button>':'<button type="button" class="secondary" data-draft="'+n.id+'">Pasar extracto al editor</button>';
+  const action=linkedArticle?'<button type="button" class="secondary" data-open-article="'+linkedArticle.id+'">Abrir borrador</button>':'<button type="button" class="secondary" data-chatgpt="'+n.id+'">Preparar con ChatGPT</button><button type="button" class="secondary" data-draft="'+n.id+'">Pasar extracto al editor</button>';
   return '<article class="item"><div><h3>'+safe(n.title)+'</h3><p>'+freshnessLabel+' '+languageLabel+' · '+safe(source?.name||"Fuente RSS")+' · Sección sugerida: '+safe(suggested)+' · <a href="'+safe(n.article_url)+'" target="_blank" rel="noopener noreferrer">Consultar fuente original</a> · <span class="pill">'+safe(n.status)+'</span> · <span class="rss-workflow-pill '+(linkedArticle?"linked":"waiting")+'">'+safe(workflowLabel)+'</span></p>'+(n.summary?'<p class="rss-extract"><strong>Extracto RSS:</strong> '+safe(n.summary)+'</p><p class="muted">Material de consulta de la fuente; no es una traducción ni redacción propia.</p>':"<p class='muted'>El RSS no proporciona un extracto de texto.</p>")+'<p>Clasificación orientativa: '+safe(country||"País por verificar")+' · '+safe(region||"Región por verificar")+'</p></div><div class="item-actions">'+action+'<button class="secondary" data-reject="'+n.id+'">Descartar</button></div></article>';
  }).join("");
  $("inboxList").innerHTML=(html||'<p class="muted">No hay noticias importadas. Añade fuentes RSS activas e inicia una importación.</p>')+adminPager(inboxPage,inboxRows.length,"inbox-page");
@@ -1591,6 +1591,38 @@ function wire(){
   $("uploadImageBtn").addEventListener("click",uploadArticleImage);
   $("refreshInboxBtn").addEventListener("click",loadInbox);
   $("inboxList").addEventListener("click",async e=>{
+    const chatButton=e.target.closest("[data-chatgpt]");
+    if(chatButton){
+      chatButton.disabled=true;
+      try{
+        const {data:item,error}=await client.from("imported_items").select("id,title,summary,suggested_category,country,region,source_id,article_url,source_language,classification_confidence").eq("id",chatButton.dataset.chatgpt).single();
+        if(error)throw error;
+        const {data:source}=await client.from("rss_sources").select("name").eq("id",item.source_id).maybeSingle();
+        const language=String(item.source_language||"").toLowerCase().startsWith("es")?"es":String(item.source_language||"").toLowerCase().startsWith("en")?"en":"unknown";
+        const prompt=[
+          "Actúa como editor bilingüe de EVOFORD NEWS. Prepara un borrador periodístico original en español e inglés a partir del material de referencia.",
+          "Entrega exactamente estos campos, en este orden: TITULAR_ES, TITULAR_EN, RESUMEN_ES, RESUMEN_EN, TEXTO_ES, TEXTO_EN, SECCIÓN, PAÍS, REGIÓN, IDIOMA_ORIGINAL, FUENTE.",
+          "Redacta ambas versiones completas y naturales, no una traducción literal. No inventes hechos, cifras, citas, fechas ni contexto. Distingue los datos confirmados de los que requieren verificación. No reproduzcas extensamente el artículo de un medio protegido: usa el RSS como pista y redacta con palabras propias. Si el material no basta para un artículo fiable, indícalo y solicita más fuentes en lugar de rellenar con suposiciones.",
+          "El resultado es solo un borrador para revisión humana. No lo apruebes ni publiques. Conserva el nombre y enlace de la fuente.",
+          "",
+          "TÍTULO ORIGINAL: "+(item.title||""),
+          "IDIOMA DETECTADO: "+(language==="es"?"Español":language==="en"?"Inglés":"Por verificar")+"; confianza: "+(item.classification_confidence??"no disponible"),
+          "MEDIO: "+(source?.name||"No identificado"),
+          "SECCIÓN SUGERIDA: "+(item.suggested_category||"Por determinar"),
+          "PAÍS: "+(item.country||"Por verificar"),
+          "REGIÓN: "+(item.region||"Por verificar"),
+          "RESUMEN / EXTRACTO RSS: "+(item.summary||"No disponible"),
+          "URL ORIGINAL: "+(item.article_url||"No disponible"),
+          "",
+          "Prepara el contenido bilingüe respetando estas condiciones y marca claramente cualquier dato que el editor deba comprobar."
+        ].join("\\n");
+        await navigator.clipboard.writeText(prompt);
+        say("rssRunMessage","Instrucciones y material copiados. Pégalos en esta conversación de ChatGPT; después podrás traer aquí las dos versiones para incorporarlas al borrador.");
+      }catch(error){
+        say("rssRunMessage","No se pudo preparar el contenido: "+(error.message||"error desconocido"));
+      }finally{chatButton.disabled=false;}
+      return;
+    }
     const pageButton=e.target.closest("[data-inbox-page]");
     if(pageButton){inboxPage=Number(pageButton.dataset.inboxPage);renderInbox();return;}
     const draftButton=e.target.closest("[data-draft]");

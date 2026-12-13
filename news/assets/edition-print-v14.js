@@ -180,28 +180,30 @@ function generate(returnDocument,includeFeature){
   sans('italic',4.6,grey);doc.text(en?'EVOFORD NEWS · COVER PHOTOGRAPH':'EVOFORD NEWS · FOTOGRAFÍA DE PORTADA',rightX,heroBottom+2.5);
   font('italic',4.7,grey);doc.text((en?'BY ':'POR ')+leadByline.slice(0,80),W-m,heroBottom+2.5,{align:'right'});
 
-  // Tres noticias secundarias con fotografía, titular y entradilla.
+  // El artículo principal continúa en la propia portada, en dos columnas.
   var lowerY=heroBottom+8,availableBottom=H-m-13;
   line(m,lowerY,W-m,lowerY,[25,25,25],.8);
-  sans('bold',5.3,[165,35,35]);doc.text(en?'MORE FROM THIS EDITION':'MÁS DE ESTA EDICIÓN',m,lowerY+4.5);
-  var cards=coverExtraArticles.slice(0,3),cardY=lowerY+7,gap=4,cw=(U-gap*2)/3;
-  var thumbH=a3?31:22;
-  cards.forEach(function(article,index){
-   var x=m+index*(cw+gap),thumb=extraImages&&extraImages[index];
-   if(index>0)line(x-gap/2,cardY,x-gap/2,availableBottom,[185,185,185],.3);
-   line(x,cardY,x+cw,cardY,[25,25,25],.5);
-   if(thumb&&thumb.data){try{doc.addImage(thumb.data,'JPEG',x,cardY+1.5,cw,thumbH,undefined,'FAST');}catch(e){}}
-   else{doc.setFillColor(245,245,242);doc.rect(x,cardY+1.5,cw,thumbH,'F');}
-   var textY=cardY+thumbH+4;
-   sans('bold',4.2,[165,35,35]);doc.text(clean(article.category||'ACTUALIDAD').toUpperCase().slice(0,28),x,textY);
-   var title=clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en));
-   var ts=a3?11:8.2,lines=wrapped(title,ts,cw,'bold');
-   while(lines.length>4&&ts>(a3?8.5:6.6)){ts-=.5;lines=wrapped(title,ts,cw,'bold');}
-   font('bold',ts,[0,0,0]);lines.slice(0,4).forEach(function(t,i){doc.text(t,x,textY+4.2+i*(a3?4.4:3.25));});
-   var summary=clean(en?(article.summary_en||article.summary_es||article.summary):(article.summary_es||article.summary||article.summary_en));
-   var sy=textY+5+Math.min(lines.length,4)*(a3?4.4:3.25),ss=a3?6.7:5.35;
-   font('normal',ss,[55,55,55]);
-   wrapped(summary,ss,cw,'normal').slice(0,Math.max(0,Math.floor((availableBottom-sy-2)/(a3?2.8:2.25)))).forEach(function(t,i){doc.text(t,x,sy+i*(a3?2.8:2.25));});
+  sans('bold',5.3,[165,35,35]);
+  doc.text(en?'LEAD STORY · FULL ARTICLE':'ARTÍCULO PRINCIPAL · TEXTO COMPLETO',m,lowerY+4.5);
+  var articleBlocksForCover=leadFullArticle?articleBlocks(leadFullArticle).filter(function(block){return block.type==='paragraph'&&clean(block.text);}):[];
+  var coverParagraphs=articleBlocksForCover.map(function(block){return clean(block.text);});
+  var colGap=a3?9:6,colW=(U-colGap)/2,colTop=lowerY+8.5,lineH=a3?3.5:2.65,bodySize=a3?8:6.15;
+  var columns=[[],[]],columnLines=[0,0],activeColumn=0;
+  coverParagraphs.forEach(function(paragraph){
+   font('normal',bodySize,[42,42,42]);
+   var lines=wrapped(paragraph,bodySize,colW,'normal');
+   if(columnLines[activeColumn]+lines.length>Math.floor((availableBottom-colTop)/lineH)&&activeColumn===0)activeColumn=1;
+   columns[activeColumn].push(lines);
+   columnLines[activeColumn]+=lines.length+1;
+  });
+  columns.forEach(function(paragraphLines,index){
+   var x=m+index*(colW+colGap),cy=colTop;
+   if(index===1)line(x-colGap/2,colTop-1,x-colGap/2,availableBottom,[195,195,195],.3);
+   font('normal',bodySize,[42,42,42]);
+   paragraphLines.forEach(function(lines){
+    lines.forEach(function(value){if(cy<=availableBottom-1){doc.text(value,x,cy);cy+=lineH;}});
+    cy+=lineH*.35;
+   });
   });
   folio(1);
  }
@@ -836,10 +838,6 @@ function generate(returnDocument,includeFeature){
   window.EvofordPrintAdCreative=images[images.length-1]||null;
   var coverImageStart=2+storyNodes.length+fullStoryImageJobs.length;
   drawMagazineCover(images[0],images.slice(coverImageStart,coverImageStart+coverExtraImageJobs.length));
-  if(leadFullArticle&&articleBlocks(leadFullArticle).length){
-   doc.addPage();
-   drawFeaturePage(leadFullArticle,images[leadFullImageIndex+fullStoryImageJobs.length+coverExtraImageJobs.length],doc.internal.getNumberOfPages());
-  }
   var storyImageStartFeature=2+storyNodes.length;
   if(fullStories.length)drawCompactEditorialPage(fullStories,images.slice(storyImageStartFeature,storyImageStartFeature+fullStories.length),doc.internal.getNumberOfPages()+1);
   var featuredTitles=fullStories.map(function(article){return clean(en?(article.title_en||article.title_es||article.title):(article.title_es||article.title||article.title_en)).toLocaleLowerCase();});

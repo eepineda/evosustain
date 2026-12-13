@@ -249,11 +249,11 @@ async function createReaderEditionPdf(targetLanguage="es"){
 async function publishEdition(distributionMode){
  distributionMode=distributionMode==="review"?"review":"deploy";
  const button=distributionMode==="review"?$("submitEditionReviewBtn"):$("publishEditionBtn");
- if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return;}
+ if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return false;}
  await editionLoadPromise;
- if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return;}
+ if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return false;}
  const title=String($("editionTitleInput")?.value||"").trim();
- if(!title){alert(language==="en"?"Enter an edition title first.":"Escribe primero el título de la edición.");$("editionTitleInput")?.focus();return;}
+ if(!title){alert(language==="en"?"Enter an edition title first.":"Escribe primero el título de la edición.");$("editionTitleInput")?.focus();return false;}
  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
  const issueNumber=new Date().toISOString().replace(/\D/g,"").slice(0,17);
  const description=String($("editionDescriptionInput")?.value||"").trim();
@@ -261,7 +261,7 @@ async function publishEdition(distributionMode){
  const directoryListingIds=(Array.isArray(window.EvofordPrintAdvertisers)?window.EvofordPrintAdvertisers:[]).slice(0,3).map(item=>item?String(item.id):"");
  const adCampaignId=window.EvofordSelectedPrintAd?.id?String(window.EvofordSelectedPrintAd.id):null;
  const safeIssue=issueNumber.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
- if(!safeIssue){alert("El número de edición no es válido.");return;}
+ if(!safeIssue){alert("El número de edición no es válido.");return false;}
  const slugBase=title.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,65);
  const slug=slugBase?slugBase+"-"+safeIssue:"issue-"+safeIssue;
  const {data:{session}}=await authClient.auth.getSession();
@@ -296,13 +296,16 @@ async function publishEdition(distributionMode){
   const readerUrl=window.location.origin+"/news/ediciones.html";
   if(distributionMode==="review"){const previewEs=result.data?.distribution?.preview_pdf_url_es;const previewEn=result.data?.distribution?.preview_pdf_url_en;if(previewEs)window.open(previewEs,"_blank","noopener");if(previewEn)window.open(previewEn,"_blank","noopener");alert(publishedMessage+(previewEs&&previewEn?"\nSe han abierto los PDF en español e inglés. Los enlaces caducan en una hora.":"\nNo se pudieron abrir las dos versiones PDF."));}
   else alert(publishedMessage+"\n"+readerUrl+(warning?"\n"+warning:""));
+  return true;
  }catch(error){
   if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);
   alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));
+  return false;
  }finally{button.disabled=false;button.textContent=old;}
 }
-$("publishEditionBtn").addEventListener("click",()=>publishEdition("deploy"));
+window.EvofordPublishEdition=publishEdition;
+ $("publishEditionBtn").addEventListener("click",()=>publishEdition("deploy"));
 $("submitEditionReviewBtn")?.addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
  const button=$("printBtn");button.disabled=true;

@@ -200,7 +200,7 @@ window.addEventListener("unhandledrejection",function(event){
   var nav=document.getElementById("editorialSectionNav");if(!nav||nav.dataset.ready)return;nav.dataset.ready="1";
   var ids={prepare:["printAdvertiserManager"],review:["editionReviewPanel"],layout:["coverPreviewPanel","newspaper"],social:["socialHub","editionCampaignPanel"]};
   var bars=document.getElementById("editorialActionBars");
-  var groups={prepare:["refreshBtn","printAdvertiserToggle"],review:["reloadEditionReviews","publishEditionBtn"],layout:["previewCoverBtn","printBtn","pngBtn"],social:["campaignBtn"]};
+  var groups={prepare:["refreshBtn","printAdvertiserToggle","publishEditionBtn"],review:["reloadEditionReviews"],layout:["previewCoverBtn","printBtn","pngBtn"],social:["campaignBtn"]};
   var oldReviewButton=document.getElementById("submitEditionReviewBtn");if(oldReviewButton)oldReviewButton.remove();
   var buttons={};
   Object.keys(groups).forEach(function(key){

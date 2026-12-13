@@ -168,10 +168,11 @@ Deno.serve(async (req: Request) => {
     const description = String(payload.description || "").trim().slice(0, 1000);
     const editionType = payload.edition_type === "special" ? "special" : "weekly";
     const pdfPath = String(payload.pdf_path || "");
+    const pdfPathEn = String(payload.pdf_path_en || "");
     if (!title || !issueNumber || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return json({ error: "Completa el título, número y dirección de la edición." }, 400);
     }
-    if (!/^published\/[a-z0-9-]+\.pdf$/.test(pdfPath)) {
+    if (!/^published\/[a-z0-9-]+\.pdf$/.test(pdfPath) || (pdfPathEn && !/^published\/[a-z0-9-]+\.pdf$/.test(pdfPathEn))) {
       return json({ error: "La ruta del PDF no es válida." }, 400);
     }
     const rawDirectoryIds = Array.isArray(payload.directory_listing_ids)
@@ -205,7 +206,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data, error } = await db.from("published_editions").insert({
       issue_number: issueNumber, slug, title, edition_type: editionType,
-      description: description || null, pdf_path: pdfPath, ad_campaign_id: adCampaignId, status: "published",
+      description: description || null, pdf_path: pdfPath, pdf_path_en: pdfPathEn || null, ad_campaign_id: adCampaignId, status: "published",
       published_at: new Date().toISOString(), created_by: user.id,
     }).select("id,issue_number,slug,title,edition_type,published_at").single();
     if (error) {

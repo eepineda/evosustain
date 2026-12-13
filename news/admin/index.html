@@ -178,32 +178,52 @@
         <p id="audienceMessage" class="message" role="status"></p>
       </section>
 </section>
-<section id="editionSubscriptionsTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">SUSCRIPCIONES</p><h2>Suscripciones y distribución</h2><p class="muted">Control de suscripciones, pruebas e historial de entregas.</p></div></div>        <section class="panel edition-subscription-workspace" id="editionDistributionPanel">
-          <div class="section-head">
-            <div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Centro de suscripciones</h3><p class="muted">Gestiona la base de suscriptores, supervisa los envíos semanales y controla quién puede acceder a la edición privada.</p></div>
-            <button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button>
-          </div>
-          
-          <section class="edition-subview" id="editionSubscribersView">
-            <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado actual de suscriptores y distribución de la edición semanal.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
-            <p id="stripeReconcileMessage" class="message" role="status"></p>
-            <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
-            <p id="editionDistributionMessage" class="message" role="status"></p>
-            <div class="edition-safety-note"><strong>Distribución protegida</strong><p class="muted">Los envíos automáticos permanecen en fase de verificación. No se activará una distribución general hasta completar una prueba individual.</p><div class="edition-test-send"><div class="edition-test-actions"><button type="button" id="previewEditionTestPdfBtn" class="secondary">Ver PDF de prueba (español)</button><button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF de prueba (español)</button><button type="button" id="sendEditionTestBtn">Enviar prueba en español a mi correo</button><button type="button" id="downloadEnglishEditionTestPdfBtn" class="secondary">Descargar PDF de prueba (inglés)</button><button type="button" id="sendEnglishEditionTestBtn" class="secondary">Enviar prueba en inglés a mi correo</button><button type="button" id="generateEnglishEditionPdfBtn" class="secondary">Generar / actualizar PDF inglés</button></div><p id="sendEditionTestMessage" class="muted" role="status">Primero abre y revisa cada versión. Los PDF español e inglés se guardan por separado en la cuenta de lectores; nunca se sustituye un idioma por el otro. Los archivos anteriores se conservan como respaldo. La prueba por correo solo se envía a eepinedacarrasco@gmail.com y no activa la distribución general.</p></div></div>
-          </section>
-          <section class="edition-subview" id="subscriberLanguageSettings">
-            <div class="edition-subview-heading"><div><h3>Idioma y distribución</h3><p class="muted">Centro único de preferencias. Cada lector recibirá la edición en el idioma guardado en su suscripción.</p></div><button type="button" id="refreshSubscriberLanguagesBtn" class="secondary">Actualizar idiomas</button></div>
-            <div id="subscriberLanguageStats" class="overview-grid"><p class="muted">Cargando preferencias…</p></div>
-            <p id="subscriberLanguageMessage" class="message" role="status"></p>
-            <div id="subscriberLanguageList" class="list"><p class="muted">Consultando preferencias de lectores…</p></div>
-            <p class="muted">Los cambios actualizan los envíos pendientes y las próximas distribuciones. Los correos ya enviados permanecen intactos. La publicación exige el PDF de cada idioma elegido por los suscriptores.</p>
-          </section>
-          <section class="edition-subview" id="editionHistoryView">
-            <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Últimos 30 registros de la cola de distribución.</p></div></div>
-            <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
-          </section>
-        </section>
-      </section>
+<section id="editionSubscriptionsTab" class="tabview" hidden>
+  <div class="section-head"><div><p class="eyebrow">SUSCRIPCIONES</p><h2>Suscripciones y distribución</h2><p class="muted">Un único espacio para revisar lectores, preparar pruebas y consultar entregas.</p></div></div>
+  <section class="panel edition-subscription-workspace" id="editionDistributionPanel">
+    <div class="edition-subscription-topbar"><div><p class="eyebrow">SUSCRIPCIÓN DIGITAL</p><h3>Centro de suscripciones</h3><p class="muted">Gestiona el acceso privado y la distribución semanal.</p></div><button type="button" id="refreshEditionDistributionBtn" class="secondary">Actualizar datos</button></div>
+    <nav class="edition-subnav" aria-label="Secciones de suscripciones">
+      <button type="button" class="edition-subnav-btn active" data-subview="editionSubscribersView" aria-selected="true">Resumen y pruebas</button>
+      <button type="button" class="edition-subnav-btn" data-subview="subscriberLanguageSettings" aria-selected="false">Lectores e idiomas</button>
+      <button type="button" class="edition-subnav-btn" data-subview="editionHistoryView" aria-selected="false">Historial de entregas</button>
+    </nav>
+    <section class="edition-subview" id="editionSubscribersView">
+      <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado de suscriptores y cola de distribución.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
+      <p id="stripeReconcileMessage" class="message" role="status"></p>
+      <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
+      <p id="editionDistributionMessage" class="message" role="status"></p>
+      <div class="edition-safety-note">
+        <div><strong>Distribución protegida</strong><p class="muted">La distribución general sigue desactivada. Las pruebas se envían únicamente al correo administrador y no activan envíos a suscriptores.</p></div>
+        <div class="edition-test-groups">
+          <div class="edition-test-group"><h4>PDF en español</h4><div class="edition-test-actions">
+            <button type="button" id="previewEditionTestPdfBtn" class="secondary">Ver PDF</button>
+            <button type="button" id="downloadEditionTestPdfBtn" class="secondary">Descargar PDF</button>
+            <button type="button" id="sendEditionTestBtn">Enviar prueba al administrador</button>
+          </div></div>
+          <div class="edition-test-group"><h4>PDF en inglés</h4><div class="edition-test-actions">
+            <button type="button" id="generateEnglishEditionPdfBtn" class="secondary">Generar / actualizar PDF</button>
+            <button type="button" id="downloadEnglishEditionTestPdfBtn" class="secondary">Descargar PDF</button>
+            <button type="button" id="sendEnglishEditionTestBtn">Enviar prueba al administrador</button>
+          </div></div>
+        </div>
+        <p id="sendEditionTestMessage" class="muted" role="status">Revisa cada PDF antes de enviar la prueba. Los archivos de ambos idiomas se conservan por separado; nunca se sustituye uno por otro. El envío de prueba no activa la distribución general.</p>
+      </div>
+    </section>
+    <section class="edition-subview" id="subscriberLanguageSettings" hidden>
+      <div class="edition-subview-heading"><div><h3>Lectores e idiomas</h3><p class="muted">Cada suscriptor recibe la edición en el idioma guardado en su cuenta.</p></div><button type="button" id="refreshSubscriberLanguagesBtn" class="secondary">Actualizar lectores</button></div>
+      <div id="subscriberLanguageStats" class="overview-grid"><p class="muted">Cargando preferencias…</p></div>
+      <p id="subscriberLanguageMessage" class="message" role="status"></p>
+      <div id="subscriberLanguageList" class="list"><p class="muted">Consultando preferencias de lectores…</p></div>
+      <p class="muted edition-help-note">Los cambios actualizan los envíos pendientes y las próximas distribuciones. Los correos ya enviados no se modifican. Antes de publicar, debe existir el PDF de cada idioma utilizado.</p>
+    </section>
+    <section class="edition-subview" id="editionHistoryView" hidden>
+      <div class="edition-subview-heading"><div><h3>Historial de entregas</h3><p class="muted">Consulta los últimos 30 registros y abre el detalle solo cuando sea necesario.</p></div></div>
+      <div class="edition-history-filters"><input id="editionHistorySearch" type="search" placeholder="Buscar por correo…" aria-label="Buscar por correo"><select id="editionHistoryStatus" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="sent">Enviados</option><option value="failed">Fallidos</option><option value="pending">Pendientes</option><option value="sending">En proceso</option></select></div>
+      <p id="editionHistoryCount" class="muted" aria-live="polite"></p>
+      <div id="editionDistributionHistory" class="list"><p class="muted">Consultando historial…</p></div>
+    </section>
+  </section>
+</section>
 <script>
 (function(){
  var format=document.getElementById("adminEditionFormat"),language=document.getElementById("adminEditionLanguage");

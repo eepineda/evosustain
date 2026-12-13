@@ -117,33 +117,44 @@ Deno.serve(async (req: Request) => {
         pdf_url: pdfUrl,
       });
     }
-    const editionsRes = await db("published_editions?status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&order=published_at.desc");
+    const editionsRes = await db("published_editions?status=eq.published&select=id,issue_number,slug,title,edition_type,description,published_at,pdf_path,pdf_path_en&order=published_at.desc&limit=2");
     if (!editionsRes.ok) throw new Error("Could not load published editions");
     const editions = await editionsRes.json();
-    // Always sign the currently stored PDF path and force a fresh browser/CDN URL.
+    // Reader account history: show only the two latest published issues,
+    // with separate signed links for Spanish and English when each file exists.
     const pdfVersion = Date.now();
     const result = [];
     for (const edition of editions) {
-      const requestedLanguage = subscription.preferred_language === "en" ? "en" : "es";
-      const selectedPdfPath = requestedLanguage === "en" ? (edition.pdf_path_en || "") : edition.pdf_path;
-      if (!selectedPdfPath) {
-        // Keep the published edition visible, but never substitute Spanish for an English request.
-        result.push({...edition,pdf_path:undefined,pdf_path_en:undefined,pdf_version:pdfVersion,language:requestedLanguage,english_available:false,download_url:null});
-        continue;
-      }
-      const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${selectedPdfPath.split("/").map(encodeURIComponent).join("/")}`,{
-        method:"POST",
-        headers:{apikey:SERVICE_KEY,Authorization:`Bearer ${SERVICE_KEY}`,"Content-Type":"application/json"},
-        body:JSON.stringify({expiresIn:300}),
+      const signPdf = async (path: string | null) => {
+        if (!path) return null;
+        const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${path.split("/").map(encodeURIComponent).join("/")}`, {
+          method: "POST",
+          headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ expiresIn: 300 }),
+        });
+        if (!signedRes.ok) {
+          console.error("Could not sign edition PDF", edition.id, await signedRes.text());
+          return null;
+        }
+        const signed = await signedRes.json();
+        const signedUrl = signed.signedURL?.startsWith("http") ? signed.signedURL : `${SUPABASE_URL}/storage/v1${signed.signedURL}`;
+        return signedUrl ? `${signedUrl}${signedUrl.includes("?") ? "&" : "?"}v=${pdfVersion}` : null;
+      };
+      const [spanishUrl, englishUrl] = await Promise.all([
+        signPdf(edition.pdf_path || null),
+        signPdf(edition.pdf_path_en || null),
+      ]);
+      const preferredUrl = subscription.preferred_language === "en" ? englishUrl : spanishUrl;
+      result.push({
+        ...edition,
+        pdf_path: undefined,
+        pdf_path_en: undefined,
+        pdf_version: pdfVersion,
+        language: subscription.preferred_language === "en" ? "en" : "es",
+        download_url: preferredUrl,
+        download_url_es: spanishUrl,
+        download_url_en: englishUrl,
       });
-      if (!signedRes.ok) {
-        console.error("Could not sign edition",edition.id,await signedRes.text());
-        continue;
-      }
-      const signed = await signedRes.json();
-      const signedUrl = signed.signedURL?.startsWith("http") ? signed.signedURL : `${SUPABASE_URL}/storage/v1${signed.signedURL}`;
-      const freshUrl = signedUrl ? `${signedUrl}${signedUrl.includes("?") ? "&" : "?"}v=${pdfVersion}` : null;
-      result.push({...edition,pdf_path:undefined,pdf_path_en:undefined,pdf_version:pdfVersion,language:requestedLanguage,download_url:freshUrl});
     }
     return reply({subscription:{status:subscription.status,current_period_end:subscription.current_period_end,preferred_language:subscription.preferred_language,plan_id:subscription.plan_id},editions:result});
   } catch(e) {

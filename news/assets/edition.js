@@ -125,6 +125,7 @@ function render(){
  const rest=articles.slice(4,13);
  $("storyGrid").innerHTML=rest.map(a=>'<article class="story">'+(a.image_url&&/^https:\/\//i.test(a.image_url)?'<img loading="lazy" src="'+esc(a.image_url)+'" alt="'+esc(pick(a,"title","title_en"))+'">':'')+'<div class="category">'+category(a)+'</div><h2><a href="'+url(a)+'">'+esc(pick(a,"title","title_en"))+'</a></h2><p>'+esc(pick(a,"summary","summary_en"))+'</p><div class="byline">'+esc(a.author||"Evoford News")+'</div></article>').join("")||'<p class="empty">'+ui[language].noMore+'</p>';
  $("storyCount").textContent=rest.length+" "+ui[language].stories;
+ renderPrintAd();
 }
 const authClient=window.supabase.createClient(URL,KEY);
 window.EvofordSupabaseClient=authClient;

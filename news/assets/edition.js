@@ -336,7 +336,7 @@ async function loadEditionReviews(){
   if(!rows.length){root.innerHTML="<p>No hay ediciones pendientes de aprobación.</p>";return;}
   root.innerHTML=rows.map(row=>{
    const safe=(v)=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   return '<article data-review-id="'+safe(row.id)+'" style="border:1px solid #dce2e8;border-radius:9px;padding:13px;display:grid;gap:9px"><strong>'+safe(row.title)+' · Nº '+safe(row.issue_number)+'</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+(row.preview_pdf_url_es?'<a href="'+safe(row.preview_pdf_url_es)+'" target="_blank" rel="noopener">Revisar PDF español</a>':'<span>PDF español no disponible</span>')+(row.preview_pdf_url_en?'<a href="'+safe(row.preview_pdf_url_en)+'" target="_blank" rel="noopener">Revisar PDF inglés</a>':'')+'</div><button type="button" data-approve-review="'+safe(row.id)+'" style="justify-self:start;padding:10px 14px;border:0;border-radius:7px;background:#102b4e;color:#fff;font-weight:800">Aprobar y distribuir esta edición</button></article>';
+   return '<article data-review-id="'+safe(row.id)+'" style="border:1px solid #dce2e8;border-radius:9px;padding:13px;display:grid;gap:9px"><strong>'+safe(row.title)+' · Nº '+safe(row.issue_number)+'</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+(row.preview_pdf_url_es?'<a href="'+safe(row.preview_pdf_url_es)+'" target="_blank" rel="noopener">Revisar PDF español</a>':'<span>PDF español no disponible</span>')+(row.preview_pdf_url_en?'<a href="'+safe(row.preview_pdf_url_en)+'" target="_blank" rel="noopener">Revisar PDF inglés</a>':'')+'</div><button type="button" data-approve-review="'+safe(row.id)+'" style="justify-self:start;padding:10px 14px;border:0;border-radius:7px;background:#102b4e;color:#fff;font-weight:800">Aprobar y distribuir</button></article>';
   }).join("");
  }catch(error){root.innerHTML='<p style="color:#a9232d">'+String(error.message||"No se pudieron cargar las revisiones.")+'</p>';}
 }
@@ -350,7 +350,7 @@ async function approveReviewedEdition(id,button){
   const queued=result.data?.distribution?.queued??0;
   alert("Edición aprobada. Se han preparado "+queued+" envíos. Los PDF revisados son los publicados."+(result.data?.distribution?.warning?"\n"+result.data.distribution.warning:""));
   await loadEditionReviews();
- }catch(error){alert(error.message||"No se pudo aprobar la edición.");button.disabled=false;button.textContent="Aprobar y distribuir esta edición";}
+ }catch(error){alert(error.message||"No se pudo aprobar la edición.");button.disabled=false;button.textContent="Aprobar y distribuir";}
 }
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-approve-review]");if(button)approveReviewedEdition(button.getAttribute("data-approve-review"),button);

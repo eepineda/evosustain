@@ -131,17 +131,18 @@
     </div>
     <div class="edition-publish-flow">
       <div><span class="edition-step-number">01</span><strong>Actualizar</strong><p>Recarga la edición con los últimos contenidos y ajustes.</p></div>
-      <div><span class="edition-step-number">02</span><strong>Publicar</strong><p>Hace disponible la edición en el espacio de lectura pública.</p></div>
-      <div><span class="edition-step-number">03</span><strong>Exportar</strong><p>Genera PDF para impresión o una imagen PNG.</p></div>
+      <div><span class="edition-step-number">02</span><strong>Revisar</strong><p>Guarda una versión privada y comprueba los PDF en español e inglés.</p></div>
+      <div><span class="edition-step-number">03</span><strong>Desplegar</strong><p>Publica la edición aprobada y activa su distribución automática.</p></div>
     </div>
     <div class="edition-command-toolbar edition-publish-toolbar" aria-label="Acciones de publicación">
       <button type="button" class="secondary" data-edition-action="refresh">↻ Actualizar edición</button>
-      <button type="button" class="edition-action-publish" data-edition-action="publish">Publicar edición</button>
+      <button type="button" class="secondary" data-edition-action="review">Guardar y pasar a revisión</button>
+      <button type="button" class="edition-action-publish" data-edition-action="deploy">Desplegar y distribuir</button>
       <button type="button" class="edition-action-primary" data-edition-action="print">Imprimir / Guardar PDF</button>
       <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
       <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
     </div>
-    <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Publicar edición</b> actualiza la edición que verán los lectores. <b>Imprimir / Guardar PDF</b> abre el diálogo de impresión para guardar una copia. <b>Exportar PNG</b> genera una imagen de la edición. La distribución por correo sigue siendo un proceso separado y sujeto a su propia verificación.</p></div>
+    <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Guardar y pasar a revisión</b> crea una versión privada y abre los PDF para comprobarlos; no publica ni envía correos. <b>Desplegar y distribuir</b> hace visible la edición para los lectores y activa la cola de distribución aprobada. <b>Imprimir / Guardar PDF</b> y <b>Exportar PNG</b> son herramientas de exportación independientes.</p></div>
   </section>
   <section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden>
     <div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="publish">English</button><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div></div>
@@ -214,8 +215,8 @@
    var d=doc();if(!d)return;
    ["printAdvertiserManager","newspaper","socialHub","editionCampaignPanel","dossierRoot","letterStudio"].forEach(function(id){var el=d.getElementById(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");if(id==="dossierRoot")el.classList.remove("is-active");}});
    d.body.classList.remove("dossier-printing","letter-mode","letter-printing");
-   var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
-   if(action==="refresh"||action==="publish"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
+   var controls={"paperSize":false,"languageToggle":false,"printAdvertiserToggle":false,"refreshBtn":false,"submitEditionReviewBtn":false,"publishEditionBtn":false,"printBtn":false,"pngBtn":false,"campaignBtn":false,"dossierOpenBtn":false,"letterOpenBtn":false};
+   if(action==="refresh"||action==="review"||action==="deploy"){["paperSize","languageToggle","printAdvertiserToggle","refreshBtn","submitEditionReviewBtn","publishEditionBtn"].forEach(function(id){controls[id]=true;});}
    else if(action==="print"||action==="png"||action==="newspaper"){["paperSize","languageToggle","printBtn","pngBtn"].forEach(function(id){controls[id]=true;});}
    else if(action==="social")controls.campaignBtn=true;
    else if(action==="dossier")controls.dossierOpenBtn=true;
@@ -234,7 +235,7 @@
    if(action==="language"){var b=d.getElementById("languageToggle");if(b){b.click();language.textContent=b.textContent;}return;}
    isolate(action);
    if(action==="newspaper"){say("Vista de la edición abierta.");return;}
-   var map={refresh:["refreshBtn","Actualizando la edición…"],publish:["publishEditionBtn","Preparando la publicación…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};
+   var map={refresh:["refreshBtn","Actualizando la edición…"],review:["submitEditionReviewBtn","Guardando la edición para revisión…"],deploy:["publishEditionBtn","Desplegando la edición y activando la distribución…"],print:["printBtn","Preparando impresión o PDF…"],png:["pngBtn","Preparando PNG…"],social:["campaignBtn","Herramientas de redes sociales abiertas."],dossier:["dossierOpenBtn","Dossier institucional abierto."],letter:["letterOpenBtn","Carta de presentación abierta."]};
    var item=map[action];if(!item)return;
    if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
    if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}

@@ -52,7 +52,7 @@ function render(){
   </div>
   <div class="ad-filter-meta"><small id="printAdvertiserCount"></small><button type="button" id="printAdvertiserClearFilters">Limpiar filtros</button></div>
   <p class="ad-manager-help">Selecciona hasta tres negocios o instituciones para esta edición. Esta selección es un borrador independiente: no modifica ediciones ya publicadas.</p>
-  <label class="ad-search"><span>Anuncio comercial para esta edición</span><select id="printEditionAdSelect"><option value="">Sin anuncio seleccionado</option>${adCampaigns.map(ad=>'<option value="'+escape(ad.id)+'" '+(String(ad.id)===String(selectedAdId)?'selected':'')+'>'+escape(ad.campaign_title||'Campaña publicitaria')+'</option>').join('')}</select></label>${adCampaigns.length?'':'<p class="ad-manager-help">No hay campañas de impresión activas en este momento. Activa o crea una campaña con ubicación «Impresión» desde Publicidad para que aparezca aquí.</p>'}
+  <label class="ad-search"><span>Anuncio comercial para esta edición</span><select id="printEditionAdSelect"><option value="">Sin anuncio seleccionado</option>${adCampaigns.map(ad=>'<option value="'+escape(ad.id)+'" '+(String(ad.id)===String(selectedAdId)?'selected':'')+'>'+escape((ad.campaign_title||'Campaña publicitaria')+(ad.placement==="sidebar"?" · lateral web, seleccionable para impresión":""))+'</option>').join('')}</select></label>${adCampaigns.length?'':'<p class="ad-manager-help">No hay campañas de impresión activas en este momento. Activa o crea una campaña con ubicación «Impresión» desde Publicidad para que aparezca aquí.</p>'}
  </div>
  <div class="ad-results-heading"><h3>Asignar fichas destacadas</h3><span>Una lista por espacio</span></div>
  <p class="ad-manager-help">Selecciona una entidad del directorio para cada espacio destacado. No se generan tarjetas individuales y puedes dejar cualquier espacio vacío.</p>
@@ -115,7 +115,7 @@ async function loadListings(){
  status.textContent="Consultando negocios e instituciones publicados…";
  const [listingResult,adResult]=await Promise.all([
   client.from("directory_listings").select("id,name,category,city,address,postcode,phone,email,website,description,listing_type,status").eq("status","published").order("name",{ascending:true}).limit(250),
-  client.from("published_ad_campaigns").select("id,campaign_title,placement,creative_url,target_url").eq("placement","print")
+  client.from("published_ad_campaigns").select("id,campaign_title,placement,creative_url,target_url").in("placement",["print","sidebar"])
  ]);
  if(listingResult.error)throw listingResult.error;
  listings=listingResult.data||[];

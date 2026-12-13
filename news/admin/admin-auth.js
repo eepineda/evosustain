@@ -532,9 +532,11 @@ async function previewEditionTestPdf(button){
   preview.document.body.innerHTML="<p style='font:16px Arial,sans-serif;padding:24px'>Generando el PDF para revisión…</p>";
   if(output)output.textContent="Generando el PDF de prueba para abrirlo…";
   const result=await getEditorialReviewPdf();
+  if(output)output.textContent="Guardando el PDF de vista previa como edición visible en la cuenta de lectores…";
+  await ensureReviewPdfIsPublished(result);
   const url=URL.createObjectURL(result.blob);
   preview.location.href=url;
-  if(output)output.textContent="Vista previa abierta: "+result.filename+" ("+Math.round(result.blob.size/1024)+" KB). La descarga y el correo usarán este mismo archivo durante los próximos 10 minutos.";
+  if(output)output.textContent="Vista previa abierta y sincronizada con «Tu cuenta de lector»: "+result.filename+" ("+Math.round(result.blob.size/1024)+" KB). «Abrir PDF», la descarga y el correo de prueba utilizarán exactamente este mismo archivo durante los próximos 10 minutos.";
  }catch(error){
   if(preview&&!preview.closed)preview.close();
   if(output)output.textContent="No se pudo abrir la vista previa: "+safe(error.message||"Error desconocido");

@@ -477,13 +477,37 @@ async function createEditorialReviewPdf(){
   frame.remove();
  }
 }
+let editorialReviewPdfCache=null;
+async function getEditorialReviewPdf(){
+ if(editorialReviewPdfCache&&Date.now()-editorialReviewPdfCache.createdAt<10*60*1000)return editorialReviewPdfCache.result;
+ const result=await getEditorialReviewPdf();
+ if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
+ editorialReviewPdfCache={result,createdAt:Date.now()};
+ return result;
+}
+async function previewEditionTestPdf(button){
+ const output=$("sendEditionTestMessage");if(button)button.disabled=true;
+ const preview=window.open("about:blank","_blank");
+ try{
+  if(!preview)throw new Error("El navegador ha bloqueado la ventana de vista previa. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.");
+  preview.document.title="Vista previa del PDF de prueba";
+  preview.document.body.innerHTML="<p style='font:16px Arial,sans-serif;padding:24px'>Generando el PDF para revisión…</p>";
+  if(output)output.textContent="Generando el PDF de prueba para abrirlo…";
+  const result=await getEditorialReviewPdf();
+  const url=URL.createObjectURL(result.blob);
+  preview.location.href=url;
+  if(output)output.textContent="Vista previa abierta: "+result.filename+" ("+Math.round(result.blob.size/1024)+" KB). La descarga y el correo usarán este mismo archivo durante los próximos 10 minutos.";
+ }catch(error){
+  if(preview&&!preview.closed)preview.close();
+  if(output)output.textContent="No se pudo abrir la vista previa: "+safe(error.message||"Error desconocido");
+ }finally{if(button)button.disabled=false;}
+}
 async function downloadEditionTestPdf(button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
   if(!window.confirm("Se generará una copia de revisión con el mismo diseño de «Imprimir / Guardar PDF» en Publicación y exportación. No se publicará ni se enviará a suscriptores. ¿Continuar?"))return;
   if(output)output.textContent="Generando el PDF de revisión desde el espacio editorial…";
-  const result=await createEditorialReviewPdf();
-  if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
+  const result=await getEditorialReviewPdf();
   const url=URL.createObjectURL(result.blob),link=document.createElement("a");link.href=url;link.download=result.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   if(output)output.textContent="PDF de revisión descargado: "+result.filename+" ("+Math.round(result.blob.size/1024)+" KB). No se ha publicado ni enviado a suscriptores.";
  }catch(error){if(output)output.textContent="No se pudo generar el PDF de revisión: "+safe(error.message||"Error desconocido");}
@@ -494,8 +518,7 @@ async function sendOneEditionPdf(button){
  try{
   if(!window.confirm("Se generará el PDF con el mismo diseño de «Imprimir / Guardar PDF» y se enviará únicamente a eepinedacarrasco@gmail.com. No se publicará ni se modificará la cola de suscriptores. ¿Continuar?"))return;
   if(output)output.textContent="Generando el PDF editorial de revisión…";
-  const result=await createEditorialReviewPdf();
-  if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
+  const result=await getEditorialReviewPdf();
   if(output)output.textContent="Enviando el PDF de revisión a tu correo…";
   const form=new FormData();
   form.append("action","send_test_generated");

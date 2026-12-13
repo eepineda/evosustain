@@ -442,12 +442,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     const heading=document.createElement("h3");heading.textContent=item.title||(lang==="en"?"Weekly Edition":"Edición semanal");
     const description=document.createElement("p");description.textContent=item.description||((lang==="en"?"Digital weekly edition":"Edición digital semanal")+(item.edition_type?" · "+item.edition_type:""));
     details.append(meta,heading,description);
-    const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
-    link.textContent=lang==="en"?"Open English PDF":"Abrir PDF en español";
-    link.addEventListener("click",event=>{
-     if(!item.download_url){event.preventDefault();message(lang==="en"?"The PDF link is unavailable. Refresh your editions.":"El enlace PDF no está disponible. Actualiza tus ediciones.");}
-    });
-    card.append(details,link);box.append(card);
+    if(item.download_url){
+     const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
+     link.textContent=lang==="en"?"Open English PDF":"Abrir PDF en español";
+     card.append(details,link);
+    }else{
+     const unavailable=document.createElement("p");unavailable.className="reader-edition-unavailable";
+     unavailable.textContent=lang==="en"?"English PDF not available for this edition yet.":"El PDF en español no está disponible para esta edición.";
+     card.append(details,unavailable);
+    }
+    box.append(card);
    });
   }
   $("readerLanguage").addEventListener("change",async()=>{

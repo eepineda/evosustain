@@ -15,25 +15,33 @@ function wrap(text,max,font){ctx.font=font;const words=String(text||"").trim().s
 function socialProfileSuggestions(article){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
  const mentions=["@evofordnews"];
- const add=handle=>{if(!mentions.includes(handle))mentions.push(handle);};
+ const add=handle=>{if(!mentions.includes(handle)&&mentions.length<6)mentions.push(handle);};
  const dominican=/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo|rd\\b/.test(source);
- const politics=/politic|government|president|congress|minister|gobierno|presidente|congreso|senado|diputad|partido|eleccion|electoral|campaña/.test(source);
- const security=/polic|militar|seguridad|crime|criminal|security|army|delincuen|accidente|emergencia|desastre|huracan/.test(source);
+ const uk=/united kingdom|\\buk\\b|britain|british|london|england|scotland|wales|northern ireland|reino unido|londres/.test(source);
+ const spain=/spain|españa|espanol|español|madrid|barcelona|cataluñ|andaluc|gobierno español/.test(source);
+ const europe=/europe|europa|european union|union europea|brussels|bruselas|eurozone|parlamento europeo|comision europea/.test(source);
+ const world=/united nations|naciones unidas|onu|unesco|who|oms|world health|salud mundial|climate|clima|biodiversity|biodiversidad|human rights|derechos humanos|nato|otan|world bank|banco mundial/.test(source);
+ const politics=/politic|government|president|congress|minister|gobierno|presidente|congreso|senado|diputad|partido|eleccion|electoral|campaña|parliament|parlamento/.test(source);
+ const security=/polic|militar|seguridad|crime|criminal|security|army|delincuen|accidente|emergencia|desastre|huracan|border|frontera/.test(source);
  const telecom=/telecom|internet|telefon|conectividad|digital|tecnolog|indotel|frecuencia/.test(source);
  const election=/eleccion|electoral|junta central|votacion|voto|candidato|candidatura/.test(source);
- const diplomacy=/embajad|consulad|diplomac|relaciones exteriores|mirex|migracion|visado|visa|tratado/.test(source);
+ const diplomacy=/embajad|consulad|diplomac|relaciones exteriores|mirex|migracion|visado|visa|tratado|foreign affairs/.test(source);
  if(dominican||politics||security||telecom||election||diplomacy)add("@presidenciard");
- if(telecom)add("@indotelrd");
- if(diplomacy)add("@mirexrd");
- if(election)add("@juntacentral");
- if(security)add("@policiard");
+ if(telecom&&dominican)add("@indotelrd");
+ if(diplomacy&&dominican)add("@mirexrd");
+ if(election&&dominican)add("@juntacentral");
+ if(security&&dominican)add("@policiard");
  if(/luis abinader/.test(source))add("@luisabinader");
  if(/leonel fernandez|leonel fernández|fuerza del pueblo/.test(source))add("@leonelfernandez");
  if(/omar fernandez|omar fernández/.test(source))add("@omarfernandez");
  if(/prm|partido revolucionario moderno/.test(source))add("@prm_oficial");
  if(/pld|partido de la liberacion dominicana/.test(source))add("@pldenlinea");
  if(/fuerza del pueblo/.test(source))add("@fpcomunica");
- return mentions.slice(0,5);
+ if(uk){add("@10downingstreet");if(diplomacy)add("@FCDOGovUK");}
+ if(spain)add("@desdelamoncloa");
+ if(europe){add("@europeancommission");add("@europeanparliament");}
+ if(world){add("@unitednations");if(/unesco|cultur|patrimonio|educacion|educación/.test(source))add("@unesco");if(/climate|clima|biodiversity|biodiversidad|medio ambiente|environment/.test(source))add("@unep");}
+ return mentions;
 }
 function socialTags(article){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();

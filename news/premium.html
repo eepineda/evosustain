@@ -446,6 +446,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     card.append(details,link);box.append(card);
    });
   }
+  $("readerLanguage").addEventListener("change",async()=>{
+   const select=$("readerLanguage"),chosen=select.value;
+   select.disabled=true;
+   message(document.documentElement.lang==="en"?"Saving language…":"Guardando idioma…");
+   try{
+    await callFunction("subscriber-editions",{action:"set_language",language:chosen});
+    message(document.documentElement.lang==="en"?"Language preference saved. Future distributions will use this language.":"Preferencia guardada. Las próximas distribuciones utilizarán este idioma.");
+   }catch(error){
+    message(localizedError(error));
+   }finally{select.disabled=false;}
+  });
   let readerEditionCache=[];
   $("readerLoadEditions").addEventListener("click",async()=>{
    message(document.documentElement.lang==="en"?"Checking subscription…":"Comprobando suscripción…");
@@ -453,6 +464,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     const data=await callFunction("subscriber-editions");
     readerEditionCache=data.editions||[];
     renderReaderEditions(readerEditionCache);
+    const sub=data.subscription||{};
+    const lang=document.documentElement.lang==="en"?"en":"es";
+    $("readerLanguage").value=sub.preferred_language==="en"?"en":"es";
+    const plan=sub.plan_id==="yearly"?(lang==="en"?"Annual":"Anual"):(lang==="en"?"Monthly":"Mensual");
+    $("readerSubscriptionStatus").textContent=(sub.status==="active"?(lang==="en"?"Active":"Activa"):(lang==="en"?"Trial":"En prueba"))+" · "+plan;
     message("");
    }catch(e){message(localizedError(e));}
   });

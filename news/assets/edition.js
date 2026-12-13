@@ -302,12 +302,20 @@ window.EvofordCreateReviewPdf=async function(accessToken){
  if(!articles.length||$("lead").querySelector(".loading"))throw new Error("La edición todavía no está cargada. Pulsa «Actualizar edición» e inténtalo de nuevo.");
  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
  if(!window.EvoPrintController?.createDocument)throw new Error("No está disponible el generador de «Imprimir / Guardar PDF».");
- const doc=await window.EvoPrintController.createDocument();
- if(!doc)throw new Error("No se pudo generar el PDF editorial.");
- const format=$("paperSize")?.value==="A3"?"A3":"A4";
- const lang=language==="en"?"EN":"ES";
- const filename="Evoford-News-"+format+"-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
- return {blob:doc.output("blob"),filename,title:String($("editionTitleInput")?.value||"Evoford News")};
+ const paperSelect=$("paperSize");
+ const previousPaper=paperSelect?.value||"A4";
+ try{
+  if(paperSelect){paperSelect.value="A4";syncPrintPaper();}
+  const doc=await window.EvoPrintController.createDocument();
+  if(!doc)throw new Error("No se pudo generar el PDF editorial.");
+  const lang=language==="en"?"EN":"ES";
+  const filename="Evoford-News-A4-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
+  const blob=doc.output("blob");
+  if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no devolvió un PDF A4 válido.");
+  return {blob,filename,title:String($("editionTitleInput")?.value||"Evoford News"),format:"A4"};
+ }finally{
+  if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}
+ }
 };
 syncPrintPaper();
 applyLanguage();editionLoadPromise=load();

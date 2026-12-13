@@ -459,8 +459,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    select.disabled=true;
    message(document.documentElement.lang==="en"?"Saving language…":"Guardando idioma…");
    try{
-    await callFunction("subscriber-editions",{action:"set_language",language:chosen});
-    message(document.documentElement.lang==="en"?"Language preference saved. Future distributions will use this language.":"Preferencia guardada. Las próximas distribuciones utilizarán este idioma.");
+    const saved=await callFunction("subscriber-editions",{action:"set_language",language:chosen});
+    const refreshed=await callFunction("subscriber-editions");
+    readerEditionCache=refreshed.editions||[];
+    renderReaderEditions(readerEditionCache);
+    const activeLanguage=chosen==="en"?"en":"es";
+    const pending=Number(saved?.pending_deliveries_updated||0);
+    message(activeLanguage==="en"
+      ? "Language saved. Your editions now use English. "+pending+" pending delivery/deliveries updated; emails already sent remain unchanged."
+      : "Idioma guardado. Tus ediciones utilizarán español. "+pending+" envíos pendientes actualizados; los correos ya enviados no cambian.");
    }catch(error){
     message(localizedError(error));
    }finally{select.disabled=false;}

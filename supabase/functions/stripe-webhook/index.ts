@@ -1,3 +1,4 @@
+import nodemailer from "npm:nodemailer@6.9.16";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const corsHeaders = {
@@ -28,7 +29,7 @@ async function verifyStripeSignature(rawBody: string, header: string, secret: st
   const parts = header.split(",").map((v) => v.trim());
   const timestamp = parts.find((v) => v.startsWith("t="))?.slice(2);
   const signatures = parts.filter((v) => v.startsWith("v1=")).map((v) => v.slice(3));
-  if (!timestamp || signatures.length === 0 || !/^\\d+$/.test(timestamp)) return false;
+  if (!timestamp || signatures.length === 0 || !/^\d+$/.test(timestamp)) return false;
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const signed = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${rawBody}`));
@@ -75,8 +76,9 @@ Deno.serve(async (req: Request) => {
   try {
     const check = await rest(`stripe_webhook_events?id=eq.${encodeURIComponent(event.id)}&select=id`);
     if (!check.ok) throw new Error("Could not check webhook event ledger");
-    if ((await check.json()).length) return json({ received: true, duplicate: true });
+    const alreadyProcessed = (await check.json()).length > 0;
 
+    if (alreadyProcessed) return json({ received: true, duplicate: true, replayed: true });
     const obj = event.data.object;
     const type = event.type as string;
     const customerId = typeof obj.customer === "string" ? obj.customer : obj.customer?.id ?? null;
@@ -104,13 +106,14 @@ Deno.serve(async (req: Request) => {
           user_id: userId, plan_id: planId, stripe_customer_id: customerId, stripe_subscription_id: obj.id,
           stripe_price_id: getPriceId(obj), status: statusMap[obj.status] ?? "incomplete",
           current_period_start: getPeriod(obj, "start"), current_period_end: getPeriod(obj, "end"),
+          preferred_language: obj.metadata?.preferred_language === "en" ? "en" : "es",
           cancel_at_period_end: Boolean(obj.cancel_at_period_end), canceled_at: isoFromUnix(obj.canceled_at),
         }),
       });
       if (!saved.ok) throw new Error("Could not update subscription");
     }
 
-    if (type.startsWith("invoice.payment_") && subscriptionId) {
+    if ((type === "invoice.payment_succeeded" || type === "invoice.payment_failed") && subscriptionId) {
       const lookup = await rest(`reader_subscriptions?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=id&limit=1`);
       if (!lookup.ok) throw new Error("Could not find invoice subscription");
       if ((await lookup.json()).length) {
@@ -122,9 +125,100 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const ledger = await rest("stripe_webhook_events", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: event.id, event_type: type }) });
+    const billingEventTypes = new Set([
+      "invoice.created", "invoice.finalized", "invoice.payment_succeeded",
+      "invoice.payment_failed", "invoice.voided", "invoice.marked_uncollectible",
+      "payment_intent.succeeded", "payment_intent.payment_failed", "charge.refunded",
+    ]);
+    if (billingEventTypes.has(type)) {
+      const isInvoice = String(obj.object || "").toLowerCase() === "invoice";
+      const isPaymentIntent = String(obj.object || "").toLowerCase() === "payment_intent";
+      const isCharge = String(obj.object || "").toLowerCase() === "charge";
+      const billingRecord = {
+        event_id: event.id,
+        event_type: type,
+        object_type: obj.object ?? null,
+        object_id: obj.id ?? null,
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscriptionId,
+        stripe_invoice_id: isInvoice ? obj.id : (typeof obj.invoice === "string" ? obj.invoice : obj.invoice?.id ?? null),
+        stripe_payment_intent_id: isPaymentIntent ? obj.id : (typeof obj.payment_intent === "string" ? obj.payment_intent : obj.payment_intent?.id ?? null),
+        amount: typeof obj.amount === "number" ? obj.amount : (typeof obj.total === "number" ? obj.total : null),
+        amount_due: typeof obj.amount_due === "number" ? obj.amount_due : null,
+        amount_paid: typeof obj.amount_paid === "number" ? obj.amount_paid : null,
+        currency: obj.currency ?? null,
+        payment_status: obj.status ?? (isCharge ? (obj.refunded ? "refunded" : obj.paid ? "succeeded" : null) : null),
+        invoice_status: isInvoice ? (obj.status ?? null) : null,
+        billing_reason: obj.billing_reason ?? null,
+        hosted_invoice_url: obj.hosted_invoice_url ?? null,
+        invoice_pdf: obj.invoice_pdf ?? null,
+        occurred_at: isoFromUnix(event.created),
+      };
+      const billingSaved = await rest("stripe_billing_events?on_conflict=event_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(billingRecord),
+      });
+      if (!billingSaved.ok) throw new Error("Could not record Stripe invoice/payment history");
+    }
+
+
+    if (type === "checkout.session.completed" && obj.mode === "subscription" &&
+        obj.payment_status === "paid" && obj.subscription) {
+      const subscriptionId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription.id;
+      const recipient = obj.customer_details?.email ?? obj.customer_email ?? null;
+      if (recipient && subscriptionId) {
+        const subscriptionRecordResponse = await rest(`reader_subscriptions?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=preferred_language,current_period_end,plan_id&limit=1`);
+        if (!subscriptionRecordResponse.ok) throw new Error("Could not load subscriber language and renewal date");
+        const subscriptionRecords = await subscriptionRecordResponse.json();
+        const subscriptionRecord = subscriptionRecords[0] ?? null;
+        const preferredLanguage = subscriptionRecord?.preferred_language === "en" || obj.metadata?.preferred_language === "en" ? "en" : "es";
+        const existingNotice = await rest(`subscription_email_notifications?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=id,status&limit=1`);
+        if (!existingNotice.ok) throw new Error("Could not check subscription confirmation email");
+        const notices = await existingNotice.json();
+        if (!notices.length || notices[0].status !== "sent") {
+          const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+          const host = Deno.env.get("SMTP_HOST");
+          const port = Number(Deno.env.get("SMTP_PORT") || "587");
+          const smtpUser = Deno.env.get("SMTP_USER");
+          const smtpPassword = Deno.env.get("SMTP_PASSWORD");
+          const fromEmail = Deno.env.get("SMTP_FROM_EMAIL");
+          const fromName = Deno.env.get("SMTP_FROM_NAME") || "Evoford News";
+          if (!stripeKey || !host || !smtpUser || !smtpPassword || !fromEmail) throw new Error("Subscription confirmation email SMTP is not configured");
+          const subResponse = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { headers: { Authorization: `Bearer ${stripeKey}` } });
+          const sub = await subResponse.json();
+          if (!subResponse.ok || sub.status !== "active") throw new Error("Stripe subscription is not active; welcome email was not sent");
+          const item = sub.items?.data?.[0];
+          const currency = String(item?.price?.currency || "gbp").toUpperCase();
+          const amount = typeof item?.price?.unit_amount === "number" ? (item.price.unit_amount / 100).toFixed(2) : null;
+          const stripePeriodEnd = typeof sub.current_period_end === "number" ? new Date(sub.current_period_end * 1000) : null;
+          const storedPeriodEnd = subscriptionRecord?.current_period_end ? new Date(subscriptionRecord.current_period_end) : null;
+          const renewalDate = stripePeriodEnd && !Number.isNaN(stripePeriodEnd.getTime()) ? stripePeriodEnd : storedPeriodEnd;
+          const periodEnd = renewalDate ? renewalDate.toLocaleDateString(preferredLanguage === "en" ? "en-GB" : "es-ES", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}) : "";
+          const monthlyOffer = (subscriptionRecord?.plan_id ?? obj.metadata?.plan_id) === "monthly";
+          const subject = preferredLanguage === "en" ? "Your Evoford News subscription is active" : "Tu suscripción a Evoford News está activa";
+          const text = preferredLanguage === "en"
+            ? `Hello,\n\nYour Evoford News subscription has been confirmed and is now active.\n\nPlan: ${monthlyOffer ? "Monthly" : "Annual"}\n${monthlyOffer ? "Introductory price: £2.99/month for the first 3 months; then £4.99/month." : (amount ? `Price: ${currency} ${amount}` : "")}\nNext renewal: ${periodEnd}\n\nManage your subscription and access your reader account: https://evoford.com/news/premium.html#reader-account\n\nThank you for supporting Evoford News.`
+            : `Hola,\n\nTu suscripción a Evoford News ha sido confirmada y ya está activa.\n\nPlan: ${monthlyOffer ? "Mensual" : "Anual"}\n${monthlyOffer ? "Precio promocional: £2,99 al mes durante los primeros 3 meses; después £4,99 al mes." : (amount ? `Precio: ${currency} ${amount}` : "")}\nPróxima renovación: ${periodEnd}\n\nGestiona tu suscripción y accede a tu cuenta de lector: https://evoford.com/news/premium.html#reader-account\n\nGracias por apoyar a Evoford News.`;
+          const transport = nodemailer.createTransport({host, port, secure: port === 465, auth: {user:smtpUser,pass:smtpPassword}, tls:{servername:host}, connectionTimeout:20000, greetingTimeout:20000, socketTimeout:45000});
+          try { await transport.sendMail({from:{name:fromName,address:fromEmail},to:recipient,subject,text}); }
+          finally { try { transport.close(); } catch { /* ignore */ } }
+          const notice = await rest("subscription_email_notifications?on_conflict=stripe_subscription_id", {
+            method:"POST", headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+            body:JSON.stringify({stripe_subscription_id:subscriptionId,recipient_email:recipient,language:preferredLanguage,status:"sent",sent_at:new Date().toISOString(),last_error:null})
+          });
+          if (!notice.ok) throw new Error("Email sent but confirmation status could not be recorded");
+        }
+      }
+    }
+
+    const ledger = await rest("stripe_webhook_events?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify({ id: event.id, event_type: type }),
+    });
     if (!ledger.ok) throw new Error("Could not record webhook event");
-    return json({ received: true });
+    return json({ received: true, duplicate: alreadyProcessed, replayed: alreadyProcessed });
   } catch (error) {
     console.error("Stripe webhook processing failed:", error);
     return json({ error: "Webhook processing failed; Stripe may retry this event" }, 500);

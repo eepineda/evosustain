@@ -127,10 +127,10 @@ function generate(returnDocument,includeFeature){
   line(m,m+6,W-m,m+6,[35,35,35],.65);
 
   // Cabecera de periódico: marca dominante y navegación compacta.
-  font('bold',a3?52:44,[0,0,0]);doc.text('EVOFORD NEWS',W/2,m+(a3?27:23),{align:'center'});
-  font('italic',6.2,[55,55,55]);doc.text(en?'Independent journalism · News to understand the world':'Periodismo independiente · Noticias para entender el mundo',W/2,m+(a3?32:28),{align:'center'});
-  line(m,m+(a3?36:32),W-m,m+(a3?36:32),[25,25,25],1.15);
-  var navY=m+(a3?41:37);
+  font('bold',a3?46:38,[0,0,0]);doc.text('EVOFORD NEWS',W/2,m+(a3?25:21),{align:'center'});
+  font('italic',5.8,[55,55,55]);doc.text(en?'Independent journalism · News to understand the world':'Periodismo independiente · Noticias para entender el mundo',W/2,m+(a3?30:26),{align:'center'});
+  line(m,m+(a3?34:30),W-m,m+(a3?34:30),[25,25,25],1.15);
+  var navY=m+(a3?39:35);
   font('bold',5.3,[20,20,20]);
   doc.text(en?'INTERNATIONAL   ECONOMY   SOCIETY   TECHNOLOGY   OPINION':'INTERNACIONAL   ECONOMÍA   SOCIEDAD   TECNOLOGÍA   OPINIÓN',W/2,navY,{align:'center'});
   line(m,navY+3,W-m,navY+3,[145,145,145],.4);
@@ -166,10 +166,10 @@ function generate(returnDocument,includeFeature){
   cursor=adY+adH+5;
 
   // Noticia principal en dos bloques: titular editorial y fotografía dominante.
-  var heroTop=cursor+1,heroH=a3?132:96,heroBottom=heroTop+heroH;
-  var leftW=U*.425,gutter=4,rightX=m+leftW+gutter,rightW=U-leftW-gutter;
+  var heroTop=cursor+1,heroH=a3?112:82,heroBottom=heroTop+heroH;
+  var leftW=U*.43,gutter=4,rightX=m+leftW+gutter,rightW=U-leftW-gutter;
   sans('bold',5.5,[165,35,35]);doc.text(leadCategory||'ACTUALIDAD',m,heroTop+3);
-  var titleSize=a3?29:21.5,titleLines=wrapped(leadTitle,titleSize,leftW,'bold');
+  var titleSize=a3?27:19.5,titleLines=wrapped(leadTitle,titleSize,leftW,'bold');
   while(titleLines.length>5&&titleSize>(a3?22:17)){titleSize-=1;titleLines=wrapped(leadTitle,titleSize,leftW,'bold');}
   font('bold',titleSize,[0,0,0]);
   var ty=heroTop+12,titleLH=titleSize*(a3?.44:.43);
@@ -191,35 +191,36 @@ function generate(returnDocument,includeFeature){
   sans('italic',4.6,grey);doc.text(en?'EVOFORD NEWS · COVER PHOTOGRAPH':'EVOFORD NEWS · FOTOGRAFÍA DE PORTADA',rightX,heroBottom+2.5);
   font('italic',4.7,grey);doc.text((en?'BY ':'POR ')+leadByline.slice(0,80),W-m,heroBottom+2.5,{align:'right'});
 
-  // Artículo principal con composición equilibrada y tipografía legible.
-  var lowerY=heroBottom+8,availableBottom=H-m-13;
-  line(m,lowerY,W-m,lowerY,navy,.7);
-  sans('bold',5.8,[165,35,35]);
-  doc.text(en?'THE LEAD STORY':'REPORTAJE DE PORTADA',m,lowerY+4.5);
-  var articleBlocksForCover=leadFullArticle?articleBlocks(leadFullArticle).filter(function(block){return block.type==='paragraph'&&clean(block.text);}):[];
-  var colGap=a3?10:8,colW=(U-colGap)/2,colTop=lowerY+9,lineH=a3?4.55:3.75,bodySize=a3?10.2:8.65;
-  var paragraphs=articleBlocksForCover.map(function(block){return wrapped(clean(block.text),bodySize,colW,'normal');});
-  var totalLines=paragraphs.reduce(function(total,lines){return total+lines.length+1;},0);
-  var capacity=Math.floor((availableBottom-colTop)/lineH)*2;
-  if(totalLines>capacity){
-   bodySize=Math.max(a3?8.6:7.8,bodySize*capacity/totalLines*.98);
-   lineH=bodySize*(a3?.46:.44);
-   paragraphs=articleBlocksForCover.map(function(block){return wrapped(clean(block.text),bodySize,colW,'normal');});
-   totalLines=paragraphs.reduce(function(total,lines){return total+lines.length+1;},0);
-  }
-  var target=Math.ceil(totalLines/2),columns=[[],[]],counts=[0,0],columnIndex=0;
-  paragraphs.forEach(function(lines){
-   if(columnIndex===0&&counts[0]>0&&counts[0]+lines.length+1>target)columnIndex=1;
-   columns[columnIndex].push(lines);counts[columnIndex]+=lines.length+1;
-  });
-  columns.forEach(function(items,index){
-   var x=m+index*(colW+colGap),cy=colTop;
-   if(index===1)line(x-colGap/2,colTop-1,x-colGap/2,availableBottom,[195,195,195],.3);
-   font('normal',bodySize,[42,42,42]);
-   items.forEach(function(lines){
-    lines.forEach(function(value){if(cy<=availableBottom-1){doc.text(value,x,cy);cy+=lineH;}});
-    cy+=lineH*.28;
-   });
+  // Franja inferior de noticias destacadas: tres módulos editoriales equilibrados.
+  var lowerY=heroBottom+8,availableBottom=H-m-12;
+  line(m,lowerY,W-m,lowerY,navy,.75);
+  sans('bold',5.5,[165,35,35]);
+  doc.text(en?'IN THIS EDITION':'EN ESTA EDICIÓN',m,lowerY+4.5);
+  var coverItems=(coverExtraArticles||[]).slice(0,3);
+  var coverGap=5,coverTop=lowerY+8,coverBottom=availableBottom;
+  var coverCardW=(U-coverGap*2)/3,coverCardH=coverBottom-coverTop;
+  coverItems.forEach(function(article,index){
+   var x=m+index*(coverCardW+coverGap);
+   var imageItem=extraImages&&extraImages[index];
+   doc.setFillColor(250,249,246);doc.setDrawColor(218,216,209);doc.setLineWidth(.25);
+   doc.roundedRect(x,coverTop,coverCardW,coverCardH,1,1,'FD');
+   doc.setFillColor.apply(doc,navy);doc.rect(x,coverTop,coverCardW,1.1,'F');
+   var photoH=Math.min(a3?27:20,coverCardH*.31);
+   if(imageItem&&imageItem.data){try{doc.addImage(imageItem.data,'JPEG',x+1.5,coverTop+2,coverCardW-3,photoH,undefined,'FAST');}catch(e){}}
+   var textY=coverTop+photoH+6;
+   sans('bold',4.5,[165,45,40]);
+   doc.text(articleCategory(article).slice(0,26)||'ACTUALIDAD',x+2,textY);
+   textY+=4;
+   var title=articleTitle(article),titleSize=a3?9:7.1;
+   var titleLines=wrapped(title,titleSize,coverCardW-4,'bold').slice(0,4);
+   font('bold',titleSize,navy);
+   titleLines.forEach(function(lineText){doc.text(lineText,x+2,textY);textY+=titleSize*.48;});
+   textY+=1;
+   var summary=clean(en?(article.summary_en||article.summary||article.summary_es):(article.summary_es||article.summary||article.summary_en));
+   var summarySize=a3?7:5.6,summaryLines=wrapped(summary,summarySize,coverCardW-4,'normal');
+   var maxSummary=Math.max(0,Math.floor((coverBottom-3-textY)/(a3?3.6:2.9)));
+   font('normal',summarySize,[65,65,65]);
+   summaryLines.slice(0,maxSummary).forEach(function(lineText){doc.text(lineText,x+2,textY);textY+=a3?3.6:2.9;});
   });
   folio(1);
  }

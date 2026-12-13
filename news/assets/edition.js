@@ -354,6 +354,20 @@ document.addEventListener("click",event=>{
  const button=event.target.closest("[data-approve-review]");if(button)approveReviewedEdition(button.getAttribute("data-approve-review"),button);
 });
 $("reloadEditionReviews")?.addEventListener("click",loadEditionReviews);
+
+$("cleanupOldEditionPdfs")?.addEventListener("click",async()=>{
+ const button=$("cleanupOldEditionPdfs"),status=$("cleanupOldEditionStatus");
+ if(!confirm("Vas a eliminar los 128 PDF antiguos del bucket weekly-editions. Solo se conservarán los PDF español e inglés de la edición 20261213215924950. Esta operación no se puede deshacer. ¿Continuar?"))return;
+ button.disabled=true;button.textContent="Limpiando almacenamiento…";status.textContent="Comprobando archivos y ejecutando la limpieza…";
+ try{
+  const {data:{session}}=await authClient.auth.getSession();if(!session)throw new Error("Inicia sesión como administrador.");
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"cleanup_old_edition_pdfs"},headers:{Authorization:"Bearer "+session.access_token}});
+  if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);
+  if(!result.data?.verified)throw new Error("La operación terminó, pero la verificación no confirma que queden exactamente los dos PDF permitidos.");
+  status.textContent="Limpieza verificada: "+result.data.removed+" archivos eliminados. Quedan exactamente 2 PDF: español e inglés.";
+  button.textContent="Limpieza completada";
+ }catch(error){status.textContent="No se pudo completar la limpieza: "+String(error.message||error);button.disabled=false;button.textContent="Reintentar limpieza";}
+});
 loadEditionReviews();
 
  $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));

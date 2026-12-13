@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./modern-admin.css?v=20261122-project-review1">
   <link rel="stylesheet" href="./editorial-workspace.css?v=20261122-responsive1">
   <link rel="stylesheet" href="./editorial-command-center.css?v=20261122-premium1">
-  <link rel="stylesheet" href="./editorial-navigation.css?v=20261211-workspace-panel3">
+  <link rel="stylesheet" href="./editorial-navigation.css?v=20261213-edition-panels1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="/news/admin/admin-auth.js?v=20261213-bilingual-delivery1"></script>
@@ -100,19 +100,54 @@
         <div class="section-head">
           <div><p class="eyebrow">WORKSPACE · PRODUCCIÓN EDITORIAL</p><h2>Edición impresa</h2><p class="muted">Preparación y maquetación de la edición semanal.</p></div>
         </div>
-<section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Preparar edición</h3><p class="muted">Configura el formato y abre la edición para revisar y preparar el contenido.</p></div></div>          <div class="edition-command-toolbar" role="toolbar" aria-label="Herramientas de edición impresa">
-            <label for="adminEditionFormat">Formato <select id="adminEditionFormat"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
-            <button type="button" class="secondary" id="adminEditionLanguage">English</button>
-            <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
-            <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
-          </div>
+<section class="panel edition-command-panel edition-preparation-panel">
+  <div class="edition-module-heading">
+    <div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Preparar edición</h3><p class="muted">Configura el formato y el idioma antes de abrir la maqueta completa. Desde la vista podrás revisar la composición y los elementos editoriales.</p></div>
+    <span class="edition-module-index">01 / PREPARACIÓN</span>
+  </div>
+  <div class="edition-preparation-grid">
+    <div class="edition-preparation-copy"><span class="edition-step-number">01</span><div><strong>Configura el documento</strong><p>Selecciona el tamaño de papel y el idioma de trabajo.</p></div></div>
+    <div class="edition-preparation-copy"><span class="edition-step-number">02</span><div><strong>Abre la vista editorial</strong><p>Comprueba titulares, fotografías, anuncios y distribución de páginas.</p></div></div>
+  </div>
+  <div class="edition-command-toolbar edition-print-toolbar" role="toolbar" aria-label="Herramientas de edición impresa">
+    <label for="adminEditionFormat">Formato <select id="adminEditionFormat"><option value="A4">A4 · Estándar</option><option value="A3">A3 · Periódico</option></select></label>
+    <button type="button" class="secondary" id="adminEditionLanguage">English</button>
+    <button type="button" class="edition-action-primary" data-edition-action="newspaper">Abrir vista de la edición</button>
+    <button type="button" class="secondary" data-edition-action="close">Cerrar vista</button>
+  </div>
+  <p class="edition-module-note"><strong>Importante:</strong> abrir la vista no publica la edición ni envía comunicaciones a los suscriptores.</p>
 </section>
 <section class="panel edition-command-panel edition-workspace-panel" id="editionPrintWorkspace" hidden>
   <div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Vista de edición impresa</h3><p id="editionPrintWorkspaceStatus" class="muted" role="status">Preparando el estudio de maquetación.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="print">English</button><button type="button" class="secondary" data-workspace-close="print">Cerrar herramienta</button></div></div>
   <div id="editionPrintWorkspaceStage" hidden><iframe id="editionPrintWorkspaceFrame" title="Edición impresa de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=print" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
 </section>
 </section>
-<section id="editionPublishTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Controla la publicación y los formatos de salida.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">PUBLICACIÓN Y EXPORTACIÓN</p><h3>Publicar y exportar</h3><p class="muted">Publica la edición y genera los archivos para impresión y distribución.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="refresh">Actualizar edición</button><button type="button" class="secondary" data-edition-action="publish">Publicar edición</button><button type="button" data-edition-action="print">Imprimir / Guardar PDF</button><button type="button" class="secondary" data-edition-action="png">Exportar PNG</button><button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden><div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="publish">English</button><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div></div><div id="editionPublishWorkspaceStage" hidden><iframe id="editionPublishWorkspaceFrame" title="Publicación y exportación de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=publish" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
+<section id="editionPublishTab" class="tabview" hidden>
+  <div class="section-head"><div><p class="eyebrow">EDICIÓN SEMANAL</p><h2>Publicación y exportación</h2><p class="muted">Revisa el estado de la edición y genera los archivos necesarios antes de ponerla a disposición de los lectores.</p></div></div>
+  <section class="panel edition-command-panel edition-publish-panel">
+    <div class="edition-module-heading">
+      <div><p class="eyebrow">DISTRIBUCIÓN EDITORIAL</p><h3>Acciones de publicación</h3><p class="muted">Actualiza la composición, confirma la publicación o prepara los formatos de salida.</p></div>
+      <span class="edition-module-index">02 / PUBLICACIÓN</span>
+    </div>
+    <div class="edition-publish-flow">
+      <div><span class="edition-step-number">01</span><strong>Actualizar</strong><p>Recarga la edición con los últimos contenidos y ajustes.</p></div>
+      <div><span class="edition-step-number">02</span><strong>Publicar</strong><p>Hace disponible la edición en el espacio de lectura pública.</p></div>
+      <div><span class="edition-step-number">03</span><strong>Exportar</strong><p>Genera PDF para impresión o una imagen PNG.</p></div>
+    </div>
+    <div class="edition-command-toolbar edition-publish-toolbar" aria-label="Acciones de publicación">
+      <button type="button" class="secondary" data-edition-action="refresh">↻ Actualizar edición</button>
+      <button type="button" class="edition-action-publish" data-edition-action="publish">Publicar edición</button>
+      <button type="button" class="edition-action-primary" data-edition-action="print">Imprimir / Guardar PDF</button>
+      <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
+      <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
+    </div>
+    <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Publicar edición</b> actualiza la edición que verán los lectores. <b>Imprimir / Guardar PDF</b> abre el diálogo de impresión para guardar una copia. <b>Exportar PNG</b> genera una imagen de la edición. La distribución por correo sigue siendo un proceso separado y sujeto a su propia verificación.</p></div>
+  </section>
+  <section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden>
+    <div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="publish">English</button><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div></div>
+    <div id="editionPublishWorkspaceStage" hidden><iframe id="editionPublishWorkspaceFrame" title="Publicación y exportación de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=publish" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div>
+  </section>
+</section>
 <section id="editionPromotionTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h2>Promoción y materiales</h2><p class="muted">Gestiona los recursos de comunicación de cada edición.</p></div></div><section class="panel edition-command-panel"><div class="section-head"><div><p class="eyebrow">COMUNICACIÓN Y MATERIALES</p><h3>Promoción editorial</h3><p class="muted">Prepara materiales institucionales y contenidos para difusión.</p></div></div><div class="edition-command-toolbar"><button type="button" class="secondary" data-edition-action="social">Redes sociales</button><button type="button" class="secondary" data-edition-action="dossier">Dossier institucional</button><button type="button" class="secondary" data-edition-action="letter">Cartas de presentación</button></div></section><section class="panel edition-command-panel edition-workspace-panel" id="editionPromotionWorkspace" hidden><div class="section-head"><div><p class="eyebrow">DIFUSIÓN EDITORIAL</p><h3>Espacio de promoción y materiales</h3><p id="editionPromotionWorkspaceStatus" class="muted" role="status">Elige una herramienta de promoción.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="promotion">English</button><button type="button" class="secondary" data-workspace-close="promotion">Cerrar herramienta</button></div></div><div id="editionPromotionWorkspaceStage" hidden><iframe id="editionPromotionWorkspaceFrame" title="Promoción y materiales de Evoford News" src="/news/edicion.html?adminEmbed=1&amp;workspace=promotion" loading="lazy" style="display:block;width:100%;height:1100px;border:0;border-radius:10px;background:#f5f7fa"></iframe></div></section></section>
 <section id="editionAudienceTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">LECTORES</p><h2>Audiencia</h2><p class="muted">Lectores del boletín y suscriptores de la edición digital.</p></div></div>          <section class="edition-subview" id="editionAudienceView">
         <div class="edition-subview-heading">

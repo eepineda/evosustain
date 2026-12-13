@@ -93,25 +93,30 @@ Deno.serve(async (req: Request) => {
     }
     const bytes = new Uint8Array(await uploadedPdf.arrayBuffer());
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return json({ error: "El archivo adjunto no tiene una cabecera PDF válida." }, 400);
+    const language = payload.language === "en" ? "en" : "es";
     const { data: edition, error: editionError } = await db.from("published_editions")
-      .select("id,title,pdf_path,published_at").eq("status", "published")
+      .select("id,title,pdf_path,pdf_path_en,published_at").eq("status", "published")
       .order("published_at", { ascending: false }).limit(1).maybeSingle();
     if (editionError || !edition) return json({ error: "No se encontró una edición publicada para actualizar." }, 404);
-    const previousPath = edition.pdf_path;
-    const nextPath = `published/revised-${edition.id}-${Date.now()}.pdf`;
+    const previousPath = language === "en" ? (edition.pdf_path_en || null) : edition.pdf_path;
+    const nextPath = `published/revised-${language}-${edition.id}-${Date.now()}.pdf`;
     const { error: uploadError } = await db.storage.from("weekly-editions").upload(nextPath, bytes, { contentType: "application/pdf", upsert: false, cacheControl: "3600" });
     if (uploadError) {
       console.error("Replacement PDF upload failed:", uploadError.message);
       return json({ error: "No se pudo guardar el nuevo PDF en almacenamiento." }, 500);
     }
-    const { data: updated, error: updateError } = await db.from("published_editions").update({ pdf_path: nextPath }).eq("id", edition.id).select("id,title,pdf_path").single();
+    const updateFields = language === "en" ? { pdf_path_en: nextPath } : { pdf_path: nextPath };
+    const { data: updated, error: updateError } = await db.from("published_editions").update(updateFields).eq("id", edition.id).select("id,title,pdf_path,pdf_path_en").single();
     if (updateError || !updated) {
       await db.storage.from("weekly-editions").remove([nextPath]);
       console.error("Published edition PDF path update failed:", updateError?.message);
       return json({ error: "El PDF se guardó, pero no se pudo vincular a la edición publicada." }, 500);
     }
     const { data: signed, error: signedError } = await db.storage.from("weekly-editions").createSignedUrl(nextPath, 600, { download: false });
-    return json({ ok: true, edition: updated, previous_pdf_path: previousPath, pdf_url: signedError ? null : signed?.signedUrl || null });
+    return json({
+      ok: true, language, edition: { id: updated.id, title: updated.title, pdf_path: language === "en" ? updated.pdf_path_en : updated.pdf_path },
+      previous_pdf_path: previousPath, pdf_url: signedError ? null : signed?.signedUrl || null,
+    });
   }
 
   if (action === "list_subscriber_languages") {

@@ -12,13 +12,36 @@ const copy={
 const t=()=>copy[language];
 const dateText=()=>new Intl.DateTimeFormat(language==="en"?"en-GB":"es-ES",{day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase();
 function wrap(text,max,font){ctx.font=font;const words=String(text||"").trim().split(/\s+/).filter(Boolean),out=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word;}else line=test;}if(line)out.push(line);return out;}
+function socialProfileSuggestions(article){
+ const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
+ const mentions=["@evofordnews"];
+ const add=handle=>{if(!mentions.includes(handle))mentions.push(handle);};
+ const dominican=/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo|rd\\b/.test(source);
+ const politics=/politic|government|president|congress|minister|gobierno|presidente|congreso|senado|diputad|partido|eleccion|electoral|campaña/.test(source);
+ const security=/polic|militar|seguridad|crime|criminal|security|army|delincuen|accidente|emergencia|desastre|huracan/.test(source);
+ const telecom=/telecom|internet|telefon|conectividad|digital|tecnolog|indotel|frecuencia/.test(source);
+ const election=/eleccion|electoral|junta central|votacion|voto|candidato|candidatura/.test(source);
+ const diplomacy=/embajad|consulad|diplomac|relaciones exteriores|mirex|migracion|visado|visa|tratado/.test(source);
+ if(dominican||politics||security||telecom||election||diplomacy)add("@presidenciard");
+ if(telecom)add("@indotelrd");
+ if(diplomacy)add("@mirexrd");
+ if(election)add("@juntacentral");
+ if(security)add("@policiard");
+ if(/luis abinader/.test(source))add("@luisabinader");
+ if(/leonel fernandez|leonel fernández|fuerza del pueblo/.test(source))add("@leonelfernandez");
+ if(/omar fernandez|omar fernández/.test(source))add("@omarfernandez");
+ if(/prm|partido revolucionario moderno/.test(source))add("@prm_oficial");
+ if(/pld|partido de la liberacion dominicana/.test(source))add("@pldenlinea");
+ if(/fuerza del pueblo/.test(source))add("@fpcomunica");
+ return mentions.slice(0,5);
+}
 function socialTags(article){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
  const tags=language==="en"?["#EvofordNews","#News","#CurrentAffairs"]:["#EvofordNews","#Noticias","#Actualidad"];
  const add=tag=>{if(!tags.includes(tag))tags.push(tag);};
- if(/dominican|dominicana|dominicano|dominicanos|republica dominicana/.test(source)){add(language==="en"?"#DominicanRepublic":"#RepublicaDominicana");add(language==="en"?"#DominicanNews":"#NoticiasRD");}
- if(/polic|militar|seguridad|crime|criminal|security|army/.test(source))add(language==="en"?"#PublicSafety":"#Seguridad");
- if(/politic|government|president|congress|minister|gobierno|presidente|congreso/.test(source))add(language==="en"?"#Politics":"#Politica");
+ if(/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo/.test(source)){add(language==="en"?"#DominicanRepublic":"#RepublicaDominicana");add(language==="en"?"#DominicanNews":"#NoticiasRD");}
+ if(/polic|militar|seguridad|crime|criminal|security|army|delincuen/.test(source))add(language==="en"?"#PublicSafety":"#Seguridad");
+ if(/politic|government|president|congress|minister|gobierno|presidente|congreso|eleccion|electoral/.test(source))add(language==="en"?"#Politics":"#Politica");
  if(/econom|business|trade|comercio|empresa/.test(source))add(language==="en"?"#Economy":"#Economia");
  if(/sport|deporte|football|futbol|baseball|beisbol/.test(source))add(language==="en"?"#Sports":"#Deportes");
  if(/united kingdom|reino unido|britain|britan/.test(source))add(language==="en"?"#UnitedKingdom":"#ReinoUnido");
@@ -26,7 +49,8 @@ function socialTags(article){
 }
 function makeCaption(){
  const title=$("sgTitle").value.trim(),subtitle=$("sgSubtitle").value.trim();
- const parts=["📰 "+title,subtitle,t().captionLead+": https://evoford.com/news","@evofordnews",socialTags(selected)];
+ const question=language==="en"?"What do you think? Share your view in the comments and send this story to someone who should know.":"¿Qué opinas? Déjanos tu comentario y comparte esta noticia con quien deba conocerla.";
+ const parts=["📰 "+title,subtitle,t().captionLead+": https://evoford.com/news",question,socialProfileSuggestions(selected).join(" "),socialTags(selected)];
  return parts.filter(Boolean).join("\n\n");
 }
 function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;populate(articles);if(selected){$("sgTitle").value=language==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=language==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}

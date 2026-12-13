@@ -88,19 +88,19 @@
   </div>
   <div class="campaign-studio__grid">
     <div class="campaign-studio__editor">
-      <div class="campaign-step"><span>01</span><div><strong>Mensaje de publicación</strong><small>Un único texto para las dos redes sociales.</small></div></div>
-      <label class="campaign-feature-label" for="featureArticleSelect"><span id="featureArticleLabel">Noticia para la segunda página</span><select id="featureArticleSelect"><option value="">Selecciona una noticia publicada…</option></select><small id="featureArticleHelp">Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.</small></label>
+      <div class="campaign-step"><span>01</span><div><strong>Mensaje de publicación</strong><small>Un único texto para Facebook e Instagram, acompañado solo de la primera página.</small></div></div>
+      <label class="campaign-feature-label" for="featureArticleSelect" hidden><span id="featureArticleLabel">Noticia para la segunda página</span><select id="featureArticleSelect"><option value="">Selecciona una noticia publicada…</option></select><small id="featureArticleHelp">Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.</small></label>
       <label for="campaignTitle">Título interno de la campaña</label>
       <input id="campaignTitle" maxlength="180" value="Nueva edición de EVOFORD NEWS">
       <label for="campaignCaption">Texto para Facebook e Instagram</label>
       <textarea id="campaignCaption" rows="7" maxlength="2200">📰 Ya está disponible la nueva edición de EVOFORD NEWS. Información, opinión y análisis para entender la actualidad.
 
 #EvofordNews #Actualidad #Noticias</textarea>
-      <div class="campaign-step campaign-step--second"><span>02</span><div><strong>Selecciona el contenido</strong><small>Genera la vista previa y marca solo las páginas que quieres incluir.</small></div></div>
+      <div class="campaign-step campaign-step--second"><span>02</span><div><strong>Primera página de la edición</strong><small>La promoción comparte exclusivamente la portada de la edición.</small></div></div>
       <div class="campaign-studio__actions campaign-studio__selection-actions">
-        <button id="campaignPreviewBtn" type="button" class="secondary-tool">Generar vista previa para elegir</button>
-        <button id="campaignSelectAllBtn" type="button" class="secondary-tool" disabled>Seleccionar todas</button>
-        <button id="campaignSelectNoneBtn" type="button" class="secondary-tool" disabled>Quitar selección</button>
+        <button id="campaignPreviewBtn" type="button" class="secondary-tool">Generar vista previa de la primera página</button>
+        <button id="campaignSelectAllBtn" type="button" class="secondary-tool" disabled hidden>Seleccionar todas</button>
+        <button id="campaignSelectNoneBtn" type="button" class="secondary-tool" disabled hidden>Quitar selección</button>
       </div>
       <div class="campaign-step"><span>03</span><div><strong>Revisión y publicación</strong><small>Guarda el borrador. Publicar requiere aprobación expresa.</small></div></div>
       <div class="campaign-studio__actions">
@@ -110,10 +110,10 @@
       <p id="campaignStatus" class="campaign-status" role="status" aria-live="polite">Al abrir este panel podrás preparar la campaña.</p>
     </div>
     <aside class="campaign-studio__preview">
-      <div class="campaign-step"><span>03</span><div><strong>Vista previa de la edición</strong><small id="campaignPreviewTitle">Páginas que se enviarán</small></div></div>
-      <div id="campaignPreview" aria-label="Vista previa de todas las páginas"></div>
+      <div class="campaign-step"><span>03</span><div><strong>Vista previa de la edición</strong><small id="campaignPreviewTitle">Primera página que se compartirá</small></div></div>
+      <div id="campaignPreview" aria-label="Vista previa de la primera página"></div>
       <p id="campaignPageCount" class="campaign-page-count">Aún no se han generado las páginas.</p>
-      <p id="campaignPreviewNote" class="campaign-preview-note">Se genera desde la edición maquetada actual. Instagram admite hasta 10 páginas por carrusel.</p>
+      <p id="campaignPreviewNote" class="campaign-preview-note">Se comparte únicamente la página 1 de la edición.</p>
     </aside>
   </div>
 </section></section>
@@ -145,7 +145,7 @@ window.addEventListener("unhandledrejection",function(event){
 <script src="/news/assets/news-core.js?v=20261211-langbridge2"></script>
 <script src="/news/assets/edition.js?v=20261213-print-ad-sidebar6"></script>
 <script src="/news/assets/edition-advertisers.js?v=22"></script>
-<script src="/news/assets/edition-campaign.js?v=28"></script>
+<script src="/news/assets/edition-campaign.js?v=29"></script>
 <script src="/news/assets/social-graphic.js?v=15"></script>
 <script src="/news/assets/social-hub.js?v=3"></script>
 <script src="/news/assets/edition-dossier.js?v=16"></script>

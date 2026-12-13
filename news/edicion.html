@@ -43,6 +43,9 @@
  </nav>
 </header>
 
+
+<nav id="editorialSectionNav" aria-label="Secciones del espacio editorial" style="display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:16px auto;padding:12px;background:#fff;border:1px solid #dce3ea;border-radius:12px"><button type="button" data-editorial-tab="prepare">01 · Preparar edición</button><button type="button" data-editorial-tab="review">02 · Revisar y aprobar</button><button type="button" data-editorial-tab="layout">03 · Maquetación y PDF</button><button type="button" data-editorial-tab="social">04 · Redes sociales</button></nav>
+<section id="editorialActionBars" style="max-width:1180px;margin:0 auto"></section>
 <section id="editionReviewPanel" style="max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c"><h2 style="margin:0 0 6px;color:#102b4e">Ediciones pendientes de aprobación</h2><p style="margin:0 0 14px;color:#64748b;font-size:13px">Revisa los PDF originales. La aprobación publicará esos mismos archivos y activará la cola de suscriptores.</p><div id="editionReviewList" aria-live="polite" style="display:grid;gap:10px"><p>Cargando ediciones pendientes…</p></div><button id="reloadEditionReviews" type="button" style="margin-top:12px;padding:9px 13px;border:1px solid #cbd5df;border-radius:7px;background:#fff;color:#102b4e;font-weight:700">Actualizar revisiones</button></section>
 <section id="printAdvertiserManager" aria-label="Directorio y anuncios para esta edición" style="display:block;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
  <div class="print-workspace-heading"><div><p class="print-workspace-kicker">EVOFORD NEWS · WORKSPACE EDITORIAL</p><h2>Preparar y publicar la edición</h2><p>Completa los datos, organiza los anuncios y revisa la vista previa. La publicación habilita la edición para los lectores; no envía correos por sí sola.</p></div><button id="reloadPrintAdvertisers" class="print-workspace-refresh" type="button">↻ Actualizar directorio</button></div>
@@ -191,4 +194,40 @@ window.addEventListener("unhandledrejection",function(event){
  document.head.appendChild(style);
 })();
 </script>
+
+<script>
+(function(){
+ function initEditorialSections(){
+  var nav=document.getElementById("editorialSectionNav");if(!nav||nav.dataset.ready)return;nav.dataset.ready="1";
+  var ids={prepare:["printAdvertiserManager"],review:["editionReviewPanel"],layout:["coverPreviewPanel","newspaper"],social:["socialHub","editionCampaignPanel"]};
+  var bars=document.getElementById("editorialActionBars");
+  var groups={prepare:["refreshBtn","printAdvertiserToggle"],review:["reloadEditionReviews","submitEditionReviewBtn","publishEditionBtn"],layout:["previewCoverBtn","printBtn","pngBtn"],social:["campaignBtn"]};
+  var buttons={};
+  Object.keys(groups).forEach(function(key){
+   var bar=document.createElement("div");bar.dataset.actionBar=key;bar.style.cssText="display:none;gap:8px;flex-wrap:wrap;max-width:1180px;margin:0 auto 14px;padding:12px;background:#fff;border:1px solid #dce3ea;border-radius:10px";
+   groups[key].forEach(function(id){var el=document.getElementById(id);if(el){buttons[id]=el;bar.appendChild(el);}});
+   bars.appendChild(bar);
+  });
+  var panels={};
+  Object.keys(ids).forEach(function(key){ids[key].forEach(function(id){var el=document.getElementById(id);if(el){panels[id]=el;el.dataset.editorialSection=key;}});});
+  function show(key){
+   Object.keys(panels).forEach(function(id){var el=panels[id];el.hidden=el.dataset.editorialSection!==key;if(id==="socialHub")el.style.display=key==="social"?"":"none";});
+   Array.from(bars.children).forEach(function(bar){bar.style.display=bar.dataset.actionBar===key?"flex":"none";});
+   nav.querySelectorAll("[data-editorial-tab]").forEach(function(btn){var active=btn.dataset.editorialTab===key;btn.setAttribute("aria-current",active?"page":"false");btn.style.cssText="padding:11px 15px;border:1px solid "+(active?"#102b4e":"#d7e0e8")+";border-radius:8px;background:"+(active?"#102b4e":"#f7f9fb")+";color:"+(active?"#fff":"#243b53")+";font-weight:700;cursor:pointer";});
+   try{sessionStorage.setItem("evoford-editorial-section",key);}catch(e){}
+  }
+  nav.addEventListener("click",function(e){var b=e.target.closest("[data-editorial-tab]");if(b)show(b.dataset.editorialTab);});
+  var initial="prepare";try{var saved=sessionStorage.getItem("evoford-editorial-section");if(ids[saved])initial=saved;}catch(e){}
+  show(initial);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initEditorialSections);else initEditorialSections();
+})();
+</script>
+<style>
+#editorialSectionNav button{font:600 13px Arial,sans-serif}
+#editorialActionBars button{margin:0!important}
+body.print-edition #editorialActionBars .tools{display:flex}
+@media(max-width:650px){#editorialSectionNav{margin:10px!important;padding:9px!important}#editorialSectionNav button{flex:1 1 45%;font-size:12px}#editorialActionBars{padding:9px!important}}
+</style>
+
 </body></html>

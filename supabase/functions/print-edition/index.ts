@@ -166,7 +166,7 @@ Deno.serve(async (req: Request) => {
     const column = source === "newsletter" ? "language" : "preferred_language";
     const { data: updated, error: updateError } = await db.from(table)
       .update({ [column]: language, updated_at: new Date().toISOString() })
-      .eq("id", subscriberId).select("id,user_id").maybeSingle();
+      .eq("id", subscriberId).select(source === "reader" ? "id,user_id" : "id").maybeSingle();
     if (updateError || !updated) {
       console.error("Subscriber language update failed:", updateError?.message || "row not found");
       return json({ error: "No se pudo guardar el idioma del lector." }, 500);
@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
     let pendingDeliveriesUpdated = 0;
     if (source === "reader" && updated.user_id) {
       const { data: pendingRows, error: queueError } = await db.from("edition_delivery_queue")
-        .update({ language, updated_at: new Date().toISOString() })
+        .update({ language })
         .eq("user_id", updated.user_id).eq("status", "pending").select("id");
       if (queueError) {
         console.error("Pending delivery language update failed:", queueError.message);

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./editorial-navigation.css?v=20261213-edition-panels1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-auth.js?v=20261213-bilingual-flows2"></script>
+  <script defer src="/news/admin/admin-auth.js?v=20261213-storage-purge1"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
 </head>
@@ -144,6 +144,16 @@
       <button type="button" class="secondary" data-edition-action="coverPreview">Diseño y vista previa de portada</button>
     </div>
     <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Guardar y pasar a revisión</b> crea una versión privada y abre los PDF para comprobarlos; no publica ni envía correos. <b>Desplegar y distribuir</b> hace visible la edición para los lectores y activa la cola de distribución aprobada. <b>Imprimir / Guardar PDF</b> y <b>Exportar PNG</b> son herramientas de exportación independientes.</p></div>
+  </section>
+  <section class="panel edition-command-panel" id="editionStorageCleanupPanel" style="margin-top:16px;border:1px solid #ead4d6">
+    <div class="edition-module-heading">
+      <div><p class="eyebrow">MANTENIMIENTO DE ARCHIVOS</p><h3>Purgar PDF antiguos</h3><p class="muted">Elimina los PDF históricos del almacenamiento de ediciones y conserva exclusivamente las versiones española e inglesa de la edición vigente. No borra artículos, suscripciones ni datos de lectores.</p></div>
+      <span class="edition-module-index">ACCIÓN IRREVERSIBLE</span>
+    </div>
+    <div class="edition-command-toolbar">
+      <button type="button" class="secondary danger" id="purgeOldEditionPdfsBtn">Purgar archivos PDF antiguos</button>
+    </div>
+    <p id="purgeOldEditionPdfsStatus" class="muted" role="status" aria-live="polite">La operación requiere confirmación y verifica el resultado al terminar.</p>
   </section>
   <section class="panel edition-command-panel edition-workspace-panel" id="editionPublishWorkspace" hidden>
     <div class="section-head"><div><p class="eyebrow">PRODUCCIÓN EDITORIAL</p><h3>Espacio de publicación</h3><p id="editionPublishWorkspaceStatus" class="muted" role="status">Elige una herramienta de publicación.</p></div><div class="edition-workspace-actions"><button type="button" class="secondary" data-workspace-language="publish">English</button><button type="button" class="secondary" data-workspace-close="publish">Cerrar herramienta</button></div></div>

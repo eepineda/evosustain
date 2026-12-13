@@ -499,8 +499,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     const published=item.published_at?new Date(item.published_at):null;
     date.textContent=published&&!Number.isNaN(published.getTime())?new Intl.DateTimeFormat(lang==="en"?"en-GB":"es-ES",{day:"2-digit",month:"long",year:"numeric"}).format(published):"";
     meta.append(number,date);
-    const heading=document.createElement("h3");heading.textContent=item.title||(lang==="en"?"Weekly Edition":"Edición semanal");
-    const description=document.createElement("p");description.textContent=item.description||((lang==="en"?"Digital weekly edition":"Edición digital semanal")+(item.edition_type?" · "+item.edition_type:""));
+    const heading=document.createElement("h3");
+    const rawTitle=String(item.title||"");
+    heading.textContent=lang==="en"
+     ? (rawTitle.replace(/La Edición Semanal/gi,"The Weekly Edition").replace(/Edición Semanal/gi,"Weekly Edition")||"The Weekly Edition")
+     : (rawTitle||"La Edición Semanal");
+    const description=document.createElement("p");
+    const typeLabels={special:lang==="en"?"Special issue":"Edición especial",weekly:lang==="en"?"Weekly edition":"Edición semanal"};
+    const type=typeLabels[String(item.edition_type||"").toLowerCase()]||String(item.edition_type||"");
+    const rawDescription=String(item.description||"");
+    const localizedDescription=lang==="en"
+     ? rawDescription.replace(/edición digital semanal/gi,"Digital weekly edition").replace(/edición semanal/gi,"Weekly edition").replace(/especial/gi,"special issue")
+     : rawDescription.replace(/digital weekly edition/gi,"Edición digital semanal").replace(/weekly edition/gi,"Edición semanal").replace(/special issue/gi,"Edición especial");
+    description.textContent=localizedDescription||((lang==="en"?"Digital weekly edition":"Edición digital semanal")+(type?" · "+type:""));
     details.append(meta,heading,description);
     if(item.download_url){
      const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
@@ -555,7 +566,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   lang=lang==="en"?"en":"es";
   document.documentElement.lang=lang;
   nodes.forEach(node=>{const value=node.getAttribute("data-"+lang);if(value!==null)node.textContent=value;});
-  if(selectedPlan&&planDetails[selectedPlan]){const details=planDetails[selectedPlan];$("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;$("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;}
+  const reviewPlan=selectedPlan||"monthly";
+  if(planDetails[reviewPlan]){
+   const details=planDetails[reviewPlan];
+   $("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;
+   $("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;
+  }
+  if(readerEditionCache.length)renderReaderEditions(readerEditionCache);
   controls.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.premiumLang===lang)));
  }
  controls.forEach(button=>button.addEventListener("click",()=>window.EvofordNews?.setLanguage(button.dataset.premiumLang)));

@@ -407,7 +407,7 @@ async function loadOpinionAuthorsAdmin(){
 }
 function editOpinionAuthor(a){
  $("opinionAuthorFormPanel").hidden=false;$("opinionAuthorFormTitle").textContent=a?"Editar perfil":"Nuevo autor";
- $("opinionAuthorId").value=a?.id||"";$("opinionAuthorName").value=a?.name||"";$("opinionAuthorProfession").value=a?.profession||"";$("opinionAuthorBio").value=a?.bio||"";$("opinionAuthorPhotoUrl").value=a?.photo_url||"";$("opinionAuthorPhotoPreview").src=a?.photo_url||"";$("opinionAuthorPhotoPreview").hidden=!a?.photo_url;$("opinionAuthorPhotoFile").value="";$("opinionAuthorOrder").value=a?.display_order??100;$("opinionAuthorActive").checked=a?.active!==false;say("opinionAuthorPhotoMessage","");say("opinionAuthorMessage","");$("opinionAuthorFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ $("opinionAuthorId").value=a?.id||"";$("opinionAuthorName").value=a?.name||"";$("opinionAuthorProfession").value=a?.profession||"";$("opinionAuthorBio").value=a?.bio||"";$("opinionAuthorProfessionEn").value=a?.profession_en||"";$("opinionAuthorBioEn").value=a?.bio_en||"";$("opinionAuthorPhotoUrl").value=a?.photo_url||"";$("opinionAuthorPhotoPreview").src=a?.photo_url||"";$("opinionAuthorPhotoPreview").hidden=!a?.photo_url;$("opinionAuthorPhotoFile").value="";$("opinionAuthorOrder").value=a?.display_order??100;$("opinionAuthorActive").checked=a?.active!==false;say("opinionAuthorPhotoMessage","");say("opinionAuthorMessage","");$("opinionAuthorFormPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function uploadOpinionAuthorPhoto(){
  const file=$("opinionAuthorPhotoFile").files?.[0];if(!file)return;
@@ -420,7 +420,7 @@ async function uploadOpinionAuthorPhoto(){
 }
 async function saveOpinionAuthor(event){
  event.preventDefault();const name=$("opinionAuthorName").value.trim(),photo=$("opinionAuthorPhotoUrl").value.trim();if(!name){say("opinionAuthorMessage","Escribe el nombre del autor.");return;}if(photo&&!/^https:\/\//i.test(photo)){say("opinionAuthorMessage","La URL de fotografía debe comenzar por https://.");return;}
- const id=$("opinionAuthorId").value;const payload={name,profession:$("opinionAuthorProfession").value.trim()||null,bio:$("opinionAuthorBio").value.trim()||null,photo_url:photo||null,display_order:Math.max(0,Math.min(999,Number($("opinionAuthorOrder").value)||0)),active:$("opinionAuthorActive").checked,updated_at:new Date().toISOString()};
+ const id=$("opinionAuthorId").value;const payload={name,profession:$("opinionAuthorProfession").value.trim()||null,bio:$("opinionAuthorBio").value.trim()||null,profession_en:$("opinionAuthorProfessionEn").value.trim()||null,bio_en:$("opinionAuthorBioEn").value.trim()||null,photo_url:photo||null,display_order:Math.max(0,Math.min(999,Number($("opinionAuthorOrder").value)||0)),active:$("opinionAuthorActive").checked,updated_at:new Date().toISOString()};
  const result=id?await client.from("opinion_authors").update(payload).eq("id",id):await client.from("opinion_authors").insert(payload);if(result.error){say("opinionAuthorMessage","No se pudo guardar: "+result.error.message);return;}say("opinionAuthorMessage","Perfil guardado.");$("opinionAuthorForm").reset();$("opinionAuthorFormPanel").hidden=true;await loadOpinionAuthorsAdmin();
 }
 async function loadEditionDistribution(){

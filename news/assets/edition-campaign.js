@@ -154,13 +154,11 @@
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
       pdf = await window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
     } else {
-      if (!window.EvoPrintController?.createCampaignDocument) throw new Error("No está disponible el generador de la edición actual.");
+      if (!window.EvoPrintController?.createDocument) throw new Error("No está disponible el generador de la edición actual.");
       if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
         throw new Error("La edición todavía se está cargando.");
       }
-      const storySelect = $("featureArticleSelect");
-      if (!storySelect || storySelect.value === "") throw new Error(copy[currentLanguage].storyRequired);
-      const doc = await window.EvoPrintController.createCampaignDocument();
+      const doc = await window.EvoPrintController.createDocument();
       if (!doc) throw new Error("No se pudo preparar el documento de la campaña.");
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
       pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;

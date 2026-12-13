@@ -23,6 +23,20 @@ const slugify = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]
 function say(id, message){ $(id).textContent = message || ""; }
 function safe(value=""){ return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+function detectRssLanguage(title="", summary="", declared=""){
+ const tag=String(declared||"").trim().toLowerCase().replace("_","-");
+ if(/^es(?:-|$)/.test(tag))return {language:"es",confidence:0.99};
+ if(/^en(?:-|$)/.test(tag))return {language:"en",confidence:0.99};
+ const words=(String(title)+" "+String(summary)).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").match(/[a-z]+/g)||[];
+ const es=new Set(["el","la","los","las","de","del","en","por","para","con","que","una","un","sobre","segun","desde","entre","tambien","pero","como","este","esta","fue","son","han","sus","mas","al"]);
+ const en=new Set(["the","of","to","in","for","with","on","by","from","that","this","these","a","an","and","or","is","are","was","were","has","have","their","after","before","about","also","but","as","at"]);
+ let esScore=0,enScore=0;for(const w of words){if(es.has(w))esScore++;if(en.has(w))enScore++;}
+ const total=esScore+enScore,difference=Math.abs(esScore-enScore);
+ if(total<3||difference<2)return {language:null,confidence:0};
+ const confidence=Math.min(0.94,0.55+difference/(total+2)*0.4);
+ return confidence>=0.68?{language:esScore>enScore?"es":"en",confidence}:{language:null,confidence};
+}
+
 function withTimeout(promise, timeoutMs, fallback){
   return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>resolve(fallback),timeoutMs);
@@ -699,6 +713,7 @@ function editArticle(a){
 async function saveArticle(status,preserveStatus=false){
   const title=$("title").value.trim(),content=$("content").value.trim();
   if(!title||!content){say("editorMessage","El titular y el texto son obligatorios.");return;}
+  if(!["es","en"].includes($("language").value)){say("editorMessage","Selecciona el idioma original antes de guardar el artículo.");return;}
   const id=$("articleId").value;
   const sourceUrl=$("sourceUrl").value.trim();if(sourceUrl&&!/^https:\/\//i.test(sourceUrl)){say("editorMessage","El enlace de la fuente debe comenzar por https://.");return;}const titleEn=$("titleEn").value.trim();const payload={title,title_en:titleEn||null,title_es:$("titleEs").value.trim()||null,slug:slugify(title),category:$("category").value,author:$("author").value.trim()||null,summary:$("summary").value.trim(),content,image_url:$("imageUrl").value.trim()||null,country:$("country").value.trim()||null,region:$("region").value.trim()||null,language:$("language").value,summary_en:$("summaryEn").value.trim(),content_en:$("contentEn").value.trim(),summary_es:$("summaryEs").value.trim(),content_es:$("contentEs").value.trim(),source_title:$("sourceTitle").value.trim()||null,source_url:sourceUrl?sourceUrl.replace(/[?&]utm_[^&]+/g,"").replace(/[?&]$/,""):null,is_featured:$("isFeatured").checked,status,updated_at:new Date().toISOString()};if(preserveStatus){if(!id){say("editorMessage","No hay un artículo existente que actualizar.");return;}const {data:current,error:statusError}=await client.from("articles").select("status,slug").eq("id",id).single();if(statusError){say("editorMessage","No se pudo conservar el estado: "+statusError.message);return;}payload.status=current.status;payload.slug=current.slug;if(["approved","published"].includes(current.status)){const gateMessage=editorialGate(payload);if(gateMessage){say("editorMessage",gateMessage);return;}}}
   if((status==="approved"||status==="published")&&!preserveStatus){const gateMessage=editorialGate(payload);if(gateMessage){say("editorMessage",gateMessage);return;}}
@@ -1581,28 +1596,37 @@ function wire(){
       return;
     }
     if(draftButton){
-      const {data:item,error}=await client.from("imported_items").select("id,title,summary,suggested_category,country,region,source_id,article_url").eq("id",draftButton.dataset.draft).single();
+      const {data:item,error}=await client.from("imported_items").select("id,title,summary,suggested_category,country,region,source_id,article_url,source_language,classification_confidence,raw_payload").eq("id",draftButton.dataset.draft).single();
       if(error){say("globalMessage","No se pudo abrir la noticia: "+error.message);return;}
       editArticle(null);
+      const rawSummary=String(item.summary||"").trim();
+      const rssNote=rawSummary.split(/\\n\\s*\\n+/).map(part=>part.trim()).filter(Boolean).slice(0,4).join("\\n\\n");
+      const detected=detectRssLanguage(item.title||"",rssNote,item.source_language||"");
+      const language=detected.language||"";
       $("title").value=item.title||"";
-      // Keep the RSS excerpt as a source note/summary, not as an article written by Evoford.
-      const rssNote=(item.summary||"").trim();
+      $("titleEn").value=language==="en"?(item.title||""):"";
+      $("titleEs").value=language==="es"?(item.title||""):"";
       $("summary").value=rssNote;
+      $("summaryEn").value=language==="en"?rssNote:"";
+      $("summaryEs").value=language==="es"?rssNote:"";
+      $("contentEn").value="";
+      $("contentEs").value="";
       const guess=editorialSuggestion(item);
       const allowedCategories=["Internacional","Política","Economía","Seguridad","Tecnología","Opinión","Clima","Sociedad"];
       const suggested=item.suggested_category||guess.category;
       $("category").value=allowedCategories.includes(suggested)?suggested:"Internacional";
       $("country").value=item.country||guess.country;
       $("region").value=item.region||guess.region;
-      $("language").value="es";
-      $("summaryEn").value="";
-      $("contentEn").value="";
+      $("language").value=language;
       const {data:source}=await client.from("rss_sources").select("name").eq("id",item.source_id).maybeSingle();
       $("sourceTitle").value=source?.name||"";
       $("sourceUrl").value=item.article_url||"";
       $("author").value="Evoford News";
-      $("content").value="NOTA DE FUENTE (EXTRACTO RSS; NO ES REDACCIÓN PROPIA):\\n"+(rssNote||"El feed RSS no incluye un resumen. Consulta la fuente original.")+"\\n\\nPENDIENTE DE REDACCIÓN: verifica los datos con la fuente original y redacta aquí una noticia propia. No copies literalmente el contenido de terceros.\\n\\nFuente consultada: "+(item.article_url||"");
-      say("editorMessage",rssNote?"Borrador preparado con el titular y el extracto RSS en el campo Resumen. El texto se conserva como nota de consulta; redacta y revisa el artículo antes de enviarlo a aprobación.":"Borrador preparado. El feed no incluye extracto; consulta la fuente original y añade el resumen manualmente.");
+      $("content").value=(language==="en"?"SOURCE NOTE (RSS EXCERPT; NOT ORIGINAL EVOFORD REPORTING):":"NOTA DE FUENTE (EXTRACTO RSS; NO ES REDACCIÓN PROPIA):")+"\\n"+(rssNote||"El feed RSS no incluye un resumen. Consulta la fuente original.")+"\\n\\n"+(language?"PENDIENTE DE REDACCIÓN: verifica los datos con la fuente original y redacta una noticia propia. No copies literalmente el contenido de terceros.":"IDIOMA NO VERIFICADO: selecciona manualmente español o inglés tras comprobar el contenido de la fuente. No se ha generado traducción.")+"\\n\\nFuente consultada: "+(item.article_url||"");
+      const confidence=Number(item.classification_confidence||detected.confidence||0);
+      say("editorMessage",language
+        ?("Idioma detectado: "+(language==="es"?"español":"inglés")+" ("+Math.round(confidence*100)+"% de confianza). El titular y el extracto se han colocado en los campos de ese idioma. No se ha generado traducción; completa manualmente la otra versión y redacta el artículo antes de aprobarlo.")
+        :"No se pudo identificar el idioma con suficiente confianza. Comprueba la fuente y selecciona el idioma manualmente. El texto original se ha conservado sin traducir.");
       document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="articles"));
       ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!=="articles";});
       $("articleForm").scrollIntoView({behavior:"smooth",block:"start"});

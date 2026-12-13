@@ -1267,8 +1267,32 @@ async function loadSubscriberLanguageSettings(){
  const es=rows.filter(x=>x.language==="es").length,en=rows.filter(x=>x.language==="en").length;
  const issue=edition.issue_number?("Edición "+edition.issue_number):"Sin edición publicada";
  stats.innerHTML=[["Español",es],["English",en],["Total de lectores",rows.length],["PDF español",edition.spanish_pdf_available?"Disponible":"Pendiente"],["PDF inglés",edition.english_pdf_available?"Disponible":"No generado"]].map(([label,value])=>'<div class="course-stat"><strong>'+safe(value)+'</strong><span>'+safe(label)+'</span></div>').join("");
- root.innerHTML=rows.length?rows.map(x=>'<article class="item"><div><h3>'+safe(x.email)+'</h3><p>'+safe(x.source_label)+' · '+safe(x.status_label)+'</p></div><div class="item-actions"><label class="field">Idioma<select data-subscriber-language data-source="'+safe(x.source)+'" data-id="'+safe(x.id)+'"><option value="es" '+(x.language==="es"?"selected":"")+'>Español</option><option value="en" '+(x.language==="en"?"selected":"")+'>English</option></select></label></div></article>').join(""):'<p class="muted">No hay lectores registrados con preferencias de idioma.</p>';
+ root.innerHTML=rows.length?rows.map(x=>{
+  const canDeliver=x.source==="reader"&&x.status_label==="active";
+  const pdfAvailable=x.language==="en"?edition.english_pdf_available:edition.spanish_pdf_available;
+  const deliveryButton=canDeliver?'<button type="button" class="secondary" data-deliver-latest="'+safe(x.user_id||"")+'" data-email="'+safe(x.email)+'" data-language="'+safe(x.language)+'" '+(!pdfAvailable?'disabled title="Falta el PDF de este idioma"':'')+'>Entregar última edición</button>':"";
+  return '<article class="item"><div><h3>'+safe(x.email)+'</h3><p>'+safe(x.source_label)+' · '+safe(x.status_label)+' · '+safe((x.language||"es").toUpperCase())+'</p></div><div class="item-actions"><label class="field">Idioma<select data-subscriber-language data-source="'+safe(x.source)+'" data-id="'+safe(x.id)+'"><option value="es" '+(x.language==="es"?"selected":"")+'>Español</option><option value="en" '+(x.language==="en"?"selected":"")+'>English</option></select></label>'+deliveryButton+'</div></article>';
+ }).join(""):'<p class="muted">No hay lectores registrados con preferencias de idioma.</p>';
  if(message)message.textContent=issue+" · Preferencias cargadas. Los cambios actualizan los envíos pendientes y las próximas distribuciones; los correos enviados no se modifican.";
+}
+async function sendLatestEditionToSubscriber(userId,button){
+ const email=button.dataset.email||"este suscriptor";
+ const language=button.dataset.language==="en"?"inglés":"español";
+ if(!userId)return;
+ if(!window.confirm("Se enviará la última edición publicada a "+email+" en "+language+". Solo recibirá el correo esta persona. ¿Continuar?"))return;
+ const original=button.textContent;
+ button.disabled=true;button.textContent="Preparando envío…";
+ const message=$("subscriberLanguageMessage");
+ if(message)message.textContent="Preparando la entrega individual…";
+ try{
+  const {data,error}=await client.functions.invoke("send-edition-email",{body:{action:"send_latest_to_subscriber",user_id:userId}});
+  if(error||data?.error)throw new Error(error?.message||data?.error||"No se pudo completar el envío.");
+  button.textContent="Edición entregada";
+  if(message)message.textContent="Edición "+safe(data.issue_number||"")+" enviada a "+safe(data.recipient||email)+" en "+(data.language==="en"?"inglés":"español")+".";
+ }catch(error){
+  button.disabled=false;button.textContent=original;
+  if(message)message.textContent="No se pudo entregar la edición: "+(error?.message||"Error desconocido");
+ }
 }
 async function updateSubscriberLanguage(control){
  const message=$("subscriberLanguageMessage"),previous=control.dataset.previous||control.value;
@@ -1519,7 +1543,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("subscriberLanguageList")?.addEventListener("click",event=>{const button=event.target.closest("[data-deliver-latest]");if(button)sendLatestEditionToSubscriber(button.dataset.deliverLatest,button);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

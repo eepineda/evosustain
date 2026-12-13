@@ -166,14 +166,14 @@ function generate(returnDocument,includeFeature){
   cursor=adY+adH+5;
 
   // Noticia principal en dos bloques: titular editorial y fotografía dominante.
-  var heroTop=cursor+1,heroH=a3?142:105,heroBottom=heroTop+heroH;
-  var leftW=U*.405,gutter=4,rightX=m+leftW+gutter,rightW=U-leftW-gutter;
+  var heroTop=cursor+1,heroH=a3?132:96,heroBottom=heroTop+heroH;
+  var leftW=U*.425,gutter=4,rightX=m+leftW+gutter,rightW=U-leftW-gutter;
   sans('bold',5.5,[165,35,35]);doc.text(leadCategory||'ACTUALIDAD',m,heroTop+3);
-  var titleSize=a3?31:24,titleLines=wrapped(leadTitle,titleSize,leftW,'bold');
-  while(titleLines.length>6&&titleSize>(a3?23:17)){titleSize-=1;titleLines=wrapped(leadTitle,titleSize,leftW,'bold');}
+  var titleSize=a3?29:21.5,titleLines=wrapped(leadTitle,titleSize,leftW,'bold');
+  while(titleLines.length>5&&titleSize>(a3?22:17)){titleSize-=1;titleLines=wrapped(leadTitle,titleSize,leftW,'bold');}
   font('bold',titleSize,[0,0,0]);
   var ty=heroTop+12,titleLH=titleSize*(a3?.44:.43);
-  titleLines.slice(0,6).forEach(function(t){doc.text(t,m,ty);ty+=titleLH;});
+  titleLines.slice(0,5).forEach(function(t){doc.text(t,m,ty);ty+=titleLH;});
   ty+=3;
   var deckSize=a3?10:8.1,deckLines=wrapped(leadSummary,deckSize,leftW,'normal').slice(0,5);
   font('normal',deckSize,[35,35,35]);deckLines.forEach(function(t){doc.text(t,m,ty);ty+=deckSize*.48;});
@@ -194,16 +194,16 @@ function generate(returnDocument,includeFeature){
   // Artículo principal con composición equilibrada y tipografía legible.
   var lowerY=heroBottom+8,availableBottom=H-m-13;
   line(m,lowerY,W-m,lowerY,navy,.7);
-  sans('bold',5.2,[165,35,35]);
-  doc.text(en?'THE LEAD STORY':'LA NOTICIA PRINCIPAL',m,lowerY+4.5);
+  sans('bold',5.8,[165,35,35]);
+  doc.text(en?'THE LEAD STORY':'REPORTAJE DE PORTADA',m,lowerY+4.5);
   var articleBlocksForCover=leadFullArticle?articleBlocks(leadFullArticle).filter(function(block){return block.type==='paragraph'&&clean(block.text);}):[];
-  var colGap=a3?9:7,colW=(U-colGap)/2,colTop=lowerY+9,lineH=a3?4:3.05,bodySize=a3?9:7.35;
+  var colGap=a3?10:8,colW=(U-colGap)/2,colTop=lowerY+9,lineH=a3?4.55:3.75,bodySize=a3?10.2:8.65;
   var paragraphs=articleBlocksForCover.map(function(block){return wrapped(clean(block.text),bodySize,colW,'normal');});
   var totalLines=paragraphs.reduce(function(total,lines){return total+lines.length+1;},0);
   var capacity=Math.floor((availableBottom-colTop)/lineH)*2;
   if(totalLines>capacity){
-   bodySize=Math.max(a3?7.6:6.5,bodySize*capacity/totalLines*.96);
-   lineH=bodySize*(a3?.46:.43);
+   bodySize=Math.max(a3?8.6:7.8,bodySize*capacity/totalLines*.98);
+   lineH=bodySize*(a3?.46:.44);
    paragraphs=articleBlocksForCover.map(function(block){return wrapped(clean(block.text),bodySize,colW,'normal');});
    totalLines=paragraphs.reduce(function(total,lines){return total+lines.length+1;},0);
   }

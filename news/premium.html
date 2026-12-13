@@ -427,7 +427,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    try{const data=await callFunction("create-customer-portal");if(data.url)location.href=data.url;else throw new Error("Stripe did not return a portal URL.");}catch(e){message(localizedError(e));}
   });
   function renderReaderEditions(editions){
-   const box=$("readerEditions"),lang=document.documentElement.lang==="en"?"en":"es";
+   const box=$("readerEditions"),lang=$("readerLanguage").value==="en"?"en":"es";
    box.innerHTML="";
    if(!editions?.length){box.textContent=lang==="en"?"No published weekly editions are available yet.":"Todavía no hay ediciones semanales publicadas.";return;}
    editions.forEach(item=>{
@@ -442,7 +442,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     const heading=document.createElement("h3");heading.textContent=item.title||(lang==="en"?"Weekly Edition":"Edición semanal");
     const description=document.createElement("p");description.textContent=item.description||((lang==="en"?"Digital weekly edition":"Edición digital semanal")+(item.edition_type?" · "+item.edition_type:""));
     details.append(meta,heading,description);
-    const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";link.textContent=lang==="en"?"Open PDF":"Abrir PDF";
+    const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
+    link.textContent=lang==="en"?"Open English PDF":"Abrir PDF en español";
+    link.addEventListener("click",event=>{
+     if(!item.download_url){event.preventDefault();message(lang==="en"?"The PDF link is unavailable. Refresh your editions.":"El enlace PDF no está disponible. Actualiza tus ediciones.");}
+    });
     card.append(details,link);box.append(card);
    });
   }

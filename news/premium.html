@@ -135,6 +135,45 @@
 #readerMessage{min-height:18px;margin:16px 0 0;color:var(--p-muted);font-size:12px;line-height:1.5}
 @media(max-width:600px){.reader-account-heading{display:block}.reader-account-heading p{margin-top:10px}.reader-profile-top,.reader-settings-row,.reader-editions-heading{align-items:flex-start}.reader-settings-row{flex-wrap:wrap}.reader-edition-item{align-items:flex-start;flex-direction:column}.reader-edition-open{width:100%}}
 </style>
+<style id="simple-subscription-layout">
+/* Compact subscription landing inspired by straightforward magazine plan pages */
+body{background:#f8f6f3}
+.premium-masthead{padding-top:18px}
+.premium-nav{border-bottom:1px solid var(--p-line);margin-top:12px;padding:12px 0}
+.premium-wrap{max-width:1080px}
+.premium-hero[hidden]{display:none!important}
+#plans{display:block!important;max-width:1000px;margin:0 auto;padding:38px 0 48px}
+.simple-plans-intro{text-align:center;margin:0 auto 28px}
+.simple-plans-intro h1{margin:9px 0 8px;color:var(--p-navy);font:600 clamp(30px,4vw,42px)/1.1 "Playfair Display",Georgia,serif}
+.simple-plans-intro p{margin:0;color:#596674;font-size:14px}
+.simple-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:790px;margin:0 auto;align-items:stretch}
+.simple-plan-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #d9d5cf;padding:28px 30px 26px;min-height:420px}
+.simple-plan-card.recommended{border:1px solid var(--p-red);padding-top:39px}
+.simple-plan-ribbon{position:absolute;left:0;right:0;top:0;background:var(--p-red);color:#fff;text-align:center;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:.12em}
+.simple-plan-name{text-align:center;color:#111;font:700 25px/1.15 "Playfair Display",Georgia,serif}
+.simple-plan-price{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:12px 0 4px;color:var(--p-red)}
+.simple-plan-price strong{font:700 31px/1 "Playfair Display",Georgia,serif}
+.simple-plan-price span{font-size:13px;font-weight:600}
+.simple-plan-note{min-height:34px;text-align:center;color:#60666d;font-size:11px;line-height:1.5}
+.simple-plan-card ul{list-style:none;padding:0;margin:20px 0 25px;display:grid;gap:11px}
+.simple-plan-card li{position:relative;padding-left:19px;color:#313b45;font-size:12px;line-height:1.5}
+.simple-plan-card li:before{content:"✓";position:absolute;left:0;color:#42765e;font-weight:800}
+.simple-plan-card .premium-cta{display:block;width:100%;margin-top:auto;min-height:46px;background:#c90000;border:1px solid #c90000;color:#fff;font:800 12px "DM Sans",Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+.simple-plan-card .premium-cta:hover{background:#a90000}
+.simple-plans-footnote{max-width:790px;margin:20px auto 0;text-align:center;color:#72777d;font-size:11px;line-height:1.6}
+#reader-account{max-width:790px;margin:0 auto}
+#subscription-review{max-width:790px;margin:0 auto}
+@media(max-width:650px){
+ .premium-masthead{padding-left:17px;padding-right:17px}
+ .premium-nav{gap:10px}
+ .premium-wrap{padding-left:16px;padding-right:16px}
+ #plans{padding-top:28px}
+ .simple-plan-grid{grid-template-columns:1fr;max-width:420px;gap:14px}
+ .simple-plan-card{min-height:0;padding:24px 22px}
+ .simple-plan-card.recommended{padding-top:39px}
+ .simple-plan-card ul{margin:17px 0 20px}
+}
+</style>
 <link rel="icon" type="image/svg+xml" href="/news/favicon.svg?v=2">
 <link rel="shortcut icon" href="/news/favicon.svg?v=2">
 
@@ -254,12 +293,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="EVOFORD NEWS · LONDRES" data-en="EVOFORD NEWS · LONDON">EVOFORD NEWS · LONDRES</a><div class="premium-language" aria-label="Idioma / Language"><button type="button" data-premium-lang="es" aria-label="Español" title="Español" aria-pressed="true">ES</button><button type="button" data-premium-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button></div></div></div>
 <header class="premium-masthead"><a class="premium-brand" href="index.html">EVOFORD <span>NEWS</span></a><nav class="premium-nav" aria-label="Navegación de suscriptores"><a href="index.html" data-es="Noticias" data-en="News">Noticias</a><a href="#plans" data-es="Suscríbete" data-en="Subscribe">Suscríbete</a><a href="#reader-account" data-es="Mi cuenta" data-en="My account">Mi cuenta</a></nav></header>
 <main class="premium-wrap">
-<section class="premium-hero"><div class="premium-eyebrow" data-es="UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL" data-en="AN OPEN NEWS OUTLET · AN EDITORIAL PUBLICATION">UN MEDIO ABIERTO · UNA PUBLICACIÓN EDITORIAL</div><h1 data-es="La actualidad que nos conecta, cada semana en una sola edición." data-en="The stories that connect us, brought together every week.">La actualidad que nos conecta, cada semana en una sola edición.</h1><p data-es="EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos." data-en="EVOFORD NEWS informs the Dominican community in the UK, Spain and Europe, readers in the Dominican Republic, and international audiences interested in our shared stories. News and public sections of the website will remain open to everyone.">EVOFORD NEWS informa a la comunidad dominicana en Reino Unido, España y Europa, a quienes viven en República Dominicana y a los lectores internacionales interesados en nuestra realidad. Las noticias y secciones de la web seguirán abiertas para todos.</p><div class="premium-hero-note" data-es="REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA" data-en="UNITED KINGDOM · SPAIN · EUROPE · DOMINICAN REPUBLIC">REINO UNIDO · ESPAÑA · EUROPA · REPÚBLICA DOMINICANA</div>
-<div class="premium-entry-actions">
-<button type="button" class="premium-entry-primary" id="showPlans" data-es="Ver planes de suscripción" data-en="View subscription plans">Ver planes de suscripción</button>
-<button type="button" class="premium-entry-secondary" id="showEdition" data-es="Conocer La Edición Semanal" data-en="Discover The Weekly Edition">Conocer La Edición Semanal</button>
-<button type="button" class="premium-entry-link" id="showAccount" data-es="Ya tengo cuenta · Acceder" data-en="Already have an account · Sign in">Ya tengo cuenta · Acceder</button>
-</div></section>
+<section class="premium-hero" aria-hidden="true" hidden></section>
 <section class="premium-section reader-account-section" id="reader-account" hidden>
 <div class="reader-account-heading"><div><span class="reader-eyebrow" data-es="ÁREA PERSONAL" data-en="READER AREA">ÁREA PERSONAL</span><h2 data-es="Tu cuenta" data-en="Your account">Tu cuenta</h2></div><p data-es="Todo lo de tu suscripción y tus ediciones, en un solo lugar." data-en="Your subscription and editions, all in one place.">Todo lo de tu suscripción y tus ediciones, en un solo lugar.</p></div>
 <div class="reader-account-card">
@@ -278,14 +312,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <p id="readerMessage" role="status" aria-live="polite"></p>
 </div>
 </section>
-<section class="premium-section" id="plans" hidden><div class="premium-section-head"><h2 data-es="Una web abierta. Una edición para suscriptores." data-en="An open website. An edition for subscribers.">Una web abierta. Una edición para suscriptores.</h2><p data-es="No cobramos por leer las noticias de EVOFORD NEWS. La suscripción está pensada para quienes desean recibir una publicación editorial semanal, organizada y descargable." data-en="We do not charge readers to access EVOFORD NEWS articles. The subscription is for readers who want a curated, organised and downloadable weekly publication.">No cobramos por leer las noticias de EVOFORD NEWS. La suscripción está pensada para quienes desean recibir una publicación editorial semanal, organizada y descargable.</p></div>
-<div class="premium-model">
-<article class="premium-card"><div class="premium-card-label" data-es="PARA TODOS LOS LECTORES" data-en="FOR EVERY READER">PARA TODOS LOS LECTORES</div><h3 data-es="EVOFORD NEWS abierto" data-en="Open EVOFORD NEWS">EVOFORD NEWS abierto</h3><div class="premium-price">£0</div><p data-es="La web mantiene su función de medio de comunicación abierto y de servicio a la comunidad." data-en="The website remains an open news and community information service.">La web mantiene su función de medio de comunicación abierto y de servicio a la comunidad.</p><ul><li data-es="Noticias y actualidad sin muro de pago" data-en="News and current affairs with no paywall">Noticias y actualidad sin muro de pago</li><li data-es="Cobertura de Reino Unido, España, Europa y República Dominicana" data-en="Coverage of the UK, Spain, Europe and the Dominican Republic">Cobertura de Reino Unido, España, Europa y República Dominicana</li><li data-es="Acceso a las secciones, comunidad y directorio públicos" data-en="Access to public sections, community information and directory">Acceso a las secciones, comunidad y directorio públicos</li><li data-es="Lectura en web y móvil" data-en="Reading on web and mobile">Lectura en web y móvil</li></ul></article>
-<article class="premium-card featured"><div class="premium-card-label" data-es="PRODUCTO DE SUSCRIPCIÓN" data-en="SUBSCRIPTION PRODUCT">PRODUCTO DE SUSCRIPCIÓN</div><h3 data-es="La Edición Semanal" data-en="The Weekly Edition">La Edición Semanal</h3><div class="premium-plan-options">
-<div class="premium-plan-option monthly-launch-offer"><div class="launch-ribbon" data-es="OFERTA DE LANZAMIENTO · 3 MESES" data-en="LAUNCH OFFER · 3 MONTHS">OFERTA DE LANZAMIENTO · 3 MESES</div><div class="premium-price"><span class="launch-old-price">£4,99</span> <strong>£2,99</strong> <small data-es="/ mes" data-en="/ month">/ mes</small></div><div class="premium-price-note" data-es="Primeros 3 meses. Después £4,99/mes. Renovación automática." data-en="First 3 months. Then £4.99/month. Automatic renewal.">Primeros 3 meses. Después £4,99/mes. Renovación automática.</div><button type="button" class="premium-cta premium-checkout" data-plan="monthly" data-es="Elegir mensual" data-en="Choose monthly">Elegir mensual</button></div>
-<div class="premium-plan-option"><div class="premium-price">£49,99 <small data-es="/ año" data-en="/ year">/ año</small></div><div class="premium-price-note" data-es="Suscripción anual · renovación automática" data-en="Annual subscription · automatic renewal">Suscripción anual · renovación automática</div><button type="button" class="premium-cta premium-checkout" data-plan="yearly" data-es="Elegir anual" data-en="Choose annual">Elegir anual</button></div>
-</div><p data-es="Una publicación digital propia que reúne y contextualiza lo más relevante de la semana. Con diseño de periódico y lectura visual de revista." data-en="A dedicated digital publication bringing together and explaining the week's most important stories, with the character of a newspaper and the visual experience of a magazine.">Una publicación digital propia que reúne y contextualiza lo más relevante de la semana. Con diseño de periódico y lectura visual de revista.</p><ul><li data-es="Resumen editorial de la semana" data-en="Weekly editorial round-up">Resumen editorial de la semana</li><li data-es="Selección de noticias de los cuatro territorios de cobertura" data-en="Selected stories from all four coverage areas">Selección de noticias de los cuatro territorios de cobertura</li><li data-es="Entrevistas, protagonistas y análisis de contexto" data-en="Interviews, community profiles and contextual analysis">Entrevistas, protagonistas y análisis de contexto</li><li data-es="Agenda, cultura, iniciativas y oportunidades" data-en="What's on, culture, initiatives and opportunities">Agenda, cultura, iniciativas y oportunidades</li><li data-es="Edición digital descargable y archivo de ediciones" data-en="Downloadable digital edition and edition archive">Edición digital descargable y archivo de ediciones</li></ul></article>
-</div><p class="premium-note" data-es="Oferta mensual de lanzamiento: £2,99 al mes durante los primeros 3 meses; después £4,99 al mes. El plan anual cuesta £49,99. Ambas modalidades tienen renovación automática. El pago se procesa de forma segura mediante Stripe. Al contratar, se realizará un cargo real según la modalidad elegida. Puedes gestionar o cancelar tu suscripción desde tu cuenta de lector." data-en="Monthly launch offer: £2.99 per month for the first 3 months, then £4.99 per month. The annual plan is £49.99. Both plans renew automatically. Payments are securely processed by Stripe. Choosing a plan will result in a real charge according to the selected billing period. You can manage or cancel your subscription from your reader account.">Los pagos reales están habilitados. El acceso a las ediciones se activa cuando Stripe confirma la suscripción mediante el webhook.</p></section>
+<section class="premium-section" id="plans">
+<div class="simple-plans-intro">
+ <span class="premium-eyebrow" data-es="EVOFORD NEWS · SUSCRIPCIONES" data-en="EVOFORD NEWS · SUBSCRIPTIONS">EVOFORD NEWS · SUSCRIPCIONES</span>
+ <h1 data-es="Elige tu suscripción" data-en="Choose your subscription">Elige tu suscripción</h1>
+ <p data-es="La Edición Semanal, en tu idioma y lista para leer o descargar." data-en="The Weekly Edition, in your language and ready to read or download.">La Edición Semanal, en tu idioma y lista para leer o descargar.</p>
+</div>
+<div class="simple-plan-grid">
+ <article class="simple-plan-card">
+  <div class="simple-plan-name" data-es="Mensual" data-en="Monthly">Mensual</div>
+  <div class="simple-plan-price"><strong>£2,99</strong><span data-es="/ mes" data-en="/ month">/ mes</span></div>
+  <div class="simple-plan-note" data-es="Durante los primeros 3 meses. Después £4,99/mes." data-en="For the first 3 months. Then £4.99/month.">Durante los primeros 3 meses. Después £4,99/mes.</div>
+  <ul>
+   <li data-es="La Edición Semanal en PDF" data-en="The Weekly Edition in PDF">La Edición Semanal en PDF</li>
+   <li data-es="Acceso al archivo de ediciones" data-en="Access to the edition archive">Acceso al archivo de ediciones</li>
+   <li data-es="Lectura en móvil, tableta y ordenador" data-en="Read on mobile, tablet and desktop">Lectura en móvil, tableta y ordenador</li>
+   <li data-es="Cancela desde tu cuenta" data-en="Cancel from your account">Cancela desde tu cuenta</li>
+  </ul>
+  <button type="button" class="premium-cta premium-checkout" data-plan="monthly" data-es="Suscribirme" data-en="Subscribe">Suscribirme</button>
+ </article>
+ <article class="simple-plan-card recommended">
+  <div class="simple-plan-ribbon" data-es="MEJOR PRECIO" data-en="BEST VALUE">MEJOR PRECIO</div>
+  <div class="simple-plan-name" data-es="Anual" data-en="Annual">Anual</div>
+  <div class="simple-plan-price"><strong>£49,99</strong><span data-es="/ año" data-en="/ year">/ año</span></div>
+  <div class="simple-plan-note" data-es="Un solo pago anual. Renovación automática." data-en="One annual payment. Automatic renewal.">Un solo pago anual. Renovación automática.</div>
+  <ul>
+   <li data-es="La Edición Semanal en PDF" data-en="The Weekly Edition in PDF">La Edición Semanal en PDF</li>
+   <li data-es="Acceso al archivo de ediciones" data-en="Access to the edition archive">Acceso al archivo de ediciones</li>
+   <li data-es="Lectura en móvil, tableta y ordenador" data-en="Read on mobile, tablet and desktop">Lectura en móvil, tableta y ordenador</li>
+   <li data-es="Cancela desde tu cuenta" data-en="Cancel from your account">Cancela desde tu cuenta</li>
+  </ul>
+  <button type="button" class="premium-cta premium-checkout" data-plan="yearly" data-es="Suscribirme" data-en="Subscribe">Suscribirme</button>
+ </article>
+</div>
+<p class="simple-plans-footnote" data-es="Las noticias de la web siguen siendo gratuitas. La suscripción corresponde a La Edición Semanal. Los pagos se procesan de forma segura mediante Stripe y la renovación es automática." data-en="Website news remains free. The subscription is for The Weekly Edition. Payments are processed securely through Stripe and renew automatically.">Las noticias de la web siguen siendo gratuitas. La suscripción corresponde a La Edición Semanal. Los pagos se procesan de forma segura mediante Stripe y la renovación es automática.</p>
+</section>
 
 <section class="premium-section" id="subscription-review" hidden>
 <div class="premium-checkout-flow" id="premiumCheckoutFlow">
@@ -379,6 +440,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    $("premium-bottom-cta").hidden=false;
   });
   $("showAccount").addEventListener("click",()=>revealSection("reader-account"));
+  document.querySelectorAll('.premium-nav a[href="#reader-account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("reader-account");}));
+  document.querySelectorAll('.premium-nav a[href="#plans"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("plans");}));
   let selectedPlan=null;
   const planDetails={
    monthly:{nameEs:"La Edición Semanal · Mensual",nameEn:"The Weekly Edition · Monthly",priceEs:"£2,99 / mes durante 3 meses; después £4,99 / mes",priceEn:"£2.99 / month for 3 months; then £4.99 / month"},

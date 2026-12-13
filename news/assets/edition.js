@@ -20,7 +20,7 @@ function renderPrintAd(){
  const title=esc(campaign.campaign_title||"Evoford News");
  const isPdf=/\.pdf(?:$|[?#])/i.test(image);
  slot.innerHTML='<div class="print-ad-label">'+(language==="en"?"ADVERTISEMENT":"PUBLICIDAD")+'</div><a class="print-ad-link" href="'+target+'" target="_blank" rel="sponsored noopener noreferrer">'+(isPdf?'<span class="print-ad-pdf">'+(language==="en"?"View advertising material":"Ver material publicitario")+'</span>':'<img src="'+image+'" alt="'+title+'" loading="eager">')+'<span class="print-ad-title">'+title+'</span></a>';
- const rail=document.querySelector("#lead .lead-sidebar");
+ const rail=document.querySelector(".secondary-area");
  if(rail && slot.parentElement!==rail)rail.appendChild(slot);
  slot.hidden=false;
 }

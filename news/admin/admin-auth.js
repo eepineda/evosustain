@@ -487,7 +487,7 @@ async function createEditorialReviewPdf(targetLanguage="es"){
    frame.src="/news/edicion.html?adminEmbed=1&reviewPdf=1";
   });
   const doc=frame.contentDocument;
-  if(targetLanguage==="en"&&doc?.documentElement?.lang!=="en")doc?.getElementById("languageToggle")?.click();
+  if((targetLanguage==="en"||targetLanguage==="es")&&doc?.documentElement?.lang!==targetLanguage)doc?.getElementById("languageToggle")?.click();
   const generator=frame.contentWindow?.EvofordCreateReviewPdf;
   if(typeof generator!=="function")throw new Error("La herramienta editorial se abrió, pero no inicializó el generador de PDF.");
   return await generator(accessToken);

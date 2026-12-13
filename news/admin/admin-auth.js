@@ -1605,30 +1605,48 @@ function wire(){
       const rssNote=rawSummary.split(/\n\s*\n+/).map(part=>part.trim()).filter(Boolean).slice(0,4).join("\n\n");
       const detected=detectRssLanguage(item.title||"",rssNote,item.source_language||"");
       const language=detected.language||"";
+      const guess=editorialSuggestion(item);
+      const allowedCategories=["Internacional","Política","Economía","Seguridad","Tecnología","Opinión","Clima","Sociedad"];
+      const suggested=item.suggested_category||guess.category;
+      const {data:source}=await client.from("rss_sources").select("name").eq("id",item.source_id).maybeSingle();
+      let articleText="";
+      let extractionMessage="";
+      if(item.article_url){
+        say("editorMessage","Recuperando la noticia original y extrayendo sus cuatro primeros párrafos…");
+        try{
+          const {data:extracted,error:extractError}=await client.functions.invoke("article-extract",{body:{url:item.article_url}});
+          if(extractError)throw extractError;
+          articleText=String(extracted?.text||"").trim();
+          if(!articleText)throw new Error(extracted?.error||"La página no contiene párrafos extraíbles.");
+          extractionMessage="Se han recuperado los cuatro primeros párrafos de la noticia original.";
+        }catch(extractError){
+          extractionMessage="No se pudo extraer el artículo completo de la fuente ("+(extractError?.message||"acceso bloqueado") + "). Se ha conservado el extracto RSS; no se ha sustituido por texto inventado.";
+        }
+      }else{
+        extractionMessage="La noticia no incluye una URL de origen. Solo se dispone del extracto RSS.";
+      }
+      const bodyText=articleText||rssNote;
       $("title").value=item.title||"";
       $("titleEn").value=language==="en"?(item.title||""):"";
       $("titleEs").value=language==="es"?(item.title||""):"";
       $("summary").value=rssNote;
       $("summaryEn").value=language==="en"?rssNote:"";
       $("summaryEs").value=language==="es"?rssNote:"";
-      $("contentEn").value="";
-      $("contentEs").value="";
-      const guess=editorialSuggestion(item);
-      const allowedCategories=["Internacional","Política","Economía","Seguridad","Tecnología","Opinión","Clima","Sociedad"];
-      const suggested=item.suggested_category||guess.category;
+      $("contentEn").value=language==="en"?bodyText:"";
+      $("contentEs").value=language==="es"?bodyText:"";
       $("category").value=allowedCategories.includes(suggested)?suggested:"Internacional";
       $("country").value=item.country||guess.country;
       $("region").value=item.region||guess.region;
       $("language").value=language;
-      const {data:source}=await client.from("rss_sources").select("name").eq("id",item.source_id).maybeSingle();
       $("sourceTitle").value=source?.name||"";
       $("sourceUrl").value=item.article_url||"";
       $("author").value="Evoford News";
-      $("content").value=(language==="en"?"SOURCE NOTE (RSS EXCERPT; NOT ORIGINAL EVOFORD REPORTING):":"NOTA DE FUENTE (EXTRACTO RSS; NO ES REDACCIÓN PROPIA):")+"\n"+(rssNote||"El feed RSS no incluye un resumen. Consulta la fuente original.")+"\n\n"+(language?"PENDIENTE DE REDACCIÓN: verifica los datos con la fuente original y redacta una noticia propia. No copies literalmente el contenido de terceros.":"IDIOMA NO VERIFICADO: selecciona manualmente español o inglés tras comprobar el contenido de la fuente. No se ha generado traducción.")+"\n\nFuente consultada: "+(item.article_url||"");
+      $("content").value=bodyText+"\n\nFuente original: "+(item.article_url||"");
       const confidence=Number(item.classification_confidence||detected.confidence||0);
-      say("editorMessage",language
-        ?("Idioma detectado: "+(language==="es"?"español":"inglés")+" ("+Math.round(confidence*100)+"% de confianza). El titular y el extracto se han colocado en los campos de ese idioma. No se ha generado traducción; completa manualmente la otra versión y redacta el artículo antes de aprobarlo.")
-        :"El titular y el extracto RSS se han cargado en los campos principales. El idioma no se pudo verificar con suficiente confianza; selecciona español o inglés. No se ha inventado una traducción.");
+      const languageMessage=language
+        ?(" Idioma detectado: "+(language==="es"?"español":"inglés")+" ("+Math.round(confidence*100)+"% de confianza). La versión en el otro idioma queda pendiente; no se ha generado una traducción.")
+        :" El idioma no se pudo verificar con suficiente confianza; selecciona español o inglés manualmente.";
+      say("editorMessage",extractionMessage+languageMessage+" Revisa el texto y la atribución antes de publicar.");
       document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab==="articles"));
       ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!=="articles";});
       $("articleForm").scrollIntoView({behavior:"smooth",block:"start"});

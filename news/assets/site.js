@@ -305,10 +305,7 @@ function renderPublishedArticles(articles) {
 
 }
 function opinionAuthorText(author,field){
- const isEdwin=String(author.name||"").trim().toLowerCase()==="edwin pineda carrasco";
- if(currentLanguage!=="en"||!isEdwin)return author[field]||"";
- if(field==="profession")return "Columnist · Entrepreneur · Technology & Cybersecurity";
- if(field==="bio")return "Edwin Pineda Carrasco is a columnist and IT professional specialising in innovation, digital transformation and cybersecurity. He is currently studying for a BSc (Hons) in Cyber Security in London.";
+ if(currentLanguage==="en")return author[field+"_en"]||author[field]||"";
  return author[field]||"";
 }
 let opinionAuthorsCache=null;
@@ -323,7 +320,7 @@ async function loadOpinionAuthors(){
  if(opinionAuthorsLoadPromise){await opinionAuthorsLoadPromise;return;}
  opinionAuthorsLoadPromise=(async()=>{
   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-  const {data,error}=await client.from("opinion_authors").select("name,profession,bio,photo_url").eq("active",true).order("display_order",{ascending:true}).order("name",{ascending:true});
+  const {data,error}=await client.from("opinion_authors").select("name,profession,bio,profession_en,bio_en,photo_url").eq("active",true).order("display_order",{ascending:true}).order("name",{ascending:true});
   if(error){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Authors could not be loaded.":"No se pudieron cargar los autores.")+'</p>';console.error("Evoford News authors:",error.message);return;}
   opinionAuthorsCache=data||[];
   renderOpinionAuthors(root,opinionAuthorsCache);

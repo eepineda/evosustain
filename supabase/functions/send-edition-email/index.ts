@@ -298,13 +298,11 @@ Deno.serve(async (req: Request) => {
   if (!job) return reply({ ok: true, processed: false, message: "No hay envíos pendientes." }, 200, origin);
 
   try {
-    const { data: edition, error: editionError } = await db.from("published_editions")
-      .select("pdf_path,pdf_path_en")
-      .eq("id", job.edition_id)
-      .maybeSingle();
-    if (editionError || !edition) throw new Error("No se encontró la edición para preparar el PDF del idioma solicitado.");
     const requestedLanguage = job.language === "en" ? "en" : "es";
-    const selectedPdfPath = requestedLanguage === "en" ? edition.pdf_path_en : edition.pdf_path;
+    const selectedPdfPath = String(job.pdf_path || "").trim();
+    if (!selectedPdfPath) throw new Error(requestedLanguage === "en"
+      ? "English PDF is not available for this edition."
+      : "Spanish PDF is not available for this edition.");
     if (!selectedPdfPath) {
       throw new Error(requestedLanguage === "en"
         ? "English PDF is not available for this edition. Delivery was stopped; Spanish was not substituted."

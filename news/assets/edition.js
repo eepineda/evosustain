@@ -337,13 +337,15 @@ window.EvofordCreateReviewPdf=async function(accessToken){
  if(accessToken)editionLoadPromise=load(accessToken);
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading"))throw new Error("La edición todavía no está cargada. Pulsa «Actualizar edición» e inténtalo de nuevo.");
- if(language==="en"){
-  const missing=articles.filter(article=>{
-   const base=String(article.language||"es").toLowerCase().startsWith("en");
-   return base?!(article.title&&article.content):!(article.title_en&&article.content_en);
-  });
-  if(missing.length)throw new Error("No se puede generar un PDF inglés completo: "+missing.length+" artículo(s) publicado(s) todavía no tienen titular y texto íntegros en inglés.");
- }
+ const missing=articles.filter(article=>{
+  const original=String(article.language||"es").toLowerCase().startsWith(language);
+  return language==="en"
+   ? (original?!(article.title&&article.content):!(article.title_en&&article.content_en))
+   : (original?!(article.title&&article.content):!(article.title_es&&article.content_es));
+ });
+ if(missing.length)throw new Error(language==="en"
+  ?"No se puede generar un PDF íntegramente en inglés: "+missing.length+" artículo(s) publicado(s) todavía no tienen titular y texto completos en inglés. Completa las traducciones o retira esos artículos de la edición."
+  :"No se puede generar un PDF íntegramente en español: "+missing.length+" artículo(s) publicado(s) todavía no tienen titular y texto completos en español. Completa las traducciones o retira esos artículos de la edición.");
  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
  if(!window.EvoPrintController?.createDocument)throw new Error("No está disponible el generador de «Imprimir / Guardar PDF».");
  const paperSelect=$("paperSize");

@@ -453,7 +453,7 @@ async function reconcileStripeSubscriptions(button){
  }catch(error){if(output)output.textContent="No se pudo completar la conciliación: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
-async function createEditorialReviewPdf(){
+async function createEditorialReviewPdf(targetLanguage="es"){
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
  const accessToken=data?.session?.access_token;
@@ -470,6 +470,8 @@ async function createEditorialReviewPdf(){
    frame.addEventListener("load",()=>{clearTimeout(timer);resolve();},{once:true});
    frame.src="/news/edicion.html?adminEmbed=1&reviewPdf=1";
   });
+  const doc=frame.contentDocument;
+  if(targetLanguage==="en"&&doc?.documentElement?.lang!=="en")doc?.getElementById("languageToggle")?.click();
   const generator=frame.contentWindow?.EvofordCreateReviewPdf;
   if(typeof generator!=="function")throw new Error("La herramienta editorial se abrió, pero no inicializó el generador de PDF.");
   return await generator(accessToken);
@@ -477,22 +479,44 @@ async function createEditorialReviewPdf(){
   frame.remove();
  }
 }
-let editorialReviewPdfCache=null;
-async function getEditorialReviewPdf(){
- if(editorialReviewPdfCache&&Date.now()-editorialReviewPdfCache.createdAt<10*60*1000)return editorialReviewPdfCache.result;
- const result=await createEditorialReviewPdf();
+let editorialReviewPdfCache={};
+async function getEditorialReviewPdf(targetLanguage="es"){
+ const cached=editorialReviewPdfCache[targetLanguage];
+ if(cached&&Date.now()-cached.createdAt<10*60*1000)return cached.result;
+ const result=await createEditorialReviewPdf(targetLanguage);
  if(!result.blob||result.blob.type!=="application/pdf"||!result.blob.size)throw new Error("El generador no devolvió un PDF válido.");
- editorialReviewPdfCache={result,createdAt:Date.now()};
+ editorialReviewPdfCache[targetLanguage]={result,createdAt:Date.now()};
  return result;
 }
-let editorialReviewPdfPublishedAt=0;
-async function ensureReviewPdfIsPublished(result){
- if(editorialReviewPdfPublishedAt===editorialReviewPdfCache?.createdAt)return null;
- const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
+let editorialReviewPdfPublishedAt={};
+async function ensureReviewPdfIsPublished(result,targetLanguage="es"){
+ const cached=editorialReviewPdfCache[targetLanguage];
+ if(editorialReviewPdfPublishedAt[targetLanguage]===cached?.createdAt)return null;
+ const form=new FormData();form.append("action","replace_published_pdf");form.append("language",targetLanguage);form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
  const {data,error}=await client.functions.invoke("print-edition",{body:form});
  if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se confirmó la actualización del PDF de la edición.");
- editorialReviewPdfPublishedAt=editorialReviewPdfCache?.createdAt||Date.now();
+ editorialReviewPdfPublishedAt[targetLanguage]=cached?.createdAt||Date.now();
  return data;
+}
+async function generateEnglishEditionPdf(button){
+ const output=$("sendEditionTestMessage");if(button)button.disabled=true;
+ const preview=window.open("about:blank","_blank");
+ try{
+  if(!preview)throw new Error("Permite las ventanas emergentes para revisar el PDF inglés antes de guardarlo.");
+  preview.document.title="English edition PDF review";
+  preview.document.body.innerHTML="<p style='font:16px Arial,sans-serif;padding:24px'>Generating English PDF…</p>";
+  if(output)output.textContent="Generando la versión inglesa A4 para revisión…";
+  const result=await getEditorialReviewPdf("en");
+  const url=URL.createObjectURL(result.blob);
+  preview.location.href=url;
+  const approved=window.confirm("Se ha generado el PDF inglés de la edición actual y se ha abierto para revisión. Comprueba que todos los artículos estén en inglés. ¿Guardar esta versión en la cuenta de lectores sin enviar correos?");
+  if(!approved){URL.revokeObjectURL(url);if(output)output.textContent="PDF inglés generado para revisión, pero no se ha publicado.";return;}
+  if(output)output.textContent="Guardando el PDF inglés en la cuenta privada de lectores…";
+  const saved=await ensureReviewPdfIsPublished(result,"en");
+  if(output)output.textContent="PDF inglés guardado para «"+(saved?.edition?.title||"la edición publicada")+"». El PDF español y los correos anteriores permanecen intactos. No se ha enviado ningún correo.";
+  await loadSubscriberLanguageSettings();
+ }catch(error){if(preview&&!preview.closed)preview.close();if(output)output.textContent="No se pudo generar el PDF inglés: "+safe(error.message||"Error desconocido");}
+ finally{if(button)button.disabled=false;}
 }
 async function uploadExactPublishedEditionPdf(file,button){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
@@ -504,7 +528,7 @@ async function uploadExactPublishedEditionPdf(file,button){
   const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",file,file.name);
   const {data,error}=await client.functions.invoke("print-edition",{body:form});
   if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se confirmó la actualización del PDF publicado.");
-  editorialReviewPdfCache=null;editorialReviewPdfPublishedAt=0;
+  editorialReviewPdfCache={};editorialReviewPdfPublishedAt={};
   if(output)output.textContent="PDF actualizado correctamente: "+file.name+". La cuenta de lectores abrirá este archivo. El anterior se conserva como respaldo.";
  }catch(error){if(output)output.textContent="No se pudo actualizar el PDF: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
@@ -518,7 +542,7 @@ async function replacePublishedEditionPdf(button){
   const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
   const {data,error}=await client.functions.invoke("print-edition",{body:form});
   if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se confirmó la actualización del PDF publicado.");
-  editorialReviewPdfCache=null;
+  editorialReviewPdfCache={};
   if(output)output.textContent="PDF oficial actualizado para «"+(data.edition?.title||"la última edición")+"». El perfil de suscriptor ya apunta al nuevo archivo. El PDF anterior se conserva como respaldo.";
  }catch(error){if(output)output.textContent="No se pudo actualizar el PDF publicado: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
@@ -1470,7 +1494,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

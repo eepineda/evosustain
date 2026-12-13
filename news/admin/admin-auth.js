@@ -1607,7 +1607,6 @@ function wire(){
     if(draftButton){
       const {data:item,error}=await client.from("imported_items").select("id,title,summary,suggested_category,country,region,source_id,article_url,source_language,classification_confidence,raw_payload").eq("id",draftButton.dataset.draft).single();
       if(error){say("globalMessage","No se pudo abrir la noticia: "+error.message);return;}
-      editArticle(null);
       const rawSummary=String(item.summary||"").trim();
       const rssNote=rawSummary.split(/\n\s*\n+/).map(part=>part.trim()).filter(Boolean).slice(0,4).join("\n\n");
       const detected=detectRssLanguage(item.title||"",rssNote,item.source_language||"");
@@ -1633,6 +1632,7 @@ function wire(){
         extractionMessage="La noticia no incluye una URL de origen. Solo se dispone del extracto RSS.";
       }
       const bodyText=articleText||rssNote;
+      editArticle(null);
       $("title").value=item.title||"";
       $("titleEn").value=language==="en"?(item.title||""):"";
       $("titleEs").value=language==="es"?(item.title||""):"";

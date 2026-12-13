@@ -24,6 +24,37 @@ const copy={
 const t=()=>copy[language];
 const dateText=()=>new Intl.DateTimeFormat(language==="en"?"en-GB":"es-ES",{day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase();
 function wrap(text,max,font){ctx.font=font;const words=String(text||"").trim().split(/\s+/).filter(Boolean),out=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word;}else line=test;}if(line)out.push(line);return out;}
+const socialDirectory=[
+ {id:"europe",es:"Europa e instituciones europeas",en:"Europe and EU institutions",accounts:[
+  ["@europeancommission","Comisión Europea"],["@europeanparliament","Parlamento Europeo"],["@eucouncil","Consejo de la UE"],["@europa","Unión Europea"],["@europol","Europol"],["@frontex","Frontex"],["@ecb","Banco Central Europeo"],["@nato","OTAN"],["@coe","Consejo de Europa"],["@eurojust","Eurojust"],["@eeas.europa.eu","Servicio Europeo de Acción Exterior"],["@eurocontrol","Eurocontrol"]
+ ]},
+ {id:"uk",es:"Reino Unido",en:"United Kingdom",accounts:[
+  ["@10downingstreet","Gobierno · Downing Street"],["@ukparliament","Parlamento británico"],["@ukhouseofcommons","Cámara de los Comunes"],["@royalfamily","Familia Real"],["@foreignoffice","Asuntos Exteriores"],["@homeoffice","Ministerio del Interior"],["@defencehq","Defensa"],["@nhsengland","NHS England"],["@metpolice_uk","Metropolitan Police"],["@visitbritain","Turismo · VisitBritain"],["@bbcnews","BBC News"],["@ukhomeoffice","Home Office"]
+ ]},
+ {id:"spain",es:"España",en:"Spain",accounts:[
+  ["@desdelamoncloa","Presidencia del Gobierno"],["@casareal.es","Casa Real"],["@policia","Policía Nacional"],["@guardiacivil","Guardia Civil"],["@aemet_esp","AEMET"],["@rtve","RTVE"],["@interiorgob","Ministerio del Interior"],["@sanidadgob","Ministerio de Sanidad"],["@exteriores.maec","Asuntos Exteriores"],["@proteccioncivil","Protección Civil"],["@miteco.gob","Transición Ecológica"],["@policia.es","Policía · canal institucional"]
+ ]},
+ {id:"dr",es:"República Dominicana",en:"Dominican Republic",accounts:[
+  ["@presidenciard","Presidencia"],["@minpresidenciard","Ministerio de la Presidencia"],["@mirexrd","Relaciones Exteriores"],["@policiard","Policía Nacional"],["@coe_rd","Centro de Operaciones de Emergencias"],["@indotelrd","INDOTEL"],["@turismord","Ministerio de Turismo"],["@mininteriorrd","Interior y Policía"],["@defensacivilrd","Defensa Civil"],["@map.rdo","Administración Pública"],["@consejodedrogasrd","Consejo Nacional de Drogas"],["@corphotelsrd","CORPHOTELS"]
+ ]}
+];
+function renderSocialDirectory(){
+ const root=$("sgAccountDirectory");if(!root)return;
+ root.innerHTML="";
+ socialDirectory.forEach(group=>{
+  const details=document.createElement("details");details.style.cssText="border:1px solid #dce3e9;border-radius:7px;padding:9px 11px;margin:7px 0;background:#fff";
+  const summary=document.createElement("summary");summary.textContent=language==="en"?group.en:group.es;summary.style.cssText="font-weight:700;cursor:pointer;color:#243b53";details.appendChild(summary);
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;margin-top:10px";
+  group.accounts.forEach(([handle,label])=>{
+   const row=document.createElement("label");row.style.cssText="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:400;color:#344454";
+   const input=document.createElement("input");input.type="checkbox";input.value=handle;input.dataset.socialAccount="1";input.style.cssText="accent-color:#142c43";
+   input.addEventListener("change",()=>{if(selected)$("sgCaption").value=makeCaption();});
+   const span=document.createElement("span");span.textContent=handle+" · "+label;row.append(input,span);grid.appendChild(row);
+  });
+  details.appendChild(grid);root.appendChild(details);
+ });
+}
+function selectedDirectoryHandles(){return Array.from(document.querySelectorAll('#sgAccountDirectory input[data-social-account]:checked')).map(el=>el.value);}
 function socialProfileSuggestions(article){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
  const mentions=["@evofordnews"];
@@ -65,16 +96,21 @@ function socialTags(article,lang=contentLanguage()){
  if(/econom|business|trade|comercio|empresa/.test(source))add(lang==="en"?"#Economy":"#Economia");
  if(/sport|deporte|football|futbol|baseball|beisbol/.test(source))add(lang==="en"?"#Sports":"#Deportes");
  if(/united kingdom|reino unido|britain|britan/.test(source))add(lang==="en"?"#UnitedKingdom":"#ReinoUnido");
- return tags.slice(0,6).join(" ");
+ if(/dominican|dominicana|dominicano|republica dominicana|santo domingo/.test(source)){["#SantoDomingo","#NoticiasDominicanas","#RepublicaDominicana"].forEach(add);}
+ if(/united kingdom|reino unido|britain|british|london|england/.test(source)){["#UnitedKingdom","#UKNews","#Britain"].forEach(add);}
+ if(/spain|españa|espanol|español|madrid|barcelona/.test(source)){["#España","#NoticiasEspaña","#SpainNews"].forEach(add);}
+ if(/europe|europa|european union|union europea|brussels|bruselas/.test(source)){["#Europe","#EuropeanUnion","#Europa"].forEach(add);}
+ return tags.slice(0,9).join(" ");
 }
 function makeCaption(){
  const lang=contentLanguage();
  const title=$("sgTitle").value.trim(),subtitle=$("sgSubtitle").value.trim();
  const question=lang==="en"?"What do you think? Share your view in the comments and send this story to someone who should know.":"¿Qué opinas? Déjanos tu comentario y comparte esta noticia con quien deba conocerla.";
- const parts=["📰 "+title,subtitle,(lang==="en"?"Read the full story on EVOFORD NEWS":"Lee la noticia completa en EVOFORD NEWS")+": https://evoford.com/news",question,socialProfileSuggestions(selected).join(" "),socialTags(selected,lang)];
+ const manual=selectedDirectoryHandles().filter(handle=>!socialProfileSuggestions(selected).includes(handle));
+ const parts=["📰 "+title,subtitle,(lang==="en"?"Read the full story on EVOFORD NEWS":"Lee la noticia completa en EVOFORD NEWS")+": https://evoford.com/news",question,[...socialProfileSuggestions(selected),...manual].join(" "),socialTags(selected,lang)];
  return parts.filter(Boolean).join("\n\n");
 }
-function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;const langSelect=$("sgCaptionLanguage");if(langSelect)langSelect.value=captionLanguage;const langLabel=$("sgCaptionLanguageLabel");if(langLabel)langLabel.textContent=language==="en"?"Post language":"Idioma de la publicación";populate(articles);if(selected){const targetLang=contentLanguage();$("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
+function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;const langSelect=$("sgCaptionLanguage");if(langSelect)langSelect.value=captionLanguage;const langLabel=$("sgCaptionLanguageLabel");if(langLabel)langLabel.textContent=language==="en"?"Post language":"Idioma de la publicación";const directoryLabel=$("sgDirectoryLabel");if(directoryLabel)directoryLabel.textContent=language==="en"?"Mention directory · select relevant accounts":"Directorio de menciones · selecciona las cuentas pertinentes";renderSocialDirectory();populate(articles);if(selected){const targetLang=contentLanguage();$("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
 function populate(list){
  const incoming=Array.isArray(list)?list:[];
  articles=incoming.filter(a=>a&&typeof a==="object"&&/^https:\/\//i.test(String(a.image_url||""))&&(a.title_es||a.title||a.title_en));
@@ -198,6 +234,7 @@ document.addEventListener("edition:articlesloaded",e=>{
  }
 });
 document.addEventListener("edition:languagechange",e=>{language=e.detail?.language==="en"?"en":"es";applyLanguage();});
+renderSocialDirectory();
 populate(window.EvofordEditionArticles||[]);
 applyLanguage();
 draw();

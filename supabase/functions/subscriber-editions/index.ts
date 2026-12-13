@@ -95,7 +95,10 @@ Deno.serve(async (req: Request) => {
       if (!editionRes.ok) throw new Error("Could not load your delivered edition");
       const edition = (await editionRes.json())[0];
       if (!edition) return reply({ error: "The delivered edition is no longer available." }, 404);
-      const deliveredLanguage = delivery.language === "en" ? "en" : "es";
+      // Open the most recently delivered issue in the reader's saved subscription language.
+      // An explicit language from the reader control takes precedence.
+      const requestedLanguage = payload.language === "en" ? "en" : payload.language === "es" ? "es" : "";
+      const deliveredLanguage = requestedLanguage || (subscription.preferred_language === "en" ? "en" : "es");
       const selectedPdfPath = deliveredLanguage === "en" ? (edition.pdf_path_en || "") : (edition.pdf_path || "");
       if (!selectedPdfPath) return reply({ error: deliveredLanguage === "en" ? "The English PDF for your delivered edition is not available." : "The PDF for your delivered edition is not available." }, 404);
       const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${selectedPdfPath.split("/").map(encodeURIComponent).join("/")}`, {
@@ -112,7 +115,7 @@ Deno.serve(async (req: Request) => {
       const pdfUrl = signedUrl ? `${signedUrl}${signedUrl.includes("?") ? "&" : "?"}v=${Date.now()}` : null;
       return reply({
         subscription: { status: subscription.status, preferred_language: deliveredLanguage },
-        delivery: { sent_at: delivery.sent_at, language: deliveredLanguage },
+        delivery: { sent_at: delivery.sent_at, language: deliveredLanguage, originally_sent_language: delivery.language === "en" ? "en" : "es" },
         edition: { id: edition.id, issue_number: edition.issue_number, slug: edition.slug, title: edition.title, edition_type: edition.edition_type, description: edition.description, published_at: edition.published_at },
         pdf_url: pdfUrl,
       });

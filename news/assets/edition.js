@@ -231,6 +231,8 @@ async function createReaderEditionPdf(targetLanguage="es"){
   language=target;
   applyLanguage();
   render();
+  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
+  renderPrintAd();
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const images=Array.from(document.querySelectorAll(".newspaper img"));
   images.forEach(img=>{img.loading="eager";});
@@ -325,21 +327,7 @@ async function printEdition(){
  try{
   await editionLoadPromise;
   if($("lead").querySelector(".loading"))throw new Error("La edición todavía se está cargando. Inténtalo de nuevo en unos segundos.");
-  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const images=Array.from(document.querySelectorAll(".newspaper img"));
-  images.forEach(img=>{img.loading="eager";});
-  await Promise.all(images.map(img=>{
-   if(img.complete&&img.naturalWidth)return Promise.resolve();
-   if(typeof img.decode==="function")return img.decode().catch(()=>{});
-   return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});});
-  }));
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  if(!window.EvoPrintController?.createDocument)throw new Error(language==="en"?"The PDF generator has not loaded.":"No se ha cargado el generador PDF.");
-  const paperSelect=$("paperSize"),previousPaper=paperSelect?.value||"A4";
-  let doc;
-  try{if(paperSelect){paperSelect.value="A4";syncPrintPaper();}doc=await window.EvoPrintController.createDocument();}
-  finally{if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}}
+  const doc=await createReaderEditionPdf(language);
   if(!doc)throw new Error("No se pudo generar el PDF editorial.");
   const blob=doc.output("blob");
   if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no devolvió un PDF A4 válido.");

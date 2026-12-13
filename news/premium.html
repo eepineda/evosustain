@@ -505,7 +505,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    const box=$("readerEditions"),lang=$("readerLanguage").value==="en"?"en":"es";
    box.innerHTML="";
    if(!editions?.length){box.textContent=lang==="en"?"No published weekly editions are available yet.":"Todavía no hay ediciones semanales publicadas.";return;}
-   editions.forEach(item=>{
+   editions.slice(0,2).forEach(item=>{
     const card=document.createElement("article");card.className="reader-edition-item";
     const details=document.createElement("div");
     const meta=document.createElement("div");meta.className="reader-edition-meta";
@@ -516,36 +516,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     meta.append(number,date);
     const heading=document.createElement("h3");
     const rawTitle=String(item.title||"");
-    heading.textContent=lang==="en"
-     ? (rawTitle.replace(/La Edición Semanal/gi,"The Weekly Edition").replace(/Edición Semanal/gi,"Weekly Edition")||"The Weekly Edition")
-     : (rawTitle||"La Edición Semanal");
-    const description=document.createElement("p");
-    const typeLabels={special:lang==="en"?"special issue":"especial",weekly:lang==="en"?"weekly edition":"semanal"};
-    const type=typeLabels[String(item.edition_type||"").toLowerCase()]||String(item.edition_type||"");
-    const rawDescription=String(item.description||"");
-    const isStandardDescription=/^(digital weekly edition|edición digital semanal)/i.test(rawDescription.trim());
-    if(isStandardDescription){
-     description.textContent=(lang==="en"?"Digital weekly edition":"Edición digital semanal")+(type?" · "+type:"");
-    }else{
-     description.textContent=rawDescription
-      .replace(/La Edición Semanal/gi,lang==="en"?"The Weekly Edition":"La Edición Semanal")
-      .replace(/Digital weekly edition/gi,lang==="en"?"Digital weekly edition":"Edición digital semanal")
-      .replace(/Edición digital semanal/gi,lang==="en"?"Digital weekly edition":"Edición digital semanal");
-    }
-    details.append(meta,heading,description);
-    const readLink=document.createElement("a");readLink.className="reader-edition-open";readLink.href="reader.html";readLink.textContent=lang==="en"?"Read edition":"Leer edición";
+    heading.textContent=lang==="en"?(rawTitle.replace(/La Edición Semanal/gi,"The Weekly Edition").replace(/Edición Semanal/gi,"Weekly Edition")||"The Weekly Edition"):(rawTitle||"La Edición Semanal");
+    details.append(meta,heading);
+    const actions=document.createElement("div");actions.className="reader-edition-actions";
+    const readLink=document.createElement("a");readLink.className="reader-edition-open reader-edition-read";readLink.href="reader.html";readLink.textContent=lang==="en"?"Read edition":"Leer edición";
     readLink.addEventListener("click",async(event)=>{event.preventDefault();readLink.setAttribute("aria-busy","true");const {data:{session},error}=await client.auth.getSession();if(error||!session){message(lang==="en"?"Your reader session has expired. Please sign in again from this account page.":"La sesión de lector ha caducado. Vuelve a iniciar sesión desde esta misma cuenta.");$("readerSignedOut").hidden=false;$("readerSignedIn").hidden=true;$("readerAccount")?.scrollIntoView({behavior:"smooth",block:"center"});readLink.removeAttribute("aria-busy");return;}try{sessionStorage.setItem("evoford_reader_session_bridge",JSON.stringify({access_token:session.access_token,refresh_token:session.refresh_token,expires_at:session.expires_at,created_at:Date.now()}));window.location.assign(readLink.href);}catch(e){readLink.removeAttribute("aria-busy");message(lang==="en"?"Could not open reading mode.":"No se pudo abrir el modo lectura.");}});
-    card.append(details,readLink);
-    if(item.download_url){
-     const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
-     link.textContent=lang==="en"?"Download PDF":"Descargar PDF";
-     card.append(link);
-    }else{
-     const unavailable=document.createElement("p");unavailable.className="reader-edition-unavailable";
-     unavailable.textContent=lang==="en"?"English PDF not available for this edition yet.":"El PDF en español no está disponible para esta edición.";
-     card.append(details,unavailable);
-    }
-    box.append(card);
+    actions.append(readLink);
+    if(item.download_url_es){const link=document.createElement("a");link.className="reader-edition-open reader-edition-language";link.href=item.download_url_es;link.target="_blank";link.rel="noopener";link.textContent=lang==="en"?"PDF · Español":"PDF · Español";actions.append(link);}
+    if(item.download_url_en){const link=document.createElement("a");link.className="reader-edition-open reader-edition-language";link.href=item.download_url_en;link.target="_blank";link.rel="noopener";link.textContent=lang==="en"?"PDF · English":"PDF · English";actions.append(link);}
+    card.append(details,actions);box.append(card);
    });
   }
   $("readerLanguage").addEventListener("change",async()=>{

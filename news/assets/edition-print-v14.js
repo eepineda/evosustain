@@ -283,22 +283,28 @@ function generate(returnDocument,includeFeature){
   });
  }
  function directoryCountry(item){
+  var raw=String(item&&item.country||"").trim().toUpperCase();
+  var byCode={GB:"Reino Unido",UK:"Reino Unido",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México"};
+  if(byCode[raw])return{name:byCode[raw],code:raw==="UK"?"GB":raw};
+  var normalized=raw.normalize?raw.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""):raw;
+  var names={"REINO UNIDO":"GB","UNITED KINGDOM":"GB","ALEMANIA":"DE","GERMANY":"DE","ITALIA":"IT","ITALY":"IT","BELGICA":"BE","BELGIUM":"BE","ESPANA":"ES","SPAIN":"ES","FRANCIA":"FR","FRANCE":"FR","PAISES BAJOS":"NL","NETHERLANDS":"NL","PORTUGAL":"PT","SUIZA":"CH","SWITZERLAND":"CH","GRECIA":"GR","GREECE":"GR","REPUBLICA DOMINICANA":"DO","DOMINICAN REPUBLIC":"DO","IRLANDA":"IE","IRELAND":"IE","AUSTRIA":"AT","ESTADOS UNIDOS":"US","UNITED STATES":"US","CANADA":"CA","MEXICO":"MX"};
+  var nameCode=names[normalized];if(nameCode)return{name:byCode[nameCode],code:nameCode};
   var text=[item&&item.city,item&&item.address,item&&item.postcode].join(" ").toLocaleLowerCase();
-  var countries=[
-   {name:"Grecia",code:"GR",terms:["grecia","greece","atenas","athens"]},
-   {name:"Italia",code:"IT",terms:["italia","italy","roma","rome","bolonia","bologna","nápoles","napoles","milan","milán"]},
-   {name:"Reino Unido",code:"GB",terms:["reino unido","united kingdom","london","londres","england","escocia","scotland","wales"]},
-   {name:"España",code:"ES",terms:["españa","spain","madrid","barcelona"]},
-   {name:"Francia",code:"FR",terms:["francia","france","paris","parís"]},
-   {name:"Alemania",code:"DE",terms:["alemania","germany","berlin","berlín"]},
-   {name:"Países Bajos",code:"NL",terms:["países bajos","netherlands","amsterdam","rotterdam"]},
-   {name:"Portugal",code:"PT",terms:["portugal","lisboa","lisbon"]},
-   {name:"Bélgica",code:"BE",terms:["bélgica","belgica","belgium","bruselas","brussels"]},
-   {name:"Suiza",code:"CH",terms:["suiza","switzerland","zurich","zúrich","geneva","ginebra"]},
+  var places=[
+   {name:"Grecia",code:"GR",terms:["grecia","greece","atenas","athens","thessaloniki"]},
+   {name:"Italia",code:"IT",terms:["italia","italy","venezia","venice","roma","rome","bolonia","bologna","nápoles","napoles","milan","milán","florencia","florence","turin","torino"]},
+   {name:"Reino Unido",code:"GB",terms:["reino unido","united kingdom","london","londres","england","escocia","scotland","wales","manchester","birmingham","edinburgh","glasgow"]},
+   {name:"España",code:"ES",terms:["españa","spain","madrid","barcelona","valencia","sevilla","malaga","málaga"]},
+   {name:"Francia",code:"FR",terms:["francia","france","paris","parís","lyon","marseille","marsella","toulouse"]},
+   {name:"Alemania",code:"DE",terms:["alemania","germany","frankfurt","fráncfort","berlin","berlín","munich","múnich","hamburg","hamburgo","cologne","colonia"]},
+   {name:"Países Bajos",code:"NL",terms:["países bajos","netherlands","amsterdam","rotterdam","the hague","la haya","utrecht"]},
+   {name:"Portugal",code:"PT",terms:["portugal","lisboa","lisbon","porto"]},
+   {name:"Bélgica",code:"BE",terms:["bélgica","belgica","belgium","bruselas","brussels","amberes","antwerp","antwerpen","berchem","ghent","gante","liege","lieja"]},
+   {name:"Suiza",code:"CH",terms:["suiza","switzerland","zurich","zúrich","geneva","ginebra","basel","basilea","bern","berna"]},
    {name:"República Dominicana",code:"DO",terms:["república dominicana","republica dominicana","dominican republic","santo domingo","santiago de los caballeros"]}
   ];
-  for(var i=0;i< countries.length;i++)if(countries[i].terms.some(function(t){return text.indexOf(t)>=0;}))return countries[i];
-  return {name:"País no indicado",code:""};
+  for(var i=0;i<places.length;i++)if(places[i].terms.some(function(t){return text.indexOf(t)>=0;}))return places[i];
+  return{name:"País no indicado",code:""};
  }
  function drawDirectoryFlag(code,x,y,w,h){
   var stripe;

@@ -830,8 +830,9 @@ function renderInbox(){
  $("inboxList").innerHTML=(html||'<p class="muted">No hay noticias importadas. Añade fuentes RSS activas e inicia una importación.</p>')+adminPager(inboxPage,inboxRows.length,"inbox-page");
 }
 async function loadInbox(){
+ const fiveDaysAgo=new Date(Date.now()-5*24*60*60*1000).toISOString();
  const [{data,error},{data:sources},{data:articles,error:articlesError}]=await Promise.all([
-  client.from("imported_items").select("id,title,source_id,article_url,status,summary,suggested_category,country,region,created_at,imported_at,published_at,source_language").order("created_at",{ascending:false}),
+  client.from("imported_items").select("id,title,source_id,article_url,status,summary,suggested_category,country,region,created_at,imported_at,published_at,source_language").gte("published_at",fiveDaysAgo).order("published_at",{ascending:false}),
   client.from("rss_sources").select("id,name"),
   client.from("articles").select("id,source_url,status").not("source_url","is",null)
  ]);

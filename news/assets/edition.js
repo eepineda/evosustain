@@ -246,8 +246,9 @@ async function createReaderEditionPdf(targetLanguage="es"){
   if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}
  }
 }
-async function publishEdition(){
- const button=$("publishEditionBtn");
+async function publishEdition(distributionMode){
+ distributionMode=distributionMode==="review"?"review":"deploy";
+ const button=distributionMode==="review"?$("submitEditionReviewBtn"):$("publishEditionBtn");
  if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return;}
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return;}
@@ -265,7 +266,7 @@ async function publishEdition(){
  const slug=slugBase?slugBase+"-"+safeIssue:"issue-"+safeIssue;
  const {data:{session}}=await authClient.auth.getSession();
  if(!session){alert(language==="en"?"Your session has expired. Sign in again.":"Tu sesión ha caducado. Inicia sesión de nuevo.");return;}
- const old=button.textContent;button.disabled=true;button.textContent=language==="en"?"Generating and publishing…":"Generando y publicando…";
+ const old=button.textContent;button.disabled=true;button.textContent=distributionMode==="review"?"Preparando revisión…":"Desplegando edición…";
  const uploadedPaths=[];
  try{
   // Produce dos PDFs desde el mismo motor editorial: español e inglés.
@@ -284,25 +285,25 @@ async function publishEdition(){
    uploadedPaths.push(path);pdfPaths[targetLanguage]=path;
   }
   const uploadedPath=pdfPaths.es;
-  button.textContent=language==="en"?"Publishing both language versions…":"Publicando ambas versiones…";
-  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,pdf_path_en:pdfPaths.en,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
+  button.textContent=distributionMode==="review"?"Guardando para revisión…":"Activando distribución…";
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",distribution_mode:distributionMode,title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,pdf_path_en:pdfPaths.en,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;
   const warning=result.data?.distribution?.warning;
-  const publishedMessage=language==="en"
-   ?"The edition has been published and the master PDF stored privately."+(Number.isInteger(queued)?" "+queued+" active subscriber(s) queued.":"")
-   :"La edición se ha publicado y el PDF maestro se ha guardado en almacenamiento privado."+(Number.isInteger(queued)?" "+queued+" suscriptor(es) activo(s) añadidos a la cola.":"");
+  const publishedMessage=distributionMode==="review"?"La edición se ha guardado como borrador privado para revisión. No se ha enviado ningún correo.":"La edición está publicada y la distribución se ha activado. "+(Number.isInteger(queued)?queued+" suscriptor(es) en cola.":"");
   if(typeof window.EvofordClearDirectoryDraft==="function")window.EvofordClearDirectoryDraft();
   const readerUrl=window.location.origin+"/news/ediciones.html";
-  alert(publishedMessage+"\n\n"+(language==="en"?"Reader page: ":"Página para lectores: ")+readerUrl+(warning?"\n\n"+warning:"")+(language==="en"?"\n\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\n\nLos correos NO se han enviado automáticamente. Revisa el PDF y usa después el control de envío individual."));
+  if(distributionMode==="review"){const preview=result.data?.distribution?.preview_pdf_url_es;if(preview)window.open(preview,"_blank","noopener");alert(publishedMessage+(preview?"\nSe ha abierto el PDF español. El enlace caduca en una hora.":"\nNo se pudo generar la vista previa."));}
+  else alert(publishedMessage+"\n"+readerUrl+(warning?"\n"+warning:""));
  }catch(error){
   if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);
   alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));
  }finally{button.disabled=false;button.textContent=old;}
 }
-$("publishEditionBtn").addEventListener("click",publishEdition);
+$("publishEditionBtn").addEventListener("click",()=>publishEdition("deploy"));
+$("submitEditionReviewBtn")?.addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
  const button=$("printBtn");button.disabled=true;
  try{

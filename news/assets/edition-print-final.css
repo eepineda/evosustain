@@ -473,3 +473,62 @@
  #printAdSlot .print-ad-label{font-size:7pt!important}
  #printAdSlot .print-ad-title{font-size:8pt!important}
 }
+
+
+/* v14: Ria print advert as a proper right-hand rail in the inside pages.
+   The artwork keeps its native proportions and is never stretched or cropped. */
+@media print {
+ body.print-edition .secondary-area {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 38mm!important;
+  grid-template-rows:auto 1fr!important;
+  column-gap:5mm!important;
+  align-items:start!important;
+  break-before:page!important;
+  page-break-before:always!important;
+  clear:none!important;
+ }
+ body.print-edition .secondary-area .section-label {
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+ }
+ body.print-edition .secondary-area .story-grid {
+  grid-column:1!important;
+  grid-row:2!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:3mm 4mm!important;
+  min-width:0!important;
+ }
+ body.print-edition .secondary-area #printAdSlot.print-ad-slot {
+  grid-column:2!important;
+  grid-row:2!important;
+  display:block!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:2.5mm!important;
+  border:.6pt solid #cfc7b2!important;
+  border-radius:2mm!important;
+  background:#fffdf6!important;
+  break-inside:avoid!important;
+  page-break-inside:avoid!important;
+ }
+ body.print-edition #printAdSlot .print-ad-link {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:2mm!important;
+ }
+ body.print-edition #printAdSlot .print-ad-link img {
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:62mm!important;
+  object-fit:contain!important;
+  object-position:center!important;
+ }
+ body.print-edition #printAdSlot .print-ad-label {font-size:7pt!important}
+ body.print-edition #printAdSlot .print-ad-title {font-size:8pt!important;text-align:center!important}
+}

@@ -213,14 +213,27 @@ $("paperSize").addEventListener("change",syncPrintPaper);
 window.addEventListener("beforeprint",syncPrintPaper);
 /* Reader and subscriber master PDF: use the same styled document generator
    as the "Imprimir / Guardar PDF" control, always in the approved A4 format. */
-async function createReaderEditionPdf(){
+async function createReaderEditionPdf(targetLanguage="es"){
  const paperSelect=$("paperSize");
  const previousPaper=paperSelect?.value||"A4";
- if(paperSelect){paperSelect.value="A4";syncPrintPaper();}
+ const previousLanguage=language;
+ const target=targetLanguage==="en"?"en":"es";
  try{
-  if(!window.EvoPrintController||!window.EvoPrintController.createDocument)throw new Error("No está disponible el generador PDF editorial.");
+  language=target;
+  applyLanguage();
+  render();
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const images=Array.from(document.querySelectorAll(".newspaper img"));
+  images.forEach(img=>{img.loading="eager";});
+  await Promise.all(images.map(img=>img.complete&&img.naturalWidth?Promise.resolve():typeof img.decode==="function"?img.decode().catch(()=>{}):new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});})));
+  if(document.fonts?.ready)await document.fonts.ready;
+  if(paperSelect){paperSelect.value="A4";syncPrintPaper();}
+  if(!window.EvoPrintController?.createDocument)throw new Error("No está disponible el generador PDF editorial.");
   return await window.EvoPrintController.createDocument();
  }finally{
+  language=previousLanguage;
+  applyLanguage();
+  render();
   if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}
  }
 }
@@ -242,20 +255,28 @@ async function publishEdition(){
  const {data:{session}}=await authClient.auth.getSession();
  if(!session){alert(language==="en"?"Your session has expired. Sign in again.":"Tu sesión ha caducado. Inicia sesión de nuevo.");return;}
  const old=button.textContent;button.disabled=true;button.textContent=language==="en"?"Generating and publishing…":"Generando y publicando…";
- let uploadedPath="";
+ const uploadedPaths=[];
  try{
-  // Genera el PDF maestro de lectores y suscriptores con el mismo motor visual del botón Imprimir / Guardar PDF.
-  const doc=await createReaderEditionPdf();
-  if(!doc)throw new Error("No se pudo generar el PDF.");
-  const blob=doc.output("blob");
-  if(!blob||!blob.size)throw new Error("El PDF generado está vacío.");
-  if(blob.size>25*1024*1024)throw new Error("El PDF supera el límite de 25 MB.");
+  // Produce dos PDFs desde el mismo motor editorial: español e inglés.
   const safeIssue=issueNumber.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
   if(!safeIssue)throw new Error("El número de edición no es válido.");
-  uploadedPath="published/"+slug+"-"+safeIssue+"-"+Date.now()+".pdf";
-  const upload=await authClient.storage.from("weekly-editions").upload(uploadedPath,blob,{contentType:"application/pdf",upsert:false});
-  if(upload.error)throw upload.error;
-  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
+  const stamp=Date.now();
+  const pdfPaths={};
+  for(const targetLanguage of ["es","en"]){
+   button.textContent=targetLanguage==="en"?"Generating English PDF…":"Generando PDF en español…";
+   const doc=await createReaderEditionPdf(targetLanguage);
+   if(!doc)throw new Error("No se pudo generar el PDF "+targetLanguage.toUpperCase()+".");
+   const blob=doc.output("blob");
+   if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El PDF "+targetLanguage.toUpperCase()+" está vacío o no es válido.");
+   if(blob.size>25*1024*1024)throw new Error("El PDF "+targetLanguage.toUpperCase()+" supera el límite de 25 MB.");
+   const path="published/"+slug+"-"+safeIssue+"-"+targetLanguage+"-"+stamp+".pdf";
+   const upload=await authClient.storage.from("weekly-editions").upload(path,blob,{contentType:"application/pdf",upsert:false});
+   if(upload.error)throw upload.error;
+   uploadedPaths.push(path);pdfPaths[targetLanguage]=path;
+  }
+  const uploadedPath=pdfPaths.es;
+  button.textContent=language==="en"?"Publishing both language versions…":"Publicando ambas versiones…";
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,pdf_path_en:pdfPaths.en,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;
@@ -267,7 +288,7 @@ async function publishEdition(){
   const readerUrl=window.location.origin+"/news/ediciones.html";
   alert(publishedMessage+"\\n\\n"+(language==="en"?"Reader page: ":"Página para lectores: ")+readerUrl+(warning?"\\n\\n"+warning:"")+(language==="en"?"\\n\\nEmails have NOT been sent automatically. Use the individual delivery control after checking the PDF.":"\\n\\nLos correos NO se han enviado automáticamente. Revisa el PDF y usa después el control de envío individual."));
  }catch(error){
-  if(uploadedPath){try{await authClient.storage.from("weekly-editions").remove([uploadedPath]);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
+  if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
   console.error("Evoford edition publication failed:",error);
   alert(error.message|| (language==="en"?"Could not publish the edition.":"No se pudo publicar la edición."));
  }finally{button.disabled=false;button.textContent=old;}

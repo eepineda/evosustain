@@ -342,7 +342,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   async function callFunction(name,body={}){
    const {data:{session}}=await client.auth.getSession();
    if(!session)throw new Error(document.documentElement.lang==="en"?"Please sign in first.":"Inicia sesión primero.");
-   const response=await fetch(SUPABASE_URL+"/functions/v1/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify(body)});
+   const response=await fetch(SUPABASE_URL+"/functions/v1/"+name,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token,"Cache-Control":"no-cache"},body:JSON.stringify(body)});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"HTTP "+response.status);
    return data;

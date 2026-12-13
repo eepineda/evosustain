@@ -263,6 +263,19 @@
     catch(error){say("Error en la operación: "+(error&&error.message?error.message:"error desconocido"));}
     return;
    }
+   if(action==="refresh"){
+    var reload=d.defaultView&&d.defaultView.EvofordReloadEdition;
+    if(typeof reload!=="function"){say("El módulo de actualización aún no está disponible. Recarga la página y vuelve a intentarlo.");return;}
+    say("Actualizando la edición y esperando respuesta del servidor…");
+    var timeout=new Promise(function(resolve){setTimeout(function(){resolve("timeout");},35000);});
+    try{
+     var result=await Promise.race([reload(),timeout]);
+     if(result==="timeout"){say("La carga está tardando más de 35 segundos. Comprueba la conexión y vuelve a intentarlo; no se ha iniciado ninguna publicación.");return;}
+     if(result===true){say("Edición actualizada correctamente. Ya puedes revisar la vista previa.");return;}
+     say("No se pudo actualizar. Comprueba que tu sesión editorial siga activa y que el servicio de edición responda; no se ha publicado ni distribuido nada.");
+    }catch(error){say("Error al actualizar: "+(error&&error.message?error.message:"error desconocido")+". No se ha publicado ni distribuido nada.");}
+    return;
+   }
    if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
    if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}
    say(item[1]);

@@ -500,6 +500,7 @@ function openDirectoryEdit(item){
   $("directoryEditCategory").value=item.category||"Instituciones dominicanas";
   $("directoryEditType").value=item.listing_type||"community";
   $("directoryEditCity").value=item.city||"";
+  $("directoryEditCountry").value=item.country||"";
   $("directoryEditPostcode").value=item.postcode||"";
   $("directoryEditAddress").value=item.address||"";
   $("directoryEditPhone").value=item.phone||"";
@@ -533,7 +534,7 @@ $("directoryEditForm")?.addEventListener("submit",async event=>{
   const status=$("directoryEditStatus").value;
   const payload={
     name,slug,category:$("directoryEditCategory").value,listing_type:$("directoryEditType").value,
-    city:$("directoryEditCity").value.trim()||"London",postcode:$("directoryEditPostcode").value.trim()||null,
+    city:$("directoryEditCity").value.trim()||null,country:$("directoryEditCountry").value||null,postcode:$("directoryEditPostcode").value.trim()||null,
     address:$("directoryEditAddress").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
     email:$("directoryEditEmail").value.trim()||null,website:website||null,
     description:$("directoryEditDescription").value.trim(),services:$("directoryEditServices").value.split("\n").map(x=>x.trim()).filter(Boolean),
@@ -675,7 +676,7 @@ async function handleDirectoryAction(e){
   const {data:s,error}=await client.from("directory_submissions").select("*").eq("id",b.dataset.directoryConvert).single();
   if(error){say("globalMessage",error.message);return;}
   const slug=slugify(s.listing_name)+"-"+Math.random().toString(36).slice(2,7);
-  const payload={name:s.listing_name,slug,category:s.category,listing_type:s.listing_type,description:s.description,address:s.address,postcode:s.postcode,phone:s.phone,email:s.contact_email,website:s.website,status:"draft",city:"London"};
+  const payload={name:s.listing_name,slug,category:s.category,listing_type:s.listing_type,description:s.description,address:s.address,postcode:s.postcode,phone:s.phone,email:s.contact_email,website:s.website,status:"draft",city:null,country:null};
   const {data:item,error:insertError}=await client.from("directory_listings").insert(payload).select("id").single();
   if(insertError){say("globalMessage","No se pudo crear la ficha: "+insertError.message);return;}
   const {error:updateError}=await client.from("directory_submissions").update({status:"converted",listing_id:item.id}).eq("id",s.id);

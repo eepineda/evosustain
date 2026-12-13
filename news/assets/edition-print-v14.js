@@ -864,5 +864,38 @@ function generate(returnDocument,includeFeature){
  });
 }
 function readyGenerate(returnDocument,includeFeature){var ready=window.EvofordPrintAdvertisersReady||Promise.resolve([]);return Promise.resolve(ready).then(function(){return generate(returnDocument,includeFeature);});}
+
+function previewCover(){
+ var panel=document.getElementById("coverPreviewPanel"),status=document.getElementById("coverPreviewStatus"),canvas=document.getElementById("coverPreviewCanvas");
+ if(!panel||!canvas)return Promise.resolve(null);
+ panel.hidden=false;
+ status.textContent="Generando una vista previa exacta del PDF…";
+ return readyGenerate(true,false).then(function(doc){
+  if(!doc)throw new Error("No se pudo crear el documento PDF.");
+  var pdfjs=window.pdfjsLib||window["pdfjs-dist/build/pdf"];
+  if(!pdfjs||!pdfjs.getDocument)throw new Error("El visor PDF no está disponible.");
+  return pdfjs.getDocument({data:doc.output("arraybuffer"),disableWorker:true}).promise.then(function(pdf){
+   return pdf.getPage(1).then(function(page){
+    var base=page.getViewport({scale:1}),scale=Math.min(2.4,1200/base.width),viewport=page.getViewport({scale:scale});
+    canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+    return page.render({canvasContext:canvas.getContext("2d"),viewport:viewport}).promise.then(function(){
+     status.textContent="Vista previa lista · "+(paper()==="a3"?"A3":"A4")+" · "+canvas.width+" × "+canvas.height+" px. Esta es la página 1 del PDF de exportación.";
+     panel.scrollIntoView({behavior:"smooth",block:"start"});
+     return true;
+    });
+   });
+  });
+ }).catch(function(error){
+  console.error("Evoford cover preview:",error);
+  status.textContent="Error en la vista previa: "+String(error.message||error);
+  return null;
+ });
+}
+var previewButton=document.getElementById("previewCoverBtn");
+if(previewButton)previewButton.addEventListener("click",previewCover);
+var refreshPreviewButton=document.getElementById("refreshCoverPreviewBtn");
+if(refreshPreviewButton)refreshPreviewButton.addEventListener("click",previewCover);
+var closePreviewButton=document.getElementById("closeCoverPreviewBtn");
+if(closePreviewButton)closePreviewButton.addEventListener("click",function(){var panel=document.getElementById("coverPreviewPanel");if(panel)panel.hidden=true;});
 window.EvoPrintController={setSize:function(){return paper();},print:function(){return readyGenerate(false,false);},createDocument:function(){return readyGenerate(true,false);},createSocialDocument:function(){return readyGenerate(true,false);},createCampaignDocument:function(){return readyGenerate(true,true);}};
 })();

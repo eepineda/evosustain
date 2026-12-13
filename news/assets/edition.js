@@ -21,7 +21,13 @@ function renderPrintAd(){
  const isPdf=/\.pdf(?:$|[?#])/i.test(image);
  slot.innerHTML='<div class="print-ad-label">'+(language==="en"?"ADVERTISEMENT":"PUBLICIDAD")+'</div><a class="print-ad-link" href="'+target+'" target="_blank" rel="sponsored noopener noreferrer">'+(isPdf?'<span class="print-ad-pdf">'+(language==="en"?"View advertising material":"Ver material publicitario")+'</span>':'<img src="'+image+'" alt="'+title+'" loading="eager">')+'<span class="print-ad-title">'+title+'</span></a>';
  const rail=document.querySelector("#lead .lead-sidebar");
- if(rail && slot.parentElement!==rail)rail.appendChild(slot);
+ if(rail){
+  const firstStory=rail.querySelector(".side-story");
+  if(firstStory)rail.insertBefore(slot,firstStory);else rail.appendChild(slot);
+  slot.style.cssText="display:block!important;position:static!important;float:none!important;clear:both!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;grid-column:auto!important;grid-row:auto!important;margin:3mm 0!important;padding:2mm!important;break-inside:avoid!important;page-break-inside:avoid!important;";
+  const adImage=slot.querySelector("img");
+  if(adImage)adImage.style.cssText="display:block!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:36mm!important;object-fit:contain!important;margin:0 auto!important;";
+ }
  slot.hidden=false;
 }
 window.EvofordRefreshPrintAd=renderPrintAd;

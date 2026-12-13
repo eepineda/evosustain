@@ -1591,68 +1591,9 @@ function wire(){
   $("uploadImageBtn").addEventListener("click",uploadArticleImage);
   $("refreshInboxBtn").addEventListener("click",loadInbox);
   $("inboxList").addEventListener("click",async e=>{
-    const chatButton=e.target.closest("[data-chatgpt]");
-    if(chatButton){
-      chatButton.disabled=true;
-      try{
-        const {data:item,error}=await client.from("imported_items").select("id,title,summary,suggested_category,country,region,source_id,article_url,source_language,classification_confidence").eq("id",chatButton.dataset.chatgpt).single();
-        if(error)throw error;
-        const {data:source}=await client.from("rss_sources").select("name").eq("id",item.source_id).maybeSingle();
-        const language=String(item.source_language||"").toLowerCase().startsWith("es")?"es":String(item.source_language||"").toLowerCase().startsWith("en")?"en":"unknown";
-        const prompt=[
-          "Actúa como editor bilingüe de EVOFORD NEWS. Prepara un borrador periodístico original en español e inglés a partir del material de referencia.",
-          "Entrega exactamente estos campos, en este orden: TITULAR_ES, TITULAR_EN, RESUMEN_ES, RESUMEN_EN, TEXTO_ES, TEXTO_EN, SECCIÓN, PAÍS, REGIÓN, IDIOMA_ORIGINAL, FUENTE.",
-          "Redacta ambas versiones completas y naturales, no una traducción literal. No inventes hechos, cifras, citas, fechas ni contexto. Distingue los datos confirmados de los que requieren verificación. No reproduzcas extensamente el artículo de un medio protegido: usa el RSS como pista y redacta con palabras propias. Si el material no basta para un artículo fiable, indícalo y solicita más fuentes en lugar de rellenar con suposiciones.",
-          "El resultado es solo un borrador para revisión humana. No lo apruebes ni publiques. Conserva el nombre y enlace de la fuente.",
-          "",
-          "TÍTULO ORIGINAL: "+(item.title||""),
-          "IDIOMA DETECTADO: "+(language==="es"?"Español":language==="en"?"Inglés":"Por verificar")+"; confianza: "+(item.classification_confidence??"no disponible"),
-          "MEDIO: "+(source?.name||"No identificado"),
-          "SECCIÓN SUGERIDA: "+(item.suggested_category||"Por determinar"),
-          "PAÍS: "+(item.country||"Por verificar"),
-          "REGIÓN: "+(item.region||"Por verificar"),
-          "RESUMEN / EXTRACTO RSS: "+(item.summary||"No disponible"),
-          "URL ORIGINAL: "+(item.article_url||"No disponible"),
-          "",
-          "Prepara el contenido bilingüe respetando estas condiciones y marca claramente cualquier dato que el editor deba comprobar."
-        ].join("\n");
-        const panel=document.createElement("div");
-        panel.className="panel";
-        panel.style.margin="16px 0";
-        const heading=document.createElement("h3");
-        heading.textContent="Material listo para ChatGPT";
-        const help=document.createElement("p");
-        help.className="muted";
-        help.textContent="Copia este texto y pégalo en esta conversación de ChatGPT. Después trae aquí las versiones ES y EN para completar el borrador.";
-        const area=document.createElement("textarea");
-        area.rows=14;
-        area.style.width="100%";
-        area.value=prompt;
-        area.setAttribute("aria-label","Instrucciones y material para ChatGPT");
-        const copy=document.createElement("button");
-        copy.type="button";
-        copy.className="secondary";
-        copy.textContent="Copiar instrucciones";
-        copy.addEventListener("click",()=>{
-          area.focus();
-          area.select();
-          let copied=false;
-          try{copied=document.execCommand("copy");}catch(_){}
-          say("rssRunMessage",copied?"Texto copiado. Pégalo en esta conversación de ChatGPT.":"Selecciona el texto del recuadro y cópialo manualmente.");
-        });
-        panel.append(heading,help,area,copy);
-        $("inboxList").prepend(panel);
-        area.focus();
-        area.select();
-        say("rssRunMessage","El material está preparado. Copia el texto del recuadro y pégalo en esta conversación de ChatGPT.");
-      }catch(error){
-        say("rssRunMessage","No se pudo preparar el contenido: "+(error.message||"error desconocido"));
-      }finally{chatButton.disabled=false;}
-      return;
-    }
     const pageButton=e.target.closest("[data-inbox-page]");
     if(pageButton){inboxPage=Number(pageButton.dataset.inboxPage);renderInbox();return;}
-    const draftButton=e.target.closest("[data-draft]");
+    const draftButton=e.target.closest("[data-draft]") || (e.target.closest("[data-chatgpt]") ? {dataset:{draft:e.target.closest("[data-chatgpt]").dataset.chatgpt}} : null);
     const openArticleButton=e.target.closest("[data-open-article]");
     const rejectButton=e.target.closest("[data-reject]");
     if(openArticleButton){

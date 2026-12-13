@@ -62,7 +62,10 @@ function applyLanguage(){
  populateFeatureArticleOptions();
  $("backLink").textContent=t.back;$("formatLabel").textContent=t.format;
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;
- $("refreshBtn").textContent=t.refresh;$("printBtn").textContent=t.print;$("pngBtn").textContent=t.png;
+ $("refreshBtn").textContent=language==="en"?"Refresh content":"Actualizar contenidos";$("printBtn").textContent=language==="en"?"Download PDF":"Descargar PDF";$("pngBtn").textContent=language==="en"?"Download PNG":"Descargar PNG";$("publishEditionBtn").textContent=language==="en"?"Save draft":"Guardar borrador";
+ const labels={editorialTabPrepare:language==="en"?"1. Prepare":"1. Preparar",editorialTabReview:language==="en"?"2. Review & publish":"2. Revisar y publicar",editorialTabLayout:language==="en"?"3. Export":"3. Exportar",editorialTabSocial:language==="en"?"4. Promotion":"4. Promoción",editionReviewTitle:language==="en"?"Editions awaiting approval":"Ediciones pendientes de aprobación",editionReviewDescription:language==="en"?"Review the original PDFs. Approval publishes those exact files and activates the subscriber queue.":"Revisa los PDF originales. La aprobación publicará esos mismos archivos y activará la cola de suscriptores.",reloadEditionReviews:language==="en"?"Refresh reviews":"Actualizar revisiones"};
+ Object.keys(labels).forEach(id=>{const el=$(id);if(el)el.textContent=labels[id];});
+ document.querySelectorAll("[data-approve-review]").forEach(button=>button.textContent=language==="en"?"Approve & distribute":"Aprobar y distribuir");
  $("languageToggle").textContent=t.other;$("languageToggle").setAttribute("aria-label",language==="es"?"Cambiar idioma a English":"Switch language to Spanish");$("languageToggle").title=language==="es"?"Cambiar a English":"Switch to Spanish";
  if(document.querySelector(".paper-topline span:nth-child(2)"))document.querySelector(".paper-topline span:nth-child(2)").textContent=t.descriptor;
  if(document.querySelector(".paper-kicker"))document.querySelector(".paper-kicker").textContent=t.kicker;
@@ -264,7 +267,8 @@ window.EvofordOpenPrintPreview=async function(){
 };
 async function publishEdition(distributionMode){
  distributionMode=distributionMode==="review"?"review":"deploy";
- const button=distributionMode==="review"?$("submitEditionReviewBtn"):$("publishEditionBtn");
+ const button=$("publishEditionBtn");
+ if(!button){throw new Error("No se encontró el control de publicación. Recarga el espacio editorial.");}
  if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return false;}
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return false;}
@@ -312,6 +316,7 @@ async function publishEdition(distributionMode){
   const readerUrl=window.location.origin+"/news/ediciones.html";
   if(distributionMode==="review"){const previewEs=result.data?.distribution?.preview_pdf_url_es;const previewEn=result.data?.distribution?.preview_pdf_url_en;if(previewEs)window.open(previewEs,"_blank","noopener");if(previewEn)window.open(previewEn,"_blank","noopener");alert(publishedMessage+(previewEs&&previewEn?"\nSe han abierto los PDF en español e inglés. Los enlaces caducan en una hora.":"\nNo se pudieron abrir las dos versiones PDF."));}
   else alert(publishedMessage+"\n"+readerUrl+(warning?"\n"+warning:""));
+  if(distributionMode==="review")await loadEditionReviews();
   return true;
  }catch(error){
   if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}
@@ -324,31 +329,31 @@ window.EvofordPublishEdition=publishEdition;
 
 async function loadEditionReviews(){
  const root=$("editionReviewList");if(!root)return;
- root.innerHTML="<p>Cargando ediciones pendientes…</p>";
+ root.innerHTML=language==="en"?"<p>Loading pending editions…</p>":"<p>Cargando ediciones pendientes…</p>";
  try{
   const {data:{session}}=await authClient.auth.getSession();
-  if(!session)throw new Error("Inicia sesión como administrador.");
+  if(!session)throw new Error(language==="en"?"Sign in as an administrator.":"Inicia sesión como administrador.");
   const result=await authClient.functions.invoke("print-edition",{body:{action:"list_review_editions"},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);
   const rows=result.data?.editions||[];
-  if(!rows.length){root.innerHTML="<p>No hay ediciones pendientes de aprobación.</p>";return;}
+  if(!rows.length){root.innerHTML=language==="en"?"<p>There are no editions awaiting approval.</p>":"<p>No hay ediciones pendientes de aprobación.</p>";return;}
   root.innerHTML=rows.map(row=>{
    const safe=(v)=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-   return '<article data-review-id="'+safe(row.id)+'" style="border:1px solid #dce2e8;border-radius:9px;padding:13px;display:grid;gap:9px"><strong>'+safe(row.title)+' · Nº '+safe(row.issue_number)+'</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+(row.preview_pdf_url_es?'<a href="'+safe(row.preview_pdf_url_es)+'" target="_blank" rel="noopener">Revisar PDF español</a>':'<span>PDF español no disponible</span>')+(row.preview_pdf_url_en?'<a href="'+safe(row.preview_pdf_url_en)+'" target="_blank" rel="noopener">Revisar PDF inglés</a>':'')+'</div><button type="button" data-approve-review="'+safe(row.id)+'" style="justify-self:start;padding:10px 14px;border:0;border-radius:7px;background:#102b4e;color:#fff;font-weight:800">Aprobar y distribuir esta edición</button></article>';
+   return '<article data-review-id="'+safe(row.id)+'" style="border:1px solid #dce2e8;border-radius:9px;padding:13px;display:grid;gap:9px"><strong>'+safe(row.title)+' · Nº '+safe(row.issue_number)+'</strong><div style="display:flex;gap:9px;flex-wrap:wrap">'+(row.preview_pdf_url_es?'<a href="'+safe(row.preview_pdf_url_es)+'" target="_blank" rel="noopener">'+(language==="en"?"Review Spanish PDF":"Revisar PDF español")+'</a>':'<span>'+(language==="en"?"Spanish PDF unavailable":"PDF español no disponible")+'</span>')+(row.preview_pdf_url_en?'<a href="'+safe(row.preview_pdf_url_en)+'" target="_blank" rel="noopener">'+(language==="en"?"Review English PDF":"Revisar PDF inglés")+'</a>':'')+'</div><button type="button" data-approve-review="'+safe(row.id)+'" style="justify-self:start;padding:10px 14px;border:0;border-radius:7px;background:#102b4e;color:#fff;font-weight:800">'+(language==="en"?"Approve & distribute":"Aprobar y distribuir")+'</button></article>';
   }).join("");
- }catch(error){root.innerHTML='<p style="color:#a9232d">'+String(error.message||"No se pudieron cargar las revisiones.")+'</p>';}
+ }catch(error){root.innerHTML='<p style="color:#a9232d">'+String(error.message||(language==="en"?"Could not load reviews.":"No se pudieron cargar las revisiones."))+'</p>';}
 }
 async function approveReviewedEdition(id,button){
- if(!id||!confirm("¿Aprobar esta edición y activar el envío a los suscriptores? Se publicarán los mismos PDF que has revisado."))return;
- button.disabled=true;button.textContent="Aprobando…";
+ if(!id||!confirm(language==="en"?"Approve this edition and activate subscriber delivery? The exact PDFs you reviewed will be published.":"¿Aprobar esta edición y activar el envío a los suscriptores? Se publicarán los mismos PDF que has revisado."))return;
+ button.disabled=true;button.textContent=language==="en"?"Approving…":"Aprobando…";
  try{
-  const {data:{session}}=await authClient.auth.getSession();if(!session)throw new Error("Inicia sesión de nuevo.");
+  const {data:{session}}=await authClient.auth.getSession();if(!session)throw new Error(language==="en"?"Please sign in again.":"Inicia sesión de nuevo.");
   const result=await authClient.functions.invoke("print-edition",{body:{action:"approve_review_edition",edition_id:id},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;if(result.data?.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued??0;
-  alert("Edición aprobada. Se han preparado "+queued+" envíos. Los PDF revisados son los publicados."+(result.data?.distribution?.warning?"\n"+result.data.distribution.warning:""));
+  alert((language==="en"?"Edition approved. ":"Edición aprobada. ")+(language==="en"?"Prepared ":"Se han preparado ")+queued+(language==="en"?" deliveries. The reviewed PDFs are now published.":" envíos. Los PDF revisados son los publicados.")+(result.data?.distribution?.warning?"\n"+result.data.distribution.warning:""));
   await loadEditionReviews();
- }catch(error){alert(error.message||"No se pudo aprobar la edición.");button.disabled=false;button.textContent="Aprobar y distribuir esta edición";}
+ }catch(error){alert(error.message||(language==="en"?"Could not approve the edition.":"No se pudo aprobar la edición."));button.disabled=false;button.textContent=language==="en"?"Approve & distribute":"Aprobar y distribuir";}
 }
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-approve-review]");if(button)approveReviewedEdition(button.getAttribute("data-approve-review"),button);
@@ -360,7 +365,8 @@ loadEditionReviews();
 
  $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
- const button=$("printBtn");button.disabled=true;
+ const button=$("printBtn");if(!button)return;
+ button.disabled=true;
  try{
   await editionLoadPromise;
   if($("lead").querySelector(".loading"))throw new Error("La edición todavía se está cargando. Inténtalo de nuevo en unos segundos.");
@@ -369,20 +375,17 @@ async function printEdition(){
   const blob=doc.output("blob");
   if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no devolvió un PDF A4 válido.");
   if(blob.size>30*1024*1024)throw new Error("El PDF supera el límite de 30 MB.");
-  const {data:{session}}=await authClient.auth.getSession();
-  if(!session)throw new Error("Tu sesión editorial ha caducado. Inicia sesión de nuevo.");
   const lang=language==="en"?"EN":"ES";
   const filename="Evoford-News-A4-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
-  const form=new FormData();form.append("action","replace_published_pdf");form.append("language",language);form.append("pdf",blob,filename);
-  const {data,error}=await authClient.functions.invoke("print-edition",{body:form,headers:{Authorization:"Bearer "+session.access_token}});
-  if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se pudo sincronizar el PDF con la cuenta de lectores.");
   doc.save(filename);
-  alert(language==="en"?"PDF exported and synchronised with the reader account.":"PDF exportado y sincronizado automáticamente con la cuenta de lectores.");
+  alert(language==="en"
+   ?"PDF downloaded. The published edition and subscriber delivery have not been changed."
+   :"PDF descargado. No se ha modificado la edición publicada ni la distribución a suscriptores.");
  }catch(error){alert(error.message||(language==="en"?"Could not prepare the edition PDF.":"No se pudo preparar el PDF de la edición."));}
  finally{button.disabled=false;}
 }
 $("printBtn").addEventListener("click",printEdition);
-$("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});
+$("languageToggle").addEventListener("click",()=>{language=language==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",language)}catch(e){}applyLanguage();render();loadEditionReviews();if(accessPanel&&!accessPanel.hidden)showAccessPanel(accessPanel.querySelector("#editionAccessMessage").textContent);});
 $("refreshBtn").addEventListener("click",()=>{window.EvofordReloadEdition();});
 window.EvofordReloadEdition=async function(){
  $("lead").innerHTML='<p class="loading">'+(language==="en"?"Refreshing edition…":"Actualizando edición…")+'</p>';

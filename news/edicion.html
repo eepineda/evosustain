@@ -33,19 +33,19 @@
     <button id="languageToggle" type="button" aria-label="Change edition language">English</button>
   <button id="printAdvertiserToggle" class="secondary-tool" type="button" aria-expanded="true" aria-controls="printAdvertiserManager">Directorio y anuncios</button>
   <a class="secondary-tool" href="ediciones.html" target="_blank" rel="noopener">Ver ediciones para lectores</a>
-  <button id="refreshBtn" class="secondary-tool" type="button">Actualizar edición</button>
-  <button id="publishEditionBtn" class="secondary-tool" type="button">Guardar borrador para revisión</button>
+  <button id="refreshBtn" class="secondary-tool" type="button">Actualizar contenidos</button>
+  <button id="publishEditionBtn" class="secondary-tool" type="button">Guardar borrador</button>
   <button id="previewCoverBtn" class="secondary-tool" type="button">Previsualizar portada</button>
-  <button id="printBtn" type="button">Imprimir / Guardar PDF</button>
-  <button id="pngBtn" type="button">Exportar PNG</button>
+  <button id="printBtn" type="button">Descargar PDF</button>
+  <button id="pngBtn" type="button">Descargar PNG</button>
   <button id="campaignBtn" class="secondary-tool" type="button">Redes sociales</button>
  </nav>
 </header>
 
 
-<nav id="editorialSectionNav" aria-label="Secciones del espacio editorial" style="display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:16px auto;padding:12px;background:#fff;border:1px solid #dce3ea;border-radius:12px"><button type="button" data-editorial-tab="prepare">01 · Preparar edición</button><button type="button" data-editorial-tab="review">02 · Revisar y aprobar</button><button type="button" data-editorial-tab="layout">03 · Maquetación y PDF</button><button type="button" data-editorial-tab="social">04 · Redes sociales</button></nav>
+<nav id="editorialSectionNav" aria-label="Secciones del espacio editorial" style="display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:16px auto;padding:12px;background:#fff;border:1px solid #dce3ea;border-radius:12px"><button type="button" data-editorial-tab="prepare" id="editorialTabPrepare">1. Preparar</button><button type="button" data-editorial-tab="review" id="editorialTabReview">2. Revisar y publicar</button><button type="button" data-editorial-tab="layout" id="editorialTabLayout">3. Exportar</button><button type="button" data-editorial-tab="social" id="editorialTabSocial">4. Promoción</button></nav>
 <section id="editorialActionBars" style="max-width:1180px;margin:0 auto"></section>
-<section id="editionReviewPanel" style="max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c"><h2 style="margin:0 0 6px;color:#102b4e">Ediciones pendientes de aprobación</h2><p style="margin:0 0 14px;color:#64748b;font-size:13px">Revisa los PDF originales. La aprobación publicará esos mismos archivos y activará la cola de suscriptores.</p><div id="editionReviewList" aria-live="polite" style="display:grid;gap:10px"><p>Cargando ediciones pendientes…</p></div><button id="reloadEditionReviews" type="button" style="margin-top:12px;padding:9px 13px;border:1px solid #cbd5df;border-radius:7px;background:#fff;color:#102b4e;font-weight:700">Actualizar revisiones</button></section>
+<section id="editionReviewPanel" style="max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c"><h2 id="editionReviewTitle" style="margin:0 0 6px;color:#102b4e">Ediciones pendientes de aprobación</h2><p id="editionReviewDescription" style="margin:0 0 14px;color:#64748b;font-size:13px">Revisa los PDF originales. La aprobación publicará esos mismos archivos y activará la cola de suscriptores.</p><div id="editionReviewList" aria-live="polite" style="display:grid;gap:10px"><p>Cargando ediciones pendientes…</p></div><button id="reloadEditionReviews" type="button" style="margin-top:12px;padding:9px 13px;border:1px solid #cbd5df;border-radius:7px;background:#fff;color:#102b4e;font-weight:700">Actualizar revisiones</button></section>
 <section id="printAdvertiserManager" aria-label="Directorio y anuncios para esta edición" style="display:block;max-width:1180px;margin:18px auto;padding:20px;background:#fff;border:1px solid #d9e1e8;border-radius:12px;color:#17283c">
  <div class="print-workspace-heading"><div><p class="print-workspace-kicker">EVOFORD NEWS · WORKSPACE EDITORIAL</p><h2>Preparar y publicar la edición</h2><p>Completa los datos, organiza los anuncios y revisa la vista previa. La publicación habilita la edición para los lectores; no envía correos por sí sola.</p></div><button id="reloadPrintAdvertisers" class="print-workspace-refresh" type="button">↻ Actualizar directorio</button></div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0">
@@ -224,6 +224,15 @@ window.addEventListener("unhandledrejection",function(event){
 })();
 </script>
 <style>
+/* En el gestor incrustado se muestran solo las acciones de la etapa activa.
+   El selector de papel permanece disponible; los controles repetidos del toolbar superior se ocultan. */
+body[data-admin-workspace] .toolbar .back,
+body[data-admin-workspace] .toolbar .tools > button,
+body[data-admin-workspace] .toolbar .tools > a{display:none!important}
+body[data-admin-workspace] .toolbar{display:flex;justify-content:flex-end;max-width:1180px;margin:12px auto 0;padding:8px 12px;background:#fff;border:1px solid #dce3ea;border-radius:10px}
+body[data-admin-workspace] .toolbar .tools{display:flex;gap:8px;align-items:center}
+body[data-admin-workspace] #editorialActionBars button{min-height:40px;padding:10px 14px;border-radius:8px;font-weight:700}
+body[data-admin-workspace] #editorialSectionNav button{min-height:40px}
 #editorialSectionNav button{font:600 13px Arial,sans-serif}
 #editorialActionBars button{margin:0!important}
 body.print-edition #editorialActionBars .tools{display:flex}

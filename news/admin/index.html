@@ -135,15 +135,9 @@
       <div><span class="edition-step-number">03</span><strong>Desplegar</strong><p>Publica la edición aprobada y activa su distribución automática.</p></div>
     </div>
     <div class="edition-command-toolbar edition-publish-toolbar" aria-label="Acciones de publicación">
-      <button type="button" class="secondary" data-edition-action="refresh">↻ Actualizar edición</button>
-      <button type="button" class="secondary" data-edition-action="review">Guardar y pasar a revisión</button>
-      <button type="button" class="edition-action-publish" data-edition-action="deploy">Desplegar y distribuir</button>
-      <button type="button" class="edition-action-primary" data-edition-action="print">Imprimir / Guardar PDF</button>
-      <button type="button" class="secondary" data-edition-action="png">Exportar PNG</button>
-      <button type="button" class="secondary" data-edition-action="newspaper">Vista de la edición</button>
-      <button type="button" class="secondary" data-edition-action="coverPreview">Diseño y vista previa de portada</button>
+      <button type="button" class="edition-action-primary" data-edition-action="refresh">Abrir gestor de edición</button>
     </div>
-    <div class="edition-publish-explainer"><strong>Qué hace cada acción</strong><p><b>Guardar y pasar a revisión</b> crea una versión privada y abre los PDF para comprobarlos; no publica ni envía correos. <b>Desplegar y distribuir</b> hace visible la edición para los lectores y activa la cola de distribución aprobada. <b>Imprimir / Guardar PDF</b> y <b>Exportar PNG</b> son herramientas de exportación independientes.</p></div>
+    <div class="edition-publish-explainer"><strong>Un único flujo editorial</strong><p>Abre el gestor para preparar la edición, guardar el borrador con sus anuncios y fichas, revisar los PDF en español e inglés y aprobar la publicación. La distribución a suscriptores solo se activa al aprobar una edición pendiente. La exportación de PDF es independiente y no modifica archivos oficiales.</p></div>
   </section>
   <section class="panel edition-command-panel" id="editionStorageCleanupPanel" style="margin-top:16px;border:1px solid #ead4d6">
     <div class="edition-module-heading">
@@ -297,7 +291,7 @@
   return activate;
  }
  var print=setup("print",["newspaper"]);
- var publish=setup("publish",["refresh","review","deploy","print","png","newspaper","coverPreview"]);
+ var publish=setup("publish",["refresh"]);
  var promotion=setup("promotion",["social","dossier","letter"]);
  function languageButton(kind){var panel=document.getElementById(kind==="print"?"editionPrintWorkspace":kind==="publish"?"editionPublishWorkspace":"editionPromotionWorkspace");return panel&&panel.querySelector("[data-workspace-language]");}
  function syncLanguage(kind){

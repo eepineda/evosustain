@@ -554,10 +554,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    try{
     const data=await callFunction("subscriber-editions");
     readerEditionCache=data.editions||[];
-    renderReaderEditions(readerEditionCache);
     const sub=data.subscription||{};
-    const lang=document.documentElement.lang==="en"?"en":"es";
+    // Set the saved subscription language before rendering edition links.
+    // Otherwise the first render can use the selector's stale/default value.
     $("readerLanguage").value=sub.preferred_language==="en"?"en":"es";
+    renderReaderEditions(readerEditionCache);
+    const lang=document.documentElement.lang==="en"?"en":"es";
     const plan=sub.plan_id==="yearly"?(lang==="en"?"Annual":"Anual"):(lang==="en"?"Monthly":"Mensual");
     $("readerSubscriptionStatus").textContent=(sub.status==="active"?(lang==="en"?"Active":"Activa"):(lang==="en"?"Trial":"En prueba"))+" · "+plan;
     message("");

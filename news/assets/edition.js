@@ -64,12 +64,12 @@ function applyLanguage(){
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;
  $("refreshBtn").textContent=t.refresh;$("printBtn").textContent=t.print;$("pngBtn").textContent=t.png;
  $("languageToggle").textContent=t.other;$("languageToggle").setAttribute("aria-label",language==="es"?"Cambiar idioma a English":"Switch language to Spanish");$("languageToggle").title=language==="es"?"Cambiar a English":"Switch to Spanish";
- document.querySelector(".paper-topline span:nth-child(2)").textContent=t.descriptor;
- document.querySelector(".paper-kicker").textContent=t.kicker;
- document.querySelector(".paper-motto").textContent=t.motto;
- document.querySelector(".paper-sections").textContent=t.sections;
- document.querySelector(".section-label span:first-child").textContent=t.otherNews;
- document.querySelector(".paper-footer span:nth-child(2)").textContent=t.paperFooter;
+ if(document.querySelector(".paper-topline span:nth-child(2)"))document.querySelector(".paper-topline span:nth-child(2)").textContent=t.descriptor;
+ if(document.querySelector(".paper-kicker"))document.querySelector(".paper-kicker").textContent=t.kicker;
+ if(document.querySelector(".paper-motto"))document.querySelector(".paper-motto").textContent=t.motto;
+ if(document.querySelector(".paper-sections"))document.querySelector(".paper-sections").textContent=t.sections;
+ if(document.querySelector(".section-label span:first-child"))document.querySelector(".section-label span:first-child").textContent=t.otherNews;
+ if(document.querySelector(".paper-footer span:nth-child(2)"))document.querySelector(".paper-footer span:nth-child(2)").textContent=t.paperFooter;
  $("editionDate").textContent=t.date+" "+new Date().toLocaleDateString(language==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();
  $("campaignBtn").textContent=t.campaign;document.documentElement.lang=language;renderPrintAd();document.dispatchEvent(new CustomEvent("edition:languagechange",{detail:{language}}));
 }
@@ -371,7 +371,6 @@ $("cleanupOldEditionPdfs")?.addEventListener("click",async()=>{
 loadEditionReviews();
 
  $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));
-$("submitEditionReviewBtn")?.addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
  const button=$("printBtn");button.disabled=true;
  try{

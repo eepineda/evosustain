@@ -246,6 +246,19 @@ async function createReaderEditionPdf(targetLanguage="es"){
   if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}
  }
 }
+window.EvofordOpenPrintPreview=async function(){
+ const previewWindow=window.open("about:blank","_blank");
+ if(!previewWindow)throw new Error("El navegador ha bloqueado la ventana de vista previa. Permite las ventanas emergentes para evoford.com.");
+ try{
+  const doc=await createReaderEditionPdf(language);
+  if(!doc)throw new Error("No se pudo generar el PDF de vista previa.");
+  const blob=doc.output("blob");
+  if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no produjo un PDF válido.");
+  const url=URL.createObjectURL(blob);
+  previewWindow.location.replace(url);
+  return true;
+ }catch(error){previewWindow.close();throw error;}
+};
 async function publishEdition(distributionMode){
  distributionMode=distributionMode==="review"?"review":"deploy";
  const button=distributionMode==="review"?$("submitEditionReviewBtn"):$("publishEditionBtn");

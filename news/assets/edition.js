@@ -292,9 +292,9 @@ async function publishEdition(distributionMode){
   const queued=result.data?.distribution?.queued;
   const warning=result.data?.distribution?.warning;
   const publishedMessage=distributionMode==="review"?"La edición se ha guardado como borrador privado para revisión. No se ha enviado ningún correo.":"La edición está publicada y la distribución se ha activado. "+(Number.isInteger(queued)?queued+" suscriptor(es) en cola.":"");
-  if(typeof window.EvofordClearDirectoryDraft==="function")window.EvofordClearDirectoryDraft();
+  if(distributionMode==="deploy"&&typeof window.EvofordClearDirectoryDraft==="function")window.EvofordClearDirectoryDraft();
   const readerUrl=window.location.origin+"/news/ediciones.html";
-  if(distributionMode==="review"){const preview=result.data?.distribution?.preview_pdf_url_es;if(preview)window.open(preview,"_blank","noopener");alert(publishedMessage+(preview?"\nSe ha abierto el PDF español. El enlace caduca en una hora.":"\nNo se pudo generar la vista previa."));}
+  if(distributionMode==="review"){const previewEs=result.data?.distribution?.preview_pdf_url_es;const previewEn=result.data?.distribution?.preview_pdf_url_en;if(previewEs)window.open(previewEs,"_blank","noopener");if(previewEn)window.open(previewEn,"_blank","noopener");alert(publishedMessage+(previewEs&&previewEn?"\nSe han abierto los PDF en español e inglés. Los enlaces caducan en una hora.":"\nNo se pudieron abrir las dos versiones PDF."));}
   else alert(publishedMessage+"\n"+readerUrl+(warning?"\n"+warning:""));
  }catch(error){
   if(uploadedPaths.length){try{await authClient.storage.from("weekly-editions").remove(uploadedPaths);}catch(cleanupError){console.warn("PDF cleanup failed.");}}

@@ -532,3 +532,42 @@
  body.print-edition #printAdSlot .print-ad-label {font-size:7pt!important}
  body.print-edition #printAdSlot .print-ad-title {font-size:8pt!important;text-align:center!important}
 }
+
+
+/* v15: keep the print advertiser beside the lead story, not after the full article.
+   This anchors the QR campaign to page one and avoids the last-page flow. */
+@media print {
+ body.print-edition .secondary-area {
+  display:block!important;
+  break-before:auto!important;
+  page-break-before:auto!important;
+ }
+ body.print-edition #lead .lead-sidebar #printAdSlot.print-ad-slot {
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin:3mm 0 0!important;
+  padding:2mm!important;
+  border:.6pt solid #cfc7b2!important;
+  border-radius:1.5mm!important;
+  background:#fffdf6!important;
+  break-inside:avoid!important;
+  page-break-inside:avoid!important;
+ }
+ body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-link {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:1.5mm!important;
+ }
+ body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-link img {
+  display:block!important;
+  width:auto!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:36mm!important;
+  object-fit:contain!important;
+ }
+ body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-label {font-size:6pt!important}
+ body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-title {font-size:7pt!important;text-align:center!important}
+}

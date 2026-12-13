@@ -262,8 +262,8 @@ Deno.serve(async (req: Request) => {
       const english = language === "en";
       const subject = english ? `Your Weekly Edition – Issue ${edition.issue_number}` : `Tu Edición Semanal – Número ${edition.issue_number}`;
       const text = english
-        ? `Hello,\n\nAttached is ${edition.title}, issue ${edition.issue_number}, from Evoford News.\n\nYou can also access your editions from your subscriber account at https://evoford.com/news/subscriber.html\n\nThank you for supporting independent journalism.\nEvoford News`
-        : `Hola,\n\nAdjuntamos ${edition.title}, número ${edition.issue_number}, de Evoford News.\n\nTambién puedes acceder a tus ediciones desde tu cuenta de suscriptor en https://evoford.com/news/subscriber.html\n\nGracias por apoyar el periodismo independiente.\nEvoford News`;
+        ? `Hello,\n\nAttached is ${edition.title}, issue ${edition.issue_number}, from Evoford News.\n\nYou can also access your editions from your subscriber account at https://evoford.com/news/premium.html#reader-account\n\nThank you for supporting independent journalism.\nEvoford News`
+        : `Hola,\n\nAdjuntamos ${edition.title}, número ${edition.issue_number}, de Evoford News.\n\nTambién puedes acceder a tus ediciones desde tu cuenta de suscriptor en https://evoford.com/news/premium.html#reader-account\n\nGracias por apoyar el periodismo independiente.\nEvoford News`;
       const transport = nodemailer.createTransport({
         host, port, secure: port === 465, auth: { user: smtpUser, pass: smtpPassword },
         tls: { servername: host }, connectionTimeout: 20000, greetingTimeout: 20000, socketTimeout: 45000,
@@ -323,8 +323,8 @@ Deno.serve(async (req: Request) => {
     const english = job.language === "en";
     const subject = english ? `Your Weekly Edition – Issue ${job.issue_number}` : `Tu Edición Semanal – Número ${job.issue_number}`;
     const text = english
-      ? `Hello,\n\nAttached is ${job.edition_title}, issue ${job.issue_number}, from Evoford News.\n\nYou can also access your editions from your subscriber account at https://evoford.com/news/subscriber.html\n\nThank you for supporting independent journalism.\nEvoford News`
-      : `Hola,\n\nAdjuntamos ${job.edition_title}, número ${job.issue_number}, de Evoford News.\n\nTambién puedes acceder a tus ediciones desde tu cuenta de suscriptor en https://evoford.com/news/subscriber.html\n\nGracias por apoyar el periodismo independiente.\nEvoford News`;
+      ? `Hello,\n\nAttached is ${job.edition_title}, issue ${job.issue_number}, from Evoford News.\n\nYou can also access your editions from your subscriber account at https://evoford.com/news/premium.html#reader-account\n\nThank you for supporting independent journalism.\nEvoford News`
+      : `Hola,\n\nAdjuntamos ${job.edition_title}, número ${job.issue_number}, de Evoford News.\n\nTambién puedes acceder a tus ediciones desde tu cuenta de suscriptor en https://evoford.com/news/premium.html#reader-account\n\nGracias por apoyar el periodismo independiente.\nEvoford News`;
     await transport.sendMail({
       from: { name: fromName, address: fromEmail },
       to: job.recipient_email,

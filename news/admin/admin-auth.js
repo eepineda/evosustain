@@ -442,14 +442,9 @@ async function saveOpinionAuthor(event){
 let editionDeliveryHistoryRows=[];
 function renderEditionDeliveryHistory(){
  const root=$("editionDistributionHistory"),count=$("editionHistoryCount");if(!root)return;
- const query=($("editionHistorySearch")?.value||"").trim().toLowerCase(),status=$("editionHistoryStatus")?.value||"";
- const rows=editionDeliveryHistoryRows.filter(row=>(!query||String(row.recipient_email||"").toLowerCase().includes(query))&&(!status||row.status===status));
- const labels={pending:"Pendiente",sending:"En proceso",sent:"Enviado",failed:"Fallido"};
- if(count)count.textContent="Mostrando "+rows.length+" de "+editionDeliveryHistoryRows.length+" entregas.";
- root.innerHTML=rows.map(row=>{
-  const error=row.last_error?'<details class="delivery-error"><summary>Ver detalle del error</summary><p>'+safe(row.last_error)+'</p></details>':"";
-  return '<article class="list-item delivery-history-row"><div class="delivery-history-main"><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+Number(row.attempts||0)+'</p>'+error+'</div><span class="status-pill delivery-status-'+safe(row.status)+'">'+(labels[row.status]||safe(row.status))+'</span></article>';
- }).join("")||'<p class="muted">No hay entregas que coincidan con el filtro.</p>';
+ const rows=editionDeliveryHistoryRows.filter(row=>row.status==="sent");
+ if(count)count.textContent=rows.length+" correos enviados correctamente.";
+ root.innerHTML=rows.map(row=>'<article class="list-item delivery-history-row"><div class="delivery-history-main"><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+Number(row.attempts||0)+'</p></div><span class="status-pill delivery-status-sent">Enviado</span></article>').join("")||'<p class="muted">Todavía no hay correos enviados.</p>';
 }
 async function loadEditionDistribution(){
  const stats=$("editionDistributionStats"),history=$("editionDistributionHistory"),message=$("editionDistributionMessage");
@@ -1583,9 +1578,7 @@ function wire(){
    ["editionSubscribersView","subscriberLanguageSettings","editionHistoryView"].forEach(id=>{const panel=$(id);if(panel)panel.hidden=id!==target;});
    if(target==="subscriberLanguageSettings")loadSubscriberLanguageSettings();
    if(target==="editionHistoryView")renderEditionDeliveryHistory();
-  }));
-  $("editionHistorySearch")?.addEventListener("input",renderEditionDeliveryHistory);
-  $("editionHistoryStatus")?.addEventListener("change",renderEditionDeliveryHistory);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"es"));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"es"));$("downloadEnglishEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"en"));$("sendEnglishEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"en"));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  }));$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"es"));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"es"));$("downloadEnglishEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"en"));$("sendEnglishEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"en"));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

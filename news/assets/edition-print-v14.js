@@ -866,27 +866,43 @@ function generate(returnDocument,includeFeature){
 function readyGenerate(returnDocument,includeFeature){var ready=window.EvofordPrintAdvertisersReady||Promise.resolve([]);return Promise.resolve(ready).then(function(){return generate(returnDocument,includeFeature);});}
 
 function previewCover(){
- var panel=document.getElementById("coverPreviewPanel"),status=document.getElementById("coverPreviewStatus"),canvas=document.getElementById("coverPreviewCanvas");
- if(!panel||!canvas)return Promise.resolve(null);
+ var panel=document.getElementById("coverPreviewPanel"),status=document.getElementById("coverPreviewStatus"),pagesHost=document.getElementById("coverPreviewPages");
+ if(!panel||!pagesHost)return Promise.resolve(null);
  panel.hidden=false;
- status.textContent="Generando una vista previa exacta del PDF…";
+ pagesHost.innerHTML="";
+ status.textContent="Generando el PDF completo de la edición…";
  return readyGenerate(true,false).then(function(doc){
   if(!doc)throw new Error("No se pudo crear el documento PDF.");
   var pdfjs=window.pdfjsLib||window["pdfjs-dist/build/pdf"];
   if(!pdfjs||!pdfjs.getDocument)throw new Error("El visor PDF no está disponible.");
   return pdfjs.getDocument({data:doc.output("arraybuffer"),disableWorker:true}).promise.then(function(pdf){
-   return pdf.getPage(1).then(function(page){
-    var base=page.getViewport({scale:1}),scale=Math.min(2.4,1200/base.width),viewport=page.getViewport({scale:scale});
-    canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
-    return page.render({canvasContext:canvas.getContext("2d"),viewport:viewport}).promise.then(function(){
-     status.textContent="Vista previa lista · "+(paper()==="a3"?"A3":"A4")+" · "+canvas.width+" × "+canvas.height+" px. Esta es la página 1 del PDF de exportación.";
-     panel.scrollIntoView({behavior:"smooth",block:"start"});
-     return true;
+   var pageNumbers=Array.from({length:pdf.numPages},function(_,i){return i+1;});
+   status.textContent="Renderizando "+pdf.numPages+" páginas del PDF…";
+   return pageNumbers.reduce(function(chain,pageNumber){
+    return chain.then(function(){
+     return pdf.getPage(pageNumber).then(function(page){
+      var base=page.getViewport({scale:1}),scale=Math.min(1.7,1050/base.width),viewport=page.getViewport({scale:scale});
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+      canvas.style.cssText="display:block;width:100%;height:auto;max-width:900px;background:#fff;box-shadow:0 3px 14px #18283a33";
+      canvas.setAttribute("aria-label","Página "+pageNumber+" de "+pdf.numPages);
+      var wrapper=document.createElement("div");
+      wrapper.style.cssText="width:100%;display:grid;justify-items:center;gap:6px";
+      var label=document.createElement("div");
+      label.textContent="PÁGINA "+pageNumber+" / "+pdf.numPages;
+      label.style.cssText="font:600 11px Arial,sans-serif;letter-spacing:.08em;color:#65717d";
+      wrapper.appendChild(label);wrapper.appendChild(canvas);pagesHost.appendChild(wrapper);
+      return page.render({canvasContext:canvas.getContext("2d"),viewport:viewport}).promise;
+     });
     });
+   },Promise.resolve()).then(function(){
+    status.textContent="Edición completa lista · "+pdf.numPages+" páginas · "+(paper()==="a3"?"A3":"A4")+" · PDF generado con el mismo motor de exportación.";
+    panel.scrollIntoView({behavior:"smooth",block:"start"});
+    return true;
    });
   });
  }).catch(function(error){
-  console.error("Evoford cover preview:",error);
+  console.error("Evoford full edition preview:",error);
   status.textContent="Error en la vista previa: "+String(error.message||error);
   return null;
  });

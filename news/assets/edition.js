@@ -240,7 +240,7 @@ async function createReaderEditionPdf(targetLanguage="es"){
   await Promise.all(images.map(img=>img.complete&&img.naturalWidth?Promise.resolve():typeof img.decode==="function"?img.decode().catch(()=>{}):new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});})));
   if(document.fonts?.ready)await document.fonts.ready;
   if(paperSelect){paperSelect.value="A4";syncPrintPaper();}
-  if(!window.EvoPrintController?.createDocument)throw new Error("No está disponible el generador PDF editorial.");
+  if(!window.EvoPrintController?.createDocument)throw new Error("El módulo de maquetación PDF no se ha inicializado. Recarga la página; si persiste, comprueba que edition-print-v14.js se haya cargado correctamente.");
   return await window.EvoPrintController.createDocument();
  }finally{
   language=previousLanguage;

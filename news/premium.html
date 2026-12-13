@@ -35,6 +35,7 @@
 .reader-edition-item p{margin:0;color:var(--p-muted);font-size:12px;line-height:1.6}
 .reader-edition-open{display:inline-block;padding:11px 15px;background:var(--p-navy);color:#fff;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}
 .reader-edition-open:hover{background:#1b416c}
+.reader-edition-item .reader-edition-open{justify-self:end}.reader-edition-item .reader-edition-open:first-of-type{background:#fff;color:var(--p-navy);border:1px solid var(--p-navy)}.reader-edition-item .reader-edition-open:first-of-type:hover{background:#f0f3f6}
 @media(max-width:560px){.reader-edition-item{grid-template-columns:1fr;gap:12px}.reader-edition-open{text-align:center;width:100%}}
 .premium-faq{max-width:850px;margin:auto}.premium-faq details{border-bottom:1px solid var(--p-line);padding:17px 0}.premium-faq summary{cursor:pointer;font:600 18px "Playfair Display",Georgia,serif;color:var(--p-navy)}.premium-faq details p{font-size:13px;line-height:1.7;color:var(--p-muted);max-width:740px}.premium-bottom-cta{margin:20px 0 55px;padding:32px;background:#f0eee8;text-align:center;border-top:3px solid var(--p-red)}.premium-bottom-cta h2{font:600 30px "Playfair Display",Georgia,serif;color:var(--p-navy);margin:0 0 9px}.premium-bottom-cta p{font-size:13px;color:var(--p-muted);margin:0}.premium-footer{background:#091f39;color:#dce4ec;padding:28px max(28px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:11px}.premium-footer a{color:#fff;text-decoration:none}.premium-footer-brand{font:600 19px "Playfair Display",Georgia,serif}.premium-cta{display:inline-block;margin-top:22px;padding:13px 20px;background:#fff;color:var(--p-navy);border:1px solid #fff;text-decoration:none;font-size:12px;font-weight:700}.premium-plan-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.premium-plan-option{padding:17px;background:#f7f8fa;border:1px solid var(--p-line)}.premium-plan-option .premium-price{margin:0 0 4px}.premium-plan-option .premium-price small{font:500 13px "DM Sans",Arial,sans-serif}.premium-checkout{cursor:pointer}.premium-note{margin:18px auto 0;max-width:850px;text-align:center;color:#697581;font-size:11px;line-height:1.65}
 @media(max-width:760px){.premium-model,.premium-issue,.premium-plan-options{grid-template-columns:1fr}.premium-issue-art{min-height:230px}.premium-section-head{display:block}.premium-section-head p{margin-top:10px}.premium-list{grid-template-columns:1fr}}
@@ -532,10 +533,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
       .replace(/Edición digital semanal/gi,lang==="en"?"Digital weekly edition":"Edición digital semanal");
     }
     details.append(meta,heading,description);
+    const readLink=document.createElement("a");readLink.className="reader-edition-open";readLink.href="lectura.html";readLink.textContent=lang==="en"?"Read edition":"Leer edición";
+    card.append(details,readLink);
     if(item.download_url){
      const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";
-     link.textContent=lang==="en"?"Open English PDF":"Abrir PDF en español";
-     card.append(details,link);
+     link.textContent=lang==="en"?"Download PDF":"Descargar PDF";
+     card.append(link);
     }else{
      const unavailable=document.createElement("p");unavailable.className="reader-edition-unavailable";
      unavailable.textContent=lang==="en"?"English PDF not available for this edition yet.":"El PDF en español no está disponible para esta edición.";

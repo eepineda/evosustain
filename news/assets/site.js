@@ -308,7 +308,7 @@ function opinionAuthorText(author,field){
  const isEdwin=String(author.name||"").trim().toLowerCase()==="edwin pineda carrasco";
  if(currentLanguage!=="en"||!isEdwin)return author[field]||"";
  if(field==="profession")return "Columnist · Entrepreneur · Technology & Cybersecurity";
- if(field==="bio")return "Edwin Pineda Carrasco is a columnist, entrepreneur and information technology professional. He holds university qualifications from Spain and is currently pursuing a BSc (Hons) in Cyber Security in London, United Kingdom. His interests include innovation, entrepreneurship, technology, digital transformation, cybersecurity and current affairs. Through Evoford News, he shares perspectives on the technological, economic and social challenges shaping our time.";
+ if(field==="bio")return "Edwin Pineda Carrasco is a columnist and IT professional specialising in innovation, digital transformation and cybersecurity. He is currently studying for a BSc (Hons) in Cyber Security in London.";
  return author[field]||"";
 }
 let opinionAuthorsCache=null;

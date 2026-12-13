@@ -199,3 +199,29 @@
  .edition-print-toolbar select{flex:1;min-width:0}
  .edition-command-toolbar button{width:100%;white-space:normal}
 }
+
+/* Subscription centre: clear sections, compact actions and readable delivery history. */
+.edition-subscription-topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:16px;border-bottom:1px solid #e6ebf1}
+.edition-subscription-topbar h3{margin:0;color:#142b46;font-size:21px}
+.edition-subscription-topbar .muted{margin:6px 0 0}
+.edition-subnav{margin:16px 0 22px}
+.edition-test-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.edition-test-group{padding:13px;border:1px solid #e5eaf0;border-radius:9px;background:#fff}
+.edition-test-group h4{margin:0 0 10px;color:#233c56;font-size:13px}
+.edition-test-actions{display:flex;gap:8px;flex-wrap:wrap}
+.edition-test-actions button{min-height:38px;padding:9px 12px;font-size:12px}
+.edition-help-note{margin-top:16px;padding:12px 14px;background:#f7f9fc;border-radius:8px}
+.edition-history-filters{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;margin:12px 0 6px}
+.edition-history-filters input,.edition-history-filters select{min-height:42px;border:1px solid #dce4ec;border-radius:8px;padding:9px 12px;background:#fff}
+.delivery-history-row{align-items:flex-start;gap:16px}
+.delivery-history-main{min-width:0;flex:1}
+.delivery-history-main>strong{overflow-wrap:anywhere}
+.delivery-history-main>p{margin:5px 0}
+.delivery-error{margin-top:8px;color:#8b3434;font-size:12px}
+.delivery-error summary{cursor:pointer;font-weight:700}
+.delivery-error p{margin:6px 0 0;padding:9px 11px;border-radius:7px;background:#fff5f4;overflow-wrap:anywhere;white-space:pre-wrap}
+.delivery-status-sent{background:#e8f5ed;color:#28613d}
+.delivery-status-failed{background:#fff0ef;color:#9a3430}
+.delivery-status-pending{background:#fff7e5;color:#80601e}
+.delivery-status-sending{background:#edf3fa;color:#345574}
+@media(max-width:650px){.edition-subscription-topbar{align-items:stretch;flex-direction:column}.edition-test-groups{grid-template-columns:1fr}.edition-test-actions{display:grid;grid-template-columns:1fr}.edition-history-filters{grid-template-columns:1fr}.delivery-history-row{align-items:flex-start}}

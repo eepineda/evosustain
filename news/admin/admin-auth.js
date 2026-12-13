@@ -1616,8 +1616,35 @@ function wire(){
           "",
           "Prepara el contenido bilingüe respetando estas condiciones y marca claramente cualquier dato que el editor deba comprobar."
         ].join("\n");
-        await navigator.clipboard.writeText(prompt);
-        say("rssRunMessage","Instrucciones y material copiados. Pégalos en esta conversación de ChatGPT; después podrás traer aquí las dos versiones para incorporarlas al borrador.");
+        const panel=document.createElement("div");
+        panel.className="panel";
+        panel.style.margin="16px 0";
+        const heading=document.createElement("h3");
+        heading.textContent="Material listo para ChatGPT";
+        const help=document.createElement("p");
+        help.className="muted";
+        help.textContent="Copia este texto y pégalo en esta conversación de ChatGPT. Después trae aquí las versiones ES y EN para completar el borrador.";
+        const area=document.createElement("textarea");
+        area.rows=14;
+        area.style.width="100%";
+        area.value=prompt;
+        area.setAttribute("aria-label","Instrucciones y material para ChatGPT");
+        const copy=document.createElement("button");
+        copy.type="button";
+        copy.className="secondary";
+        copy.textContent="Copiar instrucciones";
+        copy.addEventListener("click",()=>{
+          area.focus();
+          area.select();
+          let copied=false;
+          try{copied=document.execCommand("copy");}catch(_){}
+          say("rssRunMessage",copied?"Texto copiado. Pégalo en esta conversación de ChatGPT.":"Selecciona el texto del recuadro y cópialo manualmente.");
+        });
+        panel.append(heading,help,area,copy);
+        $("inboxList").prepend(panel);
+        area.focus();
+        area.select();
+        say("rssRunMessage","El material está preparado. Copia el texto del recuadro y pégalo en esta conversación de ChatGPT.");
       }catch(error){
         say("rssRunMessage","No se pudo preparar el contenido: "+(error.message||"error desconocido"));
       }finally{chatButton.disabled=false;}

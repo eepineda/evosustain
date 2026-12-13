@@ -4,6 +4,8 @@
   const pathname = location.pathname;
   if (
     pathname === "/news/enviar.html" ||
+    pathname === "/news/reader.html" ||
+    pathname === "/news/lectura.html" ||
     pathname.startsWith("/news/admin/") ||
     pathname.startsWith("/app/") ||
     pathname.startsWith("/edwin-portfolio/")

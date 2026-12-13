@@ -269,7 +269,7 @@ async function publishEdition(){
    const blob=doc.output("blob");
    if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El PDF "+targetLanguage.toUpperCase()+" está vacío o no es válido.");
    if(blob.size>25*1024*1024)throw new Error("El PDF "+targetLanguage.toUpperCase()+" supera el límite de 25 MB.");
-   const path="published/"+slug+"-"+safeIssue+"-"+targetLanguage+"-"+stamp+".pdf";
+   const path="published/"+slug+"-"+targetLanguage+"-"+stamp+".pdf";
    const upload=await authClient.storage.from("weekly-editions").upload(path,blob,{contentType:"application/pdf",upsert:false});
    if(upload.error)throw upload.error;
    uploadedPaths.push(path);pdfPaths[targetLanguage]=path;

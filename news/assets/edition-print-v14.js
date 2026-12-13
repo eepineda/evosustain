@@ -291,7 +291,12 @@ function generate(returnDocument,includeFeature){
   var nameCode=names[normalized];if(nameCode)return{name:byCode[nameCode],code:nameCode};
   var text=[item&&item.city,item&&item.address,item&&item.postcode].join(" ").toLocaleLowerCase();
   var places=[
-   {name:"Suecia",code:"SE",terms:["suecia","sweden","estocolmo","stockholm","västra frölunda","gotemburgo","gothenburg"]},\n   {name:"Noruega",code:"NO",terms:["noruega","norway","oslo","bergen","trondheim"]},\n   {name:"República Checa",code:"CZ",terms:["república checa","republica checa","czech republic","praga","prague"]},\n   {name:"Rusia",code:"RU",terms:["rusia","russia","san petersburgo","saint petersburg","moscú","moscow"]},\n   {name:"Austria",code:"AT",terms:["austria","viena","vienna","salzburgo","salzburg"]},\n   {name:"Grecia",code:"GR",terms:["grecia","greece","atenas","athens","thessaloniki"]},
+   {name:"Suecia",code:"SE",terms:["suecia","sweden","estocolmo","stockholm","västra frölunda","gotemburgo","gothenburg"]},
+   {name:"Noruega",code:"NO",terms:["noruega","norway","oslo","bergen","trondheim"]},
+   {name:"República Checa",code:"CZ",terms:["república checa","republica checa","czech republic","praga","prague"]},
+   {name:"Rusia",code:"RU",terms:["rusia","russia","san petersburgo","saint petersburg","moscú","moscow"]},
+   {name:"Austria",code:"AT",terms:["austria","viena","vienna","salzburgo","salzburg"]},
+   {name:"Grecia",code:"GR",terms:["grecia","greece","atenas","athens","thessaloniki"]},
    {name:"Italia",code:"IT",terms:["italia","italy","venezia","venice","roma","rome","bolonia","bologna","nápoles","napoles","milan","milán","florencia","florence","turin","torino"]},
    {name:"Reino Unido",code:"GB",terms:["reino unido","united kingdom","london","londres","england","escocia","scotland","wales","manchester","birmingham","edinburgh","glasgow"]},
    {name:"España",code:"ES",terms:["españa","spain","madrid","barcelona","valencia","sevilla","malaga","málaga"]},
@@ -317,7 +322,9 @@ function generate(returnDocument,includeFeature){
    doc.setFillColor(255,255,255);doc.rect(x+w*.17,y,w*.09,h*5/9,"F");doc.rect(x,y+h*2/9,w*.42,h/9,"F");
   }else if(code==="ES"||code==="DE"||code==="NL"||code==="RU"||code==="SE"||code==="AT"||code==="CZ"){
    var rows=code==="ES"?[[170,21,27],[241,191,0],[170,21,27]]:code==="DE"?[[0,0,0],[221,0,0],[255,206,0]]:code==="NL"?[[174,28,40],[255,255,255],[33,70,139]]:code==="SE"?[[0,106,167],[255,204,0],[0,106,167]]:code==="AT"?[[237,41,57],[255,255,255],[237,41,57]]:code==="CZ"?[[255,255,255],[255,255,255],[215,20,26]]:[[255,255,255],[0,57,166],[213,43,30]];
-   rows.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/3,w,h/3,"F");});\n   if(code==="SE"){doc.setFillColor(0,106,167);doc.rect(x+w*.28,y,w*.12,h,"F");doc.rect(x,y+h*.42,w,h*.16,"F");doc.setFillColor(255,204,0);doc.rect(x+w*.31,y,w*.06,h,"F");doc.rect(x,y+h*.46,w,h*.08,"F");}\n   if(code==="CZ"){doc.setFillColor(17,69,126);doc.triangle(x,y,x,y+h,x+w*.52,y+h/2,"F");}
+   rows.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/3,w,h/3,"F");});
+   if(code==="SE"){doc.setFillColor(0,106,167);doc.rect(x+w*.28,y,w*.12,h,"F");doc.rect(x,y+h*.42,w,h*.16,"F");doc.setFillColor(255,204,0);doc.rect(x+w*.31,y,w*.06,h,"F");doc.rect(x,y+h*.46,w,h*.08,"F");}
+   if(code==="CZ"){doc.setFillColor(17,69,126);doc.triangle(x,y,x,y+h,x+w*.52,y+h/2,"F");}
   }else if(code==="NO"){
    doc.setFillColor(186,12,47);doc.rect(x,y,w,h,"F");doc.setFillColor(255,255,255);doc.rect(x+w*.27,y,w*.18,h,"F");doc.rect(x,y+h*.38,w,h*.24,"F");doc.setFillColor(0,32,91);doc.rect(x+w*.31,y,w*.10,h,"F");doc.rect(x,y+h*.43,w,h*.14,"F");
   }else if(code==="US"){
@@ -326,7 +333,7 @@ function generate(returnDocument,includeFeature){
    doc.setFillColor(255,255,255);doc.rect(x,y,w,h,"F");doc.setFillColor(213,0,50);doc.rect(x,y,w*.25,h,"F");doc.rect(x+w*.75,y,w*.25,h,"F");doc.setFillColor(213,0,50);doc.triangle(x+w*.5,y+h*.2,x+w*.38,y+h*.76,x+w*.62,y+h*.76,"F");
   }else if(code==="MX"){
    doc.setFillColor(0,104,71);doc.rect(x,y,w/3,h,"F");doc.setFillColor(255,255,255);doc.rect(x+w/3,y,w/3,h,"F");doc.setFillColor(206,17,38);doc.rect(x+2*w/3,y,w/3,h,"F");
-  else if(code==="PT"){
+  }else if(code==="PT"){
    doc.setFillColor(0,102,0);doc.rect(x,y,w*.4,h,"F");doc.setFillColor(255,0,0);doc.rect(x+w*.4,y,w*.6,h,"F");
   }else if(code==="CH"){
    var side=Math.min(w,h),sx=x+(w-side)/2,sy=y+(h-side)/2;

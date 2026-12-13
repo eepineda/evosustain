@@ -487,10 +487,16 @@ async function createEditorialReviewPdf(targetLanguage="es"){
    frame.src="/news/edicion.html?adminEmbed=1&reviewPdf=1";
   });
   const doc=frame.contentDocument;
-  if((targetLanguage==="en"||targetLanguage==="es")&&doc?.documentElement?.lang!==targetLanguage)doc?.getElementById("languageToggle")?.click();
+  const setLanguage=frame.contentWindow?.EvofordSetEditionLanguage;
+  if(typeof setLanguage!=="function")throw new Error("La herramienta editorial no permite fijar el idioma de la edición.");
+  const selectedLanguage=setLanguage(targetLanguage==="en"?"en":"es");
+  if(selectedLanguage!==(targetLanguage==="en"?"en":"es")||doc?.documentElement?.lang!==selectedLanguage)throw new Error("No se pudo fijar el idioma solicitado para el PDF.");
   const generator=frame.contentWindow?.EvofordCreateReviewPdf;
   if(typeof generator!=="function")throw new Error("La herramienta editorial se abrió, pero no inicializó el generador de PDF.");
-  return await generator(accessToken);
+  const result=await generator(accessToken);
+  const expectedCode=selectedLanguage==="en"?"-EN-":"-ES-";
+  if(!String(result?.filename||"").includes(expectedCode))throw new Error("El PDF generado no corresponde al idioma solicitado ("+selectedLanguage+").");
+  return result;
  }finally{
   frame.remove();
  }
@@ -554,7 +560,7 @@ async function replacePublishedEditionPdf(button){
  try{
   if(!window.confirm("Se guardará el PDF de revisión actual como archivo oficial de la última edición publicada. El perfil de los lectores abrirá este nuevo PDF. El archivo anterior se conservará como respaldo. ¿Continuar?"))return;
   if(output)output.textContent="Preparando el PDF revisado para actualizar la edición publicada…";
-  const result=await getEditorialReviewPdf();
+  const result=await getEditorialReviewPdf("es");
   const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
   const {data,error}=await client.functions.invoke("print-edition",{body:form});
   if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se confirmó la actualización del PDF publicado.");
@@ -571,7 +577,7 @@ async function previewEditionTestPdf(button){
   preview.document.title="Vista previa del PDF de prueba";
   preview.document.body.innerHTML="<p style='font:16px Arial,sans-serif;padding:24px'>Generando el PDF para revisión…</p>";
   if(output)output.textContent="Generando el PDF de prueba para abrirlo…";
-  const result=await getEditorialReviewPdf();
+  const result=await getEditorialReviewPdf("es");
   if(output)output.textContent="Guardando el PDF de vista previa como edición visible en la cuenta de lectores…";
   await ensureReviewPdfIsPublished(result);
   const url=URL.createObjectURL(result.blob);
@@ -587,7 +593,7 @@ async function downloadEditionTestPdf(button){
  try{
   if(!window.confirm("Se generará el PDF de prueba y se actualizará con ese mismo archivo el PDF que aparece en la cuenta de los lectores. El archivo anterior se conservará como respaldo. No se enviará a suscriptores. ¿Continuar?"))return;
   if(output)output.textContent="Generando el PDF de revisión desde el espacio editorial…";
-  const result=await getEditorialReviewPdf();
+  const result=await getEditorialReviewPdf("es");
   if(output)output.textContent="Actualizando el PDF oficial de la cuenta de lectores…";
   await ensureReviewPdfIsPublished(result);
   const url=URL.createObjectURL(result.blob),link=document.createElement("a");link.href=url;link.download=result.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -600,7 +606,7 @@ async function sendOneEditionPdf(button){
  try{
   if(!window.confirm("Se generará el PDF de prueba, se actualizará como PDF oficial de la cuenta de lectores y se enviará únicamente a eepinedacarrasco@gmail.com. El archivo anterior se conservará como respaldo. No se enviará a otros suscriptores. ¿Continuar?"))return;
   if(output)output.textContent="Generando el PDF editorial de revisión…";
-  const result=await getEditorialReviewPdf();
+  const result=await getEditorialReviewPdf("es");
   if(output)output.textContent="Actualizando el PDF oficial de la cuenta de lectores…";
   await ensureReviewPdfIsPublished(result);
   if(output)output.textContent="Enviando el mismo PDF de revisión a tu correo…";

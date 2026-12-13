@@ -328,26 +328,27 @@ function generate(returnDocument,includeFeature){
    var city=item?clean(item.city):"",address=item?clean([item.address,item.postcode].filter(Boolean).join(", ")):"";
    var phone=item?clean(item.phone):"",description=item?clean(item.description):"";
    var country=directoryCountry(item||{}),x=m+i*(cardW+gap),yy=y,w=cardW;
-   doc.setFillColor(251,249,242);doc.setDrawColor(218,210,190);doc.setLineWidth(.35);
-   doc.roundedRect(x,yy,w,cardH,2,2,"FD");
-   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,w,10,1.8,1.8,"F");
-   doc.setFillColor.apply(doc,[196,151,53]);doc.circle(x+7,yy+5,3.2,"F");
+   doc.setFillColor(255,255,255);doc.setDrawColor(204,211,216);doc.setLineWidth(.45);
+   doc.roundedRect(x,yy,w,cardH,2.5,2.5,"FD");
+   doc.setFillColor.apply(doc,navy);doc.roundedRect(x,yy,w,13,2.5,2.5,"F");
+   doc.setFillColor.apply(doc,[196,151,53]);doc.roundedRect(x,yy+13,1.4,cardH-13,0.5,0.5,"F");
+   doc.setFillColor.apply(doc,[196,151,53]);doc.circle(x+7,yy+6.5,3.2,"F");
    if(brandFavicon&&brandFavicon.data){
     try{doc.addImage(brandFavicon.data,"PNG",x+4,yy+2,6,6,undefined,"FAST");}catch(e){}
    }else{
     font("bold",5.2,[255,255,255]);doc.text("E",x+7,yy+6.8,{align:"center"});
    }
-   sans("bold",4.1,[255,255,255]);
-   doc.text(String(i+1).padStart(2,"0")+"  /  "+(country.name||"COMUNIDAD").toLocaleUpperCase(),x+13,yy+6.5);
-   drawDirectoryFlag(country.code,x+w-15,yy+2.2,9,5.5);
+   sans("bold",4.4,[255,255,255]);
+   doc.text(String(i+1).padStart(2,"0")+"  ·  "+(country.name||"COMUNIDAD").toLocaleUpperCase(),x+13,yy+7.8);
+   drawDirectoryFlag(country.code,x+w-15,yy+3.2,9,5.5);
    sans("bold",4.5,red);
    var cat=clean(item&&item.category||fallbackLabel).toLocaleUpperCase();
-   doc.text(wrapped(cat,4.5,w-8,"bold").slice(0,2),x+4,yy+16);
+   doc.text(wrapped(cat,4.5,w-8,"bold").slice(0,2),x+5,yy+20);
    font("bold",a3?11:8.8,navy);
    var nameSize=a3?11:8.8,nameLines=wrapped(name,nameSize,w-8,"bold");
    while(nameLines.length>3&&nameSize>(a3?8:7)){nameSize-=.4;nameLines=wrapped(name,nameSize,w-8,"bold");}
    font("bold",nameSize,navy);
-   var nameY=yy+24,nameLH=a3?5:4;
+   var nameY=yy+28,nameLH=a3?5:4;
    nameLines.slice(0,3).forEach(function(t,j){doc.text(t,x+4,nameY+j*nameLH);});
    var descY=nameY+Math.min(3,nameLines.length)*nameLH+2;
    if(description){
@@ -376,9 +377,9 @@ function generate(returnDocument,includeFeature){
    endY+=adH+4;
   }
   doc.setFillColor.apply(doc,navy);doc.roundedRect(m,endY,U,22,2,2,"F");
-  sans("bold",5.5,red);doc.text(en?"EVOFORD COMMUNITY NETWORK":"RED DE LA COMUNIDAD EVOFORD",m+6,endY+7);
+  sans("bold",5.5,[196,151,53]);doc.text(en?"THE DOMINICAN COMMUNITY ABROAD":"COMUNIDAD DOMINICANA EN EL EXTERIOR",m+6,endY+7);
   font("bold",a3?12:9.5,[255,255,255]);
-  doc.text(en?"Business · Culture · Institutions":"Negocios · Cultura · Instituciones",m+6,endY+14);
+  doc.text(en?"Institutions · Business · Community":"Instituciones · Negocios · Comunidad",m+6,endY+14);
   sans("normal",4.8,[235,235,235]);
   doc.text(en?"Connecting people and organisations across borders.":"Conectamos personas y organizaciones más allá de las fronteras.",W-m-6,endY+14,{align:"right"});
   var footerY=endY+29;line(m,footerY,W-m,footerY,navy,.65);

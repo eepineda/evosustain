@@ -111,7 +111,7 @@
   }
 
   function campaignCanBePrepared() {
-    const hasStory = Boolean(selectedPublishedEdition) || !!$("lead")?.querySelector(".lead-headline h1");
+    const hasStory = Boolean(selectedPublishedEdition?.pdf_url);
     const hasText = !!$("campaignTitle")?.value.trim() && !!$("campaignCaption")?.value.trim();
     const editable = !campaignId || currentCampaignStatus === "draft" || instagramAlreadyFailedAfterFacebook;
     const validSelection = !previewPages || (previewPages.pages.length === 1 && selectedPages.size === 1 && selectedPages.has(0));
@@ -129,7 +129,7 @@
       const { data, error } = await client.functions.invoke("print-edition", { body: { action: "public_list" } });
       if (error) throw new Error(await readableFunctionError(error));
       publishedEditions = Array.isArray(data?.editions) ? data.editions : [];
-      select.innerHTML = '<option value="">Edición actual</option>';
+      select.innerHTML = '<option value="">Selecciona un PDF impreso publicado</option>';
       publishedEditions.forEach(item => {
         const option = document.createElement("option");
         option.value = item.id;
@@ -139,6 +139,22 @@
       });
       if (selectedPublishedEdition && publishedEditions.some(item => item.id === selectedPublishedEdition.id)) {
         select.value = selectedPublishedEdition.id;
+      } else if (publishedEditions.length) {
+        selectedPublishedEdition = publishedEditions[0];
+        select.value = selectedPublishedEdition.id;
+        const feature = $("featureArticleSelect");
+        if (feature) {
+          feature.disabled = true;
+          feature.closest("label")?.classList.add("is-disabled");
+        }
+        status(currentLanguage === "en"
+          ? "Using the latest published print PDF as the campaign source."
+          : "Se utilizará el PDF impreso de la última edición publicada.");
+      } else {
+        selectedPublishedEdition = null;
+        status(currentLanguage === "en"
+          ? "Publish a print edition before creating its social promotion."
+          : "Publica primero la edición impresa para poder promocionar su portada.");
       }
     } catch (error) {
       status((currentLanguage === "en" ? "Could not load published editions: " : "No se pudieron cargar las ediciones publicadas: ") + (error.message || "Error de conexión."));
@@ -148,21 +164,13 @@
   async function makeEditionPages() {
     if (!window.pdfjsLib) throw new Error("No está disponible el motor PDF. Actualiza la página.");
     let pdf;
-    if (selectedPublishedEdition) {
-      const pdfUrl = selectedPublishedEdition.pdf_url;
-      if (!pdfUrl || !/^https:\/\//i.test(pdfUrl)) throw new Error("La edición seleccionada no tiene un PDF disponible.");
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-      pdf = await window.pdfjsLib.getDocument({ url: pdfUrl }).promise;
-    } else {
-      if (!window.EvoPrintController?.createDocument) throw new Error("No está disponible el generador de la edición actual.");
-      if ($("lead").querySelector(".loading") || !$("lead").querySelector(".lead-headline h1")) {
-        throw new Error("La edición todavía se está cargando.");
-      }
-      const doc = await window.EvoPrintController.createDocument();
-      if (!doc) throw new Error("No se pudo preparar el documento de la campaña.");
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-      pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(doc.output("arraybuffer")) }).promise;
+    if (!selectedPublishedEdition?.pdf_url || !/^https:\/\//i.test(selectedPublishedEdition.pdf_url)) {
+      throw new Error(currentLanguage === "en"
+        ? "Select a published print PDF before preparing the promotion."
+        : "Selecciona un PDF de una edición impresa publicada antes de preparar la promoción.");
     }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    const pdf = await window.pdfjsLib.getDocument({ url: selectedPublishedEdition.pdf_url }).promise;
     if (pdf.numPages < 1) {
       if (pdf.destroy) await pdf.destroy();
       throw new Error(copy[currentLanguage].twoPagesOnly);
@@ -217,7 +225,7 @@
     $("campaignSaveBtn").disabled = !campaignCanBePrepared();
     status(selectedPublishedEdition
       ? (currentLanguage === "en" ? "Historical edition selected. The published PDF will be used as the campaign source." : "Edición anterior seleccionada. Se utilizará su PDF publicado como origen de la campaña.")
-      : (currentLanguage === "en" ? "Current edition selected." : "Se utilizará la edición actual."));
+      : (currentLanguage === "en" ? "Select a published print PDF to continue." : "Selecciona un PDF impreso publicado para continuar."));
   });
 
   function updateSelectionCount(total) {
@@ -366,9 +374,10 @@
       $("campaignTitle").value = item.title;
       $("campaignCaption").value = item.caption;
       previewPages = null;
-      const loadedUrls = (Array.isArray(item.image_urls) && item.image_urls.length ? item.image_urls : [item.image_url]).filter(Boolean).slice(0, 1);
-      selectedPages = new Set(loadedUrls.map((_, index) => index));
-      showPagePreviews(loadedUrls);
+      savedImage = null;
+      // Existing drafts may contain the old HTML preview. Never reuse it:
+      // require a fresh render from the published print PDF before approval.
+      showPagePreviews([]);
       currentCampaignStatus = item.status;
       instagramAlreadyFailedAfterFacebook = item.facebook_status === "published" && item.instagram_status === "failed";
       const editable = item.status === "draft" || instagramAlreadyFailedAfterFacebook;
@@ -376,8 +385,8 @@
       $("campaignSaveBtn").textContent = instagramAlreadyFailedAfterFacebook
         ? (currentLanguage === "en" ? "Prepare Instagram images" : "Preparar imágenes de Instagram")
         : editable ? copy[currentLanguage].update : (currentLanguage === "en" ? "Draft locked" : "Borrador cerrado");
-      $("campaignPublishBtn").disabled = item.status === "published" || (item.facebook_status === "published" && item.instagram_status === "published");
-      status(copy[currentLanguage].loaded + " · Facebook: " + item.facebook_status + " · Instagram: " + item.instagram_status +
+      $("campaignPublishBtn").disabled = item.status === "published" || item.status === "draft" || (item.facebook_status === "published" && item.instagram_status === "published");
+      status(copy[currentLanguage].loaded + (editable && item.status === "draft" ? (currentLanguage === "en" ? " · Regenerate page 1 from the published print PDF and save before publishing." : " · Regenera la página 1 desde el PDF impreso publicado y guarda el borrador antes de publicar.") : "") + " · Facebook: " + item.facebook_status + " · Instagram: " + item.instagram_status +
         (instagramAlreadyFailedAfterFacebook && !(Array.isArray(item.instagram_image_urls) && item.instagram_image_urls.length === (item.image_urls || []).length)
           ? (currentLanguage === "en" ? " · First click “Prepare Instagram images”; then approve to retry Instagram only." : " · Primero pulsa «Preparar imágenes de Instagram»; después aprueba para reintentar solo Instagram.")
           : ""));

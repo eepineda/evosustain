@@ -588,36 +588,37 @@ async function previewEditionTestPdf(button){
   if(output)output.textContent="No se pudo abrir la vista previa: "+safe(error.message||"Error desconocido");
  }finally{if(button)button.disabled=false;}
 }
-async function downloadEditionTestPdf(button){
+async function downloadEditionTestPdf(button,targetLanguage="es"){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
   if(!window.confirm("Se generará el PDF de prueba y se actualizará con ese mismo archivo el PDF que aparece en la cuenta de los lectores. El archivo anterior se conservará como respaldo. No se enviará a suscriptores. ¿Continuar?"))return;
   if(output)output.textContent="Generando el PDF de revisión desde el espacio editorial…";
-  const result=await getEditorialReviewPdf("es");
-  if(output)output.textContent="Actualizando el PDF oficial de la cuenta de lectores…";
-  await ensureReviewPdfIsPublished(result);
+  const result=await getEditorialReviewPdf(targetLanguage);
+  if(output)output.textContent=targetLanguage==="en"?"Updating the English PDF in the reader account…":"Actualizando el PDF español en la cuenta de lectores…";
+  await ensureReviewPdfIsPublished(result,targetLanguage);
   const url=URL.createObjectURL(result.blob),link=document.createElement("a");link.href=url;link.download=result.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  if(output)output.textContent="PDF descargado y actualizado como archivo oficial de la cuenta de lectores: "+result.filename+". El archivo anterior se conserva como respaldo.";
+  if(output)output.textContent=(targetLanguage==="en"?"English PDF downloaded and updated in the reader account: ":"PDF español descargado y actualizado en la cuenta de lectores: ")+result.filename+". The previous file is kept as a backup.";
  }catch(error){if(output)output.textContent="No se pudo generar el PDF de revisión: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
-async function sendOneEditionPdf(button){
+async function sendOneEditionPdf(button,targetLanguage="es"){
  const output=$("sendEditionTestMessage");if(button)button.disabled=true;
  try{
-  if(!window.confirm("Se generará el PDF de prueba, se actualizará como PDF oficial de la cuenta de lectores y se enviará únicamente a eepinedacarrasco@gmail.com. El archivo anterior se conservará como respaldo. No se enviará a otros suscriptores. ¿Continuar?"))return;
+  if(!window.confirm((targetLanguage==="en"?"The English test PDF":"El PDF de prueba en español")+" will be saved in the matching language slot and sent only to eepinedacarrasco@gmail.com. The previous file will be kept as a backup. No other subscribers will receive it. Continue?"))return;
   if(output)output.textContent="Generando el PDF editorial de revisión…";
-  const result=await getEditorialReviewPdf("es");
-  if(output)output.textContent="Actualizando el PDF oficial de la cuenta de lectores…";
-  await ensureReviewPdfIsPublished(result);
+  const result=await getEditorialReviewPdf(targetLanguage);
+  if(output)output.textContent=targetLanguage==="en"?"Updating the English PDF in the reader account…":"Actualizando el PDF español en la cuenta de lectores…";
+  await ensureReviewPdfIsPublished(result,targetLanguage);
   if(output)output.textContent="Enviando el mismo PDF de revisión a tu correo…";
   const form=new FormData();
   form.append("action","send_test_generated");
+  form.append("language",targetLanguage);
   form.append("filename",result.filename);
   form.append("edition_title",result.title||"Evoford News");
   form.append("pdf",result.blob,result.filename||"Evoford-News-Revision.pdf");
   const {data,error}=await client.functions.invoke("send-edition-email",{body:form});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  if(output)output.textContent=data.sent?"PDF de revisión enviado a "+data.recipient+" · "+result.filename+" ("+Math.round(data.attachment_bytes/1024)+" KB). El mismo PDF ya está publicado en la cuenta de lectores.":(data.message||"No se pudo completar el envío de prueba.");
+  if(output)output.textContent=data.sent?(targetLanguage==="en"?"English review PDF sent to ":"PDF de revisión en español enviado a ")+data.recipient+" · "+result.filename+" ("+Math.round(data.attachment_bytes/1024)+" KB). The same PDF is saved in the reader account.":(data.message||"No se pudo completar el envío de prueba.");
  }catch(error){if(output)output.textContent="No se pudo enviar el PDF de revisión: "+safe(error.message||"Error desconocido");}
  finally{if(button)button.disabled=false;}
 }
@@ -1549,7 +1550,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("subscriberLanguageList")?.addEventListener("click",event=>{const button=event.target.closest("[data-deliver-latest]");if(button)sendLatestEditionToSubscriber(button.dataset.deliverLatest,button);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
+  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("subscriberLanguageList")?.addEventListener("click",event=>{const button=event.target.closest("[data-deliver-latest]");if(button)sendLatestEditionToSubscriber(button.dataset.deliverLatest,button);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);$("verifyStripeSyncBtn")?.addEventListener("click",event=>reconcileStripeSubscriptions(event.currentTarget));$("previewEditionTestPdfBtn")?.addEventListener("click",event=>previewEditionTestPdf(event.currentTarget));$("replacePublishedEditionPdfBtn")?.addEventListener("click",event=>replacePublishedEditionPdf(event.currentTarget));$("uploadPublishedEditionPdfBtn")?.addEventListener("click",()=> $("publishedEditionPdfFile")?.click());$("publishedEditionPdfFile")?.addEventListener("change",event=>{const file=event.currentTarget.files?.[0];uploadExactPublishedEditionPdf(file,$("uploadPublishedEditionPdfBtn"));event.currentTarget.value="";});$("downloadEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"es"));$("sendEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"es"));$("downloadEnglishEditionTestPdfBtn")?.addEventListener("click",event=>downloadEditionTestPdf(event.currentTarget,"en"));$("sendEnglishEditionTestBtn")?.addEventListener("click",event=>sendOneEditionPdf(event.currentTarget,"en"));document.querySelector("[data-open-print-distribution]")?.addEventListener("click",event=>{event.preventDefault();document.querySelector('[data-tab="printEdition"]')?.click();});
   $("addPrintAccessForm")?.addEventListener("submit",addPrintAccess);
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));

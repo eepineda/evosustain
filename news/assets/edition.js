@@ -264,7 +264,8 @@ window.EvofordOpenPrintPreview=async function(){
 };
 async function publishEdition(distributionMode){
  distributionMode=distributionMode==="review"?"review":"deploy";
- const button=distributionMode==="review"?$("submitEditionReviewBtn"):$("publishEditionBtn");
+ const button=$("publishEditionBtn");
+ if(!button){throw new Error("No se encontró el control de publicación. Recarga el espacio editorial.");}
  if(!window.EvoPrintController||!window.EvoPrintController.createDocument){alert(language==="en"?"The PDF generator is unavailable. Refresh the page.":"No está disponible el generador PDF. Actualiza la página.");return false;}
  await editionLoadPromise;
  if(!articles.length||$("lead").querySelector(".loading")){alert(language==="en"?"Load the edition before publishing.":"Carga la edición antes de publicarla.");return false;}
@@ -360,7 +361,8 @@ loadEditionReviews();
 
  $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
- const button=$("printBtn");button.disabled=true;
+ const button=$("printBtn");if(!button)return;
+ button.disabled=true;
  try{
   await editionLoadPromise;
   if($("lead").querySelector(".loading"))throw new Error("La edición todavía se está cargando. Inténtalo de nuevo en unos segundos.");
@@ -369,15 +371,12 @@ async function printEdition(){
   const blob=doc.output("blob");
   if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no devolvió un PDF A4 válido.");
   if(blob.size>30*1024*1024)throw new Error("El PDF supera el límite de 30 MB.");
-  const {data:{session}}=await authClient.auth.getSession();
-  if(!session)throw new Error("Tu sesión editorial ha caducado. Inicia sesión de nuevo.");
   const lang=language==="en"?"EN":"ES";
   const filename="Evoford-News-A4-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
-  const form=new FormData();form.append("action","replace_published_pdf");form.append("language",language);form.append("pdf",blob,filename);
-  const {data,error}=await authClient.functions.invoke("print-edition",{body:form,headers:{Authorization:"Bearer "+session.access_token}});
-  if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se pudo sincronizar el PDF con la cuenta de lectores.");
   doc.save(filename);
-  alert(language==="en"?"PDF exported and synchronised with the reader account.":"PDF exportado y sincronizado automáticamente con la cuenta de lectores.");
+  alert(language==="en"
+   ?"PDF downloaded. The published edition and subscriber delivery have not been changed."
+   :"PDF descargado. No se ha modificado la edición publicada ni la distribución a suscriptores.");
  }catch(error){alert(error.message||(language==="en"?"Could not prepare the edition PDF.":"No se pudo preparar el PDF de la edición."));}
  finally{button.disabled=false;}
 }

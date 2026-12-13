@@ -16,7 +16,7 @@ function renderPrintAd(){
  const campaign=window.EvofordAdSelectionLoaded?window.EvofordSelectedPrintAd:printAdCampaign;
  const safeImage=safeHttps(campaign?.creative_url);
  if(!safeImage){slot.hidden=true;slot.innerHTML="";return;}
- const image=esc(safeImage),target=esc(safeHttps(printAdCampaign.target_url)||safeImage);
+ const image=esc(safeImage),target=esc(safeHttps(campaign.target_url)||safeImage);
  const title=esc(campaign.campaign_title||"Evoford News");
  const isPdf=/\.pdf(?:$|[?#])/i.test(image);
  slot.innerHTML='<div class="print-ad-label">'+(language==="en"?"ADVERTISEMENT":"PUBLICIDAD")+'</div><a class="print-ad-link" href="'+target+'" target="_blank" rel="sponsored noopener noreferrer">'+(isPdf?'<span class="print-ad-pdf">'+(language==="en"?"View advertising material":"Ver material publicitario")+'</span>':'<img src="'+image+'" alt="'+title+'" loading="eager">')+'<span class="print-ad-title">'+title+'</span></a>';

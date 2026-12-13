@@ -402,7 +402,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
  }
  let client=null;
  if(window.supabase?.createClient){
-  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-poywsdigujbarvnzbfnz-auth-token"}});
   const renderAccount=async()=>{
    const {data:{session}}=await client.auth.getSession();
    $("readerSignedOut").hidden=!!session;
@@ -534,6 +534,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
     }
     details.append(meta,heading,description);
     const readLink=document.createElement("a");readLink.className="reader-edition-open";readLink.href="lectura.html";readLink.textContent=lang==="en"?"Read edition":"Leer edición";
+    readLink.addEventListener("click",async(event)=>{event.preventDefault();const {data:{session},error}=await client.auth.getSession();if(error||!session){message(lang==="en"?"Your reader session has expired. Please sign in again from this account page.":"La sesión de lector ha caducado. Vuelve a iniciar sesión desde esta misma cuenta.");$("readerSignedOut").hidden=false;$("readerSignedIn").hidden=true;$("readerAccount")?.scrollIntoView({behavior:"smooth",block:"center"});return;}window.location.assign(readLink.href);});
     card.append(details,readLink);
     if(item.download_url){
      const link=document.createElement("a");link.className="reader-edition-open";link.href=item.download_url;link.target="_blank";link.rel="noopener";

@@ -353,6 +353,13 @@ window.EvofordReloadEdition=async function(){
  editionLoadPromise=load();
  return await editionLoadPromise;
 };
+window.EvofordSetEditionLanguage=function(targetLanguage){
+ const next=targetLanguage==="en"?"en":"es";
+ language=next;
+ applyLanguage();
+ render();
+ return language;
+};
 window.EvofordCreateReviewPdf=async function(accessToken){
  if(accessToken)editionLoadPromise=load(accessToken);
  await editionLoadPromise;

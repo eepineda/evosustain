@@ -276,7 +276,8 @@ function generate(returnDocument,includeFeature){
    {name:"Países Bajos",code:"NL",terms:["países bajos","netherlands","amsterdam","rotterdam"]},
    {name:"Portugal",code:"PT",terms:["portugal","lisboa","lisbon"]},
    {name:"Bélgica",code:"BE",terms:["bélgica","belgica","belgium","bruselas","brussels"]},
-   {name:"Suiza",code:"CH",terms:["suiza","switzerland","zurich","zúrich","geneva","ginebra"]}
+   {name:"Suiza",code:"CH",terms:["suiza","switzerland","zurich","zúrich","geneva","ginebra"]},
+   {name:"República Dominicana",code:"DO",terms:["república dominicana","republica dominicana","dominican republic","santo domingo","santiago de los caballeros"]}
   ];
   for(var i=0;i< countries.length;i++)if(countries[i].terms.some(function(t){return text.indexOf(t)>=0;}))return countries[i];
   return {name:"País no indicado",code:""};
@@ -295,6 +296,14 @@ function generate(returnDocument,includeFeature){
    rows.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/3,w,h/3,"F");});
   }else if(code==="PT"){
    doc.setFillColor(0,102,0);doc.rect(x,y,w*.4,h,"F");doc.setFillColor(255,0,0);doc.rect(x+w*.4,y,w*.6,h,"F");
+  }else if(code==="CH"){
+   var side=Math.min(w,h),sx=x+(w-side)/2,sy=y+(h-side)/2;
+   doc.setFillColor(220,20,45);doc.rect(sx,sy,side,side,"F");
+   doc.setFillColor(255,255,255);doc.rect(sx+side*.39,sy+side*.19,side*.22,side*.62,"F");doc.rect(sx+side*.19,sy+side*.39,side*.62,side*.22,"F");
+  }else if(code==="DO"){
+   doc.setFillColor(0,45,98);doc.rect(x,y,w/2,h/2,"F");doc.setFillColor(206,17,38);doc.rect(x+w/2,y,w/2,h/2,"F");
+   doc.setFillColor(206,17,38);doc.rect(x,y+h/2,w/2,h/2,"F");doc.setFillColor(0,45,98);doc.rect(x+w/2,y+h/2,w/2,h/2,"F");
+   doc.setFillColor(255,255,255);doc.rect(x+w*.44,y,w*.12,h,"F");doc.rect(x,y+h*.39,w,h*.22,"F");
   }else if(code==="GB"){
    doc.setFillColor(1,33,105);doc.rect(x,y,w,h,"F");doc.setDrawColor(255,255,255);doc.setLineWidth(h*.27);doc.line(x,y,x+w,y+h);doc.line(x+w,y,x,y+h);doc.setDrawColor(200,16,46);doc.setLineWidth(h*.11);doc.line(x,y,x+w,y+h);doc.line(x+w,y,x,y+h);doc.setFillColor(255,255,255);doc.rect(x+w*.39,y,w*.22,h,"F");doc.rect(x,y+h*.36,w,h*.28,"F");doc.setFillColor(200,16,46);doc.rect(x+w*.44,y,w*.12,h,"F");doc.rect(x,y+h*.42,w,h*.16,"F");
   }else{
@@ -307,9 +316,9 @@ function generate(returnDocument,includeFeature){
   y=m;drawHeader();
   sans("bold",6.2,red);doc.text(en?"COMMUNITY DIRECTORY":"DIRECTORIO DE LA COMUNIDAD",m,y+1.8);
   y+=5.5;font("bold",a3?24:19,navy);
-  doc.text(en?"Organisations, businesses and institutions":"Organizaciones, negocios e instituciones",m,y+5.5);
+  doc.text(en?"A community connected across borders":"Una comunidad conectada más allá de las fronteras",m,y+5.5);
   y+=a3?10:8;font("italic",7,grey);
-  doc.text(en?"A selected guide to the organisations connecting our community.":"Una selección de organizaciones que conectan a nuestra comunidad.",m,y+1.8);
+  doc.text(en?"Institutions, associations and businesses serving the Dominican community abroad.":"Instituciones, asociaciones y negocios que acompañan a la comunidad dominicana en el exterior.",m,y+1.8);
   y+=6;line(m,y,W-m,y,navy,.8);y+=7;
   var fallbackLabel=en?"FEATURED LISTING":"FICHA DESTACADA";
   var gap=a3?6:4,cardW=(U-gap*2)/3,cardH=a3?69:61;
@@ -328,8 +337,8 @@ function generate(returnDocument,includeFeature){
    }else{
     font("bold",5.2,[255,255,255]);doc.text("E",x+7,yy+6.8,{align:"center"});
    }
-   sans("bold",4.4,[255,255,255]);
-   doc.text(String(i+1).padStart(2,"0")+"  /  EVOFORD",x+13,yy+6.5);
+   sans("bold",4.1,[255,255,255]);
+   doc.text(String(i+1).padStart(2,"0")+"  /  "+(country.name||"COMUNIDAD").toLocaleUpperCase(),x+13,yy+6.5);
    drawDirectoryFlag(country.code,x+w-15,yy+2.2,9,5.5);
    sans("bold",4.5,red);
    var cat=clean(item&&item.category||fallbackLabel).toLocaleUpperCase();

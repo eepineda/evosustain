@@ -5,6 +5,18 @@ const canvas=$("sgCanvas");if(!canvas)return;
 const ctx=canvas.getContext("2d"),W=1080,H=1350;
 let articles=[],selected=null,photo=null,ready=false;
 let language=localStorage.getItem("evoford-news-language")==="en"?"en":"es";
+let captionLanguage="auto";
+function contentLanguage(){
+ if(captionLanguage!=="auto")return captionLanguage;
+ if(selected){
+  const current=String(selected.title||"").trim();
+  if(current&&current===String(selected.title_en||"").trim()&&selected.title_en)return "en";
+  if(current&&current===String(selected.title_es||"").trim()&&selected.title_es)return "es";
+  if(selected.title_en&&!selected.title_es)return "en";
+  if(selected.title_es&&!selected.title_en)return "es";
+ }
+ return language;
+}
 const copy={
  es:{eyebrow:"ESTUDIO EDITORIAL · EVOFORD NEWS",heading:"Crear portada para redes",intro:"Diseño de revista en formato vertical. Añade una fotografía y un titular; el diseño se compone automáticamente.",article:"Artículo o noticia",choose:"Selecciona una noticia publicada",none:"No hay noticias publicadas con fotografía",title:"Titular",titlePlaceholder:"Escribe el titular de la portada",subtitle:"Frase complementaria",optional:"(opcional)",subtitlePlaceholder:"Una frase breve para completar la historia",caption:"Texto para Facebook e Instagram",captionPlaceholder:"Texto que acompañará la imagen al publicarla",create:"Crear imagen",preview:"VISTA PREVIA · 4:5",download:"Descargar PNG",publish:"Publicar en Facebook e Instagram",resolution:"Alta resolución · 1080 × 1350 px",magazine:"CURRENT AFFAIRS MAGAZINE",strap:"NEWS · CULTURE · COMMUNITY · IDEAS",image:"IMAGEN DEL ARTÍCULO",footer:"Una mirada informada a la actualidad",countries:"REINO UNIDO  ·  ESPAÑA  ·  REPÚBLICA DOMINICANA",captionLead:"Lee la noticia completa en EVOFORD NEWS",statusCreated:"Portada creada. Puedes descargarla o publicarla en Facebook e Instagram.",confirm:"¿Confirmas publicar esta portada y su texto en Facebook e Instagram?",publishing:"Subiendo la portada y enviando a las redes sociales…",published:"Resultado: ",selectFirst:"Selecciona primero una noticia.",noPhoto:"La noticia seleccionada no tiene una fotografía exportable.",noTitle:"La noticia no tiene titular.",modified:"Has modificado el texto. Vuelve a crear la imagen.",downloaded:"PNG descargado en 1080 × 1350 píxeles.",writing:"Publicando…",chooseOne:"Selecciona una noticia publicada"},
  en:{eyebrow:"EDITORIAL STUDIO · EVOFORD NEWS",heading:"Create a social media cover",intro:"A magazine-style vertical design. Choose a photo and headline; the layout is created automatically.",article:"Article or news story",choose:"Select a published story",none:"No published stories with photos available",title:"Headline",titlePlaceholder:"Enter the cover headline",subtitle:"Supporting line",optional:"(optional)",subtitlePlaceholder:"A short line to add context",caption:"Facebook and Instagram caption",captionPlaceholder:"Text that will accompany the image when published",create:"Create image",preview:"PREVIEW · 4:5",download:"Download PNG",publish:"Publish to Facebook and Instagram",resolution:"High resolution · 1080 × 1350 px",magazine:"CURRENT AFFAIRS MAGAZINE",strap:"NEWS · CULTURE · COMMUNITY · IDEAS",image:"ARTICLE IMAGE",footer:"An informed view of current affairs",countries:"UNITED KINGDOM  ·  SPAIN  ·  DOMINICAN REPUBLIC",captionLead:"Read the full story on EVOFORD NEWS",statusCreated:"Cover created. You can download it or publish it to Facebook and Instagram.",confirm:"Do you want to publish this cover and caption to Facebook and Instagram?",publishing:"Uploading the cover and sending it to social media…",published:"Result: ",selectFirst:"Please select a published story first.",noPhoto:"The selected story does not have an exportable image.",noTitle:"The story has no headline.",modified:"You changed the text. Create the image again.",downloaded:"PNG downloaded at 1080 × 1350 pixels.",writing:"Publishing…",chooseOne:"Select a published story"}
@@ -43,25 +55,26 @@ function socialProfileSuggestions(article){
  if(world){add("@unitednations");if(/unesco|cultur|patrimonio|educacion|educación/.test(source))add("@unesco");if(/climate|clima|biodiversity|biodiversidad|medio ambiente|environment/.test(source))add("@unep");}
  return mentions;
 }
-function socialTags(article){
+function socialTags(article,lang=contentLanguage()){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
- const tags=language==="en"?["#EvofordNews","#News","#CurrentAffairs"]:["#EvofordNews","#Noticias","#Actualidad"];
+ const tags=lang==="en"?["#EvofordNews","#News","#CurrentAffairs"]:["#EvofordNews","#Noticias","#Actualidad"];
  const add=tag=>{if(!tags.includes(tag))tags.push(tag);};
- if(/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo/.test(source)){add(language==="en"?"#DominicanRepublic":"#RepublicaDominicana");add(language==="en"?"#DominicanNews":"#NoticiasRD");}
- if(/polic|militar|seguridad|crime|criminal|security|army|delincuen/.test(source))add(language==="en"?"#PublicSafety":"#Seguridad");
- if(/politic|government|president|congress|minister|gobierno|presidente|congreso|eleccion|electoral/.test(source))add(language==="en"?"#Politics":"#Politica");
- if(/econom|business|trade|comercio|empresa/.test(source))add(language==="en"?"#Economy":"#Economia");
- if(/sport|deporte|football|futbol|baseball|beisbol/.test(source))add(language==="en"?"#Sports":"#Deportes");
- if(/united kingdom|reino unido|britain|britan/.test(source))add(language==="en"?"#UnitedKingdom":"#ReinoUnido");
+ if(/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo/.test(source)){add(lang==="en"?"#DominicanRepublic":"#RepublicaDominicana");add(lang==="en"?"#DominicanNews":"#NoticiasRD");}
+ if(/polic|militar|seguridad|crime|criminal|security|army|delincuen/.test(source))add(lang==="en"?"#PublicSafety":"#Seguridad");
+ if(/politic|government|president|congress|minister|gobierno|presidente|congreso|eleccion|electoral/.test(source))add(lang==="en"?"#Politics":"#Politica");
+ if(/econom|business|trade|comercio|empresa/.test(source))add(lang==="en"?"#Economy":"#Economia");
+ if(/sport|deporte|football|futbol|baseball|beisbol/.test(source))add(lang==="en"?"#Sports":"#Deportes");
+ if(/united kingdom|reino unido|britain|britan/.test(source))add(lang==="en"?"#UnitedKingdom":"#ReinoUnido");
  return tags.slice(0,6).join(" ");
 }
 function makeCaption(){
+ const lang=contentLanguage();
  const title=$("sgTitle").value.trim(),subtitle=$("sgSubtitle").value.trim();
- const question=language==="en"?"What do you think? Share your view in the comments and send this story to someone who should know.":"¿Qué opinas? Déjanos tu comentario y comparte esta noticia con quien deba conocerla.";
- const parts=["📰 "+title,subtitle,t().captionLead+": https://evoford.com/news",question,socialProfileSuggestions(selected).join(" "),socialTags(selected)];
+ const question=lang==="en"?"What do you think? Share your view in the comments and send this story to someone who should know.":"¿Qué opinas? Déjanos tu comentario y comparte esta noticia con quien deba conocerla.";
+ const parts=["📰 "+title,subtitle,(lang==="en"?"Read the full story on EVOFORD NEWS":"Lee la noticia completa en EVOFORD NEWS")+": https://evoford.com/news",question,socialProfileSuggestions(selected).join(" "),socialTags(selected,lang)];
  return parts.filter(Boolean).join("\n\n");
 }
-function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;populate(articles);if(selected){$("sgTitle").value=language==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=language==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
+function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;const langSelect=$("sgCaptionLanguage");if(langSelect)langSelect.value=captionLanguage;const langLabel=$("sgCaptionLanguageLabel");if(langLabel)langLabel.textContent=language==="en"?"Post language":"Idioma de la publicación";populate(articles);if(selected){$("sgTitle").value=language==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=language==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
 function populate(list){
  const incoming=Array.isArray(list)?list:[];
  articles=incoming.filter(a=>a&&typeof a==="object"&&/^https:\/\//i.test(String(a.image_url||""))&&(a.title_es||a.title||a.title_en));
@@ -103,8 +116,9 @@ function loadArticle(){
  if(index===""){selected=null;photo=null;ready=false;lockDownload();$("sgTitle").value="";$("sgSubtitle").value="";draw();return;}
  selected=articles[Number(index)];
  if(!selected)return;
- $("sgTitle").value=selected.title_es||selected.title||"";
- $("sgSubtitle").value=selected.summary_es||selected.summary||selected.summary_en||"";
+ const targetLang=contentLanguage();
+ $("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");
+ $("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");
  $("sgCaption").value=makeCaption();
  photo=null;ready=false;lockDownload();
  const src=selected.image_url;
@@ -138,6 +152,10 @@ function draw(){
  ctx.fillStyle="#142c43";ctx.fillRect(64,1210,952,1);ctx.fillStyle="#596674";ctx.font="600 14px Arial,sans-serif";ctx.fillText(t().countries,64,1250);ctx.textAlign="right";ctx.fillText("EVOFORD.COM/NEWS",1016,1250);ctx.textAlign="left";ctx.fillStyle="#a44e3d";ctx.fillRect(64,1282,952,3);
 }
 $("sgArticle").addEventListener("change",loadArticle);
+$("sgCaptionLanguage").addEventListener("change",()=>{
+ captionLanguage=$("sgCaptionLanguage").value||"auto";
+ if(selected){const lang=contentLanguage();$("sgTitle").value=lang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=lang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();draw();if(ready){ready=false;lockDownload();$("sgStatus").textContent=t().modified;}}
+});
 $("sgCreate").addEventListener("click",()=>{
  if(!selected){$("sgStatus").textContent=t().selectFirst;return;}
  if(!photo){$("sgStatus").textContent=t().noPhoto;return;}

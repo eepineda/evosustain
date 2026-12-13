@@ -1615,7 +1615,7 @@ function wire(){
           "URL ORIGINAL: "+(item.article_url||"No disponible"),
           "",
           "Prepara el contenido bilingüe respetando estas condiciones y marca claramente cualquier dato que el editor deba comprobar."
-        ].join("\\n");
+        ].join("\n");
         await navigator.clipboard.writeText(prompt);
         say("rssRunMessage","Instrucciones y material copiados. Pégalos en esta conversación de ChatGPT; después podrás traer aquí las dos versiones para incorporarlas al borrador.");
       }catch(error){

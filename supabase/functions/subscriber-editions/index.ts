@@ -84,7 +84,8 @@ Deno.serve(async (req: Request) => {
       const requestedLanguage = subscription.preferred_language === "en" ? "en" : "es";
       const selectedPdfPath = requestedLanguage === "en" ? (edition.pdf_path_en || "") : edition.pdf_path;
       if (!selectedPdfPath) {
-        console.error("English PDF is not available for edition", edition.id);
+        // Keep the published edition visible, but never substitute Spanish for an English request.
+        result.push({...edition,pdf_path:undefined,pdf_path_en:undefined,pdf_version:pdfVersion,language:requestedLanguage,english_available:false,download_url:null});
         continue;
       }
       const signedRes = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/weekly-editions/${selectedPdfPath.split("/").map(encodeURIComponent).join("/")}`,{

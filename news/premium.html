@@ -432,14 +432,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    section.hidden=false;
    section.scrollIntoView({behavior:"smooth",block:"start"});
   }
-  $("showPlans").addEventListener("click",()=>revealSection("plans"));
-  $("showEdition").addEventListener("click",()=>{
-   revealSection("weekly-edition");
-   revealSection("edition-details");
-   revealSection("premium-faq-section");
-   $("premium-bottom-cta").hidden=false;
-  });
-  $("showAccount").addEventListener("click",()=>revealSection("reader-account"));
+  document.querySelectorAll('.premium-nav a[href="#reader-account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("reader-account");}));
+  document.querySelectorAll('.premium-nav a[href="#plans"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("plans");}));
+
+
+
   document.querySelectorAll('.premium-nav a[href="#reader-account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("reader-account");}));
   document.querySelectorAll('.premium-nav a[href="#plans"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("plans");}));
   let selectedPlan=null;

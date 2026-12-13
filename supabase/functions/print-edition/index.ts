@@ -251,6 +251,25 @@ Deno.serve(async (req: Request) => {
     return json({ editions });
   }
 
+  if (action === "delete_review_edition") {
+    if (!isAdmin) return json({ error: "No tienes permiso para eliminar ediciones." }, 403);
+    const editionId = String(payload.edition_id || "").trim();
+    if (!editionId) return json({ error: "Falta el identificador de la edición." }, 400);
+    const { data: edition, error: editionError } = await db.from("published_editions")
+      .select("id,pdf_path,pdf_path_en,status,distribution_status")
+      .eq("id", editionId).eq("status", "draft").eq("distribution_status", "in_review").maybeSingle();
+    if (editionError || !edition) return json({ error: "La edición ya no está pendiente de aprobación o no existe." }, 409);
+    const { error: deleteError } = await db.from("published_editions").delete()
+      .eq("id", editionId).eq("status", "draft").eq("distribution_status", "in_review");
+    if (deleteError) return json({ error: "No se pudo eliminar la edición pendiente." }, 500);
+    const paths = [edition.pdf_path, edition.pdf_path_en].filter((path): path is string => !!path);
+    if (paths.length) {
+      const { error: storageError } = await db.storage.from("weekly-editions").remove(paths);
+      if (storageError) console.error("Review edition PDF cleanup failed:", storageError.message);
+    }
+    return json({ ok: true, deleted: editionId });
+  }
+
   if (action === "approve_review_edition") {
     if (!isAdmin) return json({ error: "No tienes permiso para aprobar ediciones." }, 403);
     const editionId = String(payload.edition_id || "").trim();

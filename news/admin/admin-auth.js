@@ -1624,7 +1624,7 @@ function wire(){
       $("sourceTitle").value=source?.name||"";
       $("sourceUrl").value=item.article_url||"";
       $("author").value="Evoford News";
-      $("content").value=(language==="en"?"SOURCE NOTE (RSS EXCERPT; NOT ORIGINAL EVOFORD REPORTING):":"NOTA DE FUENTE (EXTRACTO RSS; NO ES REDACCIÓN PROPIA):")+"\n"+(rssNote||"El feed RSS no incluye un resumen. Consulta la fuente original.")+"\n\n"+(language?"PENDIENTE DE REDACCIÓN: verifica los datos con la fuente original y redacta una noticia propia. No copies literalmente el contenido de terceros.":"IDIOMA NO VERIFICADO: selecciona manualmente español o inglés tras comprobar el contenido de la fuente. No se ha generado traducción.")+"\\n\\nFuente consultada: "+(item.article_url||"");
+      $("content").value=(language==="en"?"SOURCE NOTE (RSS EXCERPT; NOT ORIGINAL EVOFORD REPORTING):":"NOTA DE FUENTE (EXTRACTO RSS; NO ES REDACCIÓN PROPIA):")+"\n"+(rssNote||"El feed RSS no incluye un resumen. Consulta la fuente original.")+"\n\n"+(language?"PENDIENTE DE REDACCIÓN: verifica los datos con la fuente original y redacta una noticia propia. No copies literalmente el contenido de terceros.":"IDIOMA NO VERIFICADO: selecciona manualmente español o inglés tras comprobar el contenido de la fuente. No se ha generado traducción.")+"\n\nFuente consultada: "+(item.article_url||"");
       const confidence=Number(item.classification_confidence||detected.confidence||0);
       say("editorMessage",language
         ?("Idioma detectado: "+(language==="es"?"español":"inglés")+" ("+Math.round(confidence*100)+"% de confianza). El titular y el extracto se han colocado en los campos de ese idioma. No se ha generado traducción; completa manualmente la otra versión y redacta el artículo antes de aprobarlo.")

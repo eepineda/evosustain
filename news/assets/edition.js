@@ -278,19 +278,35 @@ async function printEdition(){
  try{
   await editionLoadPromise;
   if($("lead").querySelector(".loading"))throw new Error("La edición todavía se está cargando. Inténtalo de nuevo en unos segundos.");
-  syncPrintPaper();
+  await Promise.resolve(window.EvofordPrintAdvertisersReady||[]);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const images=Array.from(document.querySelectorAll(".newspaper img"));
- images.forEach(img=>{img.loading="eager";});
- await Promise.all(images.map(img=>{
-  if(img.complete&&img.naturalWidth)return Promise.resolve();
-  if(typeof img.decode==="function")return img.decode().catch(()=>{});
-  return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});});
- }));
- if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  if(!window.EvoPrintController||!window.EvoPrintController.print)throw new Error(language==="en"?"The PDF generator has not loaded.":"No se ha cargado el generador PDF.");
-  await window.EvoPrintController.print();
- }catch(error){alert(error.message||(language==="en"?"Could not prepare the edition for printing.":"No se pudo preparar la edición para imprimir."));}
+  const images=Array.from(document.querySelectorAll(".newspaper img"));
+  images.forEach(img=>{img.loading="eager";});
+  await Promise.all(images.map(img=>{
+   if(img.complete&&img.naturalWidth)return Promise.resolve();
+   if(typeof img.decode==="function")return img.decode().catch(()=>{});
+   return new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});});
+  }));
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  if(!window.EvoPrintController?.createDocument)throw new Error(language==="en"?"The PDF generator has not loaded.":"No se ha cargado el generador PDF.");
+  const paperSelect=$("paperSize"),previousPaper=paperSelect?.value||"A4";
+  let doc;
+  try{if(paperSelect){paperSelect.value="A4";syncPrintPaper();}doc=await window.EvoPrintController.createDocument();}
+  finally{if(paperSelect){paperSelect.value=previousPaper;syncPrintPaper();}}
+  if(!doc)throw new Error("No se pudo generar el PDF editorial.");
+  const blob=doc.output("blob");
+  if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no devolvió un PDF A4 válido.");
+  if(blob.size>30*1024*1024)throw new Error("El PDF supera el límite de 30 MB.");
+  const {data:{session}}=await authClient.auth.getSession();
+  if(!session)throw new Error("Tu sesión editorial ha caducado. Inicia sesión de nuevo.");
+  const lang=language==="en"?"EN":"ES";
+  const filename="Evoford-News-A4-"+lang+"-"+new Date().toISOString().slice(0,10)+".pdf";
+  const form=new FormData();form.append("action","replace_published_pdf");form.append("pdf",blob,filename);
+  const {data,error}=await authClient.functions.invoke("print-edition",{body:form,headers:{Authorization:"Bearer "+session.access_token}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.ok)throw new Error("No se pudo sincronizar el PDF con la cuenta de lectores.");
+  doc.save(filename);
+  alert(language==="en"?"PDF exported and synchronised with the reader account.":"PDF exportado y sincronizado automáticamente con la cuenta de lectores.");
+ }catch(error){alert(error.message||(language==="en"?"Could not prepare the edition PDF.":"No se pudo preparar el PDF de la edición."));}
  finally{button.disabled=false;}
 }
 $("printBtn").addEventListener("click",printEdition);

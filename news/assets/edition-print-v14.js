@@ -837,7 +837,7 @@ function generate(returnDocument,includeFeature){
    drawNewsSectionPage(secondaryStories.slice(0,9),images.slice(storyImageStart,storyImageStart+storyNodes.length),sectionPage,en?'News & current affairs':'Noticias y actualidad');
   }
   doc.addPage();
-  drawDirectoryPage(doc.internal.getNumberOfPages(),images[images.length-2-coverExtraImageJobs.length],images[images.length-1]);
+  drawDirectoryPage(doc.internal.getNumberOfPages(),images[images.length-2],images[images.length-1]);
 
   if(returnDocument)return doc;
   doc.save("Evoford-News-"+(a3?"A3":"A4")+"-"+(en?"EN":"ES")+"-"+new Date().toISOString().slice(0,10)+".pdf");

@@ -26,7 +26,15 @@ Deno.serve(async (req: Request) => {
   }
   const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   let payload: Record<string, unknown> = {};
-  try { payload = await req.json(); } catch { return json({ error: "Solicitud no válida." }, 400); }
+  let uploadedPdf: File | null = null;
+  try {
+    if ((req.headers.get("content-type") || "").toLowerCase().includes("multipart/form-data")) {
+      const form = await req.formData();
+      for (const [key, value] of form.entries()) if (key !== "pdf" && typeof value === "string") payload[key] = value;
+      const candidate = form.get("pdf");
+      if (candidate instanceof File) uploadedPdf = candidate;
+    } else payload = await req.json();
+  } catch { return json({ error: "Solicitud no válida." }, 400); }
   const action = String(payload.action || "load");
 
   if (action === "public_list") {
@@ -77,6 +85,34 @@ Deno.serve(async (req: Request) => {
   const email = user.email.trim().toLowerCase();
   const adminEmails = ["eepinedacarrasco@gmail.com", "speepineda@gmail.com"];
   const isAdmin = adminEmails.includes(email);
+
+  if (action === "replace_published_pdf") {
+    if (!isAdmin) return json({ error: "No tienes permiso para reemplazar el PDF publicado." }, 403);
+    if (!uploadedPdf || uploadedPdf.size < 8 || uploadedPdf.size > 30 * 1024 * 1024) {
+      return json({ error: "Adjunta un PDF válido de hasta 30 MB." }, 400);
+    }
+    const bytes = new Uint8Array(await uploadedPdf.arrayBuffer());
+    if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return json({ error: "El archivo adjunto no tiene una cabecera PDF válida." }, 400);
+    const { data: edition, error: editionError } = await db.from("published_editions")
+      .select("id,title,pdf_path,published_at").eq("status", "published")
+      .order("published_at", { ascending: false }).limit(1).maybeSingle();
+    if (editionError || !edition) return json({ error: "No se encontró una edición publicada para actualizar." }, 404);
+    const previousPath = edition.pdf_path;
+    const nextPath = `published/revised-${edition.id}-${Date.now()}.pdf`;
+    const { error: uploadError } = await db.storage.from("weekly-editions").upload(nextPath, bytes, { contentType: "application/pdf", upsert: false, cacheControl: "3600" });
+    if (uploadError) {
+      console.error("Replacement PDF upload failed:", uploadError.message);
+      return json({ error: "No se pudo guardar el nuevo PDF en almacenamiento." }, 500);
+    }
+    const { data: updated, error: updateError } = await db.from("published_editions").update({ pdf_path: nextPath }).eq("id", edition.id).select("id,title,pdf_path").single();
+    if (updateError || !updated) {
+      await db.storage.from("weekly-editions").remove([nextPath]);
+      console.error("Published edition PDF path update failed:", updateError?.message);
+      return json({ error: "El PDF se guardó, pero no se pudo vincular a la edición publicada." }, 500);
+    }
+    const { data: signed, error: signedError } = await db.storage.from("weekly-editions").createSignedUrl(nextPath, 600, { download: false });
+    return json({ ok: true, edition: updated, previous_pdf_path: previousPath, pdf_url: signedError ? null : signed?.signedUrl || null });
+  }
 
   if (action === "list_subscriber_languages") {
     if (!isAdmin) return json({ error: "No tienes permiso para consultar las preferencias de lectores." }, 403);

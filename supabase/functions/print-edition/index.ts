@@ -103,39 +103,37 @@ Deno.serve(async (req: Request) => {
     const bytes = new Uint8Array(await uploadedPdf.arrayBuffer());
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") return json({ error: "El archivo adjunto no tiene una cabecera PDF válida." }, 400);
     const language = payload.language === "en" ? "en" : "es";
+    const pathColumn = language === "en" ? "pdf_path_en" : "pdf_path";
     const { data: edition, error: editionError } = await db.from("published_editions")
       .select("id,title,pdf_path,pdf_path_en,published_at").eq("status", "published")
       .order("published_at", { ascending: false }).limit(1).maybeSingle();
     if (editionError || !edition) return json({ error: "No se encontró una edición publicada para actualizar." }, 404);
-    const previousPath = language === "en" ? (edition.pdf_path_en || null) : edition.pdf_path;
+    const previousPath = language === "en" ? edition.pdf_path_en : edition.pdf_path;
     const nextPath = `published/revised-${language}-${edition.id}-${Date.now()}.pdf`;
     const { error: uploadError } = await db.storage.from("weekly-editions").upload(nextPath, bytes, { contentType: "application/pdf", upsert: false, cacheControl: "3600" });
     if (uploadError) {
       console.error("Replacement PDF upload failed:", uploadError.message);
       return json({ error: "No se pudo guardar el nuevo PDF en almacenamiento." }, 500);
     }
-    const updateFields = language === "en" ? { pdf_path_en: nextPath } : { pdf_path: nextPath };
-    const { data: updated, error: updateError } = await db.from("published_editions").update(updateFields).eq("id", edition.id).select("id,title,pdf_path,pdf_path_en").single();
+    const { data: updated, error: updateError } = await db.from("published_editions").update({ [pathColumn]: nextPath }).eq("id", edition.id).select("id,title,pdf_path,pdf_path_en").single();
     if (updateError || !updated) {
       await db.storage.from("weekly-editions").remove([nextPath]);
       console.error("Published edition PDF path update failed:", updateError?.message);
       return json({ error: "El PDF se guardó, pero no se pudo vincular a la edición publicada." }, 500);
     }
     const { data: signed, error: signedError } = await db.storage.from("weekly-editions").createSignedUrl(nextPath, 600, { download: false });
-    return json({
-      ok: true, language, edition: { id: updated.id, title: updated.title, pdf_path: language === "en" ? updated.pdf_path_en : updated.pdf_path },
-      previous_pdf_path: previousPath, pdf_url: signedError ? null : signed?.signedUrl || null,
-    });
+    return json({ ok: true, language, edition: updated, previous_pdf_path: previousPath, pdf_url: signedError ? null : signed?.signedUrl || null });
   }
 
   if (action === "list_subscriber_languages") {
     if (!isAdmin) return json({ error: "No tienes permiso para consultar las preferencias de lectores." }, 403);
-    const [newsletterResult, paidResult] = await Promise.all([
+    const [newsletterResult, paidResult, latestEditionResult] = await Promise.all([
       db.from("newsletter_subscribers").select("id,email,language,status").order("created_at", { ascending: false }).limit(1000),
       db.from("reader_subscriptions").select("id,user_id,preferred_language,status,plan_id").order("created_at", { ascending: false }).limit(500),
+      db.from("published_editions").select("id,issue_number,title,pdf_path,pdf_path_en").eq("status", "published").order("published_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
-    if (newsletterResult.error || paidResult.error) {
-      console.error("Subscriber language list failed:", newsletterResult.error || paidResult.error);
+    if (newsletterResult.error || paidResult.error || latestEditionResult.error) {
+      console.error("Subscriber language list failed:", newsletterResult.error || paidResult.error || latestEditionResult.error);
       return json({ error: "No se pudieron consultar las preferencias de idioma." }, 500);
     }
     const subscribers: Array<Record<string, unknown>> = (newsletterResult.data || []).map((row: { id: string; email: string; language: string; status: string }) => ({
@@ -147,11 +145,18 @@ Deno.serve(async (req: Request) => {
       const email = account?.user?.email?.trim().toLowerCase();
       if (accountError || !email) continue;
       subscribers.push({
-        id: row.id, email, language: row.preferred_language === "en" ? "en" : "es",
+        id: row.id, user_id: row.user_id, email, language: row.preferred_language === "en" ? "en" : "es",
         source: "reader", source_label: "Suscripción digital", status_label: row.status,
       });
     }
-    return json({ subscribers });
+    const latestEdition = latestEditionResult.data || null;
+    const editionLanguageStatus = {
+      issue_number: latestEdition?.issue_number || null,
+      title: latestEdition?.title || null,
+      spanish_pdf_available: Boolean(latestEdition?.pdf_path),
+      english_pdf_available: Boolean(latestEdition?.pdf_path_en),
+    };
+    return json({ subscribers, latest_edition: editionLanguageStatus });
   }
 
   if (action === "update_subscriber_language") {
@@ -166,21 +171,21 @@ Deno.serve(async (req: Request) => {
     const column = source === "newsletter" ? "language" : "preferred_language";
     const { data: updated, error: updateError } = await db.from(table)
       .update({ [column]: language, updated_at: new Date().toISOString() })
-      .eq("id", subscriberId).select(source === "reader" ? "id,user_id" : "id").maybeSingle();
+      .eq("id", subscriberId).select("id,user_id").maybeSingle();
     if (updateError || !updated) {
       console.error("Subscriber language update failed:", updateError?.message || "row not found");
       return json({ error: "No se pudo guardar el idioma del lector." }, 500);
     }
     let pendingDeliveriesUpdated = 0;
     if (source === "reader" && updated.user_id) {
-      const { data: pendingRows, error: queueError } = await db.from("edition_delivery_queue")
-        .update({ language })
-        .eq("user_id", updated.user_id).eq("status", "pending").select("id");
+      const { data: queueRows, error: queueError } = await db.from("edition_delivery_queue")
+        .update({ language }).eq("user_id", updated.user_id).eq("status", "pending")
+        .select("id");
       if (queueError) {
-        console.error("Pending delivery language update failed:", queueError.message);
+        console.error("Pending delivery language sync failed:", queueError.message);
         return json({ error: "El idioma se guardó, pero no se pudieron actualizar los envíos pendientes." }, 502);
       }
-      pendingDeliveriesUpdated = pendingRows?.length || 0;
+      pendingDeliveriesUpdated = queueRows?.length || 0;
     }
     return json({ ok: true, language, pending_deliveries_updated: pendingDeliveriesUpdated });
   }
@@ -217,9 +222,13 @@ Deno.serve(async (req: Request) => {
     const adCampaignId = String(payload.ad_campaign_id || "").trim() || null;
     if (adCampaignId) {
       const { data: selectedAd, error: adError } = await db.from("published_ad_campaigns")
-        .select("id,creative_url,placement").eq("id", adCampaignId).eq("placement", "print").maybeSingle();
+        .select("id,creative_url,placement").eq("id", adCampaignId).maybeSingle();
+      // The editor can place an already-published campaign in the newspaper even
+      // when its original site placement is banner/sidebar. Validate the campaign
+      // and HTTPS creative, not its unrelated website placement label.
       if (adError || !selectedAd || !/^https:\/\//i.test(selectedAd.creative_url || "")) {
-        return json({ error: "La campaña publicitaria seleccionada ya no está disponible para impresión." }, 400);
+        console.error("Selected print advertisement validation failed:", adError?.message || "campaign unavailable");
+        return json({ error: "El anuncio seleccionado no está disponible o no tiene una creatividad HTTPS válida. Actualiza el directorio publicitario." }, 400);
       }
     }
     const { data: file, error: fileError } = await db.storage.from("weekly-editions").list("published", {
@@ -227,13 +236,34 @@ Deno.serve(async (req: Request) => {
       limit: 10,
     });
     if (fileError || !(file || []).some((item: { name?: string }) => item.name === pdfPath.split("/").pop())) {
-      return json({ error: "No se ha encontrado el PDF cargado. Vuelve a intentarlo." }, 400);
+      return json({ error: "No se ha encontrado el PDF español cargado. Vuelve a intentarlo." }, 400);
     }
+    if (pdfPathEn) {
+      const { data: englishFiles, error: englishFileError } = await db.storage.from("weekly-editions").list("published", {
+        search: pdfPathEn.split("/").pop(), limit: 10,
+      });
+      if (englishFileError || !(englishFiles || []).some((item: { name?: string }) => item.name === pdfPathEn.split("/").pop())) {
+        return json({ error: "No se ha encontrado el PDF inglés cargado. Vuelve a generarlo antes de publicar." }, 400);
+      }
+    }
+    const { count: englishSubscribers, error: englishSubscribersError } = await db.from("reader_subscriptions")
+      .select("id", { count: "exact", head: true }).in("status", ["active", "trialing"]).eq("preferred_language", "en");
+    if (englishSubscribersError) return json({ error: "No se pudo verificar el idioma de los suscriptores." }, 500);
+    if ((englishSubscribers || 0) > 0 && !pdfPathEn) {
+      return json({ error: "Hay suscriptores que han elegido English. Genera y carga el PDF inglés antes de publicar; no se enviará una versión en español como sustituto." }, 409);
+    }
+    const distributionMode = payload.distribution_mode === "deploy" ? "deploy" : "review";
+    const now = new Date().toISOString();
     const { data, error } = await db.from("published_editions").insert({
       issue_number: issueNumber, slug, title, edition_type: editionType,
-      description: description || null, pdf_path: pdfPath, pdf_path_en: pdfPathEn || null, ad_campaign_id: adCampaignId, status: "published",
-      published_at: new Date().toISOString(), created_by: user.id,
-    }).select("id,issue_number,slug,title,edition_type,published_at").single();
+      description: description || null, pdf_path: pdfPath, pdf_path_en: pdfPathEn || null, ad_campaign_id: adCampaignId,
+      status: distributionMode === "deploy" ? "published" : "draft",
+      published_at: distributionMode === "deploy" ? now : null,
+      distribution_status: distributionMode === "deploy" ? "distributing" : "in_review",
+      distribution_approved_at: distributionMode === "deploy" ? now : null,
+      distribution_approved_by: distributionMode === "deploy" ? user.id : null,
+      created_by: user.id,
+    }).select("id,issue_number,slug,title,edition_type,published_at,distribution_status").single();
     if (error) {
       console.error("Weekly edition publication failed.", error);
       if (error.code === "23505") return json({ error: "Ya existe una edición con ese número o dirección." }, 409);
@@ -256,13 +286,15 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Queue one private PDF delivery per active subscriber; do not send automatically.
+    // Review drafts stay private and never enter the delivery queue.
+    // Keep response fields in the enclosing scope so review mode can return safely.
+    let queuedRecipients = 0;
+    let queueWarning: string | null = directoryWarning;
+    if (distributionMode === "deploy") {
     const { data: subscribers, error: subscribersError } = await db
       .from("reader_subscriptions")
       .select("user_id,preferred_language")
-      .eq("status", "active");
-    let queuedRecipients = 0;
-    let queueWarning: string | null = directoryWarning;
+      .in("status", ["active", "trialing"]);
     if (subscribersError) {
       console.error("Could not load active subscribers:", subscribersError.message);
       queueWarning = "La edición se publicó, pero no se pudo preparar la lista de suscriptores.";
@@ -292,17 +324,32 @@ Deno.serve(async (req: Request) => {
           console.error("Could not create subscriber delivery queue:", queueError.message);
           queueWarning = "La edición se publicó, pero no se pudo crear la cola de distribución.";
         } else {
-          queuedRecipients = queued?.length ?? 0;
+          const { count: actualQueuedCount, error: countError } = await db
+            .from("edition_delivery_queue")
+            .select("id", { count: "exact", head: true })
+            .eq("edition_id", data.id);
+          if (countError) {
+            console.error("Could not verify subscriber delivery queue count:", countError.message);
+            queueWarning = "La edición se publicó, pero no se pudo verificar el número de envíos preparados.";
+          } else {
+            queuedRecipients = actualQueuedCount ?? 0;
+          }
         }
       }
     }
+    }
+    const previewEs = await db.storage.from("weekly-editions").createSignedUrl(pdfPath, 3600, { download: false });
+    const previewEn = pdfPathEn ? await db.storage.from("weekly-editions").createSignedUrl(pdfPathEn, 3600, { download: false }) : null;
     return json({
       ok: true,
       edition: data,
       distribution: {
+        mode: distributionMode,
         queued: queuedRecipients,
-        status: queueWarning ? "needs_attention" : "queued",
-        automatic_sending_enabled: false,
+        status: distributionMode === "review" ? "in_review" : (queueWarning ? "needs_attention" : "distributing"),
+        automatic_sending_enabled: distributionMode === "deploy",
+        preview_pdf_url_es: previewEs.error ? null : previewEs.data?.signedUrl || null,
+        preview_pdf_url_en: previewEn?.error ? null : previewEn?.data?.signedUrl || null,
         warning: queueWarning,
       },
     });

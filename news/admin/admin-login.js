@@ -65,10 +65,10 @@
           if (emailLabel) emailLabel.hidden = true;
           if (codeLabel) codeLabel.hidden = false;
           codeInput.focus();
-          message.textContent = "Código enviado. Revisa tu correo y escribe aquí los seis dígitos.";
+          message.textContent = "Código enviado. Revisa tu correo y escribe aquí los ocho dígitos.";
         } else {
-          const token = codeInput.value.replace(/\D/g, "").slice(0, 6);
-          if (!/^\d{6}$/.test(token)) throw new Error("Introduce el código de seis dígitos.");
+          const token = codeInput.value.replace(/\D/g, "").slice(0, 8);
+          if (!/^\d{8}$/.test(token)) throw new Error("Introduce el código de ocho dígitos.");
 
           const { error } = await client.auth.verifyOtp({
             email: requestedEmail,
@@ -89,7 +89,7 @@
     });
 
     codeInput.addEventListener("input", () => {
-      codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6);
+      codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 8);
     });
   });
 })();

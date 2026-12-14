@@ -227,7 +227,7 @@ function wireOtpLogin(){
       if(!awaitingCode){
         const email=emailInput.value.trim().toLowerCase();
         if(!isAdminEmail(email))throw new Error("Correo no autorizado.");
-        const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+        const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://evoford.com/news/admin/"}});
         if(error)throw error;
         requestedEmail=email;
         awaitingCode=true;

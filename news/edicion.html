@@ -62,7 +62,7 @@
  <p style="margin:0 0 12px"><a href="#newspaper" style="color:#102b4e;font-size:13px;font-weight:800;text-decoration:underline">Ver vista previa de la revista ↓</a></p><div id="printAdvertiserChoices" style="display:block;width:100%;margin-top:18px;box-sizing:border-box"></div>
  <p id="printAdvertiserStatus" class="print-workspace-status" role="status">Solo visible para administradores autorizados.</p>
 </section>
-<section id="socialHub" class="social-hub" aria-label="Herramientas de redes sociales" hidden style="display:none"><div class="social-hub__intro"><p>EVOFORD NEWS · DISTRIBUCIÓN DIGITAL</p><h2>Redes sociales</h2><span>Elige qué quieres compartir: una noticia individual o la edición completa.</span></div><nav class="social-hub__tabs" aria-label="Tipo de publicación"><button type="button" id="socialTabCover" class="is-active" aria-selected="true">Portada de una noticia</button><button type="button" id="socialTabEdition" aria-selected="false">Promoción de la edición</button></nav><section id="socialGraphicPanel" style="max-width:1180px;margin:20px auto;padding:22px;background:#fff;border:1px solid #d8e0e8;border-radius:12px;color:#17283c;box-sizing:border-box">
+<section id="socialHub" class="social-hub" aria-label="Herramientas de redes sociales" hidden style="display:none"><div class="social-hub__intro"><p>EVOFORD NEWS · DISTRIBUCIÓN DIGITAL</p><h2>Redes sociales</h2><span>Crea una portada gráfica para compartir una noticia individual.</span></div><nav class="social-hub__tabs" aria-label="Tipo de publicación"><button type="button" id="socialTabCover" class="is-active" aria-selected="true">Portada de una noticia</button></nav><section id="socialGraphicPanel" style="max-width:1180px;margin:20px auto;padding:22px;background:#fff;border:1px solid #d8e0e8;border-radius:12px;color:#17283c;box-sizing:border-box">
 <div style="max-width:850px;margin:0 auto"><p id="sgEyebrow" style="margin:0;color:#9a4d3c;font-size:11px;font-weight:800;letter-spacing:.18em">ESTUDIO EDITORIAL · EVOFORD NEWS</p><h2 id="sgHeading" style="margin:7px 0;color:#142c43;font-family:Georgia,serif;font-size:30px;font-weight:600">Crear portada para redes</h2><p id="sgIntro" style="margin:0;color:#64748b;line-height:1.5">Diseño de revista en formato vertical. Añade una fotografía y un titular; el diseño se compone automáticamente.</p>
 <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,330px);gap:24px;margin-top:22px;align-items:start">
 <div style="display:grid;gap:14px">
@@ -74,54 +74,7 @@
 <p id="sgStatus" role="status" style="margin:0;color:#64748b;font-size:13px;min-height:20px"></p>
 </div>
 <div><p id="sgPreviewLabel" style="margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#64748b">VISTA PREVIA · 4:5</p><div style="max-width:300px;margin:auto;padding:8px;background:#edf0f2;border-radius:8px"><canvas id="sgCanvas" width="1080" height="1350" style="display:block;width:100%;height:auto;background:#f5f2eb"></canvas></div><button id="sgDownload" type="button" disabled style="display:block;width:100%;max-width:300px;margin:12px auto 0;padding:12px;background:#9a4d3c;color:white;border:0;border-radius:6px;font-weight:700;opacity:.5;cursor:not-allowed">Descargar PNG</button><button id="sgPublish" type="button" disabled style="display:block;width:100%;max-width:300px;margin:9px auto 0;padding:13px;background:#142c43;color:#fff;border:0;border-radius:6px;font-weight:700;opacity:.5;cursor:not-allowed">Publicar en Facebook e Instagram</button><p id="sgResolution" style="margin:8px 0 0;text-align:center;color:#7b8794;font-size:11px">Alta resolución · 1080 × 1350 px</p></div>
-</div></div></section><section id="editionCampaignPanel" class="campaign-studio" hidden aria-label="Promoción independiente de la edición impresa">
-  <header class="campaign-studio__header">
-    <div><p class="campaign-eyebrow">EVOFORD NEWS · DISTRIBUCIÓN EDITORIAL</p><h2>Promoción de la edición</h2><p id="campaignIntro">La promoción utiliza la primera página del PDF impreso publicado, no la vista web de la edición.</p></div>
-    <button id="campaignCloseBtn" type="button" class="secondary-tool">Cerrar</button>
-  </header>
-  <div class="campaign-studio__toolbar">
-    <label for="campaignDrafts">Campañas guardadas</label>
-    <select id="campaignDrafts"><option value="">Nueva campaña</option></select>
-    <label for="campaignEditionSelect">Edición publicada</label>
-    <select id="campaignEditionSelect"><option value="">Selecciona un PDF impreso publicado</option></select>
-    <button id="campaignLoadBtn" type="button" class="secondary-tool">Cargar campaña</button>
-    <button id="campaignHistoryBtn" type="button" class="secondary-tool">Ver campañas y publicaciones</button>
-    <span class="campaign-studio__hint">Consulta el estado real de publicación en cada red.</span>
-  </div>
-  <section id="campaignHistoryPanel" class="campaign-history" hidden aria-live="polite"><div class="campaign-history__head"><h3>Historial de campañas</h3><button id="campaignHistoryRefreshBtn" type="button" class="secondary-tool">Actualizar</button></div><div id="campaignHistoryList"><p>Selecciona «Ver campañas y publicaciones» para consultar el historial.</p></div></section>
-  <div class="campaign-studio__grid">
-  </div>
-  <div class="campaign-studio__grid">
-    <div class="campaign-studio__editor">
-      <div class="campaign-step"><span>01</span><div><strong>Mensaje de publicación</strong><small>Un único texto para Facebook e Instagram, acompañado solo de la primera página.</small></div></div>
-      <label class="campaign-feature-label" for="featureArticleSelect" hidden><span id="featureArticleLabel">Noticia para la segunda página</span><select id="featureArticleSelect"><option value="">Selecciona una noticia publicada…</option></select><small id="featureArticleHelp">Esta noticia ocupará la segunda imagen del carrusel, con su artículo completo.</small></label>
-      <label for="campaignTitle">Título interno de la campaña</label>
-      <input id="campaignTitle" maxlength="180" value="Nueva edición de EVOFORD NEWS">
-      <label for="campaignCaption">Texto para Facebook e Instagram</label>
-      <textarea id="campaignCaption" rows="7" maxlength="2200">📰 Ya está disponible la nueva edición de EVOFORD NEWS. Información, opinión y análisis para entender la actualidad.
-
-#EvofordNews #Actualidad #Noticias</textarea>
-      <div class="campaign-step campaign-step--second"><span>02</span><div><strong>Primera página de la edición</strong><small>La promoción comparte exclusivamente la portada de la edición.</small></div></div>
-      <div class="campaign-studio__actions campaign-studio__selection-actions">
-        <button id="campaignPreviewBtn" type="button" class="secondary-tool">Generar vista previa de la primera página</button>
-        <button id="campaignSelectAllBtn" type="button" class="secondary-tool" disabled hidden>Seleccionar todas</button>
-        <button id="campaignSelectNoneBtn" type="button" class="secondary-tool" disabled hidden>Quitar selección</button>
-      </div>
-      <div class="campaign-step"><span>03</span><div><strong>Revisión y publicación</strong><small>Guarda el borrador. Publicar requiere aprobación expresa.</small></div></div>
-      <div class="campaign-studio__actions">
-        <button id="campaignSaveBtn" type="button">Preparar y guardar borrador</button>
-        <button id="campaignPublishBtn" type="button" disabled>Aprobar y publicar</button>
-      </div>
-      <p id="campaignStatus" class="campaign-status" role="status" aria-live="polite">Al abrir este panel podrás preparar la campaña.</p>
-    </div>
-    <aside class="campaign-studio__preview">
-      <div class="campaign-step"><span>03</span><div><strong>Vista previa de la edición</strong><small id="campaignPreviewTitle">Primera página que se compartirá</small></div></div>
-      <div id="campaignPreview" aria-label="Vista previa de la primera página"></div>
-      <p id="campaignPageCount" class="campaign-page-count">Aún no se han generado las páginas.</p>
-      <p id="campaignPreviewNote" class="campaign-preview-note">Se comparte únicamente la página 1 de la edición.</p>
-    </aside>
-  </div>
-</section></section>
+</div></div></section></section>
 <section id="coverPreviewPanel" hidden style="max-width:1180px;margin:18px auto;padding:18px;background:#eef1f4;border:1px solid #cbd5df;border-radius:12px;color:#17283c;box-sizing:border-box">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px"><div><p style="margin:0;color:#9a4d3c;font-size:11px;font-weight:800;letter-spacing:.14em">CONTROL DE PORTADA · ANTES DE EXPORTAR</p><h2 style="margin:4px 0;font:700 22px Georgia,serif">Vista completa de la edición</h2><p style="margin:0;color:#5d6874;font-size:13px">Documento PDF completo generado por el mismo motor de exportación. Revisa todas las páginas antes de guardar o imprimir.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="refreshCoverPreviewBtn" type="button" class="secondary-tool">Actualizar vista previa</button><button id="closeCoverPreviewBtn" type="button" class="secondary-tool">Cerrar</button></div></div>
  <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:18px;align-items:start">
@@ -163,7 +116,6 @@ window.addEventListener("unhandledrejection",function(event){
 <script src="/news/assets/news-core.js?v=20261211-langbridge2"></script>
 <script src="/news/assets/edition.js?v=20261213-storage-cleanup1"></script>
 <script src="/news/assets/edition-advertisers.js?v=22"></script>
-<script src="/news/assets/edition-campaign.js?v=30"></script>
 <script src="/news/assets/social-graphic.js?v=23"></script>
 <script src="/news/assets/social-hub.js?v=3"></script>
 <script src="/news/assets/edition-dossier.js?v=16"></script>

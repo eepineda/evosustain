@@ -931,13 +931,24 @@ async function addSource(e){
   if(!error){$("sourceForm").reset();await loadSources();}
 }
 
+const DIRECTORY_COUNTRY_CODES={GB:"Reino Unido",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia",OTHER:"Otro país"};
+function directoryCountryCode(value,city){
+  const raw=String(value||"").trim();
+  if(raw&&DIRECTORY_COUNTRY_CODES[raw])return raw;
+  const byName=Object.entries(DIRECTORY_COUNTRY_CODES).find(([,name])=>name.toLocaleLowerCase("es")===raw.toLocaleLowerCase("es"));
+  if(byName)return byName[0];
+  const legacy=String(city||"");
+  const suffix=legacy.includes(",")?legacy.split(",").slice(1).join(",").trim():"";
+  const inferred=Object.entries(DIRECTORY_COUNTRY_CODES).find(([,name])=>name.toLocaleLowerCase("es")===suffix.toLocaleLowerCase("es"));
+  return inferred?.[0]||"";
+}
 function openDirectoryEdit(item){
   $("directoryEditId").value=item.id;
   $("directoryEditName").value=item.name||"";
   $("directoryEditSlug").value=item.slug||"";
   $("directoryEditCategory").value=item.category||"Instituciones dominicanas";
   $("directoryEditType").value=item.listing_type||"community";
-  $("directoryEditCity").value=item.city||"";
+  $("directoryEditCity").value=item.city||"";\n  const countrySelect=$("directoryEditCountry");\n  if(countrySelect){const countryCode=directoryCountryCode(item.country,item.city);countrySelect.value=countryCode;if(countryCode&&!countrySelect.value){const option=document.createElement("option");option.value=countryCode;option.textContent=DIRECTORY_COUNTRY_CODES[countryCode]||countryCode;countrySelect.appendChild(option);countrySelect.value=countryCode;}}
   $("directoryEditPostcode").value=item.postcode||"";
   $("directoryEditAddress").value=item.address||"";
   $("directoryEditPhone").value=item.phone||"";
@@ -972,7 +983,7 @@ $("directoryEditForm")?.addEventListener("submit",async event=>{
   const services=[];for(const line of $("directoryEditServices").value.split("\n")){const service=line.trim();if(service)services.push(service);}
   const payload={
     name,slug,category:$("directoryEditCategory").value,listing_type:$("directoryEditType").value,
-    city:$("directoryEditCity").value.trim()||"London",postcode:$("directoryEditPostcode").value.trim()||null,
+    city:$("directoryEditCity").value.trim()||null,country:$("directoryEditCountry").value||null,postcode:$("directoryEditPostcode").value.trim()||null,
     address:$("directoryEditAddress").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
     email:$("directoryEditEmail").value.trim()||null,website:website||null,
     description:$("directoryEditDescription").value.trim(),services,

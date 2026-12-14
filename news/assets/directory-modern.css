@@ -71,3 +71,29 @@ html.evo-pwa .directory-hero h1{color:#172435!important;}
 html.evo-pwa .directory-origin .directory-tag,
 html.evo-pwa .directory-origin .directory-origin-tag{color:#087f78!important;}
 html.evo-pwa .directory-origin p{color:#4b5968!important;}
+
+
+/* Directorio: jerarquía de navegación y fichas */
+.directory-explorer{margin:30px 0 34px;padding:24px;border:1px solid #e3e9ef;border-radius:22px;background:linear-gradient(180deg,#fbfcfd 0%,#fff 100%);box-shadow:0 10px 28px rgba(24,50,75,.045)}
+.directory-explorer-head{align-items:center;margin-bottom:18px}
+.directory-explorer-head h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+.directory-explorer-head p{max-width:700px}
+.directory-view-toggle{background:#eef3f6}
+.directory-location-tools{margin:0 0 15px;box-shadow:0 5px 18px rgba(24,50,75,.055)}
+.directory-results-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px;padding:0 2px;color:#718092;font-size:11px}
+.directory-results-bar strong{color:#18324b;font-size:13px}
+.directory-card-location{display:flex;align-items:center;gap:6px;margin:0 0 8px!important;color:#168c83!important;font-size:12px!important;font-weight:700;line-height:1.35}
+.directory-card-location span{font-size:15px}
+.directory-card .directory-tag{display:inline-block;max-width:100%;line-height:1.45}
+.directory-card details summary{font-size:12px!important;font-weight:750}
+.country-directory{margin:30px 0 34px;padding:22px 0 0;border-top:1px solid #e7edf1}
+.country-directory-head{margin-bottom:16px}
+.directory-region-grid{gap:14px}
+.directory-region{box-shadow:0 5px 16px rgba(24,50,75,.035)}
+@media(max-width:760px){
+ .directory-explorer{margin:20px -2px 26px;padding:16px;border-radius:17px}
+ .directory-explorer-head{gap:12px}
+ .directory-results-bar{align-items:flex-start;flex-direction:column;gap:3px}
+ .directory-results-bar span{line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){.directory-explorer{scroll-behavior:auto}}

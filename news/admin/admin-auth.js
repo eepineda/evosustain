@@ -185,9 +185,12 @@ async function init(){
       auth:{detectSessionInUrl:false}
     });
 
+    // Attach the OTP form immediately. Do not make login depend on getSession(),
+    // which can be delayed or fail independently of sending an email code.
+    wireOtpLogin();
+
     client.auth.onAuthStateChange((event,session)=>{
-      // Ignore INITIAL_SESSION/null callbacks: they must not reset the OTP form
-      // after a successful verification. Only explicit sign-in opens the workspace.
+      // Ignore INITIAL_SESSION/null callbacks: they must not reset the OTP form.
       if(event==="SIGNED_IN"&&session) void showApp(session.user);
       if(event==="SIGNED_OUT") showLogin();
     });
@@ -197,7 +200,6 @@ async function init(){
     if(data?.session) await showApp(data.session.user);
     else showLogin();
 
-    wireOtpLogin();
     if(!data?.session) say("loginMessage","");
   }catch(error){
     console.error("Evoford News init:",error);

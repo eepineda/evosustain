@@ -654,16 +654,58 @@ async function deleteCourse(id){
  say("globalMessage","Notas internas guardadas.");
 }
 
+let directoryRequestsData=[];
+let directoryListingsData=[];
+let directoryPage=1;
+const DIRECTORY_PAGE_SIZE=20;
+const directoryStatusLabel=status=>({draft:"Borrador",pending:"Pendiente",published:"Publicado",rejected:"Rechazado",received:"Recibida",converted:"Convertida"})[status]||status||"Sin estado";
+function renderDirectoryAdmin(){
+  const requestQuery=($("directoryRequestSearch")?.value||"").trim().toLocaleLowerCase("es");
+  const requestStatus=$("directoryRequestStatus")?.value||"";
+  const requests=directoryRequestsData.filter(x=>(!requestStatus||x.status===requestStatus)&&[x.listing_name,x.category,x.listing_type,x.contact_name,x.contact_email,x.city,x.country,x.description].some(v=>String(v||"").toLocaleLowerCase("es").includes(requestQuery)));
+  const listingQuery=($("directoryListingSearch")?.value||"").trim().toLocaleLowerCase("es");
+  const listingStatus=$("directoryListingStatus")?.value||"";
+  const listingType=$("directoryListingType")?.value||"";
+  const sponsored=$("directoryListingSponsored")?.value||"";
+  const listings=directoryListingsData.filter(x=>(!listingStatus||x.status===listingStatus)&&(!listingType||x.listing_type===listingType)&&(!sponsored||(sponsored==="yes"?Boolean(x.sponsored):!x.sponsored))&&[x.name,x.category,x.city,x.country,x.address,x.email,x.description].some(v=>String(v||"").toLocaleLowerCase("es").includes(listingQuery)));
+  const counts={draft:0,pending:0,published:0,rejected:0};directoryListingsData.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++;});
+  const received=directoryRequestsData.filter(x=>x.status==="received").length;
+  $("directoryStats").innerHTML=[
+    ["Fichas totales",directoryListingsData.length],
+    ["Borradores",counts.draft],
+    ["Pendientes",counts.pending],
+    ["Publicadas",counts.published],
+    ["Solicitudes por revisar",received]
+  ].map(([label,n])=>'<div class="directory-stat"><strong>'+n+'</strong><span>'+label+'</span></div>').join("");
+  $("directoryRequestCount").textContent=requests.length+" de "+directoryRequestsData.length+" solicitudes";
+  $("directorySubmissionList").innerHTML=requests.length?requests.map(x=>{
+    const place=[x.city,x.country].filter(Boolean).join(", ");
+    const date=x.created_at?new Date(x.created_at).toLocaleDateString("es-GB"):"Fecha no disponible";
+    return '<article class="item directory-record"><div class="directory-record-main"><div class="directory-record-top"><span class="directory-status directory-status--'+safe(x.status)+'">'+safe(directoryStatusLabel(x.status))+'</span><time>'+safe(date)+'</time></div><h3>'+safe(x.listing_name)+'</h3><p>'+safe(x.category)+' · '+safe(x.listing_type)+' · '+safe(place||"Ubicación por confirmar")+'</p><p>'+safe(x.contact_name)+' · '+safe(x.contact_email)+'</p><p class="directory-record-description">'+safe(x.description)+'</p></div><div class="item-actions">'+(x.status==="received"?'<button type="button" class="secondary" data-directory-convert="'+safe(x.id)+'">Crear borrador</button><button type="button" class="secondary" data-directory-reject="'+safe(x.id)+'">Descartar</button>':x.status==="converted"&&x.listing_id?'<button type="button" class="secondary" data-directory-edit="'+safe(x.listing_id)+'">Abrir ficha creada</button>':'')+'</div></article>';
+  }).join(""):'<p class="muted">No hay solicitudes que coincidan con estos filtros.</p>';
+  $("directoryListingCount").textContent=listings.length+" de "+directoryListingsData.length+" fichas";
+  const pages=Math.max(1,Math.ceil(listings.length/DIRECTORY_PAGE_SIZE));
+  directoryPage=Math.min(Math.max(1,directoryPage),pages);
+  const pageItems=listings.slice((directoryPage-1)*DIRECTORY_PAGE_SIZE,directoryPage*DIRECTORY_PAGE_SIZE);
+  $("directoryAdminList").innerHTML=pageItems.length?pageItems.map(x=>{
+    const place=[x.city,x.country].filter(Boolean).join(", ");
+    return '<article class="item directory-record"><div class="directory-record-main"><div class="directory-record-top"><span class="directory-status directory-status--'+safe(x.status)+'">'+safe(directoryStatusLabel(x.status))+'</span>'+(x.sponsored?'<span class="directory-sponsored">Patrocinado</span>':'<span class="directory-ordinary">No patrocinado</span>')+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.category)+' · '+safe(x.listing_type==="business"?"Empresa / negocio":"Comunidad / institución")+' · '+safe(place||"Ubicación por confirmar")+'</p><p class="directory-record-contact">'+safe(x.email||"Sin correo registrado")+(x.phone?" · "+safe(x.phone):"")+'</p></div><div class="item-actions"><button type="button" class="secondary" data-directory-edit="'+safe(x.id)+'">Editar</button><button type="button" class="secondary" data-directory-toggle="'+safe(x.id)+'" data-status="'+safe(x.status)+'">'+(x.status==="published"?"Retirar":"Publicar")+'</button><button type="button" class="secondary" data-directory-delete="'+safe(x.id)+'">Eliminar</button></div></article>';
+  }).join(""):'<p class="muted">No hay fichas que coincidan con estos filtros.</p>';
+  $("directoryPageInfo").textContent="Página "+directoryPage+" / "+pages+" · "+listings.length+" resultados";
+  $("directoryPrevPage").disabled=directoryPage<=1;
+  $("directoryNextPage").disabled=directoryPage>=pages;
+}
 async function loadDirectoryAdmin(){
   const [sub,items]=await Promise.all([
     client.from("directory_submissions").select("*").order("created_at",{ascending:false}),
     client.from("directory_listings").select("*").order("created_at",{ascending:false})
   ]);
-  const subRoot=$("directorySubmissionList"),listRoot=$("directoryAdminList");
-  if(sub.error)subRoot.innerHTML='<p class="muted">'+safe(sub.error.message)+'</p>';
-  else subRoot.innerHTML=sub.data.length?sub.data.map(x=>'<article class="item"><div><h3>'+safe(x.listing_name)+'</h3><p>'+safe(x.category)+' · '+safe(x.listing_type)+' · '+safe(x.contact_name)+' · '+safe(x.contact_email)+' · '+safe(x.status)+'</p><p>'+safe(x.description)+'</p></div><div class="item-actions">'+(x.status==='received'?'<button class="secondary" data-directory-convert="'+x.id+'">Crear ficha</button><button class="secondary" data-directory-reject="'+x.id+'">Descartar</button>':'')+'</div></article>').join(""):'<p class="muted">No hay solicitudes pendientes.</p>';
-  if(items.error)listRoot.innerHTML='<p class="muted">'+safe(items.error.message)+'</p>';
-  else listRoot.innerHTML=items.data.length?items.data.map(x=>'<article class="item"><div><h3>'+safe(x.name)+'</h3><p>'+safe(x.category)+' · '+safe(x.city)+' · '+safe(x.status)+(x.sponsored?' · Patrocinado':'')+'</p></div><div class="item-actions"><button type="button" class="secondary" data-directory-edit="'+x.id+'">Editar</button><button class="secondary" data-directory-toggle="'+x.id+'" data-status="'+x.status+'">'+(x.status==='published'?'Retirar':'Publicar')+'</button><button class="secondary" data-directory-delete="'+x.id+'">Eliminar</button></div></article>').join(""):'<p class="muted">Todavía no hay fichas creadas.</p>';
+  if(sub.error){$("directorySubmissionList").innerHTML='<p class="muted">'+safe(sub.error.message)+'</p>';return;}
+  if(items.error){$("directoryAdminList").innerHTML='<p class="muted">'+safe(items.error.message)+'</p>';return;}
+  directoryRequestsData=sub.data||[];
+  directoryListingsData=items.data||[];
+  directoryPage=1;
+  renderDirectoryAdmin();
 }
 async function handleDirectoryAction(e){
  const b=e.target.closest("button");if(!b)return;
@@ -915,6 +957,10 @@ function wire(){
   $("articleCommentsList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-article-comment]");if(button)deleteArticleComment(button.dataset.deleteArticleComment,button);});
   $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
   $("refreshDirectoryBtn").addEventListener("click",loadDirectoryAdmin);
+  ["directoryRequestSearch","directoryRequestStatus"].forEach(id=>$(id)?.addEventListener(id.endsWith("Search")?"input":"change",renderDirectoryAdmin));
+  ["directoryListingSearch","directoryListingStatus","directoryListingType","directoryListingSponsored"].forEach(id=>$(id)?.addEventListener(id.endsWith("Search")?"input":"change",()=>{directoryPage=1;renderDirectoryAdmin();}));
+  $("directoryPrevPage")?.addEventListener("click",()=>{directoryPage=Math.max(1,directoryPage-1);renderDirectoryAdmin();});
+  $("directoryNextPage")?.addEventListener("click",()=>{directoryPage++;renderDirectoryAdmin();});
   $("refreshCoursesBtn").addEventListener("click",loadCourses);
   $("refreshAcademyProjectsBtn")?.addEventListener("click",loadAcademyProjects);
   $("academyProjectSearch")?.addEventListener("input",filterAcademyProjects);

@@ -1014,7 +1014,9 @@ function openDirectoryEdit(item){
   $("directoryEditSlug").value=item.slug||"";
   $("directoryEditCategory").value=item.category||"Instituciones dominicanas";
   $("directoryEditType").value=item.listing_type||"community";
-  $("directoryEditCity").value=item.city||"";\n  const countrySelect=$("directoryEditCountry");\n  if(countrySelect){const countryCode=directoryCountryCode(item.country,item.city);countrySelect.value=countryCode;if(countryCode&&!countrySelect.value){const option=document.createElement("option");option.value=countryCode;option.textContent=DIRECTORY_COUNTRY_CODES[countryCode]||countryCode;countrySelect.appendChild(option);countrySelect.value=countryCode;}}
+  $("directoryEditCity").value=item.city||"";
+  const countrySelect=$("directoryEditCountry");
+  if(countrySelect){const countryCode=directoryCountryCode(item.country,item.city);countrySelect.value=countryCode;if(countryCode&&!countrySelect.value){const option=document.createElement("option");option.value=countryCode;option.textContent=DIRECTORY_COUNTRY_CODES[countryCode]||countryCode;countrySelect.appendChild(option);countrySelect.value=countryCode;}}
   $("directoryEditPostcode").value=item.postcode||"";
   $("directoryEditAddress").value=item.address||"";
   $("directoryEditPhone").value=item.phone||"";

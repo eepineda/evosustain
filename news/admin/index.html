@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#102b4e">
   <meta name="robots" content="noindex,nofollow">
   <title>Acceso editorial | Evoford News</title>
-  <link rel="stylesheet" href="./admin.css?v=20261211-audience1">
+  <link rel="stylesheet" href="./admin.css?v=20261214-directory-workspace1">
   <link rel="stylesheet" href="./modern-admin.css?v=20261122-project-review1">
   <link rel="stylesheet" href="./editorial-workspace.css?v=20261122-responsive1">
   <link rel="stylesheet" href="./editorial-command-center.css?v=20261122-premium1">
@@ -492,7 +492,27 @@
       </section>
 
       <section id="submissionsTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">COLABORACIONES EXTERNAS</p><h2>Envíos recibidos</h2></div><button id="refreshSubmissionsBtn" class="secondary">Actualizar</button></div><p class="muted">Los envíos son privados. Puedes convertirlos en borradores para revisarlos antes de aprobarlos.</p><div id="submissionsList" class="list"><p class="muted">Cargando…</p></div></section>
-      <section id="directoryTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">COMUNIDAD DOMINICANA · LONDRES</p><h2>Directorio y solicitudes</h2></div><button id="refreshDirectoryBtn" class="secondary">Actualizar</button></div><p class="muted">Revisa las solicitudes recibidas y publica únicamente las fichas verificadas. Las fichas comerciales patrocinadas deben identificarse como tales.</p><div id="directorySubmissionList" class="list"><p class="muted">Cargando solicitudes…</p></div><h2>Fichas del directorio</h2><div id="directoryAdminList" class="list"><p class="muted">Cargando fichas…</p></div><section id="directoryEditPanel" class="panel directory-edit-panel" hidden aria-labelledby="directoryEditTitle">
+      <section id="directoryTab" class="tabview" hidden><div class="section-head"><div><p class="eyebrow">COMUNIDAD DOMINICANA · LONDRES</p><h2>Directorio y solicitudes</h2></div><button id="refreshDirectoryBtn" class="secondary">Actualizar</button></div><p class="muted">Revisa las solicitudes recibidas y publica únicamente las fichas verificadas. Las fichas comerciales patrocinadas deben identificarse como tales.</p>
+<div id="directoryStats" class="directory-stats" aria-live="polite"></div>
+<section class="directory-manager-block">
+  <div class="directory-block-heading"><div><p class="eyebrow">ENTRADAS NUEVAS</p><h3>Solicitudes recibidas</h3><p class="muted">Revisa los datos aportados y convierte una solicitud en borrador para verificarla antes de publicarla.</p></div><span id="directoryRequestCount" class="directory-count"></span></div>
+  <div class="directory-filters">
+    <label>Buscar solicitud<input id="directoryRequestSearch" type="search" placeholder="Nombre, contacto, correo o ciudad"></label>
+    <label>Estado<select id="directoryRequestStatus"><option value="">Todos los estados</option><option value="received">Recibidas</option><option value="converted">Convertidas</option><option value="rejected">Descartadas</option></select></label>
+  </div>
+  <div id="directorySubmissionList" class="list"><p class="muted">Cargando solicitudes…</p></div>
+</section>
+<section class="directory-manager-block">
+  <div class="directory-block-heading"><div><p class="eyebrow">REGISTROS DEL DIRECTORIO</p><h3>Fichas del directorio</h3><p class="muted">Busca, filtra y administra las fichas existentes. Publicar solo debe hacerse después de verificar la información.</p></div><span id="directoryListingCount" class="directory-count"></span></div>
+  <div class="directory-filters directory-filters--listings">
+    <label>Buscar ficha<input id="directoryListingSearch" type="search" placeholder="Nombre, categoría, ciudad o país"></label>
+    <label>Estado<select id="directoryListingStatus"><option value="">Todos los estados</option><option value="draft">Borradores</option><option value="pending">Pendientes</option><option value="published">Publicados</option><option value="rejected">Rechazados</option></select></label>
+    <label>Tipo<select id="directoryListingType"><option value="">Todos los tipos</option><option value="community">Comunidad / institución</option><option value="business">Empresa / negocio</option></select></label>
+    <label>Clasificación<select id="directoryListingSponsored"><option value="">Todas</option><option value="yes">Patrocinadas</option><option value="no">No patrocinadas</option></select></label>
+  </div>
+  <div id="directoryAdminList" class="list"><p class="muted">Cargando fichas…</p></div>
+  <div class="directory-pagination"><button type="button" id="directoryPrevPage" class="secondary" disabled>Anterior</button><span id="directoryPageInfo" aria-live="polite">Página 1</span><button type="button" id="directoryNextPage" class="secondary" disabled>Siguiente</button></div>
+</section><section id="directoryEditPanel" class="panel directory-edit-panel" hidden aria-labelledby="directoryEditTitle">
   <div class="section-head"><div><p class="eyebrow">GESTIÓN DEL DIRECTORIO</p><h2 id="directoryEditTitle">Editar ficha</h2></div><button type="button" id="closeDirectoryEdit" class="secondary">Cerrar</button></div>
   <form id="directoryEditForm">
     <input id="directoryEditId" type="hidden">

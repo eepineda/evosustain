@@ -1189,24 +1189,39 @@ async function saveCourseNotes(id){
 
 function renderDirectoryAdmin(){
  const subRoot=$("directorySubmissionList"),listRoot=$("directoryAdminList");
- const sp=Math.max(1,Math.ceil(directorySubmissionRows.length/ADMIN_LIST_PAGE_SIZE)),lp=Math.max(1,Math.ceil(directoryListingRows.length/ADMIN_LIST_PAGE_SIZE));
+ const requestQuery=($("directoryRequestSearch")?.value||"").trim().toLocaleLowerCase("es");
+ const requestStatus=$("directoryRequestStatus")?.value||"";
+ const requests=directorySubmissionRows.filter(x=>(!requestStatus||x.status===requestStatus)&&[x.listing_name,x.category,x.listing_type,x.contact_name,x.contact_email,x.city,x.country,x.description].some(v=>String(v||"").toLocaleLowerCase("es").includes(requestQuery)));
+ const listingQuery=($("directoryListingSearch")?.value||"").trim().toLocaleLowerCase("es");
+ const listingStatus=$("directoryListingStatus")?.value||"";
+ const listingType=$("directoryListingType")?.value||"";
+ const sponsored=$("directoryListingSponsored")?.value||"";
+ const listings=directoryListingRows.filter(x=>(!listingStatus||x.status===listingStatus)&&(!listingType||x.listing_type===listingType)&&(!sponsored||(sponsored==="yes"?Boolean(x.sponsored):!x.sponsored))&&[x.name,x.category,x.city,x.country,x.address,x.email,x.description].some(v=>String(v||"").toLocaleLowerCase("es").includes(listingQuery)));
+ const counts={draft:0,pending:0,published:0,rejected:0};directoryListingRows.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++;});
+ const received=directorySubmissionRows.filter(x=>x.status==="received").length;
+ const stats=$("directoryStats");
+ if(stats)stats.innerHTML=[["Fichas totales",directoryListingRows.length],["Borradores",counts.draft],["Pendientes",counts.pending],["Publicadas",counts.published],["Solicitudes por revisar",received]].map(([label,n])=>'<div class="directory-stat"><strong>'+n+'</strong><span>'+label+'</span></div>').join("");
+ const requestCount=$("directoryRequestCount");if(requestCount)requestCount.textContent=requests.length+" de "+directorySubmissionRows.length+" solicitudes";
+ const listingCount=$("directoryListingCount");if(listingCount)listingCount.textContent=listings.length+" de "+directoryListingRows.length+" fichas";
+ const sp=Math.max(1,Math.ceil(requests.length/ADMIN_LIST_PAGE_SIZE)),lp=Math.max(1,Math.ceil(listings.length/ADMIN_LIST_PAGE_SIZE));
  directorySubmissionPage=Math.min(Math.max(1,directorySubmissionPage),sp);directoryListingPage=Math.min(Math.max(1,directoryListingPage),lp);
- const subs=directorySubmissionRows.slice((directorySubmissionPage-1)*ADMIN_LIST_PAGE_SIZE,directorySubmissionPage*ADMIN_LIST_PAGE_SIZE);
- const items=directoryListingRows.slice((directoryListingPage-1)*ADMIN_LIST_PAGE_SIZE,directoryListingPage*ADMIN_LIST_PAGE_SIZE);
- subRoot.innerHTML=(subs.length?subs.map(x=>'<article class="item"><div><h3>'+safe(x.listing_name)+'</h3><p>'+safe(x.category)+' · '+safe(x.listing_type)+' · '+safe(x.contact_name)+' · '+safe(x.contact_email)+' · '+safe(x.status)+'</p><p>'+safe(x.description)+'</p></div><div class="item-actions">'+(x.status==='received'?'<button class="secondary" data-directory-convert="'+x.id+'">Crear ficha</button><button class="secondary" data-directory-reject="'+x.id+'">Descartar</button>':'')+'</div></article>').join(""):'<p class="muted">No hay solicitudes pendientes.</p>')+adminPager(directorySubmissionPage,directorySubmissionRows.length,"directory-sub-page");
- listRoot.innerHTML=(items.length?items.map(x=>'<article class="item"><div><h3>'+safe(x.name)+'</h3><p>'+safe(x.category)+' · '+safe(x.city)+' · '+safe(x.status)+(x.sponsored?' · Patrocinado':'')+'</p></div><div class="item-actions"><button type="button" class="secondary" data-directory-edit="'+x.id+'">Editar</button><button class="secondary" data-directory-toggle="'+x.id+'" data-status="'+x.status+'">'+(x.status==='published'?'Retirar':'Publicar')+'</button><button class="secondary" data-directory-delete="'+x.id+'">Eliminar</button></div></article>').join(""):'<p class="muted">Todavía no hay fichas creadas.</p>')+adminPager(directoryListingPage,directoryListingRows.length,"directory-list-page");
+ const subs=requests.slice((directorySubmissionPage-1)*ADMIN_LIST_PAGE_SIZE,directorySubmissionPage*ADMIN_LIST_PAGE_SIZE);
+ const items=listings.slice((directoryListingPage-1)*ADMIN_LIST_PAGE_SIZE,directoryListingPage*ADMIN_LIST_PAGE_SIZE);
+ subRoot.innerHTML=(subs.length?subs.map(x=>'<article class="item directory-record"><div class="directory-record-main"><div class="directory-record-top"><span class="directory-status directory-status--'+safe(x.status)+'">'+safe(({received:"Recibida",converted:"Convertida",rejected:"Descartada"})[x.status]||x.status)+'</span></div><h3>'+safe(x.listing_name)+'</h3><p>'+safe(x.category)+' · '+safe(x.listing_type)+' · '+safe(x.contact_name)+' · '+safe(x.contact_email)+'</p><p>'+safe(x.description)+'</p></div><div class="item-actions">'+(x.status==="received"?'<button type="button" class="secondary" data-directory-convert="'+safe(x.id)+'">Crear borrador</button><button type="button" class="secondary" data-directory-reject="'+safe(x.id)+'">Descartar</button>':x.status==="converted"&&x.listing_id?'<button type="button" class="secondary" data-directory-edit="'+safe(x.listing_id)+'">Abrir ficha creada</button>':'')+'</div></article>').join(""):'<p class="muted">No hay solicitudes que coincidan con estos filtros.</p>')+adminPager(directorySubmissionPage,requests.length,"directory-sub-page");
+ listRoot.innerHTML=(items.length?items.map(x=>'<article class="item directory-record"><div class="directory-record-main"><div class="directory-record-top"><span class="directory-status directory-status--'+safe(x.status)+'">'+safe(({draft:"Borrador",pending:"Pendiente",published:"Publicado",rejected:"Rechazado"})[x.status]||x.status)+'</span>'+(x.sponsored?'<span class="directory-sponsored">Patrocinado</span>':'<span class="directory-ordinary">No patrocinado</span>')+'</div><h3>'+safe(x.name)+'</h3><p>'+safe(x.category)+' · '+safe(x.city||"Ubicación por confirmar")+' · '+safe(x.listing_type==="business"?"Empresa / negocio":"Comunidad / institución")+'</p><p>'+safe(x.email||"Sin correo registrado")+'</p></div><div class="item-actions"><button type="button" class="secondary" data-directory-edit="'+safe(x.id)+'">Editar</button><button type="button" class="secondary" data-directory-toggle="'+safe(x.id)+'" data-status="'+safe(x.status)+'">'+(x.status==="published"?"Retirar":"Publicar")+'</button><button type="button" class="secondary" data-directory-delete="'+safe(x.id)+'">Eliminar</button></div></article>').join(""):'<p class="muted">No hay fichas que coincidan con estos filtros.</p>')+adminPager(directoryListingPage,listings.length,"directory-list-page");
 }
 async function loadDirectoryAdmin(){
  const [sub,items]=await Promise.all([
-  client.from("directory_submissions").select("id,listing_name,category,listing_type,contact_name,contact_email,status,description,created_at").order("created_at",{ascending:false}),
-  client.from("directory_listings").select("id,name,category,city,status,sponsored,created_at").order("created_at",{ascending:false})
+  client.from("directory_submissions").select("*").order("created_at",{ascending:false}),
+  client.from("directory_listings").select("*").order("created_at",{ascending:false})
  ]);
  if(sub.error){$("directorySubmissionList").innerHTML='<p class="muted">'+safe(sub.error.message)+'</p>';directorySubmissionRows=[];}
  else directorySubmissionRows=sub.data||[];
  if(items.error){$("directoryAdminList").innerHTML='<p class="muted">'+safe(items.error.message)+'</p>';directoryListingRows=[];}
  else directoryListingRows=items.data||[];
  directorySubmissionPage=1;directoryListingPage=1;renderDirectoryAdmin();
-}async function handleDirectoryAction(e){
+}
+async function handleDirectoryAction(e){
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.directoryEdit){
   const {data:item,error}=await client.from("directory_listings").select("*").eq("id",b.dataset.directoryEdit).single();
@@ -1601,6 +1616,8 @@ function wire(){
   $("sourceForm").addEventListener("submit",addSource);
   $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
   $("refreshDirectoryBtn").addEventListener("click",loadDirectoryAdmin);
+  ["directoryRequestSearch","directoryRequestStatus"].forEach(id=>$(id)?.addEventListener(id.endsWith("Search")?"input":"change",()=>{directorySubmissionPage=1;renderDirectoryAdmin();}));
+  ["directoryListingSearch","directoryListingStatus","directoryListingType","directoryListingSponsored"].forEach(id=>$(id)?.addEventListener(id.endsWith("Search")?"input":"change",()=>{directoryListingPage=1;renderDirectoryAdmin();}));
   $("refreshCoursesBtn").addEventListener("click",()=>{loadCourses();loadAcademyCatalog();});
   $("newAcademyCourseBtn")?.addEventListener("click",()=>editAcademyCourse(null));
   $("cancelAcademyCourseBtn")?.addEventListener("click",()=>{$("academyCourseForm").hidden=true;});

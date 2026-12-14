@@ -78,6 +78,7 @@
           if (error) throw error;
 
           message.textContent = "Código verificado. Abriendo el espacio editorial…";
+          window.location.replace("/news/admin/");
         }
       } catch (error) {
         console.error("Evoford News OTP login:", error);

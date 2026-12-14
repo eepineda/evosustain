@@ -77,7 +77,7 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 .directory-region-links a span{color:#a9232d}
 @media(max-width:680px){.directory-region-grid{grid-template-columns:1fr}.directory-region{padding:16px}}
 </style><link rel="stylesheet" href="assets/news-core.css?v=1"><link rel="stylesheet" href="assets/directory-language.css?v=1">
-<link rel="stylesheet" href="assets/directory-modern.css?v=1">
+<link rel="stylesheet" href="assets/directory-modern.css?v=20261214-directory-layout1">
 <script src="assets/news-core.js?v=1"></script>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
@@ -101,6 +101,20 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 <main class="directory-wrap"><section class="directory-hero"><span class="kicker">GUÍA DE SERVICIOS · DIÁSPORA DOMINICANA</span><h1>Servicios para dominicanos en el exterior</h1><p>Una guía de instituciones, servicios públicos, educación, vivienda, hipotecas, banca, empleo y apoyo comunitario para dominicanos en Reino Unido, España, Europa y República Dominicana.</p></section>
 <section class="directory-origin" aria-label="Origen y alcance del directorio"><div><span class="directory-tag">NUESTRAS RAÍCES</span><h2>La comunidad dominicana, en el centro</h2><p>Este directorio nace para apoyar a los dominicanos dentro y fuera del país: desde quienes llegan a Londres hasta quienes necesitan orientación, servicios o mantener sus vínculos con República Dominicana y España.</p></div><div><span class="directory-tag">UNA COMUNIDAD ABIERTA</span><p>La cobertura incluye Reino Unido, España y otros países europeos, además de República Dominicana. Priorizamos recursos prácticos y entidades que puedan ayudar directamente a la comunidad dominicana.</p></div></section>
 
+<section class="directory-explorer" aria-label="Explorar directorio por mapa">
+  <div class="directory-explorer-head"><div><span class="directory-tag">EXPLORAR POR UBICACIÓN</span><h2>Encuentra servicios por país y ciudad</h2><p>Consulta las entidades publicadas en cada territorio. Los marcadores señalan la ciudad, no la dirección exacta.</p></div>
+    <div class="directory-view-toggle" role="group" aria-label="Modo de visualización"><button type="button" class="is-active" id="directoryCardsView" aria-pressed="true">Tarjetas</button><button type="button" id="directoryMapView" aria-pressed="false">Mapa</button></div>
+  </div>
+  <div class="directory-tools directory-location-tools">
+    <input id="directorySearch" type="search" placeholder="Buscar institución, banco, ayuda, vivienda, estudios o ubicación…" aria-label="Buscar en el directorio">
+    <select id="directoryCategory" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option><option>Embajadas y consulados</option><option>Instituciones dominicanas</option><option>Asociaciones</option><option>Educación y formación</option><option>Vivienda y apoyo público</option><option>Vivienda e hipotecas</option><option>Banca y finanzas</option><option>Asesoría legal y migratoria</option><option>Salud y bienestar</option><option>Empleo y formación</option><option>Negocios dominicanos</option><option>Servicios profesionales</option><option>Comunidad y eventos</option></select>
+    <select id="directoryCountry" aria-label="Filtrar por país"><option value="">Todos los países</option></select>
+    <select id="directoryCity" aria-label="Filtrar por ciudad"><option value="">Todas las ciudades</option></select>
+  </div>
+  <div class="directory-results-bar"><strong id="directoryResultsCount" aria-live="polite">Cargando fichas…</strong><span>Información revisada por la redacción · Consulta los datos de contacto en cada ficha</span></div>
+  <div id="directoryList" class="directory-grid"><p class="directory-empty">Cargando directorio…</p></div>
+  <div id="directoryMapPanel" class="directory-map-panel" hidden><div id="directoryMap" role="region" aria-label="Mapa de servicios publicados"></div><p id="directoryMapNote" class="directory-map-note">Los puntos representan el centro aproximado de cada ciudad. No indican la dirección exacta de la entidad.</p></div>
+</section>
 <section class="country-directory" aria-label="Servicios por territorio">
   <div class="country-directory-head"><span class="flag" aria-hidden="true">🌍</span><div><h2>Servicios para la comunidad dominicana</h2><p>Recursos prácticos organizados por territorio para encontrar instituciones, orientación y servicios de interés.</p></div></div>
   <div class="directory-region-grid">
@@ -136,19 +150,6 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
       </div>
     </article>
   </div>
-</section>
-<section class="directory-explorer" aria-label="Explorar directorio por mapa">
-  <div class="directory-explorer-head"><div><span class="directory-tag">EXPLORAR POR UBICACIÓN</span><h2>Encuentra servicios por país y ciudad</h2><p>Consulta las entidades publicadas en cada territorio. Los marcadores señalan la ciudad, no la dirección exacta.</p></div>
-    <div class="directory-view-toggle" role="group" aria-label="Modo de visualización"><button type="button" class="is-active" id="directoryCardsView" aria-pressed="true">Tarjetas</button><button type="button" id="directoryMapView" aria-pressed="false">Mapa</button></div>
-  </div>
-  <div class="directory-tools directory-location-tools">
-    <input id="directorySearch" type="search" placeholder="Buscar institución, banco, ayuda, vivienda, estudios o ubicación…" aria-label="Buscar en el directorio">
-    <select id="directoryCategory" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option><option>Embajadas y consulados</option><option>Instituciones dominicanas</option><option>Asociaciones</option><option>Educación y formación</option><option>Vivienda y apoyo público</option><option>Vivienda e hipotecas</option><option>Banca y finanzas</option><option>Asesoría legal y migratoria</option><option>Salud y bienestar</option><option>Empleo y formación</option><option>Negocios dominicanos</option><option>Servicios profesionales</option><option>Comunidad y eventos</option></select>
-    <select id="directoryCountry" aria-label="Filtrar por país"><option value="">Todos los países</option></select>
-    <select id="directoryCity" aria-label="Filtrar por ciudad"><option value="">Todas las ciudades</option></select>
-  </div>
-  <div id="directoryList" class="directory-grid"><p class="directory-empty">Cargando directorio…</p></div>
-  <div id="directoryMapPanel" class="directory-map-panel" hidden><div id="directoryMap" role="region" aria-label="Mapa de servicios publicados"></div><p id="directoryMapNote" class="directory-map-note">Los puntos representan el centro aproximado de cada ciudad. No indican la dirección exacta de la entidad.</p></div>
 </section>
 <section class="directory-request"><span class="directory-tag">PARTICIPA</span><h2>¿Quieres incluir una entidad o negocio?</h2><p>Envía los datos para que la redacción los revise. La inclusión no es automática ni garantiza publicación.</p><form id="directoryForm" class="directory-form">
 <label>Nombre de la entidad o negocio<input name="listing_name" maxlength="160" required></label><label>Tipo<select name="listing_type"><option value="community">Institución o asociación comunitaria</option><option value="business">Negocio o profesional</option></select></label>

@@ -181,19 +181,81 @@ async function init(){
       say("loginMessage","No se ha cargado la biblioteca de acceso de Supabase. Recarga la página.");
       return;
     }
-    client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+      auth:{detectSessionInUrl:false}
+    });
+
+    client.auth.onAuthStateChange((_event,session)=>{
+      if(session) void showApp(session.user);
+      else showLogin();
+    });
+
     const {data,error}=await client.auth.getSession();
     if(error) throw error;
     if(data?.session) await showApp(data.session.user);
-    client.auth.onAuthStateChange(async (_event,session)=> {
-      if(session) await showApp(session.user);
-      else showLogin();
-    });
+    else showLogin();
+
+    wireOtpLogin();
     if(!data?.session) say("loginMessage","");
   }catch(error){
     console.error("Evoford News init:",error);
     say("loginMessage","Error al iniciar el panel: "+(error?.message||"comprueba la conexión y recarga."));
   }
+}
+
+function wireOtpLogin(){
+  const form=$("loginForm");
+  const emailInput=$("email");
+  const codeInput=$("otpCode");
+  const message=$("loginMessage");
+  const button=form?.querySelector('button[type="submit"]');
+  if(!form||!emailInput||!codeInput||!message||!button||form.dataset.otpWired==="1")return;
+  form.dataset.otpWired="1";
+  let awaitingCode=false;
+  let requestedEmail="";
+
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(button.disabled)return;
+    message.textContent="";
+    button.disabled=true;
+    try{
+      if(!awaitingCode){
+        const email=emailInput.value.trim().toLowerCase();
+        if(!isAdminEmail(email))throw new Error("Correo no autorizado.");
+        const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+        if(error)throw error;
+        requestedEmail=email;
+        awaitingCode=true;
+        $("emailStepLabel").hidden=true;
+        $("otpStepLabel").hidden=false;
+        codeInput.hidden=false;
+        codeInput.disabled=false;
+        codeInput.required=true;
+        codeInput.focus();
+        button.textContent="Verificar e iniciar sesión";
+        message.textContent="Código enviado. Introduce los ocho dígitos recibidos.";
+      }else{
+        const token=codeInput.value.replace(/\D/g,"").slice(0,8);
+        if(!/^\d{8}$/.test(token))throw new Error("Introduce el código completo de ocho dígitos.");
+        message.textContent="Verificando código…";
+        const {data,error}=await client.auth.verifyOtp({email:requestedEmail,token,type:"email"});
+        if(error)throw error;
+        const session=data?.session;
+        if(!session)throw new Error("El código se ha validado, pero no se ha recuperado la sesión. Recarga e inténtalo una sola vez.");
+        await showApp(session.user);
+      }
+    }catch(error){
+      console.error("Evoford News OTP login:",error);
+      message.textContent=error?.message||"No se pudo completar el acceso.";
+    }finally{
+      button.disabled=false;
+    }
+  });
+
+  codeInput.addEventListener("input",()=>{
+    codeInput.value=codeInput.value.replace(/\D/g,"").slice(0,8);
+  });
 }
 function showLogin(){ currentUser=null; $("loginView").hidden=false; $("appView").hidden=true; }
 

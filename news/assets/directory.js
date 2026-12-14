@@ -4,6 +4,13 @@ const cityCoords={"Madrid, España":[40.4168,-3.7038],"Barcelona, España":[41.3
 const countryNames={GB:"Reino Unido",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia",OTHER:"Otro país"};
 const countryCodes=Object.fromEntries(Object.entries(countryNames).flatMap(([code,name])=>[[code,code],[name.toLocaleLowerCase("es"),code]]));
 const countryLabel=value=>countryNames[value]||value||"";
+Object.assign(cityCoords,{
+"Ávila, España":[40.6565,-4.6818],"Guadalajara, España":[40.6333,-3.1667],"Torre del Mar, España":[36.7425,-4.0928],
+"Saint-Denis, Francia":[48.9362,2.3574],"Lille, Francia":[50.6292,3.0573],
+"Bolonia, Italia":[44.4949,11.3426],"Nápoles, Italia":[40.8518,14.2681],"Venecia, Italia":[45.4408,12.3155],
+"Amstelveen, Países Bajos":[52.3008,4.8632],"Oslo, Noruega":[59.9139,10.7522],
+"Västra Frölunda, Suecia":[57.6467,11.9297],"Gossau, Zúrich, Suiza":[47.3055,8.7581]
+});
 const countryOf=(country,city)=>{const raw=String(country||"").trim();if(raw)return countryLabel(raw);const legacy=String(city||"");return legacy.includes(",")?legacy.split(",").slice(1).join(",").trim():"";};
 const cityName=city=>String(city||"").split(",")[0].trim();
 const mapCityKey=(city,country)=>cityName(city)+", "+countryOf(country,city);

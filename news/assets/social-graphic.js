@@ -44,6 +44,7 @@ function renderSocialDirectory(){
  socialDirectory.forEach(group=>{
   const details=document.createElement("details");details.style.cssText="border:1px solid #dce3e9;border-radius:7px;padding:9px 11px;margin:7px 0;background:#fff";
   const summary=document.createElement("summary");summary.textContent=language==="en"?group.en:group.es;summary.style.cssText="font-weight:700;cursor:pointer;color:#243b53";details.appendChild(summary);
+  const bulk=document.createElement("button");bulk.type="button";bulk.textContent=language==="en"?"Select all 12":"Seleccionar las 12";bulk.style.cssText="margin:9px 0 2px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#f6f8fa;color:#243b53;font-size:11px;font-weight:700;cursor:pointer";bulk.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=true);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(bulk);const clear=document.createElement("button");clear.type="button";clear.textContent=language==="en"?"Clear group":"Quitar grupo";clear.style.cssText="margin:9px 0 2px 6px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#fff;color:#596674;font-size:11px;cursor:pointer";clear.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=false);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(clear);
   const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;margin-top:10px";
   group.accounts.forEach(([handle,label])=>{
    const row=document.createElement("label");row.style.cssText="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:400;color:#344454";
@@ -100,7 +101,7 @@ function socialTags(article,lang=contentLanguage()){
  if(/united kingdom|reino unido|britain|british|london|england/.test(source)){["#UnitedKingdom","#UKNews","#Britain"].forEach(add);}
  if(/spain|españa|espanol|español|madrid|barcelona/.test(source)){["#España","#NoticiasEspaña","#SpainNews"].forEach(add);}
  if(/europe|europa|european union|union europea|brussels|bruselas/.test(source)){["#Europe","#EuropeanUnion","#Europa"].forEach(add);}
- return tags.slice(0,9).join(" ");
+ return tags.slice(0,12).join(" ");
 }
 function makeCaption(){
  const lang=contentLanguage();

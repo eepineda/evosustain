@@ -1578,6 +1578,7 @@ function wireArticleFormatters(){
 }
 
 function wire(){
+  $("loginForm")?.addEventListener("submit",login,{once:true});
   wireArticleFormatters();
   $("purgeOldEditionPdfsBtn")?.addEventListener("click",async event=>{
     const button=event.currentTarget,status=$("purgeOldEditionPdfsStatus");
@@ -1609,7 +1610,6 @@ function wire(){
   $("printAccessList")?.addEventListener("click",event=>{const button=event.target.closest("[data-delete-print-access]");if(button)deletePrintAccess(button.dataset.deletePrintAccess,button);});
   $("refreshOverviewBtn").addEventListener("click",()=>loadOverview(true));
   $("overviewRange").addEventListener("change",()=>loadOverview(true));
-  $("loginForm").addEventListener("submit",login);
   $("logoutBtn").addEventListener("click",()=>client.auth.signOut());
   $("newArticleBtn").addEventListener("click",()=>editArticle(null));
   $("newOpinionAuthorBtn")?.addEventListener("click",()=>editOpinionAuthor(null));
@@ -1769,11 +1769,15 @@ window.addEventListener("error",event=>{
   if(target) target.textContent="Error al cargar el panel: "+(event.message||"error de JavaScript");
 });
 document.addEventListener("DOMContentLoaded",()=>{
-  try{
-    wire();
-    init();
-  }catch(error){
-    console.error("Evoford News startup:",error);
-    say("loginMessage","No se pudo iniciar el panel: "+(error?.message||"error inesperado"));
+  try{wire();}
+  catch(error){
+    console.error("Evoford News wiring:",error);
+    const target=$("loginMessage");
+    if(target)target.textContent="Se ha producido un error al preparar algunas funciones del panel. El acceso se mantiene disponible. "+(error?.message||"");
   }
+  init().catch(error=>{
+    console.error("Evoford News startup:",error);
+    const target=$("loginMessage");
+    if(target)target.textContent="No se pudo iniciar el servicio de acceso: "+(error?.message||"error inesperado");
+  });
 });

@@ -185,9 +185,11 @@ async function init(){
       auth:{detectSessionInUrl:false}
     });
 
-    client.auth.onAuthStateChange((_event,session)=>{
-      if(session) void showApp(session.user);
-      else showLogin();
+    client.auth.onAuthStateChange((event,session)=>{
+      // Ignore INITIAL_SESSION/null callbacks: they must not reset the OTP form
+      // after a successful verification. Only explicit sign-in opens the workspace.
+      if(event==="SIGNED_IN"&&session) void showApp(session.user);
+      if(event==="SIGNED_OUT") showLogin();
     });
 
     const {data,error}=await client.auth.getSession();

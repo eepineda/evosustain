@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./editorial-navigation.css?v=20261213-edition-panels1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-login.js?v=20261214-standalone-login1"></script>
+  <script defer src="/news/admin/admin-login.js?v=20261214-email-otp1"></script>
   <script defer src="/news/admin/admin-auth.js?v=20261214-standalone-login1"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
@@ -29,11 +29,17 @@
     <section id="loginView" class="panel login-panel">
       <p class="eyebrow">ACCESO RESTRINGIDO</p>
       <h1>Redacción</h1>
-      <p>Introduce el correo autorizado. Recibirás un enlace seguro para iniciar sesión.</p>
+      <p>Introduce el correo autorizado. Recibirás un código de seis dígitos para iniciar sesión.</p>
       <form id="loginForm">
-        <label for="email">Correo electrónico</label>
-        <input id="email" type="email" placeholder="Introduce tu correo autorizado" required autocomplete="email">
-        <button type="submit">Enviar enlace de acceso</button>
+        <div id="emailStepLabel">
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" placeholder="Introduce tu correo autorizado" required autocomplete="email">
+        </div>
+        <div id="otpStepLabel" hidden>
+          <label for="otpCode">Código de acceso</label>
+          <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Introduce los seis dígitos" maxlength="6" pattern="[0-9]{6}" disabled hidden>
+        </div>
+        <button type="submit">Enviar código de acceso</button>
       </form>
       <p id="loginMessage" class="message" role="status"></p>
     </section>

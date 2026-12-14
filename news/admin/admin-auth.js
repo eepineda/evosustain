@@ -1578,7 +1578,6 @@ function wireArticleFormatters(){
 }
 
 function wire(){
-  $("loginForm")?.addEventListener("submit",login,{once:true});
   wireArticleFormatters();
   $("purgeOldEditionPdfsBtn")?.addEventListener("click",async event=>{
     const button=event.currentTarget,status=$("purgeOldEditionPdfsStatus");

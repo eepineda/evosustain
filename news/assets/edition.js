@@ -290,6 +290,22 @@ window.EvofordOpenPrintPreview=async function(){
   return true;
  }catch(error){previewWindow.close();throw error;}
 };
+async function createCoverImageBlob(pdfBlob){
+ if(!window.pdfjsLib?.getDocument)throw new Error("No está disponible el lector PDF para crear la miniatura.");
+ const pdfjs=window.pdfjsLib;
+ if(pdfjs.GlobalWorkerOptions)pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ const pdf=await pdfjs.getDocument({data:await pdfBlob.arrayBuffer()}).promise;
+ try{
+  const page=await pdf.getPage(1),base=page.getViewport({scale:1}),scale=Math.min(2,1200/base.width),viewport=page.getViewport({scale});
+  const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("No se pudo preparar la imagen de portada.");
+  context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:context,viewport}).promise;
+  const image=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo convertir la portada a WebP.")),"image/webp",0.88));
+  if(!image||image.size<1000)throw new Error("La miniatura generada no es válida.");
+  canvas.width=1;canvas.height=1;return image;
+ }finally{await pdf.destroy();}
+}
 async function publishEdition(distributionMode){
  distributionMode=distributionMode==="review"?"review":"deploy";
  const button=$("publishEditionBtn");
@@ -316,12 +332,20 @@ async function publishEdition(distributionMode){
  try{
   // Produce dos PDFs desde el mismo motor editorial: español e inglés.
   const stamp=Date.now();
-  const pdfPaths={};
+  const pdfPaths={};\n  let coverImagePath="";
   for(const targetLanguage of ["es","en"]){
    button.textContent=targetLanguage==="en"?"Generating English PDF…":"Generando PDF en español…";
    const doc=await createReaderEditionPdf(targetLanguage);
    if(!doc)throw new Error("No se pudo generar el PDF "+targetLanguage.toUpperCase()+".");
    const blob=doc.output("blob");
+   if(targetLanguage==="es"){
+    button.textContent="Generando miniatura de portada…";
+    const coverBlob=await createCoverImageBlob(blob);
+    coverImagePath="covers/"+slug+"-"+stamp+".webp";
+    const coverUpload=await authClient.storage.from("weekly-editions").upload(coverImagePath,coverBlob,{contentType:"image/webp",upsert:false});
+    if(coverUpload.error)throw coverUpload.error;
+    uploadedPaths.push(coverImagePath);
+   }
    if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El PDF "+targetLanguage.toUpperCase()+" está vacío o no es válido.");
    if(blob.size>25*1024*1024)throw new Error("El PDF "+targetLanguage.toUpperCase()+" supera el límite de 25 MB.");
    const path="published/"+slug+"-"+targetLanguage+"-"+stamp+".pdf";
@@ -331,7 +355,7 @@ async function publishEdition(distributionMode){
   }
   const uploadedPath=pdfPaths.es;
   button.textContent=distributionMode==="review"?"Guardando para revisión…":"Activando distribución…";
-  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",distribution_mode:distributionMode,title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,pdf_path_en:pdfPaths.en,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
+  const result=await authClient.functions.invoke("print-edition",{body:{action:"publish_edition",distribution_mode:distributionMode,title:title.trim(),issue_number:issueNumber.trim(),slug,description,edition_type:editionType,pdf_path:uploadedPath,pdf_path_en:pdfPaths.en,cover_image_path:coverImagePath,directory_listing_ids:directoryListingIds,ad_campaign_id:adCampaignId},headers:{Authorization:"Bearer "+session.access_token}});
   if(result.error)throw result.error;
   if(result.data&&result.data.error)throw new Error(result.data.error);
   const queued=result.data?.distribution?.queued;

@@ -183,3 +183,21 @@
  .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:58px!important;max-width:58px!important;height:78px!important;max-height:78px!important}
  .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:52px!important;height:74px!important;max-width:52px!important;max-height:74px!important}
 }
+
+/* Final cover-card refinement: larger, more legible first-page thumbnail. */
+.top-promo-row #printCoverPreview{height:154px!important;min-height:154px!important;max-height:154px!important;padding:5px 6px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading{padding-bottom:2px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading .kicker{font-size:7px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading h2{font-size:9px!important;line-height:1!important;margin:1px 0!important}
+.top-promo-row #printCoverPreview .print-cover-preview__body{padding-top:2px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button{width:104px!important;max-width:104px!important;height:126px!important;max-height:126px!important;padding:1px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:98px!important;height:122px!important;max-width:98px!important;max-height:122px!important;object-fit:contain!important}
+@media(max-width:700px){
+ .top-promo-row #printCoverPreview{height:138px!important;min-height:138px!important;max-height:138px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:82px!important;max-width:82px!important;height:104px!important;max-height:104px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:76px!important;height:100px!important;max-width:76px!important;max-height:100px!important}
+}
+@media(max-width:420px){
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:70px!important;max-width:70px!important;height:90px!important;max-height:90px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:64px!important;height:86px!important;max-width:64px!important;max-height:86px!important}
+}

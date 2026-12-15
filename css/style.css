@@ -678,3 +678,51 @@ body.light{
 body.light .hero-card{
   background:linear-gradient(145deg,#e1f2eb,#f7fbf9);
 }
+
+
+/* Definitive portfolio-aligned dark theme for the public EvoSustain homepage */
+:root{
+  color-scheme:dark;
+  --bg:#101b27;
+  --surface:rgba(23,38,53,.90);
+  --surface-2:#1c3041;
+  --text:#edf2f4;
+  --muted:#aab8c2;
+  --accent:#78b9a9;
+  --border:rgba(170,195,207,.16);
+  --border-strong:rgba(170,195,207,.30);
+  --header-bg:rgba(16,27,39,.94);
+  --nav-bg-mobile:rgba(23,38,53,.98);
+  --hover:rgba(255,255,255,.07);
+}
+html:not(.evo-maintenance-active),html:not(.evo-maintenance-active) body{
+  min-height:100%;
+  background-color:#101b27;
+}
+body:not(.light){
+  color:var(--text);
+  background:
+    radial-gradient(900px 560px at 82% 8%,rgba(120,185,169,.14),transparent 62%),
+    radial-gradient(760px 500px at 8% 24%,rgba(54,111,145,.17),transparent 62%),
+    #101b27 !important;
+  background-attachment:fixed;
+}
+body:not(.light) .section:nth-of-type(even){
+  background:linear-gradient(180deg,rgba(255,255,255,.012),rgba(255,255,255,.028));
+}
+body:not(.light) .section,
+body:not(.light) main{
+  background-color:transparent;
+}
+body:not(.light) .hero-card{
+  background:linear-gradient(145deg,rgba(28,48,65,.96),rgba(16,32,47,.98));
+  color:#edf2f4;
+}
+body:not(.light) .card{
+  background:rgba(23,38,53,.90);
+  border-color:rgba(170,195,207,.16);
+}
+body:not(.light) .ecosystem-bar{
+  background:#071725;
+}
+body.light{color-scheme:light}

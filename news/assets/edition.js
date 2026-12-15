@@ -62,7 +62,7 @@ function applyLanguage(){
  populateFeatureArticleOptions();
  $("backLink").textContent=t.back;$("formatLabel").textContent=t.format;
  $("paperSize").options[0].textContent=t.a4;$("paperSize").options[1].textContent=t.a3;
- $("refreshBtn").textContent=language==="en"?"Refresh content":"Actualizar contenidos";$("printBtn").textContent=language==="en"?"Download PDF":"Descargar PDF";$("pngBtn").textContent=language==="en"?"Download PNG":"Descargar PNG";$("publishEditionBtn").textContent=language==="en"?"Create draft":"Crear borrador";
+ $("refreshBtn").textContent=language==="en"?"Refresh content":"Actualizar contenidos";$("printBtn").textContent=language==="en"?"Download PDF":"Descargar PDF";$("pngBtn").textContent=language==="en"?"Download PNG":"Descargar PNG";$("publishEditionBtn").textContent=language==="en"?"Create draft":"Crear borrador";$("prepareSaveDraftBtn")?.textContent=language==="en"?"Save draft for review":"Guardar borrador para revisión";
  const labels={editorialTabPrepare:language==="en"?"1. Prepare":"1. Preparar",editorialTabReview:language==="en"?"2. Review & publish":"2. Revisar y publicar",editorialTabLayout:language==="en"?"3. Export":"3. Exportar",editorialTabSocial:language==="en"?"4. Promotion":"4. Promoción",editionReviewTitle:language==="en"?"Editions awaiting approval":"Ediciones pendientes de aprobación",editionReviewDescription:language==="en"?"Review the original PDFs. Approval publishes those exact files and activates the subscriber queue.":"Revisa los PDF originales. La aprobación publicará esos mismos archivos y activará la cola de suscriptores.",reloadEditionReviews:language==="en"?"Refresh reviews":"Actualizar revisiones"};
  Object.keys(labels).forEach(id=>{const el=$(id);if(el)el.textContent=labels[id];});
  document.querySelectorAll("[data-approve-review]").forEach(button=>button.textContent=language==="en"?"Approve & distribute":"Aprobar y distribuir");
@@ -285,7 +285,7 @@ window.EvofordOpenPrintPreview=async function(){
   if(!doc)throw new Error("No se pudo generar el PDF de vista previa.");
   const blob=doc.output("blob");
   if(!blob||blob.type!=="application/pdf"||!blob.size)throw new Error("El generador no produjo un PDF válido.");
-  const url=URL.createObjectURL(blob);
+  const url=window.URL.createObjectURL(blob);
   previewWindow.location.replace(url);
   return true;
  }catch(error){previewWindow.close();throw error;}
@@ -425,6 +425,7 @@ $("reloadEditionReviews")?.addEventListener("click",loadEditionReviews);
 loadEditionReviews();
 
  $("publishEditionBtn").addEventListener("click",()=>publishEdition("review"));
+ $("prepareSaveDraftBtn")?.addEventListener("click",()=>publishEdition("review"));
 async function printEdition(){
  const button=$("printBtn");if(!button)return;
  button.disabled=true;

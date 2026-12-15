@@ -4,6 +4,38 @@ const cityCoords={"Madrid, España":[40.4168,-3.7038],"Barcelona, España":[41.3
 const countryNames={GB:"Reino Unido",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia",OTHER:"Otro país"};
 const countryCodes=Object.fromEntries(Object.entries(countryNames).flatMap(([code,name])=>[[code,code],[name.toLocaleLowerCase("es"),code]]));
 Object.assign(cityCoords,{"Viena, Austria":[48.2082,16.3738],"Ginebra, Suiza":[46.2044,6.1432],"Ámsterdam, Países Bajos":[52.3676,4.9041],"Santo Domingo, República Dominicana":[18.4861,-69.9312],"En línea · República Dominicana":[18.4861,-69.9312],"Servicios en el exterior, República Dominicana":[18.4861,-69.9312],"Servicios nacionales y en línea, República Dominicana":[18.4861,-69.9312],"Inglaterra, Reino Unido":[52.3555,-1.1743]});
+Object.assign(cityCoords,{
+"Viena, Austria":[48.2082,16.3738],
+"Ginebra, Suiza":[46.2044,6.1432],
+"Berna, Suiza":[46.948,7.4474],
+"Zúrich, Suiza":[47.3769,8.5417],
+"Praga, República Checa":[50.0755,14.4378],
+"Frankfurt, Alemania":[50.1109,8.6821],
+"Hamburgo, Alemania":[53.5511,9.9937],
+"Berlín, Alemania":[52.52,13.405],
+"Barcelona, España":[41.3874,2.1686],
+"Madrid, España":[40.4168,-3.7038],
+"Valencia, España":[39.4699,-0.3763],
+"París, Francia":[48.8566,2.3522],
+"Lyon, Francia":[45.764,4.8357],
+"Marsella, Francia":[43.2965,5.3698],
+"Londres, Reino Unido":[51.5072,-0.1276],
+"Atenas, Grecia":[37.9838,23.7275],
+"Roma, Italia":[41.9028,12.4964],
+"Milán, Italia":[45.4642,9.19],
+"Génova, Italia":[44.4056,8.9463],
+"Florencia, Italia":[43.7696,11.2558],
+"Bolonia, Italia":[44.4949,11.3426],
+"Amstelveen, Países Bajos":[52.3008,4.8632],
+"La Haya, Países Bajos":[52.0705,4.3007],
+"Amberes, Bélgica":[51.2194,4.4025],
+"Berchem, Bélgica":[51.1911,4.4333],
+"Bruselas, Bélgica":[50.8503,4.3517],
+"Estocolmo, Suecia":[59.3293,18.0686],
+"Västra Frölunda, Suecia":[57.6467,11.9297],
+"Torre del Mar, España":[36.7425,-4.0928],
+"Santo Domingo, República Dominicana":[18.4861,-69.9312]
+});
 const countryCoords={AT:[47.5162,14.5501],BE:[50.5039,4.4699],CH:[46.8182,8.2275],CZ:[49.8175,15.473],DE:[51.1657,10.4515],DO:[18.7357,-70.1627],ES:[40.4637,-3.7492],FR:[46.2276,2.2137],GB:[55.3781,-3.436],GR:[39.0742,21.8243],IT:[41.8719,12.5674],NL:[52.1326,5.2913],NO:[60.472,8.4689],RU:[61.524,105.3188],SE:[60.1282,18.6435]};
 
 const countryLabel=value=>countryNames[value]||value||"";
@@ -49,25 +81,37 @@ function filteredRows(){const en=window.EvoDirectoryLanguage?.lang==="en",q=sear
 function renderCards(found){const en=window.EvoDirectoryLanguage?.lang==="en",t=window.EvoDirectoryLanguage?.t||{};list.innerHTML=found.length?found.map(original=>{const x=localize(original),desc=esc(x.description),short=desc.length>125?desc.slice(0,122).replace(/\s+\S*$/, "")+"…":desc;const details='<div class="directory-details">'+(x.description?'<p>'+desc+'</p>':'')+(x.city?'<p>⌖ '+esc(cityName(x.city))+(x.country?', '+esc(countryLabel(x.country)):'')+'</p>':'')+(x.address?'<p>'+esc(x.address)+(x.postcode?', '+esc(x.postcode):'')+'</p>':'')+(x.contact_name?'<p>'+(en?'Contact: ':'Contacto: ')+esc(x.contact_name)+'</p>':'')+(x.phone?'<p>'+(en?'Phone: ':'Tel. ')+'<a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></p>':'')+(x.email?'<p><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a></p>':'')+(x.website?'<p><a href="'+esc(x.website)+'" target="_blank" rel="noopener noreferrer">'+(en?'Visit website ↗':'Visitar sitio web ↗')+'</a></p>':'')+(x.opening_hours?'<p>'+(en?'Opening hours: ':'Horario: ')+esc(x.opening_hours)+'</p>':'')+((x.services||[]).length?'<p>'+(en?'Services: ':'Servicios: ')+(x.services||[]).map(esc).join(' · ')+'</p>':'')+'</div>';const locationLine=[cityName(x.city||""),countryLabel(x.country)].filter(Boolean).join(", ");return '<article class="directory-card"><span class="directory-tag">'+esc(window.EvoDirectoryLanguage?.category(x.category)||x.category)+(x.sponsored?(en?' · Sponsored':' · Patrocinado'):'')+'</span><h3>'+esc(x.name)+'</h3>'+(locationLine?'<p class="directory-card-location"><span aria-hidden="true">⌖</span> '+esc(localCity(locationLine))+'</p>':'')+'<p class="directory-summary">'+short+'</p><details><summary>'+(en?'View listing and contact':'Ver ficha y contacto')+'</summary>'+details+'</details></article>';}).join(""):'<p class="directory-empty">'+(t.empty||"Todavía no hay fichas publicadas en esta categoría.")+'</p>'; }
 function ensureMap(){if(map)return true;if(!window.L){mapNote.textContent="No se pudo cargar el motor del mapa. Comprueba la conexión e inténtalo de nuevo.";return false;}try{map=L.map("directoryMap",{scrollWheelZoom:false}).setView([50,5],4);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);cluster=typeof L.markerClusterGroup==="function"?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true}):L.layerGroup();map.addLayer(cluster);return true;}catch(error){console.error("Evoford directory map:",error);mapNote.textContent="No se pudo iniciar el mapa. Vuelve a intentarlo en unos segundos.";return false;}}
 function renderMap(found){
- if(!ensureMap())return;mapRenderToken++;cluster.clearLayers();const bounds=[];let mapped=0,cityMapped=0,countryMapped=0;
+ if(!ensureMap())return;
+ mapRenderToken++;cluster.clearLayers();const bounds=[];let mapped=0,unmapped=[];
  const en=window.EvoDirectoryLanguage?.lang==="en";
  found.forEach(x=>{
-  const coords=coordsOf(x.city,x.country);if(!coords)return;mapped++;
-  const cityKey=mapCityKey(x.city,x.country),knownCity=!!(cityCoords[cityKey]||cityCoords[String(x.city||"").trim()+", "+countryOf(x.country,x.city)]||cityCoords[String(x.city||"").trim()]);
-  if(knownCity)cityMapped++;else countryMapped++;
+  const coords=coordsOf(x.city,x.country);
+  if(!coords){unmapped.push(x.name);return;}
+  mapped++;
   const address=[x.address,x.postcode,cityName(x.city||""),countryOf(x.country,x.city)].filter(Boolean).join(", ");
   const mapsUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address);
-  const virtual=/en línea|servicios en el exterior|nacionales y en línea/i.test(String(x.city||""));
-  const popup='<strong>'+esc(x.name)+'</strong><br>'+esc(address)+(virtual?'<br>'+(en?"Online service; marker is indicative, not a walk-in office.":"Servicio en línea; marcador orientativo, no representa una oficina presencial."):"")+'<br><a href="'+mapsUrl+'" target="_blank" rel="noopener noreferrer">'+(en?"Find exact address / directions":"Consultar dirección exacta / cómo llegar")+'</a>'+(x.phone?'<br>'+esc(x.phone):"")+(x.email?'<br><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':"")+(x.website?'<br><a href="'+esc(x.website)+'" target="_blank" rel="noopener noreferrer">'+(en?"Website":"Sitio web")+'</a>':"");
-  cluster.addLayer(L.marker(coords).bindPopup(popup));bounds.push(coords);
+  const popup='<div class="directory-map-popup"><strong>'+esc(x.name)+'</strong><p>'+esc(address)+'</p><a href="'+mapsUrl+'" target="_blank" rel="noopener noreferrer">'+(en?"Open exact address in Google Maps ↗":"Abrir dirección en Google Maps ↗")+'</a>'+(x.phone?'<p>'+esc(x.phone)+'</p>':"")+(x.email?'<p><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a></p>':"")+'</div>';
+  const marker=L.marker(coords).bindPopup(popup);
+  marker.directoryCountry=countryOf(x.country,x.city);marker.directoryCity=x.city;
+  cluster.addLayer(marker);bounds.push(coords);
  });
- mapNote.textContent=en?mapped+" of "+found.length+" listings mapped · "+cityMapped+" city positions · "+countryMapped+" approximate country positions. Open a marker to search its full postal address and get directions.":"Se muestran "+mapped+" de "+found.length+" fichas · "+cityMapped+" ubicaciones por ciudad · "+countryMapped+" ubicaciones aproximadas por país. Abre un marcador para consultar la dirección postal completa y obtener indicaciones.";
- if(bounds.length)map.fitBounds(bounds,{padding:[35,35],maxZoom:7});else map.setView([25,0],2);
+ const grouped=typeof L.markerClusterGroup==="function";
+ mapNote.textContent=en?mapped+" of "+found.length+" locations shown. Pins are placed at city level; open a pin for the full postal address and directions." : mapped+" de "+found.length+" ubicaciones visibles. Los marcadores señalan la ciudad; abre uno para consultar la dirección postal completa y cómo llegar.";
+ if(unmapped.length)mapNote.textContent+=(en?" · Not located: ":" · Sin ubicación: ")+unmapped.length;
+ if(bounds.length){
+   const b=L.latLngBounds(bounds);
+   if(countryFilter.value){map.fitBounds(b,{padding:[40,40],maxZoom:10});}
+   else{map.fitBounds(b,{padding:[45,45],maxZoom:6});}
+ }else map.setView([48,10],4);
  requestAnimationFrame(()=>map.invalidateSize());
 }
 function render(){const found=filteredRows();renderCards(found);const count=document.getElementById("directoryResultsCount");if(count){const en=window.EvoDirectoryLanguage?.lang==="en";count.textContent=en?found.length+" listings found":found.length+" fichas encontradas";}if(currentView==="map")renderMap(found);}
 function setView(view){currentView=view;const showMap=view==="map";list.hidden=showMap;mapPanel.hidden=!showMap;cardsBtn.classList.toggle("is-active",!showMap);mapBtn.classList.toggle("is-active",showMap);cardsBtn.setAttribute("aria-pressed",String(!showMap));mapBtn.setAttribute("aria-pressed",String(showMap));if(showMap){renderMap(filteredRows());}}
 window.EvoDirectorySetView=setView;
+const europeBtn=document.getElementById("directoryMapEurope"),allBtn=document.getElementById("directoryMapAll");
+if(europeBtn)europeBtn.addEventListener("click",()=>{if(!ensureMap())return;const pts=filteredRows().map(x=>coordsOf(x.city,x.country)).filter(Boolean).filter(p=>p[0]>30&&p[0]<72&&p[1]>-15&&p[1]<35);if(pts.length)map.fitBounds(L.latLngBounds(pts),{padding:[35,35],maxZoom:6});});
+if(allBtn)allBtn.addEventListener("click",()=>renderMap(filteredRows()));
+
 if(cardsBtn&&mapBtn){cardsBtn.addEventListener("click",()=>setView("cards"));mapBtn.addEventListener("click",()=>setView("map"));}if(search)search.addEventListener("input",render);if(filter)filter.addEventListener("change",render);if(countryFilter)countryFilter.addEventListener("change",()=>{cityFilter.value="";populateFilters();render();});if(cityFilter)cityFilter.addEventListener("change",render);
 async function load(){try{let data,error;if(client){({data,error}=await client.from("directory_listings").select("id,name,slug,category,description,address,postcode,city,country,phone,email,website,opening_hours,services,sponsored").eq("status","published").order("category").order("name"));}else{const response=await fetch(URL+"/rest/v1/directory_listings?select=id,name,slug,category,description,address,postcode,city,country,phone,email,website,opening_hours,services,sponsored&status=eq.published&order=category.asc,name.asc",{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});if(!response.ok)throw new Error("Supabase HTTP "+response.status);data=await response.json();}if(error)throw error;rows=data||[];populateFilters();render();}catch(error){list.innerHTML='<p class="directory-empty">'+(window.EvoDirectoryLanguage?.t?.error||"No se pudo cargar el directorio.")+' ('+esc(error.message||"Error de conexión")+')</p>';console.error("Evoford directory load:",error);}}
 form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button");b.disabled=true;message.textContent=window.EvoDirectoryLanguage?.t?.sending||"Enviando solicitud…";const d=Object.fromEntries(new FormData(form).entries());let error=null;try{if(client){({error}=await client.from("directory_submissions").insert(d));}else{const response=await fetch(URL+"/rest/v1/directory_submissions",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(d)});if(!response.ok)throw new Error("HTTP "+response.status);}}catch(e){error=e;}if(error){message.textContent=(window.EvoDirectoryLanguage?.t?.submitError||"No se pudo enviar la solicitud: ")+(error.message||error);console.error(error);}else{form.reset();message.textContent=window.EvoDirectoryLanguage?.t?.sent||"Solicitud recibida. La redacción revisará los datos antes de publicar la ficha.";}b.disabled=false;});load();window.addEventListener("evo-directory-language-change",()=>{populateFilters();render();});

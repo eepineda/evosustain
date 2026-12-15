@@ -73,6 +73,10 @@
     if (oldBars) oldBars.hidden = true;
     if (host && host.parentNode) host.insertAdjacentElement("afterend", nav);
     else root.insertAdjacentElement("beforebegin", nav);
+    // Evita que el antiguo controlador de pestañas vuelva a mover estos botones
+    // a barras ocultas cuando se dispare DOMContentLoaded.
+    if (oldNav) oldNav.remove();
+    if (oldBars) oldBars.remove();
 
     var stages = {
       prepare: [prep, directory],

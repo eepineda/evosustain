@@ -146,3 +146,19 @@
  .top-promo-row .ad-slot-banner{min-height:138px}
 }
 @media(max-width:420px){.top-promo-row{grid-template-columns:100px minmax(0,1fr);gap:7px}}
+
+/* Final paired layout: thumbnail and the original banner coexist at equal height. */
+.top-promo-row{width:min(1160px,calc(100% - 48px));display:grid;grid-template-columns:164px minmax(0,1fr);gap:16px;align-items:stretch}
+.top-promo-row #printCoverPreview{height:154px;min-height:154px;max-height:154px;align-self:stretch}
+.top-promo-row .ad-slot-banner[hidden]{display:none!important}
+.top-promo-row .ad-slot-banner:not([hidden]){display:flex;align-items:center;justify-content:center;width:100%;height:154px;min-height:154px;max-height:154px;box-sizing:border-box;margin:0;padding:8px;overflow:hidden}
+.top-promo-row .ad-slot-banner .ad-slot-card{width:100%!important;max-width:814px!important;height:100%;max-height:136px;box-sizing:border-box;margin:0 auto!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.top-promo-row .ad-slot-banner .ad-slot-card img{width:auto!important;max-width:100%!important;height:auto!important;max-height:92px!important;object-fit:contain}
+.top-promo-row .ad-slot-banner .ad-slot-card>span{min-width:0}
+@media(max-width:700px){
+ .top-promo-row{width:calc(100% - 24px);grid-template-columns:112px minmax(0,1fr);gap:9px}
+ .top-promo-row #printCoverPreview{height:138px;min-height:138px;max-height:138px}
+ .top-promo-row .ad-slot-banner:not([hidden]){height:138px;min-height:138px;max-height:138px;padding:5px}
+ .top-promo-row .ad-slot-banner .ad-slot-card{max-height:124px}
+ .top-promo-row .ad-slot-banner .ad-slot-card img{max-height:82px!important}
+}

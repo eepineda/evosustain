@@ -178,9 +178,10 @@ async function loadArticlesFallback(){
 }
 function loadArticle(){
  const index=$("sgArticle").value;
- if(index===""){selected=null;photo=null;ready=false;lockDownload();$("sgTitle").value="";$("sgSubtitle").value="";draw();return;}
+ if(index===""){selected=null;photo=null;ready=false;lockDownload();$("sgTitle").value="";$("sgSubtitle").value="";renderSocialDirectory();draw();return;}
  selected=articles[Number(index)];
  if(!selected)return;
+ renderSocialDirectory();
  const targetLang=contentLanguage();
  $("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");
  $("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");

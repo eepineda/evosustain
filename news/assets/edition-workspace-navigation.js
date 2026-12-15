@@ -50,8 +50,7 @@
       ["prepare", "01", "Preparar edición", "Datos y borrador"],
       ["directory", "02", "Directorio y anuncios", "Fichas y espacios"],
       ["review", "03", "Revisar y aprobar", "Ediciones pendientes"],
-      ["export", "04", "Exportar", "Vista completa y PDF"],
-      ["promotion", "05", "Promoción", "Materiales para redes"]
+      ["export", "04", "Exportar PDF", "Vista completa y descarga"]
     ].map(function (item) {
       return '<button type="button" class="edition-workspace-nav__item" data-workspace-step="' + item[0] + '" aria-pressed="false"><span class="edition-workspace-nav__number">' + item[1] + '</span><span class="edition-workspace-nav__copy"><strong>' + item[2] + '</strong><small>' + item[3] + '</small></span></button>';
     }).join("");
@@ -67,7 +66,6 @@
       directory: [prep, directory],
       review: [document.getElementById("editionReviewPanel")],
       export: [document.getElementById("coverPreviewPanel"), document.getElementById("newspaper")],
-      promotion: [document.getElementById("socialHub"), document.getElementById("editionCampaignPanel")]
     };
     function show(key) {
       Object.keys(stages).forEach(function (name) {
@@ -75,7 +73,6 @@
           if (!node) return;
           var visible = name === key;
           node.hidden = !visible;
-          if (node.id === "socialHub") node.style.display = visible ? "" : "none";
         });
       });
       if (prep) prep.hidden = key !== "prepare";
@@ -91,7 +88,6 @@
         directory: "Organiza las fichas destacadas y los anuncios.",
         review: "Comprueba los archivos originales antes de aprobar la edición.",
         export: "Revisa todas las páginas y genera los archivos de salida.",
-        promotion: "Prepara los materiales gráficos para compartir."
       };
       var statusLine = document.getElementById("editionPublishWorkspaceStatus");
       if (statusLine) statusLine.textContent = headingText[key] || "";

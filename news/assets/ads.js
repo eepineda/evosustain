@@ -41,12 +41,12 @@
     const horizontal = ["banner", "homepage", "article", "sponsored"].includes(placement);
     const bannerPlacement = placement === "banner";
     const cardStyle = bannerPlacement
-      ? "display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;padding:8px;background:#fff;border:1px solid #d7dee7;border-radius:8px;color:#102b4e;text-decoration:none;overflow:hidden;"
+      ? "display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;max-width:814px;box-sizing:border-box;margin:0 auto;padding:10px;background:#fff;border:1px solid #d7dee7;color:#102b4e;text-decoration:none;overflow:hidden;"
       : horizontal
         ? "display:flex;align-items:center;gap:18px;width:100%;max-width:814px;box-sizing:border-box;margin:0 auto;padding:12px;background:#fff;border:1px solid #d7dee7;color:#102b4e;text-decoration:none;overflow:hidden;"
         : "display:block;width:100%;box-sizing:border-box;margin:0 auto;padding:10px;background:#fff;border:1px solid #d7dee7;color:#102b4e;text-decoration:none;overflow:hidden;";
     const imageStyle = bannerPlacement
-      ? "display:block;width:min(520px,100%);max-width:100%;height:auto;max-height:76px;object-fit:contain;background:#fff;margin:0 auto;"
+      ? "display:block;width:min(728px,100%);max-width:100%;height:auto;object-fit:contain;background:#fff;margin:0 auto;"
       : horizontal
         ? "display:block;flex:0 0 200px;width:200px;height:120px;max-width:38%;object-fit:contain;background:#f3f5f7;"
         : "display:block;width:100%;height:auto;max-height:180px;object-fit:contain;background:#f3f5f7;";
@@ -58,7 +58,7 @@
         : '<img src="' + escapeHtml(creative) + '" alt="' + title + '" loading="lazy" style="' + imageStyle + '">');
     const copy = '<span style="display:flex;' + (bannerPlacement ? 'width:100%;' : 'flex:1;') + 'min-width:0;flex-direction:column;gap:5px;padding:4px 8px;">' +
       '<span style="display:block;color:#9a2630;font:800 10px/1.4 Arial,sans-serif;letter-spacing:.15em;">' + label + '</span>' +
-      '<span style="display:block;color:#102b4e;font:700 15px/1.3 Georgia,serif;">' + title + '</span></span>';
+      '<span style="display:block;color:#102b4e;font:700 17px/1.35 Georgia,serif;">' + title + '</span></span>';
     return '<a class="ad-slot-card" href="' + escapeHtml(target) + '" target="_blank" rel="sponsored noopener noreferrer" aria-label="' + label + ': ' + title + '" style="' + cardStyle + '">' +
       (horizontal ? media + copy : media + copy) + '</a>';
   }

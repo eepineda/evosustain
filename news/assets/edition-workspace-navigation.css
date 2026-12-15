@@ -19,3 +19,10 @@
 @media(max-width:900px){.edition-workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.edition-workspace-nav{grid-template-columns:1fr;margin:10px 0;padding:8px}.edition-workspace-nav__item{padding:10px 12px}.edition-workspace-nav__copy strong{font-size:13px}.edition-workspace-nav__copy small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.edition-workspace-nav__item{transition:none}}
+
+.edition-stage-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0;padding:13px 14px;border:1px solid #e3eaf1;border-radius:9px;background:#f8fafc}
+.edition-stage-actions button{min-height:40px;padding:10px 14px;border:1px solid #d5e0ea;border-radius:8px;background:#fff;color:#173653;font-size:12px;font-weight:750;cursor:pointer}
+.edition-stage-actions button:hover{background:#edf3f8;border-color:#b9cbdc}
+.edition-stage-actions--export{max-width:1180px;margin:0 auto 14px}
+#prepareSaveDraftBtn{min-height:43px}
+@media(max-width:600px){.edition-stage-actions{display:grid;grid-template-columns:1fr}.edition-stage-actions button{width:100%}}

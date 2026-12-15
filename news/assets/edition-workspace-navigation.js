@@ -19,12 +19,19 @@
     var choices = document.getElementById("printAdvertiserChoices");
     var status = document.getElementById("printAdvertiserStatus");
     var reload = document.getElementById("reloadPrintAdvertisers");
+    var refreshContent = document.getElementById("refreshBtn");
+    var previewCover = document.getElementById("previewCoverBtn");
+    var downloadPdf = document.getElementById("printBtn");
+    var downloadPng = document.getElementById("pngBtn");
 
     var prep = document.createElement("section");
     prep.className = "edition-stage-panel";
     prep.dataset.stage = "prepare";
     prep.setAttribute("aria-label", "Preparar edición");
-    [metadata, workflow, guidance, previewLink, saveWrap].forEach(function (node) {
+    var prepActions = document.createElement("div");
+    prepActions.className = "edition-stage-actions";
+    if (refreshContent) prepActions.appendChild(refreshContent);
+    [metadata, workflow, guidance, previewLink, saveWrap, prepActions].forEach(function (node) {
       if (node && node.parentNode) prep.appendChild(node);
     });
 
@@ -42,6 +49,12 @@
 
     if (heading && heading.parentNode) heading.insertAdjacentElement("afterend", prep);
     prep.insertAdjacentElement("afterend", directory);
+
+    var exportActions = document.createElement("div");
+    exportActions.className = "edition-stage-actions edition-stage-actions--export";
+    [previewCover, downloadPdf, downloadPng].forEach(function (button) { if (button) exportActions.appendChild(button); });
+    var coverPanel = document.getElementById("coverPreviewPanel");
+    if (coverPanel) coverPanel.insertAdjacentElement("beforebegin", exportActions);
 
     var nav = document.createElement("nav");
     nav.className = "edition-workspace-nav";
@@ -65,7 +78,7 @@
       prepare: [prep, directory],
       directory: [prep, directory],
       review: [document.getElementById("editionReviewPanel")],
-      export: [document.getElementById("coverPreviewPanel"), document.getElementById("newspaper")],
+      export: [exportActions, document.getElementById("coverPreviewPanel"), document.getElementById("newspaper")],
     };
     function show(key) {
       Object.keys(stages).forEach(function (name) {

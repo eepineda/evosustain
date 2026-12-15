@@ -146,6 +146,32 @@ function accessText(key){
  };
  return copy[language][key]||copy.es[key]||key;
 }
+const EDITION_PRIVATE_SELECTORS=[".toolbar","#editorialSectionNav","#editorialActionBars","#editionReviewPanel","#printAdvertiserManager","#socialHub","#editionCampaignPanel","#coverPreviewPanel","#newspaper"];
+function setEditionPrivateVisibility(isPrivate){
+ EDITION_PRIVATE_SELECTORS.forEach(selector=>{
+  document.querySelectorAll(selector).forEach(element=>{
+   if(isPrivate){
+    if(!element.hasAttribute("data-edition-gate-state")){
+     element.dataset.editionGateState=JSON.stringify({hidden:element.hidden,display:element.style.display});
+    }
+    element.hidden=true;
+    element.style.setProperty("display","none","important");
+    element.setAttribute("aria-hidden","true");
+    element.inert=true;
+   }else{
+    const raw=element.dataset.editionGateState;
+    let previous={hidden:false,display:""};
+    try{if(raw)previous=JSON.parse(raw);}catch(_error){}
+    element.hidden=Boolean(previous.hidden);
+    if(previous.display)element.style.display=previous.display;
+    else element.style.removeProperty("display");
+    element.removeAttribute("aria-hidden");
+    element.inert=false;
+    delete element.dataset.editionGateState;
+   }
+  });
+ });
+}
 function showAccessPanel(message){
  if(!accessPanel){
   accessPanel=document.createElement("section");

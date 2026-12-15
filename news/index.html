@@ -228,4 +228,23 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
  document.getElementById("printCoverClose")?.addEventListener("click",()=>dialog.close());
  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
 })();
-</script>\n</body></html>
+</script>\n<script>
+(function(){
+ const translations={es:{title:"La portada de esta semana",meta:"Vista previa de la primera página",tag:"VISTA PREVIA",caption:"Primera página · Solo vista previa",aria:"Ampliar vista previa de la portada",alt:"Primera página de la edición de Evoford News"},en:{title:"This week’s cover",meta:"First-page preview",tag:"PREVIEW",caption:"First page · Preview only",aria:"Enlarge cover preview",alt:"First page of the Evoford News edition"}};
+ function applyCoverLanguage(lang){
+  const t=translations[lang==="en"?"en":"es"];
+  const set=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+  set(".print-cover-preview__heading h2",t.title);
+  set("#printCoverMeta",t.meta);
+  set(".print-cover-preview__tag",t.tag);
+  set(".print-cover-preview__caption span",t.caption);
+  const button=document.getElementById("printCoverOpen"),img=document.getElementById("printCoverImage");
+  if(button)button.setAttribute("aria-label",t.aria);
+  if(img)img.setAttribute("alt",t.alt);
+ }
+ const initial=new URLSearchParams(location.search).get("lang")||localStorage.getItem("evoford-news-language")||"es";
+ applyCoverLanguage(initial);
+ window.addEventListener("evoford:languagechange",event=>applyCoverLanguage(event.detail?.language||"es"));
+})();
+</script>
+</body></html>

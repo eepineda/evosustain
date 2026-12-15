@@ -26,15 +26,15 @@ const dateText=()=>new Intl.DateTimeFormat(language==="en"?"en-GB":"es-ES",{day:
 function wrap(text,max,font){ctx.font=font;const words=String(text||"").trim().split(/\s+/).filter(Boolean),out=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word;}else line=test;}if(line)out.push(line);return out;}
 const socialDirectory=[
  {id:"europe",es:"Europa · instituciones y figuras públicas",en:"Europe · institutions and public figures",accounts:[
-  ["@EU_Commission","Comisión Europea · institución · X"],["@Europarl_EN","Parlamento Europeo · institución · X"],["@EUCouncil","Consejo de la UE · institución · X"],["@eu_eeas","Servicio Europeo de Acción Exterior · X"],["@Europol","Europol · institución · X"],["@Frontex","Frontex · institución · X"],["@Eurojust","Eurojust · institución · X"],["@ECB","Banco Central Europeo · X"],["@NATO","OTAN · institución · X"],["@coe","Consejo de Europa · X"],
+  ["@EU_Commission","Comisión Europea · institución · X"],["@Europarl_EN","Parlamento Europeo · institución · X"],["@EUCouncil","Consejo de la UE · institución · X"],["@eu_eeas","Servicio Europeo de Acción Exterior · X"],["@Europol","Europol · institución · X"],["@Frontex","Frontex · institución · X"],["@Eurojust","Eurojust · institución · X"],["@ECB","Banco Central Europeo · X"],["@coe","Consejo de Europa · X"],
   ["@vonderleyen","Ursula von der Leyen · persona · X/Instagram"],["@RobertaMetsola","Roberta Metsola · persona · X"],["@kajakallas","Kaja Kallas · persona · X"],["@eucopresident","Presidencia del Consejo Europeo · X"],["@EP_President","Presidencia del Parlamento Europeo · X"],["@JosepBorrellF","Josep Borrell · persona · X"],["@TerryReintke","Terry Reintke · eurodiputada · X"],["@ManfredWeber","Manfred Weber · eurodiputado · X"],["@IratxeGarper","Iratxe García Pérez · eurodiputada · X"],["@Europarl_ES","Parlamento Europeo en español · X"]
  ]},
  {id:"uk",es:"Reino Unido · instituciones y figuras públicas",en:"United Kingdom · institutions and public figures",accounts:[
-  ["@10DowningStreet","Gobierno británico · institución · X/Instagram"],["@UKParliament","Parlamento · institución · X"],["@HouseofCommons","Cámara de los Comunes · X"],["@FCDOGovUK","Asuntos Exteriores · X"],["@DefenceHQ","Ministerio de Defensa · X"],["@UKHomeOffice","Ministerio del Interior · X"],["@NHSuk","Servicio Nacional de Salud · X"],["@metpoliceuk","Metropolitan Police · X"],["@RoyalFamily","Familia Real · X/Instagram"],["@RoyalNavy","Royal Navy · X"],
+  ["@10DowningStreet","Gobierno británico · institución · X/Instagram"],["@UKParliament","Parlamento · institución · X"],["@HouseofCommons","Cámara de los Comunes · X"],["@FCDOGovUK","Asuntos Exteriores · X"],["@UKHomeOffice","Ministerio del Interior · X"],["@NHSuk","Servicio Nacional de Salud · X"],["@metpoliceuk","Metropolitan Police · X"],["@RoyalFamily","Familia Real · X/Instagram"],
   ["@Keir_Starmer","Keir Starmer · primer ministro · X"],["@Ed_Miliband","Ed Miliband · persona · X"],["@RishiSunak","Rishi Sunak · persona · X"],["@DavidLammy","David Lammy · persona · X"],["@YvetteCooperMP","Yvette Cooper · persona · X"],["@SadiqKhan","Sadiq Khan · alcalde de Londres · X"],["@AndyBurnhamGM","Andy Burnham · alcalde · X"],["@Nigel_Farage","Nigel Farage · persona · X"],["@KemiBadenoch","Kemi Badenoch · persona · X"],["@bbcnews","BBC News · medio · X/Instagram"]
  ]},
  {id:"spain",es:"España · instituciones y figuras públicas",en:"Spain · institutions and public figures",accounts:[
-  ["@desdelamoncloa","Presidencia del Gobierno · X"],["@CasaReal","Casa Real · institución · X"],["@policia","Policía Nacional · X"],["@guardiacivil","Guardia Civil · X"],["@interiorgob","Ministerio del Interior · X"],["@MAECgob","Asuntos Exteriores · X"],["@sanidadgob","Ministerio de Sanidad · X"],["@mitecogob","Transición Ecológica · X"],["@AEMET_Esp","AEMET · X"],["@rtve","RTVE · medio · X"],
+  ["@desdelamoncloa","Presidencia del Gobierno · X"],["@CasaReal","Casa Real · institución · X"],["@policia","Policía Nacional · X"],["@interiorgob","Ministerio del Interior · X"],["@MAECgob","Asuntos Exteriores · X"],["@sanidadgob","Ministerio de Sanidad · X"],["@mitecogob","Transición Ecológica · X"],["@AEMET_Esp","AEMET · X"],["@rtve","RTVE · medio · X"],
   ["@sanchezcastejon","Pedro Sánchez · persona · X/Instagram"],["@NunezFeijoo","Alberto Núñez Feijóo · persona · X"],["@Yolanda_Diaz_","Yolanda Díaz · persona · X"],["@IreneMontero","Irene Montero · persona · X"],["@ierrejon","Íñigo Errejón · persona · X"],["@gabrielrufian","Gabriel Rufián · persona · X"],["@IdiazAyuso","Isabel Díaz Ayuso · presidenta de Madrid · X"],["@JuanMa_Moreno","Juanma Moreno · presidente de Andalucía · X"],["@JaumeCollboni","Jaume Collboni · alcalde de Barcelona · X"],["@AlmeidaPP_","José Luis Martínez-Almeida · alcalde de Madrid · X"]
  ]},
  {id:"dr",es:"República Dominicana · instituciones y figuras públicas",en:"Dominican Republic · institutions and public figures",accounts:[
@@ -46,54 +46,74 @@ const socialDirectory=[
   ["@realDonaldTrump","Donald Trump · persona · X"],["@JDVance","JD Vance · persona · X"],["@marcorubio","Marco Rubio · persona · X"],["@BarackObama","Barack Obama · persona · X/Instagram"],["@JoeBiden","Joe Biden · persona · X/Instagram"],["@HillaryClinton","Hillary Clinton · persona · X"],["@BernieSanders","Bernie Sanders · senador · X"],["@AOC","Alexandria Ocasio-Cortez · congresista · X"],["@GavinNewsom","Gavin Newsom · gobernador · X"],["@NYCMayor","Alcaldía de Nueva York · institución · X"]
  ]}
 ];
+function articleSocialContext(article){
+ return [article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.summary,article?.content_es,article?.content_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
+}
+function socialRegions(source){
+ const regions=[];
+ if(/europe|europa|european union|union europea|brussels|bruselas|eurozone|parlamento europeo|comision europea/.test(source))regions.push("europe");
+ if(/united kingdom|\buk\b|britain|british|london|england|scotland|wales|northern ireland|reino unido|londres/.test(source))regions.push("uk");
+ if(/spain|españa|espanol|español|madrid|barcelona|cataluñ|andaluc|gobierno español/.test(source))regions.push("spain");
+ if(/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo|\brd\b/.test(source))regions.push("dr");
+ if(/united states|\busa\b|\bus\b|washington|white house|estados unidos|nueva york/.test(source))regions.push("usa");
+ return regions;
+}
+function socialTopics(source){
+ const topics=[];
+ if(/politic|government|president|congress|minister|gobierno|presidente|congreso|senado|diputad|partido|parliament|parlamento|eleccion|electoral|campaña/.test(source))topics.push("gobierno","figura pública");
+ if(/embajad|consulad|diplomac|relaciones exteriores|mirex|migracion|visado|visa|tratado|foreign affairs|international relations/.test(source))topics.push("diplomacia");
+ if(/polic|seguridad|crime|criminal|security|delincuen|justicia|tribunal|fiscal|procurad|law|court/.test(source))topics.push("seguridad pública","justicia");
+ if(/salud|hospital|medic|health|nhs|enfermedad|pandemia|vacun/.test(source))topics.push("salud");
+ if(/econom|business|trade|comercio|empresa|banco|financ|inflacion|inflación|empleo|mercado/.test(source))topics.push("economía");
+ if(/telecom|internet|telefon|conectividad|digital|tecnolog|inteligencia artificial|software|ciberseguridad|ciencia|space|espacio/.test(source))topics.push("tecnología","ciencia");
+ if(/turis|tourism|viaje|hotel|destino/.test(source))topics.push("turismo");
+ if(/clima|climate|medio ambiente|environment|energia|energía|meteorolog|huracan|huracán|tormenta/.test(source))topics.push("medio ambiente","meteorología","emergencias");
+ if(/emergencia|desastre|rescate|inundacion|inundación|terremoto|incendio|proteccion civil|protección civil/.test(source))topics.push("emergencias");
+ if(/eleccion|electoral|junta central|votacion|votación|voto|candidato|candidatura/.test(source))topics.push("elecciones");
+ return topics;
+}
+function relevantSocialAccounts(article){
+ const source=articleSocialContext(article),regions=socialRegions(source),topics=socialTopics(source),out=[];
+ socialDirectory.forEach(group=>{
+  if(!regions.includes(group.id))return;
+  group.accounts.forEach(([handle,label])=>{
+   const category=(label.split("·").pop()||"").trim().toLowerCase();
+   const institutionalPolitical=category==="institución"&&topics.includes("gobierno");
+   if(category==="medio"||category==="figura pública"||topics.includes(category)||institutionalPolitical)out.push({group,handle,label});
+  });
+ });
+ return out;
+}
 function renderSocialDirectory(){
  const root=$("sgAccountDirectory");if(!root)return;
  root.innerHTML="";
- socialDirectory.forEach(group=>{
+ const matches=relevantSocialAccounts(selected);
+ const groups=socialDirectory.map(group=>({...group,accounts:matches.filter(item=>item.group.id===group.id)})).filter(group=>group.accounts.length);
+ if(!groups.length){
+  const note=document.createElement("p");note.style.cssText="margin:8px 0;color:#64748b;font-size:12px;line-height:1.5";
+  note.textContent=language==="en"?"No matching public institutions were identified from this story. Only EVOFORD NEWS will be mentioned.":"No se han identificado instituciones públicas relacionadas con esta noticia. Solo se mencionará a EVOFORD NEWS.";
+  root.appendChild(note);return;
+ }
+ groups.forEach(group=>{
   const details=document.createElement("details");details.style.cssText="border:1px solid #dce3e9;border-radius:7px;padding:9px 11px;margin:7px 0;background:#fff";
   const summary=document.createElement("summary");summary.textContent=language==="en"?group.en:group.es;summary.style.cssText="font-weight:700;cursor:pointer;color:#243b53";details.appendChild(summary);
-  const bulk=document.createElement("button");bulk.type="button";bulk.textContent=language==="en"?"Select all 12":"Seleccionar las 12";bulk.style.cssText="margin:9px 0 2px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#f6f8fa;color:#243b53;font-size:11px;font-weight:700;cursor:pointer";bulk.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=true);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(bulk);const clear=document.createElement("button");clear.type="button";clear.textContent=language==="en"?"Clear group":"Quitar grupo";clear.style.cssText="margin:9px 0 2px 6px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#fff;color:#596674;font-size:11px;cursor:pointer";clear.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=false);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(clear);
+  const bulk=document.createElement("button");bulk.type="button";bulk.textContent=language==="en"?"Select relevant accounts":"Seleccionar cuentas pertinentes";bulk.style.cssText="margin:9px 0 2px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#f6f8fa;color:#243b53;font-size:11px;font-weight:700;cursor:pointer";
+  bulk.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=true);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(bulk);
+  const clear=document.createElement("button");clear.type="button";clear.textContent=language==="en"?"Clear group":"Quitar grupo";clear.style.cssText="margin:9px 0 2px 6px;padding:6px 10px;border:1px solid #cbd5df;border-radius:5px;background:#fff;color:#596674;font-size:11px;cursor:pointer";
+  clear.addEventListener("click",()=>{details.querySelectorAll('input[data-social-account]').forEach(input=>input.checked=false);if(selected)$("sgCaption").value=makeCaption();});details.appendChild(clear);
   const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;margin-top:10px";
-  group.accounts.forEach(([handle,label])=>{
+  group.accounts.forEach(account=>{
    const row=document.createElement("label");row.style.cssText="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:400;color:#344454";
-   const input=document.createElement("input");input.type="checkbox";input.value=handle;input.dataset.socialAccount="1";input.style.cssText="accent-color:#142c43";
+   const input=document.createElement("input");input.type="checkbox";input.value=account.handle;input.dataset.socialAccount="1";input.style.cssText="accent-color:#142c43";
    input.addEventListener("change",()=>{if(selected)$("sgCaption").value=makeCaption();});
-   const span=document.createElement("span");span.textContent=handle+" · "+label;row.append(input,span);grid.appendChild(row);
+   const span=document.createElement("span");span.textContent=account.handle+" · "+account.label;row.append(input,span);grid.appendChild(row);
   });
   details.appendChild(grid);root.appendChild(details);
  });
 }
 function selectedDirectoryHandles(){return Array.from(document.querySelectorAll('#sgAccountDirectory input[data-social-account]:checked')).map(el=>el.value);}
 function socialProfileSuggestions(article){
- const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
- const mentions=["@evofordnews"];
- const add=handle=>{if(!mentions.includes(handle)&&mentions.length<6)mentions.push(handle);};
- const dominican=/dominican|dominicana|dominicano|dominicanos|republica dominicana|santo domingo|rd\\b/.test(source);
- const uk=/united kingdom|\\buk\\b|britain|british|london|england|scotland|wales|northern ireland|reino unido|londres/.test(source);
- const spain=/spain|españa|espanol|español|madrid|barcelona|cataluñ|andaluc|gobierno español/.test(source);
- const europe=/europe|europa|european union|union europea|brussels|bruselas|eurozone|parlamento europeo|comision europea/.test(source);
- const world=/united nations|naciones unidas|onu|unesco|who|oms|world health|salud mundial|climate|clima|biodiversity|biodiversidad|human rights|derechos humanos|nato|otan|world bank|banco mundial/.test(source);
- const politics=/politic|government|president|congress|minister|gobierno|presidente|congreso|senado|diputad|partido|eleccion|electoral|campaña|parliament|parlamento/.test(source);
- const security=/polic|militar|seguridad|crime|criminal|security|army|delincuen|accidente|emergencia|desastre|huracan|border|frontera/.test(source);
- const telecom=/telecom|internet|telefon|conectividad|digital|tecnolog|indotel|frecuencia/.test(source);
- const election=/eleccion|electoral|junta central|votacion|voto|candidato|candidatura/.test(source);
- const diplomacy=/embajad|consulad|diplomac|relaciones exteriores|mirex|migracion|visado|visa|tratado|foreign affairs/.test(source);
- if(dominican||politics||security||telecom||election||diplomacy)add("@presidenciard");
- if(telecom&&dominican)add("@indotelrd");
- if(diplomacy&&dominican)add("@mirexrd");
- if(election&&dominican)add("@juntacentral");
- if(security&&dominican)add("@policiard");
- if(/luis abinader/.test(source))add("@luisabinader");
- if(/leonel fernandez|leonel fernández|fuerza del pueblo/.test(source))add("@leonelfernandez");
- if(/omar fernandez|omar fernández/.test(source))add("@omarfernandez");
- if(/prm|partido revolucionario moderno/.test(source))add("@prm_oficial");
- if(/pld|partido de la liberacion dominicana/.test(source))add("@pldenlinea");
- if(/fuerza del pueblo/.test(source))add("@fpcomunica");
- if(uk){add("@10downingstreet");if(diplomacy)add("@FCDOGovUK");}
- if(spain)add("@desdelamoncloa");
- if(europe){add("@europeancommission");add("@europeanparliament");}
- if(world){add("@unitednations");if(/unesco|cultur|patrimonio|educacion|educación/.test(source))add("@unesco");if(/climate|clima|biodiversity|biodiversidad|medio ambiente|environment/.test(source))add("@unep");}
- return mentions;
+ return ["@evofordnews",...relevantSocialAccounts(article).map(item=>item.handle)].slice(0,7);
 }
 function socialTags(article,lang=contentLanguage()){
  const source=[article?.title_es,article?.title_en,article?.title,article?.summary_es,article?.summary_en,article?.category,article?.country,article?.region].filter(Boolean).join(" ").toLowerCase();
@@ -119,7 +139,7 @@ function makeCaption(){
  const parts=["📰 "+title,subtitle,(lang==="en"?"Read the full story on EVOFORD NEWS":"Lee la noticia completa en EVOFORD NEWS")+": https://evoford.com/news",question,[...socialProfileSuggestions(selected),...manual].join(" "),socialTags(selected,lang)];
  return parts.filter(Boolean).join("\n\n");
 }
-function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;const langSelect=$("sgCaptionLanguage");if(langSelect)langSelect.value=captionLanguage;const langLabel=$("sgCaptionLanguageLabel");if(langLabel)langLabel.textContent=language==="en"?"Post language":"Idioma de la publicación";const directoryLabel=$("sgDirectoryLabel");if(directoryLabel)directoryLabel.textContent=language==="en"?"Mention directory · select relevant accounts":"Directorio de menciones · selecciona las cuentas pertinentes";renderSocialDirectory();populate(articles);if(selected){const targetLang=contentLanguage();$("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
+function applyLanguage(){const d=t();const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};set("sgEyebrow",d.eyebrow);set("sgHeading",d.heading);set("sgIntro",d.intro);set("sgArticleLabel",d.article);set("sgTitleLabel",d.title);set("sgSubtitleLabel",d.subtitle);set("sgOptional",d.optional);set("sgCaptionLabel",d.caption);set("sgPreviewLabel",d.preview);set("sgCreate",d.create);set("sgDownload",d.download);set("sgPublish",d.publish);set("sgResolution",d.resolution);$("sgTitle").placeholder=d.titlePlaceholder;$("sgSubtitle").placeholder=d.subtitlePlaceholder;$("sgCaption").placeholder=d.captionPlaceholder;const langSelect=$("sgCaptionLanguage");if(langSelect)langSelect.value=captionLanguage;const langLabel=$("sgCaptionLanguageLabel");if(langLabel)langLabel.textContent=language==="en"?"Post language":"Idioma de la publicación";const directoryLabel=$("sgDirectoryLabel");if(directoryLabel)directoryLabel.textContent=language==="en"?"Mention directory · select relevant accounts":"Directorio de menciones · selecciona las cuentas pertinentes";populate(articles);renderSocialDirectory();if(selected){const targetLang=contentLanguage();$("sgTitle").value=targetLang==="en"?(selected.title_en||selected.title_es||selected.title||""):(selected.title_es||selected.title||selected.title_en||"");$("sgSubtitle").value=targetLang==="en"?(selected.summary_en||selected.summary_es||selected.summary||""):(selected.summary_es||selected.summary||selected.summary_en||"");$("sgCaption").value=makeCaption();}draw();}
 function populate(list){
  const incoming=Array.isArray(list)?list:[];
  articles=incoming.filter(a=>a&&typeof a==="object"&&/^https:\/\//i.test(String(a.image_url||""))&&(a.title_es||a.title||a.title_en));

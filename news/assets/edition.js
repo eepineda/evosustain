@@ -343,7 +343,7 @@ async function publishEdition(distributionMode){
     button.textContent="Generando miniatura de portada…";
     const coverBlob=await createCoverImageBlob(blob);
     coverImagePath="covers/"+slug+"-"+stamp+".jpg";
-    const coverUpload=await authClient.storage.from("weekly-editions").upload(coverImagePath,coverBlob,{contentType:"image/jpeg",upsert:false});
+    const coverUpload=await authClient.storage.from("print-covers").upload(coverImagePath,coverBlob,{contentType:"image/jpeg",upsert:false});
     if(coverUpload.error)throw coverUpload.error;
     uploadedPaths.push(coverImagePath);
    }

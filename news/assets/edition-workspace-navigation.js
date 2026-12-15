@@ -32,7 +32,7 @@
     prepActions.className = "edition-stage-actions";
     if (refreshContent) prepActions.appendChild(refreshContent);
     [metadata, workflow, guidance, previewLink, saveWrap, prepActions].forEach(function (node) {
-      if (node && node.parentNode) prep.appendChild(node);
+      if (node && (node.parentNode || node === prepActions)) prep.appendChild(node);
     });
 
     var directory = document.createElement("section");

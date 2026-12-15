@@ -201,3 +201,19 @@
  .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:70px!important;max-width:70px!important;height:90px!important;max-height:90px!important}
  .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:64px!important;height:86px!important;max-width:64px!important;max-height:86px!important}
 }
+
+/* Prevent the cover image from colliding with the heading in the narrow card. */
+.top-promo-row #printCoverPreview{height:154px!important;min-height:154px!important;max-height:154px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;overflow:hidden!important;padding:6px!important;gap:0!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;padding:0 0 4px!important;margin:0!important;border-bottom:1px solid #e5e9ee!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading .kicker{display:block!important;font-size:6px!important;line-height:8px!important;margin:0!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading h2{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:8px!important;line-height:11px!important;margin:0!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading p{display:none!important}
+.top-promo-row #printCoverPreview .print-cover-preview__body{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;align-items:center!important;justify-content:center!important;padding:4px 0 0!important;margin:0!important;overflow:hidden!important}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button{display:flex!important;flex:0 0 auto!important;width:92px!important;max-width:92px!important;height:122px!important;max-height:122px!important;min-height:0!important;padding:1px!important;margin:0 auto!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button img{display:block!important;width:88px!important;height:118px!important;max-width:88px!important;max-height:118px!important;object-fit:contain!important;margin:0 auto!important}
+.top-promo-row #printCoverPreview .print-cover-preview__caption{display:none!important}
+@media(max-width:700px){
+ .top-promo-row #printCoverPreview{height:138px!important;min-height:138px!important;max-height:138px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:78px!important;max-width:78px!important;height:104px!important;max-height:104px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:74px!important;height:100px!important;max-width:74px!important;max-height:100px!important}
+}

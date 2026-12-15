@@ -146,8 +146,15 @@ function accessText(key){
  };
  return copy[language][key]||copy.es[key]||key;
 }
-const EDITION_PRIVATE_SELECTORS=[".toolbar","#editorialSectionNav","#editorialActionBars","#editionReviewPanel","#printAdvertiserManager","#socialHub","#editionCampaignPanel","#coverPreviewPanel","#newspaper"];
+/* Bloqueo visual global: también cubre la navegación y los paneles que se crean dinámicamente después de comprobar la sesión. */
+const editionLockStyle=document.createElement("style");
+editionLockStyle.id="editionPrivateLockStyle";
+editionLockStyle.textContent="body.edition-private-locked .edition-workspace-nav,body.edition-private-locked .edition-stage-panel,body.edition-private-locked .edition-stage-actions{display:none!important;visibility:hidden!important;pointer-events:none!important}";
+document.head.appendChild(editionLockStyle);
+document.body.classList.add("edition-private-locked");
+const EDITION_PRIVATE_SELECTORS=[".toolbar","#editorialSectionNav","#editorialActionBars","#editionReviewPanel","#printAdvertiserManager","#socialHub","#editionCampaignPanel","#coverPreviewPanel","#newspaper",".edition-workspace-nav",".edition-stage-panel",".edition-stage-actions"];
 function setEditionPrivateVisibility(isPrivate){
+ document.body.classList.toggle("edition-private-locked",Boolean(isPrivate));
  EDITION_PRIVATE_SELECTORS.forEach(selector=>{
   document.querySelectorAll(selector).forEach(element=>{
    if(isPrivate){

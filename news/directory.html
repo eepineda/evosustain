@@ -116,28 +116,10 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
   <div id="directoryMapPanel" class="directory-map-panel" hidden><div id="directoryMap" role="region" aria-label="Mapa de servicios publicados"></div><p id="directoryMapNote" class="directory-map-note">Los marcadores se calculan a partir de la dirección postal. Si no se localiza, se indicará una ubicación aproximada.</p></div>
 </section>
 
-<section class="directory-request" aria-labelledby="directoryRequestTitle">
-<div class="directory-request-heading"><span class="directory-tag">PARTICIPA</span><h2 id="directoryRequestTitle">¿Conoces una embajada o consulado dominicano?</h2><p class="directory-request-intro">Ayúdanos a mantener este directorio actualizado. Comparte los datos de una sede oficial; nuestro equipo revisará la información antes de publicarla.</p></div>
-<form id="directoryForm" class="directory-form">
-<div class="directory-form-section full"><span class="directory-form-step">01</span><div><h3>Identificación de la sede</h3><p>Indica el nombre oficial de la embajada o consulado.</p></div></div>
-<label>Nombre oficial de la entidad<input name="listing_name" maxlength="160" autocomplete="organization" required><small class="field-hint">Ej. Embajada de la República Dominicana en Reino Unido</small></label>
-<label>Tipo de institución<select name="listing_type"><option value="community">Institución pública dominicana</option></select><small class="field-hint">Este directorio recoge representaciones oficiales dominicanas.</small></label>
-<label>Categoría<select name="category"><option>Embajadas y consulados</option></select></label>
-<div class="directory-form-section full"><span class="directory-form-step">02</span><div><h3>Persona y contacto</h3><p>Facilita una vía de contacto institucional o de referencia.</p></div></div>
-<label>Persona de contacto<input name="contact_name" maxlength="120" autocomplete="name" required><small class="field-hint">Nombre de la persona que remite o valida la información.</small></label>
-<label>Correo electrónico<input name="contact_email" type="email" maxlength="254" autocomplete="email" required><small class="field-hint">Lo usaremos si necesitamos confirmar algún dato.</small></label>
-<label>Teléfono institucional<input name="phone" maxlength="60" autocomplete="tel"></label>
-<div class="directory-form-section full"><span class="directory-form-step">03</span><div><h3>Ubicación</h3><p>Escribe la dirección postal completa para facilitar su localización en el mapa.</p></div></div>
-<label>Ciudad<input name="city" maxlength="120" placeholder="Ej. Londres" autocomplete="address-level2"></label>
-<label>País<input name="country" maxlength="120" placeholder="Ej. Reino Unido" autocomplete="country-name"></label>
-<label class="full">Dirección postal completa<input name="address" maxlength="250" placeholder="Calle, número, edificio, planta y localidad" autocomplete="street-address"><small class="field-hint">Una dirección completa ayuda a localizar la sede correctamente.</small></label>
-<label>Código postal<input name="postcode" maxlength="20" autocomplete="postal-code"></label>
-<label>Sitio web oficial<input name="website" type="url" placeholder="https://" autocomplete="url"></label>
-<div class="directory-form-section full"><span class="directory-form-step">04</span><div><h3>Información adicional</h3><p>Resume los servicios consulares o la información útil para la comunidad.</p></div></div>
-<label class="full">Servicios e información útil<textarea name="description" rows="4" maxlength="3000" required placeholder="Ej. Pasaportes, actos del estado civil, legalizaciones, asistencia consular…"></textarea><small class="field-hint">Incluye únicamente información pública.</small></label>
-<div class="directory-form-actions full"><button type="submit">Enviar información para revisión</button><span>La publicación no es automática: verificaremos los datos primero.</span></div>
-<p id="directoryMessage" class="directory-status full" role="status" aria-live="polite"></p></form>
-<p class="directory-note">Este formulario está destinado exclusivamente a embajadas y consulados de la República Dominicana en Europa. La redacción comprobará la información antes de publicar o modificar una ficha.</p></section></main>
+<section class="directory-request"><span class="directory-tag">PARTICIPA</span><h2>¿Conoces una embajada o consulado dominicano?</h2><p>Ayúdanos a mantener actualizado el directorio. Envía los datos oficiales de contacto y ubicación para que la redacción los verifique antes de publicar.</p><form id="directoryForm" class="directory-form">
+<label>Nombre de la entidad o negocio<input name="listing_name" maxlength="160" required></label><label>Tipo<select name="listing_type"><option value="community">Institución pública dominicana</option></select></label>
+<label>Categoría<select name="category"><option>Embajadas y consulados</option></select></label><label>Persona de contacto<input name="contact_name" maxlength="120" required></label>
+<label>Correo de contacto<input name="contact_email" type="email" maxlength="254" required></label><label>Teléfono<input name="phone" maxlength="60"></label><label>Ciudad<input name="city" maxlength="120" placeholder="Ej. Londres"></label><label>País<input name="country" maxlength="120" placeholder="Ej. Reino Unido"></label><label class="full">Dirección del servicio<input name="address" maxlength="250" placeholder="Calle, número y localidad, si procede"></label><label>Código postal<input name="postcode" maxlength="20"></label><label>Web<input name="website" type="url" placeholder="https://"></label><label class="full">Descripción de servicios<textarea name="description" rows="4" maxlength="3000" required></textarea></label><button type="submit">Enviar para revisión</button><p id="directoryMessage" class="directory-status" role="status"></p></form><p class="directory-note">Este formulario está destinado exclusivamente a embajadas y consulados de la República Dominicana en Europa. La redacción comprobará la información antes de publicar o modificar una ficha.</p></section></main>
 <footer><a class="footer-brand" href="index.html">EVOFORD NEWS</a><span>Noticias · Opinión · Análisis</span><span>© Evoford</span><a href="sobre-evoford.html">Sobre / About Evoford News</a></footer>
 <nav class="app-bottom-nav" aria-label="Navegación principal de EVOFORD NEWS">
 

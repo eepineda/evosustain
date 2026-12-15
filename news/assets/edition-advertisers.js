@@ -57,8 +57,11 @@ function render(){
  <div class="ad-results-heading"><h3>Asignar fichas destacadas</h3><span>Una lista por espacio</span></div>
  <p class="ad-manager-help">Selecciona una entidad del directorio para cada espacio destacado. No se generan tarjetas individuales y puedes dejar cualquier espacio vacío.</p>
  <div class="ad-slot-grid ad-slot-select-grid" id="printAdvertiserSlots"></div>
+ <div class="ad-results-heading"><h3>Directorio completo</h3><span id="printAdvertiserResultsLabel">Fichas publicadas</span></div>
+ <div class="ad-results-grid" id="printAdvertiserResults" aria-live="polite"></div>
  <div id="printAdvertiserSelected" class="ad-selected-summary"></div>`;
  const search=$("printAdvertiserSearch"),category=$("printAdvertiserCategory"),city=$("printAdvertiserCity"),type=$("printAdvertiserType"),slots=$("printAdvertiserSlots"),summary=$("printAdvertiserSelected"),count=$("printAdvertiserCount"),adSelect=$("printEditionAdSelect");
+ const results=$("printAdvertiserResults"),resultsLabel=$("printAdvertiserResultsLabel");
  const norm=value=>String(value||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("es").trim();
  const values=key=>Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));
  function fill(control,items,label){control.innerHTML='<option value="">'+label+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
@@ -95,6 +98,22 @@ function render(){
     }catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
    });
   });
+  if(results){
+   resultsLabel.textContent=matches.length+" fichas visibles de "+listings.length+" publicadas";
+   results.innerHTML=matches.length?matches.map(item=>{
+    const selectedIndex=current.findIndex(id=>String(id)===String(item.id));
+    const detail=[item.category,item.city,item.listing_type].filter(Boolean).join(" · ");
+    const contact=[item.address,item.postcode,item.phone,item.email].filter(Boolean).join(" · ");
+    return '<article class="ad-listing-card"><div class="ad-listing-top"><span class="ad-listing-type">'+escape(item.listing_type||"Entidad")+'</span><span class="ad-listing-type">'+(selectedIndex>=0?"Seleccionada · Ficha "+(selectedIndex+1):"Ficha publicada")+'</span></div><h4>'+escape(item.name)+'</h4>'+(detail?'<p class="ad-listing-location">'+escape(detail)+'</p>':"")+(item.description?'<p class="ad-listing-description">'+escape(item.description)+'</p>':"")+(contact?'<p class="ad-listing-description">'+escape(contact)+'</p>':"")+'<label class="ad-assign-label">Asignar a espacio destacado<select data-listing-id="'+escape(item.id)+'"><option value="">No destacar</option><option value="0" '+(selectedIndex===0?"selected":"")+'>Ficha destacada 1</option><option value="1" '+(selectedIndex===1?"selected":"")+'>Ficha destacada 2</option><option value="2" '+(selectedIndex===2?"selected":"")+'>Ficha destacada 3</option></select></label></article>';
+   }).join(""):'<div class="ad-empty-results">No hay fichas que coincidan con estos filtros. Prueba otra categoría, ciudad o búsqueda.</div>';
+   results.querySelectorAll("select[data-listing-id]").forEach(control=>control.addEventListener("change",()=>{
+    const id=control.dataset.listingId,next=current.slice(),target=control.value;
+    if(target===""){const oldIndex=next.findIndex(value=>String(value)===String(id));if(oldIndex>=0)next[oldIndex]="";}
+    else{const index=Number(target);if(!Number.isInteger(index)||index<0||index>2)return;const duplicate=next.findIndex((value,i)=>String(value)===String(id)&&i!==index);if(duplicate>=0)next[duplicate]="";next[index]=id;}
+    try{status.textContent="Guardando borrador…";saveSelection(next);current.splice(0,3,...next);draw();}
+    catch(error){status.textContent="No se pudo guardar: "+(error.message||"error");draw();}
+   }));
+  }
   const chosen=current.map((id,index)=>({id,index,item:listings.find(row=>String(row.id)===String(id))})).filter(x=>x.item);
   const chosenAd=adCampaigns.find(item=>String(item.id)===String(selectedAdId));
   summary.innerHTML=(chosen.length?'<strong>Directorio de esta edición</strong><p>'+chosen.map(x=>escape(SLOT_LABELS[x.index])+': '+escape(x.item.name)).join(' · ')+'</p>':'<strong>Sin entidades seleccionadas</strong><p>La página del directorio conservará sus espacios disponibles.</p>')+

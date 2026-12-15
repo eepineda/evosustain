@@ -1019,6 +1019,7 @@ function openDirectoryEdit(item){
   if(countrySelect){const countryCode=directoryCountryCode(item.country,item.city);countrySelect.value=countryCode;if(countryCode&&!countrySelect.value){const option=document.createElement("option");option.value=countryCode;option.textContent=DIRECTORY_COUNTRY_CODES[countryCode]||countryCode;countrySelect.appendChild(option);countrySelect.value=countryCode;}}
   $("directoryEditPostcode").value=item.postcode||"";
   $("directoryEditAddress").value=item.address||"";
+  $("directoryEditContactName").value=item.contact_name||"";
   $("directoryEditPhone").value=item.phone||"";
   $("directoryEditEmail").value=item.email||"";
   $("directoryEditWebsite").value=item.website||"";
@@ -1052,7 +1053,7 @@ $("directoryEditForm")?.addEventListener("submit",async event=>{
   const payload={
     name,slug,category:$("directoryEditCategory").value,listing_type:$("directoryEditType").value,
     city:$("directoryEditCity").value.trim()||null,country:$("directoryEditCountry").value||null,postcode:$("directoryEditPostcode").value.trim()||null,
-    address:$("directoryEditAddress").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
+    address:$("directoryEditAddress").value.trim()||null,contact_name:$("directoryEditContactName").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
     email:$("directoryEditEmail").value.trim()||null,website:website||null,
     description:$("directoryEditDescription").value.trim(),services,
     opening_hours:$("directoryEditHours").value.trim()||null,image_url:imageUrl||null,
@@ -1308,10 +1309,10 @@ async function handleDirectoryAction(e){
   openDirectoryEdit(item);return;
  }
  if(b.dataset.directoryConvert){
-  const {data:s,error}=await client.from("directory_submissions").select("id,listing_name,category,listing_type,description,address,postcode,phone,contact_email,website").eq("id",b.dataset.directoryConvert).single();
+  const {data:s,error}=await client.from("directory_submissions").select("id,listing_name,category,listing_type,description,address,postcode,phone,contact_email,website,city,country,contact_name").eq("id",b.dataset.directoryConvert).single();
   if(error){say("globalMessage",error.message);return;}
   const slug=slugify(s.listing_name)+"-"+Math.random().toString(36).slice(2,7);
-  const payload={name:s.listing_name,slug,category:s.category,listing_type:s.listing_type,description:s.description,address:s.address,postcode:s.postcode,phone:s.phone,email:s.contact_email,website:s.website,status:"draft",city:"London"};
+  const payload={name:s.listing_name,slug,category:s.category,listing_type:s.listing_type,description:s.description,address:s.address,postcode:s.postcode,phone:s.phone,email:s.contact_email,contact_name:s.contact_name||null,website:s.website,city:s.city||null,country:s.country||null,status:"draft"};
   const {data:item,error:insertError}=await client.from("directory_listings").insert(payload).select("id").single();
   if(insertError){say("globalMessage","No se pudo crear la ficha: "+insertError.message);return;}
   const {error:updateError}=await client.from("directory_submissions").update({status:"converted",listing_id:item.id}).eq("id",s.id);

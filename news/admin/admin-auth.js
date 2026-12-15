@@ -1019,6 +1019,7 @@ function openDirectoryEdit(item){
   if(countrySelect){const countryCode=directoryCountryCode(item.country,item.city);countrySelect.value=countryCode;if(countryCode&&!countrySelect.value){const option=document.createElement("option");option.value=countryCode;option.textContent=DIRECTORY_COUNTRY_CODES[countryCode]||countryCode;countrySelect.appendChild(option);countrySelect.value=countryCode;}}
   $("directoryEditPostcode").value=item.postcode||"";
   $("directoryEditAddress").value=item.address||"";
+  $("directoryEditLatitude").value=item.latitude??"";$("directoryEditLongitude").value=item.longitude??"";$("directoryEditGeocodeStatus").value=item.geocode_status||"pending";$("directoryGeocodeStatus").textContent="Busca la dirección postal y revisa el punto antes de guardar.";
   $("directoryEditContactName").value=item.contact_name||"";
   $("directoryEditPhone").value=item.phone||"";
   $("directoryEditEmail").value=item.email||"";
@@ -1037,6 +1038,7 @@ function openDirectoryEdit(item){
 function closeDirectoryEdit(){ $("directoryEditPanel").hidden=true; $("directoryEditForm").reset(); $("directoryEditMessage").textContent=""; }
 $("closeDirectoryEdit")?.addEventListener("click",closeDirectoryEdit);
 $("cancelDirectoryEdit")?.addEventListener("click",closeDirectoryEdit);
+$("directoryGeocodeBtn")?.addEventListener("click",async()=>{const address=[$("directoryEditAddress").value,$("directoryEditPostcode").value,$("directoryEditCity").value,DIRECTORY_COUNTRY_CODES[$("directoryEditCountry").value]||$("directoryEditCountry").value].filter(Boolean).join(", ");if(!$("directoryEditAddress").value.trim()||!$("directoryEditCity").value.trim()||!$("directoryEditCountry").value){$("directoryGeocodeStatus").textContent="Completa dirección, ciudad y país antes de localizar.";return;}const btn=$("directoryGeocodeBtn");btn.disabled=true;$("directoryGeocodeStatus").textContent="Buscando coincidencia cartográfica…";try{const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q="+encodeURIComponent(address);const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("Servicio de geolocalización no disponible ("+response.status+").");const results=await response.json();if(!results.length)throw new Error("No se encontró esa dirección. Revisa el texto postal.");const exact=results.find(x=>/house|building|entrance|address/.test(x.addresstype||"")||/house|building|entrance/.test(x.type||""))||results[0];$("directoryEditLatitude").value=Number(exact.lat).toFixed(7);$("directoryEditLongitude").value=Number(exact.lon).toFixed(7);const precise=/house|building|entrance|address/.test(exact.addresstype||"")||/house|building|entrance/.test(exact.type||"");$("directoryEditGeocodeStatus").value=precise?"verified":"approximate";$("directoryGeocodeStatus").textContent=(precise?"Coincidencia a nivel de dirección/edificio.":"Coincidencia aproximada; comprueba el punto en el mapa.")+" "+exact.display_name;}catch(error){$("directoryGeocodeStatus").textContent=error.message;}finally{btn.disabled=false;}});
 $("directoryEditForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const id=$("directoryEditId").value;
@@ -1053,7 +1055,7 @@ $("directoryEditForm")?.addEventListener("submit",async event=>{
   const payload={
     name,slug,category:$("directoryEditCategory").value,listing_type:$("directoryEditType").value,
     city:$("directoryEditCity").value.trim()||null,country:$("directoryEditCountry").value||null,postcode:$("directoryEditPostcode").value.trim()||null,
-    address:$("directoryEditAddress").value.trim()||null,contact_name:$("directoryEditContactName").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
+    address:$("directoryEditAddress").value.trim()||null,latitude:$("directoryEditLatitude").value.trim()?Number($("directoryEditLatitude").value):null,longitude:$("directoryEditLongitude").value.trim()?Number($("directoryEditLongitude").value):null,geocode_status:$("directoryEditGeocodeStatus").value,contact_name:$("directoryEditContactName").value.trim()||null,phone:$("directoryEditPhone").value.trim()||null,
     email:$("directoryEditEmail").value.trim()||null,website:website||null,
     description:$("directoryEditDescription").value.trim(),services,
     opening_hours:$("directoryEditHours").value.trim()||null,image_url:imageUrl||null,

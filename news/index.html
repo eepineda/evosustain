@@ -140,6 +140,11 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   <div id="newsSearchResults" class="reader-results" aria-live="polite" hidden></div>
   <div id="savedStoriesPanel" class="saved-stories-panel" hidden><div class="reader-panel-heading"><strong>Mis noticias guardadas</strong><button type="button" id="closeSavedStories" aria-label="Cerrar favoritos">×</button></div><div id="savedStoriesList"></div></div>
 </section>
+  <section class="print-cover-preview" id="printCoverPreview" aria-label="Portada de la edición impresa" hidden>
+    <div class="print-cover-preview__heading"><div><span class="kicker">EDICIÓN IMPRESA</span><h2>La portada de esta semana</h2><p id="printCoverMeta">Vista previa de la primera página</p></div><span class="print-cover-preview__tag">VISTA PREVIA</span></div>
+    <div class="print-cover-preview__body"><button type="button" id="printCoverOpen" class="print-cover-preview__image-button" aria-label="Ampliar vista previa de la portada"><img id="printCoverImage" alt="Primera página de la edición impresa de Evoford News" loading="lazy"></button><div class="print-cover-preview__caption"><strong id="printCoverTitle">Evoford News</strong><span>Primera página · Solo vista previa</span></div></div>
+  </section>
+  <dialog id="printCoverDialog" class="print-cover-dialog" aria-label="Vista previa ampliada de la portada"><button type="button" id="printCoverClose" aria-label="Cerrar vista previa">×</button><img id="printCoverLarge" alt="Vista previa ampliada de la primera página"></dialog>
   <section class="frontpage" aria-label="En portada">
     <div class="frontpage-top"><span class="kicker">EN PORTADA</span><span class="live-mark"><i></i> ACTUALIDAD</span></div>
     <div class="frontpage-grid">
@@ -200,4 +205,21 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 <script src="assets/app-navigation.js?v=20261209-weeklyedition1" defer></script>
 <script src="assets/pwa.js?v=20261122-cache1" defer></script>
 <script src="assets/desktop-navigation.js?v=20261215-premiumnav1" defer></script>
-</body></html>
+<script>
+(function(){
+ const endpoint="https://poywsdigujbarvnzbfnz.supabase.co/functions/v1/print-edition",publicKey="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
+ const root=document.getElementById("printCoverPreview"),image=document.getElementById("printCoverImage"),large=document.getElementById("printCoverLarge"),dialog=document.getElementById("printCoverDialog");
+ if(!root||!image||!large||!dialog)return;
+ fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey,"Authorization":"Bearer "+publicKey},body:JSON.stringify({action:"cover_preview"})})
+ .then(response=>{if(!response.ok)throw new Error("Cover preview unavailable");return response.json();})
+ .then(data=>{const cover=data.edition;if(!cover||!/^https:/i.test(cover.cover_image_url||""))return;
+ image.src=cover.cover_image_url;large.src=cover.cover_image_url;
+ const title=document.getElementById("printCoverTitle"),meta=document.getElementById("printCoverMeta");
+ if(title)title.textContent=cover.title||"Evoford News";
+ if(meta){const date=cover.published_at?new Date(cover.published_at):null;meta.textContent="N.º "+(cover.issue_number||"—")+(date&&!Number.isNaN(date.getTime())?" · "+date.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}):"")+" · Primera página";}
+ root.hidden=false;}).catch(error=>console.warn("Evoford print cover preview:",error));
+ document.getElementById("printCoverOpen")?.addEventListener("click",()=>{if(dialog.showModal)dialog.showModal();});
+ document.getElementById("printCoverClose")?.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+})();
+</script>\n</body></html>

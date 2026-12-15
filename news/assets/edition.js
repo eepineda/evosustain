@@ -180,6 +180,7 @@ function setEditionPrivateVisibility(isPrivate){
  });
 }
 function showAccessPanel(message){
+ document.body.classList.remove("edition-authenticated");
  setEditionPrivateVisibility(true);
  if(!accessPanel){
   accessPanel=document.createElement("section");
@@ -220,6 +221,7 @@ function showAccessPanel(message){
 function hideAccessPanel(){
  if(accessPanel)accessPanel.hidden=true;
  setEditionPrivateVisibility(false);
+ document.body.classList.add("edition-authenticated");
  $("backLink").hidden=false;
 }
 async function load(accessTokenOverride){

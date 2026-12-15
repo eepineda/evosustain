@@ -26,15 +26,15 @@ const dateText=()=>new Intl.DateTimeFormat(language==="en"?"en-GB":"es-ES",{day:
 function wrap(text,max,font){ctx.font=font;const words=String(text||"").trim().split(/\s+/).filter(Boolean),out=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){out.push(line);line=word;}else line=test;}if(line)out.push(line);return out;}
 const socialDirectory=[
  {id:"europe",es:"Europa · instituciones y figuras públicas",en:"Europe · institutions and public figures",accounts:[
-  ["@EU_Commission","Comisión Europea · institución · X"],["@Europarl_EN","Parlamento Europeo · institución · X"],["@EUCouncil","Consejo de la UE · institución · X"],["@eu_eeas","Servicio Europeo de Acción Exterior · X"],["@Europol","Europol · institución · X"],["@Frontex","Frontex · institución · X"],["@Eurojust","Eurojust · institución · X"],["@ECB","Banco Central Europeo · X"],["@coe","Consejo de Europa · X"],
+  ["@EU_Commission","Comisión Europea · gobierno · X"],["@Europarl_EN","Parlamento Europeo · gobierno · X"],["@EUCouncil","Consejo de la UE · gobierno · X"],["@eu_eeas","Servicio Europeo de Acción Exterior · X"],["@Europol","Europol · institución · X"],["@Frontex","Frontex · institución · X"],["@Eurojust","Eurojust · institución · X"],["@ECB","Banco Central Europeo · X"],["@coe","Consejo de Europa · X"],
   ["@vonderleyen","Ursula von der Leyen · persona · X/Instagram"],["@RobertaMetsola","Roberta Metsola · persona · X"],["@kajakallas","Kaja Kallas · persona · X"],["@eucopresident","Presidencia del Consejo Europeo · X"],["@EP_President","Presidencia del Parlamento Europeo · X"],["@JosepBorrellF","Josep Borrell · persona · X"],["@TerryReintke","Terry Reintke · eurodiputada · X"],["@ManfredWeber","Manfred Weber · eurodiputado · X"],["@IratxeGarper","Iratxe García Pérez · eurodiputada · X"],["@Europarl_ES","Parlamento Europeo en español · X"]
  ]},
  {id:"uk",es:"Reino Unido · instituciones y figuras públicas",en:"United Kingdom · institutions and public figures",accounts:[
-  ["@10DowningStreet","Gobierno británico · institución · X/Instagram"],["@UKParliament","Parlamento · institución · X"],["@HouseofCommons","Cámara de los Comunes · X"],["@FCDOGovUK","Asuntos Exteriores · X"],["@UKHomeOffice","Ministerio del Interior · X"],["@NHSuk","Servicio Nacional de Salud · X"],["@metpoliceuk","Metropolitan Police · X"],["@RoyalFamily","Familia Real · X/Instagram"],
+  ["@10DowningStreet","Gobierno británico · institución · X/Instagram"],["@UKParliament","Parlamento · gobierno · X"],["@HouseofCommons","Cámara de los Comunes · X"],["@FCDOGovUK","Asuntos Exteriores · X"],["@UKHomeOffice","Ministerio del Interior · X"],["@NHSuk","Servicio Nacional de Salud · X"],["@metpoliceuk","Metropolitan Police · X"],["@RoyalFamily","Familia Real · X/Instagram"],
   ["@Keir_Starmer","Keir Starmer · primer ministro · X"],["@Ed_Miliband","Ed Miliband · persona · X"],["@RishiSunak","Rishi Sunak · persona · X"],["@DavidLammy","David Lammy · persona · X"],["@YvetteCooperMP","Yvette Cooper · persona · X"],["@SadiqKhan","Sadiq Khan · alcalde de Londres · X"],["@AndyBurnhamGM","Andy Burnham · alcalde · X"],["@Nigel_Farage","Nigel Farage · persona · X"],["@KemiBadenoch","Kemi Badenoch · persona · X"],["@bbcnews","BBC News · medio · X/Instagram"]
  ]},
  {id:"spain",es:"España · instituciones y figuras públicas",en:"Spain · institutions and public figures",accounts:[
-  ["@desdelamoncloa","Presidencia del Gobierno · X"],["@CasaReal","Casa Real · institución · X"],["@policia","Policía Nacional · X"],["@interiorgob","Ministerio del Interior · X"],["@MAECgob","Asuntos Exteriores · X"],["@sanidadgob","Ministerio de Sanidad · X"],["@mitecogob","Transición Ecológica · X"],["@AEMET_Esp","AEMET · X"],["@rtve","RTVE · medio · X"],
+  ["@desdelamoncloa","Presidencia del Gobierno · X"],["@CasaReal","Casa Real · figura pública · X"],["@policia","Policía Nacional · X"],["@interiorgob","Ministerio del Interior · X"],["@MAECgob","Asuntos Exteriores · X"],["@sanidadgob","Ministerio de Sanidad · X"],["@mitecogob","Transición Ecológica · X"],["@AEMET_Esp","AEMET · X"],["@rtve","RTVE · medio · X"],
   ["@sanchezcastejon","Pedro Sánchez · persona · X/Instagram"],["@NunezFeijoo","Alberto Núñez Feijóo · persona · X"],["@Yolanda_Diaz_","Yolanda Díaz · persona · X"],["@IreneMontero","Irene Montero · persona · X"],["@ierrejon","Íñigo Errejón · persona · X"],["@gabrielrufian","Gabriel Rufián · persona · X"],["@IdiazAyuso","Isabel Díaz Ayuso · presidenta de Madrid · X"],["@JuanMa_Moreno","Juanma Moreno · presidente de Andalucía · X"],["@JaumeCollboni","Jaume Collboni · alcalde de Barcelona · X"],["@AlmeidaPP_","José Luis Martínez-Almeida · alcalde de Madrid · X"]
  ]},
  {id:"dr",es:"República Dominicana · instituciones y figuras públicas",en:"Dominican Republic · institutions and public figures",accounts:[
@@ -78,8 +78,7 @@ function relevantSocialAccounts(article){
   if(!regions.includes(group.id))return;
   group.accounts.forEach(([handle,label])=>{
    const category=(label.split("·").pop()||"").trim().toLowerCase();
-   const institutionalPolitical=category==="institución"&&topics.includes("gobierno");
-   if(category==="medio"||category==="figura pública"||topics.includes(category)||institutionalPolitical)out.push({group,handle,label});
+   if(category==="medio"||category==="figura pública"||topics.includes(category)||(/derechos humanos/.test(source)&&category==="derechos humanos"))out.push({group,handle,label});
   });
  });
  return out;

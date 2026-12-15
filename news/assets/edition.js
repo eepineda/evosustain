@@ -301,7 +301,7 @@ async function createCoverImageBlob(pdfBlob){
   const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("No se pudo preparar la imagen de portada.");
   context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
   await page.render({canvasContext:context,viewport}).promise;
-  const image=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo convertir la portada a WebP.")),"image/webp",0.88));
+  const image=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo convertir la portada a JPEG.")),"image/jpeg",0.9));
   if(!image||image.size<1000)throw new Error("La miniatura generada no es válida.");
   canvas.width=1;canvas.height=1;return image;
  }finally{await pdf.destroy();}
@@ -342,8 +342,8 @@ async function publishEdition(distributionMode){
    if(targetLanguage==="es"){
     button.textContent="Generando miniatura de portada…";
     const coverBlob=await createCoverImageBlob(blob);
-    coverImagePath="covers/"+slug+"-"+stamp+".webp";
-    const coverUpload=await authClient.storage.from("weekly-editions").upload(coverImagePath,coverBlob,{contentType:"image/webp",upsert:false});
+    coverImagePath="covers/"+slug+"-"+stamp+".jpg";
+    const coverUpload=await authClient.storage.from("weekly-editions").upload(coverImagePath,coverBlob,{contentType:"image/jpeg",upsert:false});
     if(coverUpload.error)throw coverUpload.error;
     uploadedPaths.push(coverImagePath);
    }

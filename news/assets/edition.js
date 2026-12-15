@@ -332,7 +332,8 @@ async function publishEdition(distributionMode){
  try{
   // Produce dos PDFs desde el mismo motor editorial: español e inglés.
   const stamp=Date.now();
-  const pdfPaths={};\n  let coverImagePath="";
+  const pdfPaths={};
+  let coverImagePath="";
   for(const targetLanguage of ["es","en"]){
    button.textContent=targetLanguage==="en"?"Generating English PDF…":"Generando PDF en español…";
    const doc=await createReaderEditionPdf(targetLanguage);

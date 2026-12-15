@@ -6,6 +6,26 @@
 <!-- End Google Tag Manager -->
 <script defer src="/maintenance.js?v=20261122-firstpaint4"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style id="editorial-preauth-lock">
+/* El panel es privado por defecto. Solo se revela tras validar la sesión y el rol de administrador. */
+body:not(.edition-authenticated) .toolbar,
+body:not(.edition-authenticated) #editorialSectionNav,
+body:not(.edition-authenticated) #editorialActionBars,
+body:not(.edition-authenticated) .edition-workspace-nav,
+body:not(.edition-authenticated) .edition-stage-panel,
+body:not(.edition-authenticated) .edition-stage-actions,
+body:not(.edition-authenticated) #editionReviewPanel,
+body:not(.edition-authenticated) #printAdvertiserManager,
+body:not(.edition-authenticated) #socialHub,
+body:not(.edition-authenticated) #editionCampaignPanel,
+body:not(.edition-authenticated) #coverPreviewPanel,
+body:not(.edition-authenticated) #newspaper,
+body:not(.edition-authenticated) #editionPublishWorkspaceStatus {
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+</style>
 <meta name="theme-color" content="#102b4e"><meta name="description" content="Edición impresa de Evoford News">
 <title>Edición impresa | Evoford News</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">

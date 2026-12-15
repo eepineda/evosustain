@@ -67,3 +67,23 @@
   a{color:inherit!important;text-decoration:none!important}
   img{max-width:100%!important}
 }
+
+/* Public first-page preview — image only, no PDF or Premium navigation. */
+.print-cover-preview{margin:22px 0 28px;padding:20px;border:1px solid #e1e5e9;border-radius:16px;background:#fff;box-shadow:0 8px 24px #102b4e0b}
+.print-cover-preview[hidden]{display:none!important}
+.print-cover-preview__heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #e5e9ed}
+.print-cover-preview__heading h2{margin:5px 0;color:#102b4e;font:700 clamp(21px,3vw,27px) Georgia,serif}
+.print-cover-preview__heading p{margin:0;color:#687789;font-size:12px}
+.print-cover-preview__tag{padding:6px 9px;border:1px solid #dce3e9;border-radius:999px;color:#687789;font-size:9px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+.print-cover-preview__body{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:20px;align-items:center;padding-top:16px}
+.print-cover-preview__image-button{display:block;width:100%;padding:7px;border:1px solid #e0e4e8;border-radius:8px;background:#f3f5f7;cursor:zoom-in}
+.print-cover-preview__image-button img{display:block;width:100%;height:auto;aspect-ratio:210/297;object-fit:contain;background:#fff;box-shadow:0 3px 12px #102b4e16}
+.print-cover-preview__caption{display:grid;gap:6px;color:#102b4e}
+.print-cover-preview__caption strong{font:700 20px Georgia,serif}
+.print-cover-preview__caption span{color:#687789;font-size:12px}
+.print-cover-dialog{position:fixed;inset:0;max-width:min(92vw,760px);max-height:92vh;padding:42px 14px 14px;border:0;border-radius:10px;background:#172638;overflow:auto}
+.print-cover-dialog::backdrop{background:#081321df}
+.print-cover-dialog img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(92vh - 58px);margin:auto;object-fit:contain}
+.print-cover-dialog button{position:absolute;top:7px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:#fff;color:#102b4e;font-size:24px;cursor:pointer}
+@media(max-width:560px){.print-cover-preview{margin:16px 0 22px;padding:14px}.print-cover-preview__body{grid-template-columns:minmax(0,1fr);gap:12px}.print-cover-preview__image-button{max-width:260px;margin:auto}.print-cover-preview__caption{text-align:center}.print-cover-preview__tag{font-size:8px}}
+@media print{.print-cover-preview,.print-cover-dialog{display:none!important}}

@@ -618,3 +618,63 @@ button,a{-webkit-tap-highlight-color:transparent}
 .ecosystem-brand{font-weight:800;text-decoration:none;color:#fff}.ecosystem-brand span{color:#6fc6b1;margin-left:6px}
 .ecosystem-links{display:flex;gap:18px;flex-wrap:wrap}.ecosystem-links a{color:#c7d6dc;text-decoration:none;font-weight:650}.ecosystem-links a:hover{color:#80d5c0}
 @media(max-width:640px){.ecosystem-inner{align-items:flex-start;flex-direction:column;justify-content:center;padding-top:9px;padding-bottom:9px;gap:7px}.ecosystem-links{gap:13px}}
+
+/* Portfolio dark visual alignment — shared Evoford dark palette */
+:root{
+  --bg:#101b27;
+  --surface:rgba(23,38,53,.88);
+  --surface-2:#1c3041;
+  --text:#edf2f4;
+  --muted:#aab8c2;
+  --accent:#78b9a9;
+  --border:rgba(170,195,207,.16);
+  --border-strong:rgba(170,195,207,.30);
+  --shadow:0 24px 70px rgba(0,0,0,.28);
+  --header-bg:rgba(16,27,39,.92);
+  --nav-bg-mobile:rgba(23,38,53,.98);
+  --hover:rgba(255,255,255,.07);
+}
+body{
+  background:
+    radial-gradient(900px 560px at 82% 8%,rgba(120,185,169,.14),transparent 62%),
+    radial-gradient(760px 500px at 8% 24%,rgba(54,111,145,.17),transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+header{
+  background:var(--header-bg);
+  border-bottom-color:var(--border);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+}
+.hero-card{
+  background:linear-gradient(145deg,rgba(28,48,65,.94),rgba(16,32,47,.96));
+  border-color:rgba(120,185,169,.24);
+  box-shadow:0 28px 90px rgba(0,0,0,.28);
+}
+.card{
+  background:var(--surface);
+  border-color:var(--border);
+  box-shadow:0 12px 38px rgba(0,0,0,.12);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.card:hover{
+  border-color:var(--border-strong);
+  box-shadow:var(--shadow);
+}
+.sub{
+  background:color-mix(in srgb,var(--surface-2) 92%,transparent);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+body.light{
+  background:
+    radial-gradient(900px 560px at 82% 8%,rgba(8,127,104,.08),transparent 62%),
+    radial-gradient(760px 500px at 8% 24%,rgba(40,115,155,.07),transparent 62%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body.light .hero-card{
+  background:linear-gradient(145deg,#e1f2eb,#f7fbf9);
+}

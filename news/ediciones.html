@@ -3,109 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b4e">
-<meta name="description" content="Lee y descarga las ediciones semanales de EVOFORD NEWS.">
-<title>Ediciones publicadas | EVOFORD NEWS</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
-<style>
-:root{--navy:#102b4e;--gold:#c49735;--ink:#17283c;--muted:#64748b;--paper:#f7f5ef}
-*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:var(--ink);font-family:Arial,sans-serif}
-.editions-shell{max-width:1120px;margin:0 auto;padding:24px 22px 64px}
-.editions-head{border-bottom:3px solid var(--navy);padding:8px 0 18px;text-align:center}
-.editions-kicker{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--gold)}
-.editions-brand{font:700 clamp(38px,7vw,62px) Georgia,serif;letter-spacing:-.04em;color:var(--navy);margin:8px 0 2px}
-.editions-brand span{color:#a9232d}
-.editions-tagline{font:italic 14px Georgia,serif;color:var(--muted)}
-.editions-nav{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #d6dde5}
-.editions-nav a{color:var(--navy);font-size:13px;font-weight:700;text-decoration:none}.editions-language{border:1px solid #cbd5df;background:#fff;color:var(--navy);padding:8px 11px;border-radius:7px;font-weight:800;cursor:pointer}
-.editions-hero{padding:30px 0 20px}
-.editions-hero .eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#a9232d}
-.editions-hero h1{font:700 clamp(28px,4vw,42px) Georgia,serif;color:var(--navy);margin:8px 0}
-.editions-hero p{max-width:680px;color:var(--muted);line-height:1.6;margin:0}
-.editions-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
-.edition-card{background:#fff;border:1px solid #dce2e8;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px #102b4e0b;display:flex;flex-direction:column}
-.edition-card-top{background:var(--navy);color:#fff;padding:15px 16px 13px;border-bottom:4px solid var(--gold)}
-.edition-card-top small{display:block;color:#e6c778;font-size:9px;font-weight:800;letter-spacing:.16em}
-.edition-card-top h2{font:700 21px/1.2 Georgia,serif;margin:7px 0 0}
-.edition-card-body{padding:15px 16px 17px;display:flex;flex-direction:column;flex:1}
-.edition-meta{font-size:11px;color:var(--muted);font-weight:700}
-.edition-description{font-size:13px;line-height:1.5;color:#435164;min-height:40px}
-.edition-actions{display:flex;gap:9px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
-.edition-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:7px;text-decoration:none;font-size:12px;font-weight:800}
-.edition-open{background:var(--navy);color:#fff}.edition-share{border:1px solid #cbd5df;color:var(--navy)}
-.editions-state{grid-column:1/-1;padding:25px;background:#fff;border:1px dashed #cbd5df;border-radius:10px;color:var(--muted);text-align:center}
-.editions-footer{margin-top:42px;padding-top:15px;border-top:1px solid #d6dde5;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px}
-@media(max-width:800px){.editions-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.editions-shell{padding:16px 14px 48px}.editions-list{grid-template-columns:1fr}.editions-nav{align-items:flex-start;flex-direction:column}.edition-description{min-height:0}.editions-footer{flex-direction:column}}
-</style>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="refresh" content="0;url=edicion.html">
+<title>Acceso editorial privado | EVOFORD NEWS</title>
+<link rel="canonical" href="https://evoford.com/news/edicion.html">
+<script>window.location.replace("edicion.html");</script>
 </head>
 <body>
-<main class="editions-shell">
-<header class="editions-head">
- <div class="editions-kicker" data-es="PERIODISMO INDEPENDIENTE · REVISTA SEMANAL" data-en="INDEPENDENT JOURNALISM · WEEKLY EDITION">PERIODISMO INDEPENDIENTE · REVISTA SEMANAL</div>
- <div class="editions-brand">EVOFORD <span>NEWS</span></div>
- <div class="editions-tagline" data-es="Noticias para entender el mundo" data-en="News to understand the world">Noticias para entender el mundo</div>
-</header>
-<nav class="editions-nav" aria-label="Navegación">
- <a href="index.html" id="backLink">← Volver a EVOFORD NEWS</a>
- <a href="directory.html" id="directoryLink">Directorio de la comunidad</a><button id="editionsLanguageToggle" class="editions-language" type="button">English</button>
-</nav>
-<section class="editions-hero">
- <div class="eyebrow" id="archiveEyebrow">ARCHIVO EDITORIAL</div>
- <h1 id="archiveTitle">Ediciones para leer y compartir</h1>
- <p id="archiveDescription">Consulta las ediciones publicadas de EVOFORD NEWS. Cada número reúne noticias, reportajes, opinión y selección de instituciones y negocios de nuestra comunidad.</p>
-</section>
-<section id="editionsList" class="editions-list" aria-live="polite">
- <div class="editions-state" id="archiveLoading">Cargando las ediciones publicadas…</div>
-</section>
-<footer class="editions-footer"><strong>EVOFORD NEWS</strong><span>Información · Opinión · Análisis</span><a href="https://www.evoford.com" style="color:var(--navy)">evoford.com</a></footer>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(async function(){
- const root=document.getElementById("editionsList");
- const URL="https://poywsdigujbarvnzbfnz.supabase.co";
- const KEY="sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
- const esc=value=>String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let lang=(localStorage.getItem("evoford-news-language")==="en"?"en":"es"), editions=[];
- const copy={
-  es:{back:"← Volver a EVOFORD NEWS",directory:"Directorio de la comunidad",toggle:"English",eyebrow:"ARCHIVO EDITORIAL",title:"Ediciones para leer y compartir",description:"Consulta las ediciones publicadas de EVOFORD NEWS. Cada número reúne noticias, reportajes, opinión y selección de instituciones y negocios de nuestra comunidad.",loading:"Cargando las ediciones publicadas…",empty:"Todavía no hay ediciones publicadas. Vuelve pronto.",failed:"No se pudieron cargar las ediciones. Inténtalo de nuevo más tarde.",weekly:"EDICIÓN SEMANAL",special:"EDICIÓN ESPECIAL",directoryLabel:"Directorio incluido",ad:"PUBLICIDAD",viewAd:"Ver anuncio",readEs:"Leer PDF · Español",readEn:"Leer PDF · Inglés",share:"Compartir",description:"Noticias, reportajes, opinión y análisis de EVOFORD NEWS",issue:"Nº"},
-  en:{back:"← Back to EVOFORD NEWS",directory:"Community directory",toggle:"Español",eyebrow:"EDITION ARCHIVE",title:"Editions to read and share",description:"Browse published editions of EVOFORD NEWS. Each issue brings together news, features, opinion and a selection of community institutions and businesses.",loading:"Loading published editions…",empty:"No editions have been published yet. Please check back soon.",failed:"The editions could not be loaded. Please try again later.",weekly:"WEEKLY EDITION",special:"SPECIAL EDITION",directoryLabel:"Directory included",ad:"ADVERTISEMENT",viewAd:"View advert",readEs:"Read PDF · Spanish",readEn:"Read PDF · English",share:"Share",description:"News, features, opinion and analysis from EVOFORD NEWS",issue:"ISSUE"}
- };
- const date=value=>{try{return new Intl.DateTimeFormat(lang==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).format(new Date(value));}catch(_){return "";}};
- function render(){
-  const t=copy[lang];document.documentElement.lang=lang;
-  document.getElementById("backLink").textContent=t.back;
-  document.getElementById("directoryLink").textContent=t.directory;
-  document.getElementById("editionsLanguageToggle").textContent=t.toggle;
-  document.getElementById("archiveEyebrow").textContent=t.eyebrow;
-  document.getElementById("archiveTitle").textContent=t.title;
-  document.getElementById("archiveDescription").textContent=t.description;
-  if(!editions.length){root.innerHTML='<div class="editions-state">'+t.loading+'</div>';return;}
-  root.innerHTML=editions.map(item=>{
-   const share=encodeURIComponent("EVOFORD NEWS · "+item.title+" https://www.evoford.com/news/ediciones.html");
-   const directoryHtml=Array.isArray(item.directory)&&item.directory.length?'<div style="margin:2px 0 12px;padding-top:10px;border-top:1px solid #e2e7ec"><strong style="font-size:11px;color:#102b4e">'+t.directoryLabel+'</strong><ul style="margin:7px 0 0;padding-left:17px;color:#596574;font-size:11px;line-height:1.6">'+item.directory.map(entry=>'<li>'+esc(entry.name)+(entry.city?' · '+esc(entry.city):'')+'</li>').join('')+'</ul></div>':'';
-   const ad=item.advertisement&&/^https:///i.test(item.advertisement.creative_url||"")?'<div style="margin:0 0 12px;padding:10px;border:1px solid #e2e7ec;border-radius:8px;background:#faf9f5"><div style="font-size:9px;letter-spacing:.12em;font-weight:800;color:#a47b29;margin-bottom:6px">'+t.ad+' · '+esc(item.advertisement.title)+'</div><img src="'+esc(item.advertisement.creative_url)+'" alt="'+esc(item.advertisement.title)+'" loading="lazy" style="display:block;width:100%;max-height:130px;object-fit:contain;border-radius:4px">'+(/^https:///i.test(item.advertisement.target_url||"")?'<a href="'+esc(item.advertisement.target_url)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:7px;color:#102b4e;font-size:11px;font-weight:700">'+t.viewAd+'</a>':'')+'</div>':'';
-   const pdfEs=item.pdf_url_es||item.pdf_url||"",pdfEn=item.pdf_url_en||"";
-   const links=(pdfEs?'<a class="edition-open" href="'+esc(pdfEs)+'" target="_blank" rel="noopener">'+t.readEs+'</a>':'')+(pdfEn?'<a class="edition-open" href="'+esc(pdfEn)+'" target="_blank" rel="noopener">'+t.readEn+'</a>':'');
-   const noPdf=!links?'<span class="edition-meta">'+(lang==="en"?"PDF not available":"PDF no disponible")+'</span>':'';
-   return '<article class="edition-card"><header class="edition-card-top"><small>'+t[item.edition_type==="special"?"special":"weekly"]+' · '+t.issue+' '+esc(item.issue_number)+'</small><h2>'+esc(item.title)+'</h2></header><div class="edition-card-body"><div class="edition-meta">'+esc(date(item.published_at))+'</div><p class="edition-description">'+esc(item.description||t.description)+'</p>'+directoryHtml+ad+'<div class="edition-actions">'+links+noPdf+'<a class="edition-share" href="https://wa.me/?text='+share+'" target="_blank" rel="noopener">'+t.share+'</a></div></div></article>';
-  }).join("");
- }
- document.getElementById("editionsLanguageToggle").addEventListener("click",()=>{lang=lang==="es"?"en":"es";try{localStorage.setItem("evoford-news-language",lang);}catch(_){}render();});
- try{
-  const client=window.supabase.createClient(URL,KEY);
-  const {data,error}=await client.functions.invoke("print-edition",{body:{action:"public_list"}});
-  if(error)throw error;
-  editions=data&&Array.isArray(data.editions)?data.editions:[];
-  render();
-  if(!editions.length)root.innerHTML='<div class="editions-state">'+copy[lang].empty+'</div>';
- }catch(error){
-  root.innerHTML='<div class="editions-state">'+copy[lang].failed+'</div>';
-  console.error("Public editions:",error);
- }
-})();
-</script>
+<p>La edición impresa está reservada al equipo editorial. <a href="edicion.html">Acceder al espacio editorial</a>.</p>
 </body>
 </html>

@@ -162,3 +162,24 @@
  .top-promo-row .ad-slot-banner .ad-slot-card{max-height:124px}
  .top-promo-row .ad-slot-banner .ad-slot-card img{max-height:82px!important}
 }
+
+/* Make the cover itself the focus inside the narrow banner-height card. */
+.top-promo-row #printCoverPreview{padding:6px 7px!important;justify-content:flex-start!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading{flex:none;padding:0 0 4px!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading .kicker{font-size:7px!important;line-height:1!important}
+.top-promo-row #printCoverPreview .print-cover-preview__heading h2{font-size:10px!important;line-height:1.05!important;margin:2px 0!important}
+.top-promo-row #printCoverPreview #printCoverMeta{display:none!important}
+.top-promo-row #printCoverPreview .print-cover-preview__body{display:flex!important;flex:1;min-height:0;justify-content:center;align-items:center;padding:4px 0 0!important}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button{width:88px!important;max-width:88px!important;height:112px!important;max-height:112px!important;padding:2px!important;margin:0 auto!important;display:flex;align-items:center;justify-content:center}
+.top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:80px!important;height:108px!important;max-width:80px!important;max-height:108px!important;object-fit:contain!important}
+.top-promo-row #printCoverPreview .print-cover-preview__caption{display:none!important}
+@media(max-width:700px){
+ .top-promo-row #printCoverPreview{padding:5px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__heading h2{font-size:9px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:68px!important;max-width:68px!important;height:90px!important;max-height:90px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:62px!important;height:86px!important;max-width:62px!important;max-height:86px!important}
+}
+@media(max-width:420px){
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:58px!important;max-width:58px!important;height:78px!important;max-height:78px!important}
+ .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:52px!important;height:74px!important;max-width:52px!important;max-height:74px!important}
+}

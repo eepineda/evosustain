@@ -75,3 +75,40 @@
     text-transform: capitalize !important;
   }
 }
+
+
+/* Consistent sentence case for editorial section submenus. Apply to every
+   submenu label, with higher specificity than legacy uppercase declarations. */
+html body .startup-nav,
+html body .startup-nav a,
+html body .politics-nav,
+html body .politics-nav a,
+html body .aula-nav,
+html body .aula-nav a,
+html body .academy-local-nav,
+html body .academy-local-nav a,
+html body .directory-nav,
+html body .directory-nav a,
+html body nav[class*="subnav"],
+html body nav[class*="subnav"] a,
+html body .sub-menu,
+html body .sub-menu a,
+html body .submenu,
+html body .submenu a {
+  text-transform: capitalize !important;
+  letter-spacing: normal !important;
+}
+
+/* Ensure lower-level links inherit the same treatment on mobile and desktop. */
+@media screen and (max-width: 700px) {
+  html body .startup-nav a,
+  html body .politics-nav a,
+  html body .aula-nav a,
+  html body .academy-local-nav a,
+  html body .directory-nav a,
+  html body nav[class*="subnav"] a,
+  html body .sub-menu a,
+  html body .submenu a {
+    text-transform: capitalize !important;
+  }
+}

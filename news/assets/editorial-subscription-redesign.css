@@ -28,6 +28,7 @@
   background:#7f1e29!important;border-color:#7f1e29;color:#fff!important;
   transform:translateY(-1px);
 }
+html[lang="en"] .masthead .nav .nav-subscribe::after{content:"SUBSCRIBE"}
 /* Premium area: same newspaper identity, with stronger hierarchy and clearer plan cards. */
 .premium-top{background:#0b2039!important;border-bottom:3px solid var(--evo-red)}
 .premium-masthead{padding-top:25px!important}

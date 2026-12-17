@@ -386,3 +386,16 @@ body.evo-home-editorial header.masthead nav.nav a[aria-current="page"]{
   height:auto!important;max-height:102px!important;object-fit:contain!important;
  }
 }
+
+
+/* Match the reference newspaper menu: near-black grey serif lettering. */
+body.evo-home-editorial header.masthead nav.nav a,
+body.evo-home-editorial header.masthead nav.nav a:visited{
+ color:#1e1e1e!important;
+}
+body.evo-home-editorial header.masthead nav.nav a:hover,
+body.evo-home-editorial header.masthead nav.nav a:focus-visible,
+body.evo-home-editorial header.masthead nav.nav a[aria-current="page"]{
+ color:#1e1e1e!important;
+ background:#f7f5f2!important;
+}

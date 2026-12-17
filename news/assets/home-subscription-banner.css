@@ -43,3 +43,14 @@ body.has-home-subscription-banner{padding-bottom:82px}
  body.has-home-subscription-banner{padding-bottom:145px}
 }
 @media(prefers-reduced-motion:reduce){.home-subscription-banner__chevron,.home-subscription-banner__cta{transition:none}}
+
+
+/* Keep the sticky subscription prompt clear of the site footer and its links. */
+.home-subscription-banner.is-footer-visible{
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  transform:translate(-50%,110%)!important;
+}
+.home-subscription-banner{transition:opacity .2s ease,transform .2s ease,visibility .2s ease}
+footer{position:relative;z-index:1201}

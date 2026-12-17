@@ -277,3 +277,28 @@ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:l
   width:100%!important;max-width:none!important;margin:0!important;
  }
 }
+
+
+/* Force the cover and advert into adjacent grid columns (override inherited layout). */
+@media(min-width:701px){
+ body.evo-home-editorial .top-promo-row#topPromoRow{
+  display:grid!important;
+  grid-template-columns:164px minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  justify-content:stretch!important;
+  justify-items:stretch!important;
+  align-items:stretch!important;
+  column-gap:12px!important;
+  row-gap:0!important;
+  width:min(1080px,calc(100% - 48px))!important;
+  margin:14px auto 18px!important;
+ }
+ body.evo-home-editorial .top-promo-row#topPromoRow>#printCoverPreview,
+ body.evo-home-editorial .top-promo-row#topPromoRow>.ad-slot-banner{
+  grid-row:1!important;min-width:0!important;justify-self:stretch!important;
+  width:100%!important;margin:0!important;
+ }
+ body.evo-home-editorial .top-promo-row#topPromoRow>.ad-slot-banner .ad-slot-card{
+  width:100%!important;max-width:none!important;margin:0!important;
+ }
+}

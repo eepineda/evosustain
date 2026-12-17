@@ -302,3 +302,33 @@ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:l
   width:100%!important;max-width:none!important;margin:0!important;
  }
 }
+
+
+/* Newspaper navigation palette inspired by Diario SUR: quiet charcoal links,
+   white background, fine rules and restrained red interaction accent. */
+body.evo-home-editorial .masthead .nav{
+ border-top:1px solid #292929!important;
+ border-bottom:1px solid #d7d3cd!important;
+ background:#fff!important;
+}
+body.evo-home-editorial .masthead .nav a{
+ color:#555!important;
+ background:transparent!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:14px!important;
+ font-weight:400!important;
+ letter-spacing:0!important;
+ text-transform:none!important;
+}
+body.evo-home-editorial .masthead .nav a:hover,
+body.evo-home-editorial .masthead .nav a:focus-visible{
+ color:#a52d3a!important;
+ background:#f7f5f2!important;
+}
+body.evo-home-editorial .masthead .nav a[aria-current="page"],
+body.evo-home-editorial .masthead .nav a.active{
+ color:#a52d3a!important;
+}
+@media(max-width:700px){
+ body.evo-home-editorial .masthead .nav a{font-size:12px!important}
+}

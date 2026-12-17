@@ -90,3 +90,15 @@ body.evo-home-editorial .evo-scrollbar a:hover,
 body.evo-home-editorial .evo-menu-trigger:hover{
  color:#a52d3a!important;
 }
+
+/* The reader subscribe action already lives in the account strip above the masthead.
+   Keep the section navigation focused on editorial sections only. */
+body.evo-home-editorial .masthead .nav .nav-subscribe,
+body.evo-home-editorial .masthead .nav a[href*="premium"],
+body.evo-home-editorial .masthead .nav a[href*="#plans"]{
+ display:none!important;
+}
+body.evo-home-editorial .masthead .nav .nav-subscribe::before,
+body.evo-home-editorial .masthead .nav .nav-subscribe::after{
+ display:none!important;content:none!important;
+}

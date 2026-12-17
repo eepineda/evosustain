@@ -1,0 +1,64 @@
+/* Definitive homepage masthead menu fix. Loaded last from index.html. */
+@media screen and (min-width: 701px) {
+  html body.evo-home-editorial header.masthead nav.nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+  }
+  html body.evo-home-editorial header.masthead nav.nav::-webkit-scrollbar { display:none !important; }
+  html body.evo-home-editorial header.masthead nav.nav > a,
+  html body.evo-home-editorial header.masthead nav.nav > a:link,
+  html body.evo-home-editorial header.masthead nav.nav > a:visited,
+  html body.evo-home-editorial header.masthead nav.nav > a:hover,
+  html body.evo-home-editorial header.masthead nav.nav > a:focus,
+  html body.evo-home-editorial header.masthead nav.nav > a:focus-visible,
+  html body.evo-home-editorial header.masthead nav.nav > a:active,
+  html body.evo-home-editorial header.masthead nav.nav > a.active,
+  html body.evo-home-editorial header.masthead nav.nav > a[aria-current] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 10px clamp(4px, .7vw, 11px) !important;
+    color: #777 !important;
+    -webkit-text-fill-color: #777 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    text-shadow: none !important;
+    border: 0 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: clamp(10px, .78vw, 13px) !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    line-height: 1.2 !important;
+    text-transform: lowercase !important;
+    white-space: nowrap !important;
+  }
+}
+@media screen and (max-width: 700px) {
+  html body.evo-home-editorial header.masthead nav.nav {
+    display:flex !important; flex-wrap:nowrap !important;
+    overflow-x:auto !important; white-space:nowrap !important;
+  }
+  html body.evo-home-editorial header.masthead nav.nav > a {
+    flex:0 0 auto !important; white-space:nowrap !important;
+    text-transform:lowercase !important;
+  }
+}

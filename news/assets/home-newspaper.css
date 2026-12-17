@@ -559,3 +559,37 @@ html.evo-high-contrast body header.masthead nav.nav {
   border-top: 1px solid #292929 !important;
   border-bottom: 1px solid #d7d3cd !important;
 }
+
+
+/* Horizontal section menu: lowercase labels and a single desktop row. */
+@media (min-width: 761px) {
+  html body.evo-home-editorial header.masthead nav.nav {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: clamp(2px, .45vw, 8px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    scrollbar-width: none !important;
+  }
+  html body.evo-home-editorial header.masthead nav.nav::-webkit-scrollbar {
+    display: none !important;
+  }
+  html body.evo-home-editorial header.masthead nav.nav > a {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 10px clamp(3px, .55vw, 9px) !important;
+    margin: 0 !important;
+    font-size: clamp(9px, .78vw, 12px) !important;
+    line-height: 1.2 !important;
+    letter-spacing: .015em !important;
+    text-transform: lowercase !important;
+    white-space: nowrap !important;
+  }
+}

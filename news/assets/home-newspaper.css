@@ -593,3 +593,36 @@ html.evo-high-contrast body header.masthead nav.nav {
     white-space: nowrap !important;
   }
 }
+
+
+/* Final fit pass: keep every section link visible on the same desktop row. */
+@media (min-width: 761px) {
+  html body.evo-home-editorial header.masthead nav.nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  html body.evo-home-editorial header.masthead nav.nav > a {
+    display: block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 9px clamp(2px, .28vw, 5px) !important;
+    margin: 0 !important;
+    font-size: clamp(8px, .68vw, 10px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    text-transform: lowercase !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+}

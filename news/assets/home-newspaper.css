@@ -399,3 +399,28 @@ body.evo-home-editorial header.masthead nav.nav a[aria-current="page"]{
  color:#1e1e1e!important;
  background:#f7f5f2!important;
 }
+
+
+/* Neutral menu interaction: every item stays light grey, without blue/red
+   hover, focus, active shading, shadows or decorative outlines. */
+body.evo-home-editorial header.masthead>nav.nav a,
+body.evo-home-editorial header.masthead>nav.nav a:link,
+body.evo-home-editorial header.masthead>nav.nav a:visited,
+body.evo-home-editorial header.masthead>nav.nav a:hover,
+body.evo-home-editorial header.masthead>nav.nav a:focus,
+body.evo-home-editorial header.masthead>nav.nav a:focus-visible,
+body.evo-home-editorial header.masthead>nav.nav a:active,
+body.evo-home-editorial header.masthead>nav.nav a[aria-current],
+body.evo-home-editorial header.masthead>nav.nav a.active{
+  color:#777!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+  text-decoration:none!important;
+  text-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+body.evo-home-editorial header.masthead>nav.nav a:hover,
+body.evo-home-editorial header.masthead>nav.nav a:focus-visible{
+  border-color:transparent!important;
+}

@@ -207,3 +207,29 @@ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:l
  body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:44px;max-width:44px}
  body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:40px;max-width:40px}
 }
+
+
+/* Final desktop polish: keep all section links on one clean navigation line. */
+@media(min-width:701px){
+ body.evo-home-editorial .masthead .nav{
+  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;
+  gap:0!important;white-space:nowrap;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;
+ }
+ body.evo-home-editorial .masthead .nav::-webkit-scrollbar{display:none}
+ body.evo-home-editorial .masthead .nav a{
+  flex:0 0 auto;padding:8px 8px!important;font-size:9px!important;
+  letter-spacing:.025em!important;white-space:nowrap;
+ }
+}
+@media(min-width:701px) and (max-width:1100px){
+ body.evo-home-editorial .masthead .nav a{padding-inline:6px!important;font-size:8px!important}
+}
+@media(max-width:700px){
+ body.evo-home-editorial .masthead .nav{
+  flex-wrap:nowrap!important;justify-content:flex-start!important;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ }
+ body.evo-home-editorial .masthead .nav::-webkit-scrollbar{display:none}
+ body.evo-home-editorial .masthead .nav a{flex:0 0 auto;white-space:nowrap}
+}

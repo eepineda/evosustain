@@ -233,3 +233,31 @@ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:l
  body.evo-home-editorial .masthead .nav::-webkit-scrollbar{display:none}
  body.evo-home-editorial .masthead .nav a{flex:0 0 auto;white-space:nowrap}
 }
+
+
+/* Explicitly target the masthead's direct section nav; prevent the final links wrapping. */
+@media(min-width:701px){
+ body.evo-home-editorial header.masthead>nav.nav{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  justify-content:space-between!important;align-items:center!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  white-space:nowrap!important;gap:0!important;
+ }
+ body.evo-home-editorial header.masthead>nav.nav>a{
+  display:inline-flex!important;flex:0 0 auto!important;
+  white-space:nowrap!important;padding:9px 8px!important;
+ }
+}
+@media(min-width:701px) and (max-width:1200px){
+ body.evo-home-editorial header.masthead>nav.nav>a{
+  padding-inline:5px!important;font-size:8px!important;letter-spacing:.02em!important;
+ }
+}
+@media(max-width:700px){
+ body.evo-home-editorial header.masthead>nav.nav{
+  display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;
+  overflow-y:hidden!important;white-space:nowrap!important;
+ }
+ body.evo-home-editorial header.masthead>nav.nav>a{flex:0 0 auto!important;white-space:nowrap!important}
+}

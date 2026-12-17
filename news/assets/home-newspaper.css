@@ -561,7 +561,7 @@ html.evo-high-contrast body header.masthead nav.nav {
 }
 
 
-/* Horizontal section menu: lowercase labels and a single desktop row. */
+/* Horizontal section menu: sentence-case labels and a single desktop row. */
 @media (min-width: 761px) {
   html body.evo-home-editorial header.masthead nav.nav {
     display: flex !important;
@@ -589,7 +589,7 @@ html.evo-high-contrast body header.masthead nav.nav {
     font-size: clamp(9px, .78vw, 12px) !important;
     line-height: 1.2 !important;
     letter-spacing: .015em !important;
-    text-transform: lowercase !important;
+    text-transform: none !important;
     white-space: nowrap !important;
   }
 }
@@ -621,7 +621,7 @@ html.evo-high-contrast body header.masthead nav.nav {
     font-size: clamp(8px, .68vw, 10px) !important;
     line-height: 1.15 !important;
     letter-spacing: 0 !important;
-    text-transform: lowercase !important;
+    text-transform: none !important;
     white-space: nowrap !important;
     overflow: visible !important;
   }
@@ -657,7 +657,7 @@ html.evo-high-contrast body header.masthead nav.nav {
     font-size: clamp(7px, .62vw, 9px) !important;
     line-height: 1.15 !important;
     letter-spacing: 0 !important;
-    text-transform: lowercase !important;
+    text-transform: none !important;
     white-space: nowrap !important;
     overflow: visible !important;
   }

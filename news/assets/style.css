@@ -723,3 +723,35 @@ html body .sub-menu a::first-letter,
 html body .submenu a::first-letter {
   text-transform: uppercase !important;
 }
+
+
+/* Menus site-wide: sentence case (lowercase full label, uppercase first character). */
+html body nav a,
+html body .nav a,
+html body .ecosystem-nav-inner a,
+html body .app-bottom-nav a,
+html body .startup-nav a,
+html body .politics-nav a,
+html body .aula-nav a,
+html body .academy-local-nav a,
+html body .directory-nav a,
+html body nav[class*="subnav"] a,
+html body .sub-menu a,
+html body .submenu a {
+  display: inline-block !important;
+  text-transform: lowercase !important;
+}
+html body nav a::first-letter,
+html body .nav a::first-letter,
+html body .ecosystem-nav-inner a::first-letter,
+html body .app-bottom-nav a::first-letter,
+html body .startup-nav a::first-letter,
+html body .politics-nav a::first-letter,
+html body .aula-nav a::first-letter,
+html body .academy-local-nav a::first-letter,
+html body .directory-nav a::first-letter,
+html body nav[class*="subnav"] a::first-letter,
+html body .sub-menu a::first-letter,
+html body .submenu a::first-letter {
+  text-transform: uppercase !important;
+}

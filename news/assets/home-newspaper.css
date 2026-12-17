@@ -261,3 +261,19 @@ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:l
  }
  body.evo-home-editorial header.masthead>nav.nav>a{flex:0 0 auto!important;white-space:nowrap!important}
 }
+
+
+/* Remove the inner ad-card width cap: let the advert fill the column beside the cover. */
+@media(min-width:701px){
+ body.evo-home-editorial .top-promo-row{
+  grid-template-columns:164px minmax(0,1fr)!important;
+  column-gap:12px!important;
+  justify-items:stretch!important;
+ }
+ body.evo-home-editorial .top-promo-row .ad-slot-banner{
+  width:100%!important;min-width:0!important;justify-self:stretch!important;
+ }
+ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card{
+  width:100%!important;max-width:none!important;margin:0!important;
+ }
+}

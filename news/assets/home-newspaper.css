@@ -626,3 +626,39 @@ html.evo-high-contrast body header.masthead nav.nav {
     overflow: visible !important;
   }
 }
+
+
+/* Final homepage masthead correction: use a single fixed row, never wrap links. */
+@media (min-width: 701px) {
+  html body.evo-home-editorial header.masthead > nav.nav {
+    display: grid !important;
+    grid-template-columns: repeat(11, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    flex: none !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-items: center !important;
+    justify-content: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  html body.evo-home-editorial header.masthead > nav.nav > a {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 9px 1px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    font-size: clamp(7px, .62vw, 9px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    text-transform: lowercase !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+}

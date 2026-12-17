@@ -16,7 +16,7 @@ const PRECACHE = [
   "/news/assets/app-navigation.js?v=20261124-academy-mobile2",
   "/news/icons/icon-192.svg",
   "/news/icons/icon-512.svg",
-  "/news/assets/style.css?v=20261217-submenu-case1",
+  "/news/assets/style.css?v=20261217-menu-case2",
   "/news/assets/news-core.css?v=1",
   "/news/assets/editorial-premium.css?v=20261114-premium5",
   "/news/assets/editorial-subscription-redesign.css?v=20261217-1",

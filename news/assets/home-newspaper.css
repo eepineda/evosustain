@@ -332,3 +332,57 @@ body.evo-home-editorial .masthead .nav a.active{
 @media(max-width:700px){
  body.evo-home-editorial .masthead .nav a{font-size:12px!important}
 }
+
+
+/* Final override: SUR-like quiet navigation and a tighter, left-aligned promo row. */
+body.evo-home-editorial header.masthead nav.nav,
+body.evo-home-editorial header.masthead nav.nav a,
+body.evo-home-editorial header.masthead nav.nav a:visited{
+ color:#555!important;
+}
+body.evo-home-editorial header.masthead nav.nav{
+ background:#fff!important;
+ border-top:1px solid #292929!important;
+ border-bottom:1px solid #d7d3cd!important;
+}
+body.evo-home-editorial header.masthead nav.nav a{
+ color:#555!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:14px!important;font-weight:400!important;
+ letter-spacing:0!important;text-transform:none!important;
+}
+body.evo-home-editorial header.masthead nav.nav a:hover,
+body.evo-home-editorial header.masthead nav.nav a:focus-visible,
+body.evo-home-editorial header.masthead nav.nav a[aria-current="page"]{
+ color:#a52d3a!important;background:#f7f5f2!important;
+}
+@media(min-width:701px){
+ body.evo-home-editorial #topPromoRow{
+  display:grid!important;
+  grid-template-columns:164px minmax(0,1fr)!important;
+  column-gap:8px!important;row-gap:0!important;
+  justify-content:stretch!important;justify-items:stretch!important;
+  align-items:stretch!important;
+ }
+ body.evo-home-editorial #topPromoRow>#printCoverPreview{
+  grid-column:1!important;grid-row:1!important;
+  justify-self:start!important;margin:0!important;
+ }
+ body.evo-home-editorial #topPromoRow>.ad-slot-banner{
+  grid-column:2!important;grid-row:1!important;
+  justify-self:stretch!important;align-self:stretch!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+  padding:4px!important;
+ }
+ body.evo-home-editorial #topPromoRow>.ad-slot-banner .ad-slot-card{
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:4px!important;
+ }
+ body.evo-home-editorial #topPromoRow>.ad-slot-banner .ad-slot-card picture,
+ body.evo-home-editorial #topPromoRow>.ad-slot-banner .ad-slot-card img{
+  width:100%!important;max-width:100%!important;
+ }
+ body.evo-home-editorial #topPromoRow>.ad-slot-banner .ad-slot-card img{
+  height:auto!important;max-height:102px!important;object-fit:contain!important;
+ }
+}

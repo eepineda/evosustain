@@ -203,6 +203,21 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   }
 }
 </style>
+<style id="evo-menu-first-letter-case">
+@media (min-width:701px) {
+ html body header.masthead nav.nav > a,
+ html body header.masthead nav.nav > a:hover,
+ html body header.masthead nav.nav > a:focus,
+ html body header.masthead nav.nav > a:active,
+ html body header.masthead nav.nav > a.active,
+ html body header.masthead nav.nav > a[aria-current] { text-transform:lowercase !important; }
+ html body header.masthead nav.nav > a::first-letter { text-transform:uppercase !important; }
+}
+@media (max-width:700px) {
+ html body header.masthead nav.nav > a { text-transform:lowercase !important; }
+ html body header.masthead nav.nav > a::first-letter { text-transform:uppercase !important; }
+}
+</style>
 </head>
 <body class="evo-home-editorial">
 <!-- Google Tag Manager (noscript) -->

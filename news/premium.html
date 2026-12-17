@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=074a00a">
-<link rel="stylesheet" href="assets/editorial-subscription-redesign.css?v=20261217-2">
+<link rel="stylesheet" href="assets/editorial-subscription-redesign.css?v=20261217-3">
 <script>
 /* Respect the reader's saved language; otherwise follow the browser language. */
 (function(){
@@ -300,9 +300,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <div class="reader-account-heading"><div><span class="reader-eyebrow" data-es="ÁREA PERSONAL" data-en="READER AREA">ÁREA PERSONAL</span><h2 data-es="Tu cuenta" data-en="Your account">Tu cuenta</h2></div><p data-es="Todo lo de tu suscripción y tus ediciones, en un solo lugar." data-en="Your subscription and editions, all in one place.">Todo lo de tu suscripción y tus ediciones, en un solo lugar.</p></div>
 <div class="reader-account-card">
 <div id="readerSignedOut" class="reader-signed-out">
+<p id="readerAccessHint" class="reader-access-hint" data-es="Si ya tienes una cuenta de EVOFORD NEWS, inicia sesión con tu correo electrónico." data-en="If you already have an EVOFORD NEWS account, sign in with your email address.">Si ya tienes una cuenta de EVOFORD NEWS, inicia sesión con tu correo electrónico.</p>
 <label for="readerEmail" data-es="Correo electrónico" data-en="Email address">Correo electrónico</label>
 <input id="readerEmail" type="email" autocomplete="email" required placeholder="nombre@correo.com">
-<button id="readerLogin" type="button" class="reader-action reader-primary" data-es="Enviar enlace de acceso" data-en="Send sign-in link">Enviar enlace de acceso</button>
+<button id="readerLogin" type="button" class="reader-action reader-primary" data-es="Iniciar sesión" data-en="Sign in">Iniciar sesión</button>
+<p class="reader-access-switch"><span data-es="¿Aún no tienes suscripción?" data-en="Don't have a subscription yet?">¿Aún no tienes suscripción?</span> <a href="#plans" data-es="Ver planes y suscribirme" data-en="View plans and subscribe">Ver planes y suscribirme</a></p>
 </div>
 <div id="readerSignedIn" hidden>
 <div class="reader-profile-top"><div><span class="reader-eyebrow" data-es="SESIÓN INICIADA" data-en="SIGNED IN">SESIÓN INICIADA</span><strong id="readerIdentity"></strong></div><button id="readerLogout" type="button" class="reader-action reader-quiet" data-es="Cerrar sesión" data-en="Sign out">Cerrar sesión</button></div>
@@ -415,10 +417,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   $("readerLogin").addEventListener("click",async()=>{
    const email=$("readerEmail").value.trim();
    if(!email){message(document.documentElement.lang==="en"?"Enter your email address.":"Introduce tu correo electrónico.");return;}
-   message(document.documentElement.lang==="en"?"Sending sign-in link…":"Enviando enlace de acceso…");
-   const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://evoford.com/news/premium.html"}});
-   message(error?localizedError(error):(document.documentElement.lang==="en"?"Check your inbox and follow the sign-in link.":"Revisa tu correo y abre el enlace de acceso."));
-   if(!error&&selectedPlan){setTimeout(()=>{const lang=document.documentElement.lang==="en"?"en":"es";const details=planDetails[selectedPlan];$("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;$("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;$("subscription-review").hidden=false;$("subscription-review").scrollIntoView({behavior:"smooth"});},800);}
+   const subscribing=!!selectedPlan;
+   message(document.documentElement.lang==="en"?(subscribing?"Sending your account link…":"Sending sign-in link…"):(subscribing?"Enviando el enlace para continuar con tu suscripción…":"Enviando enlace de inicio de sesión…"));
+   const redirect=new URL("https://evoford.com/news/premium.html");
+   if(subscribing)redirect.searchParams.set("plan",selectedPlan);
+   const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:redirect.toString(),shouldCreateUser:subscribing}});
+   message(error?localizedError(error):(document.documentElement.lang==="en"?"Check your inbox and follow the link to continue.":"Revisa tu correo y abre el enlace para continuar."));
+
   });
   async function callFunction(name,body={}){
    const {data:{session}}=await client.auth.getSession();
@@ -450,19 +455,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    monthly:{nameEs:"La Edición Semanal · Mensual",nameEn:"The Weekly Edition · Monthly",priceEs:"£2,99 / mes durante 3 meses; después £4,99 / mes",priceEn:"£2.99 / month for 3 months; then £4.99 / month"},
    yearly:{nameEs:"La Edición Semanal · Anual",nameEn:"The Weekly Edition · Annual",priceEs:"£49,99 / año",priceEn:"£49.99 / year"}
   };
+  selectedPlan=new URLSearchParams(location.search).get("plan");
+  if(!["monthly","yearly"].includes(selectedPlan))selectedPlan=null;
+  const updateReaderAccessMode=()=>{
+   const en=document.documentElement.lang==="en";
+   const hint=$("readerAccessHint"),button=$("readerLogin");
+   if(selectedPlan){
+    hint.textContent=en?"Create your reader account or sign in to continue with your selected subscription.":"Crea tu cuenta de lector o inicia sesión para continuar con el plan que has elegido.";
+    button.textContent=en?"Continue with email":"Continuar con mi correo";
+   }else{
+    hint.textContent=en?"If you already have an EVOFORD NEWS account, sign in with your email address.":"Si ya tienes una cuenta de EVOFORD NEWS, inicia sesión con tu correo electrónico.";
+    button.textContent=en?"Sign in":"Iniciar sesión";
+   }
+  };
+  const showSelectedPlanReview=()=>{
+   if(!selectedPlan)return;
+   const lang=document.documentElement.lang==="en"?"en":"es";
+   const details=planDetails[selectedPlan];
+   $("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;
+   $("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;
+   $("subscription-review").hidden=false;
+   $("subscription-review").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  updateReaderAccessMode();
+  client.auth.onAuthStateChange((_event,session)=>{
+   if(session&&selectedPlan)setTimeout(showSelectedPlanReview,0);
+  });
+  client.auth.getSession().then(({data:{session}})=>{
+   if(session&&selectedPlan)showSelectedPlanReview();
+  });
   document.querySelectorAll(".premium-checkout").forEach(button=>{
    button.addEventListener("click",async()=>{
     const lang=document.documentElement.lang==="en"?"en":"es";
     const {data:{session}}=await client.auth.getSession();
     if(!session){
-     message(lang==="en"?"Create your reader account or sign in with your email first. After signing in, choose your plan to continue.":"Crea tu cuenta de lector o inicia sesión con tu correo. Después de iniciar sesión, vuelve a elegir tu modalidad para continuar.");
      selectedPlan=button.dataset.plan;
+     updateReaderAccessMode();
      revealSection("reader-account");
      $("readerEmail").focus();
      $("readerSignedOut").scrollIntoView({behavior:"smooth",block:"center"});
      return;
     }
     selectedPlan=button.dataset.plan;
+    updateReaderAccessMode();
     const details=planDetails[selectedPlan];
     $("reviewPlanName").textContent=lang==="en"?details.nameEn:details.nameEs;
     $("reviewPlanPrice").textContent=lang==="en"?details.priceEn:details.priceEs;

@@ -145,3 +145,9 @@ html[lang="en"] .masthead .nav .nav-subscribe::after{content:"SUBSCRIBE"}
  #plans .simple-plan-price{margin-top:18px}
  #plans .simple-plan-card ul{margin:16px 0 20px}
 }
+
+
+/* Clear distinction between existing-reader access and subscription checkout. */
+.reader-access-hint{margin:0 0 18px;color:#596674;font-size:13px;line-height:1.6}
+.reader-access-switch{margin:16px 0 0;color:#687481;font-size:12px;line-height:1.6}
+.reader-access-switch a{color:#a52d3a;font-weight:700;text-decoration:underline;text-underline-offset:3px}

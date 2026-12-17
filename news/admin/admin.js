@@ -761,7 +761,7 @@ function renderAdPlacementPreview(){
 }
 function adStatusText(s){return ({draft:"Borrador",pending:"Pendiente",active:"Activa",paused:"Pausada",completed:"Finalizada",cancelled:"Cancelada",unpaid:"Sin pagar",paid:"Pagado",overdue:"Vencido",waived:"Exento"})[s]||s;}
 function editAd(a){
- $("adForm").hidden=false;$("adId").value=a?.id||"";$("adEnquiryId").value=a?.source_enquiry_id||"";$("adAdvertiser").value=a?.advertiser_name||"";$("adContact").value=a?.contact_name||"";$("adEmail").value=a?.contact_email||"";$("adPhone").value=a?.contact_phone||"";$("adTitle").value=a?.campaign_title||"";$("adPlacement").value=a?.placement||"banner";renderAdPlacementPreview();$("adStatus").value=a?.status||"draft";$("adPublicationMode").value=a?.publication_mode||"manual";$("adCreative").value=a?.creative_url||"";$("adCreativeMobile").value=a?.creative_mobile_url||"";updateAdMobilePreview();$("adTarget").value=a?.target_url||"";$("adStart").value=a?.start_date||"";$("adEnd").value=a?.end_date||"";$("adAmount").value=a?.amount??0;$("adCurrency").value=a?.currency||"GBP";$("adPayment").value=a?.payment_status||"unpaid";$("adInvoice").value=a?.invoice_reference||"";$("adNotes").value=a?.internal_notes||"";$("adForm").scrollIntoView({behavior:"smooth",block:"start"});
+ $("adForm").hidden=false;$("adId").value=a?.id||"";$("adEnquiryId").value=a?.source_enquiry_id||"";$("adAdvertiser").value=a?.advertiser_name||"";$("adContact").value=a?.contact_name||"";$("adEmail").value=a?.contact_email||"";$("adPhone").value=a?.contact_phone||"";$("adTitle").value=a?.campaign_title||"";$("adPlacement").value=a?.placement||"banner";renderAdPlacementPreview();$("adStatus").value=a?.status||"draft";$("adPublicationMode").value=a?.publication_mode||"manual";$("adCreative").value=a?.creative_url||"";updateAdCreativePreview();$("adCreativeMobile").value=a?.creative_mobile_url||"";updateAdMobilePreview();$("adTarget").value=a?.target_url||"";$("adStart").value=a?.start_date||"";$("adEnd").value=a?.end_date||"";$("adAmount").value=a?.amount??0;$("adCurrency").value=a?.currency||"GBP";$("adPayment").value=a?.payment_status||"unpaid";$("adInvoice").value=a?.invoice_reference||"";$("adNotes").value=a?.internal_notes||"";$("adForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadAudience(){
  const kpis=$("audienceKpis"),newsletterRoot=$("newsletterAudienceList"),paidRoot=$("paidAudienceList");
@@ -846,6 +846,20 @@ async function loadAds(){
   enquiryRoot.innerHTML=enquiries.length?enquiries.map(x=>{const linked=adCampaigns.some(a=>a.source_enquiry_id===x.id);return '<article class="item"><div><h3>'+safe(x.company_name)+'</h3><p>'+safe(x.contact_name)+' · '+safe(x.email)+' · '+safe(x.placement_interest||"Formato no indicado")+'</p><p>'+safe(x.message)+'</p><p>Estado: '+safe(x.status)+' · '+new Date(x.created_at).toLocaleString("es-GB")+'</p></div><div class="item-actions"><button type="button" class="secondary" data-ad-enquiry="'+safe(x.id)+'" '+(linked?"disabled":"")+' >'+(linked?"Campaña creada":"Crear campaña") +'</button></div></article>';}).join(""):'<p class="muted">No hay solicitudes comerciales.</p>';
   enquiryRoot.querySelectorAll("[data-ad-enquiry]").forEach(b=>b.addEventListener("click",()=>{const x=enquiries.find(item=>item.id===b.dataset.adEnquiry);if(!x)return;const placementMap={banner:"banner",homepage:"homepage",sidebar:"sidebar",article_ads:"article",print:"print",sponsored:"sponsored"};editAd({source_enquiry_id:x.id,advertiser_name:x.company_name,contact_name:x.contact_name,contact_email:x.email,contact_phone:x.phone,campaign_title:"Campaña · "+x.company_name,placement:placementMap[x.placement_interest]||"banner",status:"draft",amount:0,currency:"GBP",payment_status:"unpaid",internal_notes:[x.message,x.website?"Web: "+x.website:"",x.budget?"Presupuesto indicado: "+x.budget:""].filter(Boolean).join("\n\n")});}));
  }
+}
+function updateAdCreativePreview(){
+ const preview=$("adCreativePreview"),file=$("adCreativeFile")?.files?.[0],url=$("adCreative")?.value.trim();
+ if(!preview)return;
+ if(file){
+  if(file.type==="application/pdf"){preview.removeAttribute("src");preview.hidden=true;say("adMessage","PDF seleccionado. Se subirá como documento, sin vista previa de imagen.");return;}
+  const reader=new FileReader();
+  reader.onload=()=>{preview.src=String(reader.result||"");preview.hidden=!preview.src;};
+  reader.onerror=()=>{preview.removeAttribute("src");preview.hidden=true;say("adMessage","No se pudo leer la creatividad principal.");};
+  reader.readAsDataURL(file);
+  return;
+ }
+ if(url){preview.src=url;preview.hidden=false;}
+ else{preview.removeAttribute("src");preview.hidden=true;}
 }
 function updateAdMobilePreview(){
  const preview=$("adCreativeMobilePreview"),file=$("adCreativeMobileFile")?.files?.[0],url=$("adCreativeMobile")?.value.trim();
@@ -1116,7 +1130,7 @@ function wire(){
     }
   });
   $("refreshForumAdminBtn")?.addEventListener("click",loadForumAdmin);$("forumAdminStatus")?.addEventListener("change",loadForumAdmin);
-  $("runRssBtn").addEventListener("click",runRssImport);$("newAdBtn").addEventListener("click",()=>editAd(null));$("cancelAdBtn").addEventListener("click",()=>{$("adForm").hidden=true;});$("cancelAdBtn2").addEventListener("click",()=>{$("adForm").hidden=true;});$("adForm").addEventListener("submit",saveAd);$("adPlacement").addEventListener("change",renderAdPlacementPreview);$("adCreativeMobileFile")?.addEventListener("change",updateAdMobilePreview);$("adCreativeMobile")?.addEventListener("input",()=>{if(!$("adCreativeMobileFile")?.files?.length)updateAdMobilePreview();});
+  $("runRssBtn").addEventListener("click",runRssImport);$("newAdBtn").addEventListener("click",()=>editAd(null));$("cancelAdBtn").addEventListener("click",()=>{$("adForm").hidden=true;});$("cancelAdBtn2").addEventListener("click",()=>{$("adForm").hidden=true;});$("adForm").addEventListener("submit",saveAd);$("adPlacement").addEventListener("change",renderAdPlacementPreview);$("adCreativeFile")?.addEventListener("change",updateAdCreativePreview);$("adCreative")?.addEventListener("input",()=>{if(!$("adCreativeFile")?.files?.length)updateAdCreativePreview();});$("adCreativeMobileFile")?.addEventListener("change",updateAdMobilePreview);$("adCreativeMobile")?.addEventListener("input",()=>{if(!$("adCreativeMobileFile")?.files?.length)updateAdMobilePreview();});
   document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
      const navGroup=b.closest(".editorial-nav-group");if(navGroup)navGroup.open=true;
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));

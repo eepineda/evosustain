@@ -698,3 +698,28 @@ body.article-page #articleView .article-body h3{margin:1.45em 0 .55em!important;
 body.article-page #articleView .article-body ul,body.article-page #articleView .article-body ol{margin:.5em 0 1.25em 1.5em!important;line-height:1.75!important;}
 body.article-page #articleView .article-body blockquote{margin:1.4em 0!important;padding:.25em 1em!important;border-left:3px solid #a52d3a!important;color:#444!important;}
 @media(max-width:640px){body.article-page #articleView .article-body p{line-height:1.7!important;margin-bottom:1em!important;}}
+
+
+/* Editorial submenu labels: lowercase the full label, then uppercase only its first character.
+   "CAPITALIZE" alone does not lowercase text that is already stored in uppercase. */
+html body .startup-nav a,
+html body .politics-nav a,
+html body .aula-nav a,
+html body .academy-local-nav a,
+html body .directory-nav a,
+html body nav[class*="subnav"] a,
+html body .sub-menu a,
+html body .submenu a {
+  display: inline-block !important;
+  text-transform: lowercase !important;
+}
+html body .startup-nav a::first-letter,
+html body .politics-nav a::first-letter,
+html body .aula-nav a::first-letter,
+html body .academy-local-nav a::first-letter,
+html body .directory-nav a::first-letter,
+html body nav[class*="subnav"] a::first-letter,
+html body .sub-menu a::first-letter,
+html body .submenu a::first-letter {
+  text-transform: uppercase !important;
+}

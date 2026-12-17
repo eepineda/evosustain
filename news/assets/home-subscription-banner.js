@@ -45,6 +45,18 @@
     applyLanguage();
     new MutationObserver(applyLanguage).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
     window.addEventListener("evoford:languagechange",applyLanguage);
+
+    // The fixed subscription prompt must never cover the footer navigation.
+    const footer=document.querySelector("body.evo-home-editorial footer");
+    if(footer&&"IntersectionObserver" in window){
+      const footerObserver=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          banner.classList.toggle("is-footer-visible",entry.isIntersecting);
+        }
+      },{threshold:0.01});
+      footerObserver.observe(footer);
+    }
+
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();

@@ -434,6 +434,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
    section.hidden=false;
    section.scrollIntoView({behavior:"smooth",block:"start"});
   }
+  if(location.hash==="#reader-account"){
+   $("reader-account").hidden=false;
+   window.addEventListener("load",()=>$("reader-account").scrollIntoView({block:"start"}),{once:true});
+  }
   document.querySelectorAll('.premium-nav a[href="#reader-account"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("reader-account");}));
   document.querySelectorAll('.premium-nav a[href="#plans"]').forEach(link=>link.addEventListener("click",event=>{event.preventDefault();revealSection("plans");}));
 

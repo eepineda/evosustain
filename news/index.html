@@ -247,7 +247,8 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
  document.getElementById("printCoverClose")?.addEventListener("click",()=>dialog.close());
  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
 })();
-</script>\n<script>
+</script>
+<script>
 (function(){
  const translations={es:{title:"La portada de esta semana",meta:"Vista previa de la primera página",tag:"VISTA PREVIA",caption:"Primera página · Solo vista previa",aria:"Ampliar vista previa de la portada",alt:"Primera página de la edición de Evoford News"},en:{title:"This week’s cover",meta:"First-page preview",tag:"PREVIEW",caption:"First page · Preview only",aria:"Enlarge cover preview",alt:"First page of the Evoford News edition"}};
  function applyCoverLanguage(lang){

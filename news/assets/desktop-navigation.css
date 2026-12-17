@@ -600,3 +600,30 @@ html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-
   background:#f7f5f2!important;
  }
 }
+
+
+/* Final SUR reference match: light grey serif navigation, with no selected/blue tab. */
+@media(min-width:761px) and (display-mode:browser){
+ body.article-page header.masthead nav.nav,
+ body.article-page header.masthead nav.nav a,
+ body.article-page header.masthead nav.nav a:link,
+ body.article-page header.masthead nav.nav a:visited{
+  color:#777!important;
+ }
+ body.article-page header.masthead nav.nav{
+  background:#fff!important;
+ }
+ body.article-page header.masthead nav.nav a,
+ body.article-page header.masthead nav.nav a:hover,
+ body.article-page header.masthead nav.nav a:focus,
+ body.article-page header.masthead nav.nav a:focus-visible,
+ body.article-page header.masthead nav.nav a[aria-current],
+ body.article-page header.masthead nav.nav a.active{
+  color:#777!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+  border-color:transparent!important;
+  text-decoration:none!important;
+ }
+}

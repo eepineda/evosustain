@@ -627,3 +627,56 @@ html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-
   text-decoration:none!important;
  }
 }
+
+
+/* Final override for the floating desktop menu (evo-scrollbar / quick links).
+   Remove the selected-tab block and keep every menu item light grey in all states. */
+@media(min-width:761px) and (display-mode:browser){
+  body.evo-home-editorial .evo-scrollbar a,
+  body.evo-home-editorial .evo-scrollbar a:link,
+  body.evo-home-editorial .evo-scrollbar a:visited,
+  body.evo-home-editorial .evo-scrollbar a:hover,
+  body.evo-home-editorial .evo-scrollbar a:focus,
+  body.evo-home-editorial .evo-scrollbar a:focus-visible,
+  body.evo-home-editorial .evo-scrollbar a:active,
+  body.evo-home-editorial .evo-scrollbar a.active,
+  body.evo-home-editorial .evo-scrollbar a[aria-current],
+  body.evo-home-editorial .evo-quick-links a,
+  body.evo-home-editorial .evo-quick-links a:hover,
+  body.evo-home-editorial .evo-quick-links a:focus,
+  body.evo-home-editorial .evo-quick-links a:focus-visible,
+  body.evo-home-editorial .evo-quick-links a:active,
+  body.evo-home-editorial .evo-quick-links a.active,
+  body.evo-home-editorial .evo-quick-links a[aria-current]{
+    color:#777!important;
+    background:transparent!important;
+    background-color:transparent!important;
+    box-shadow:none!important;
+    outline:none!important;
+    text-shadow:none!important;
+    border-color:transparent!important;
+    -webkit-tap-highlight-color:transparent!important;
+  }
+  body.evo-home-editorial .evo-scrollbar a::before,
+  body.evo-home-editorial .evo-scrollbar a::after,
+  body.evo-home-editorial .evo-quick-links a::before,
+  body.evo-home-editorial .evo-quick-links a::after{
+    background:transparent!important;
+    box-shadow:none!important;
+  }
+  body.evo-home-editorial .masthead .nav a,
+  body.evo-home-editorial .masthead .nav a:hover,
+  body.evo-home-editorial .masthead .nav a:focus,
+  body.evo-home-editorial .masthead .nav a:focus-visible,
+  body.evo-home-editorial .masthead .nav a:active,
+  body.evo-home-editorial .masthead .nav a.active,
+  body.evo-home-editorial .masthead .nav a[aria-current]{
+    color:#777!important;
+    background:transparent!important;
+    background-color:transparent!important;
+    box-shadow:none!important;
+    outline:none!important;
+    text-shadow:none!important;
+    border-color:transparent!important;
+  }
+}

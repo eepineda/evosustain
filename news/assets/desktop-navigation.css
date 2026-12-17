@@ -758,3 +758,41 @@ body.article-page header.masthead nav.nav{background:#fff!important;border-top:1
    letter-spacing:0!important;text-transform:none!important;
  }
 }
+
+
+/* Article and legacy a.html masthead: force every section link into one visible row. */
+@media (min-width: 701px) {
+  body.article-page header.masthead {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body.article-page header.masthead > nav.nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  body.article-page header.masthead > nav.nav > a {
+    display: inline-flex !important;
+    flex: 1 1 0% !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 9px 2px !important;
+    font-size: clamp(7px, .66vw, 10px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: 0 !important;
+    text-transform: lowercase !important;
+    white-space: nowrap !important;
+  }
+}

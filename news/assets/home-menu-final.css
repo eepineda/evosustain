@@ -48,7 +48,7 @@
     font-weight: 400 !important;
     letter-spacing: 0 !important;
     line-height: 1.2 !important;
-    text-transform: lowercase !important;
+    text-transform: none !important;
     white-space: nowrap !important;
   }
 }
@@ -59,6 +59,6 @@
   }
   html body.evo-home-editorial header.masthead nav.nav > a {
     flex:0 0 auto !important; white-space:nowrap !important;
-    text-transform:lowercase !important;
+    text-transform:none !important;
   }
 }

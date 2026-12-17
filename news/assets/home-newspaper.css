@@ -67,3 +67,26 @@ footer .footer-brand{color:#171717!important}
  .frontpage{margin:18px 0 26px!important}
  footer{padding-bottom:88px!important}
 }
+
+/* Floating desktop reader bar: match the light newspaper masthead, not the old navy app shell. */
+body.evo-home-editorial .evo-scrollbar{
+ background:rgba(255,255,255,.98)!important;
+ color:#202020!important;
+ border-bottom:1px solid #d8d8d8!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.07)!important;
+}
+body.evo-home-editorial .evo-scrollbar a,
+body.evo-home-editorial .evo-menu-trigger{
+ color:#202020!important;
+}
+body.evo-home-editorial .evo-menu-trigger span{
+ background:currentColor!important;
+}
+body.evo-home-editorial .evo-scrollbar .evo-scrollbar-brand,
+body.evo-home-editorial .evo-scrollbar .evo-brand{
+ color:#171717!important;
+}
+body.evo-home-editorial .evo-scrollbar a:hover,
+body.evo-home-editorial .evo-menu-trigger:hover{
+ color:#a52d3a!important;
+}

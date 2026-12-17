@@ -103,7 +103,42 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 .home-account-strip__login:hover{background:#f8eeee}
 @media(max-width:560px){.home-account-strip__inner{width:calc(100% - 28px);min-height:40px}.home-account-strip__inner a{min-height:30px;padding:6px 11px;font-size:9px}}
 </style>
-  <link rel="stylesheet" href="assets/home-newspaper.css?v=20261217-menu-grid-one-row11">
+  <link rel="stylesheet" href="assets/home-newspaper.css?v=20261217-menu-lowercase-nowrap12">
+
+<style id="evo-home-menu-final-override">
+/* Homepage horizontal section menu: one line, lowercase, neutral grey. */
+@media (min-width: 701px) {
+ html body.evo-home-editorial header.masthead > nav.nav {
+  display:flex!important; flex-direction:row!important; flex-wrap:nowrap!important;
+  align-items:center!important; justify-content:space-between!important;
+  gap:0!important; width:100%!important; min-width:0!important; max-width:100%!important;
+  overflow-x:auto!important; overflow-y:hidden!important; white-space:nowrap!important;
+  scrollbar-width:none!important;
+ }
+ html body.evo-home-editorial header.masthead > nav.nav::-webkit-scrollbar {display:none!important}
+ html body.evo-home-editorial header.masthead > nav.nav > a {
+  display:inline-flex!important; flex:0 1 auto!important; align-items:center!important;
+  justify-content:center!important; min-width:0!important; width:auto!important; max-width:none!important;
+  padding:9px clamp(2px,.25vw,4px)!important; margin:0!important;
+  color:#777!important; -webkit-text-fill-color:#777!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(8px,.67vw,10px)!important; font-weight:400!important;
+  letter-spacing:0!important; line-height:1.2!important; text-transform:lowercase!important;
+  white-space:nowrap!important; background:transparent!important; box-shadow:none!important;
+  text-shadow:none!important; outline:0!important; border:0!important;
+ }
+ html body.evo-home-editorial header.masthead > nav.nav > a:hover,
+ html body.evo-home-editorial header.masthead > nav.nav > a:focus,
+ html body.evo-home-editorial header.masthead > nav.nav > a:focus-visible,
+ html body.evo-home-editorial header.masthead > nav.nav > a:active,
+ html body.evo-home-editorial header.masthead > nav.nav > a.active,
+ html body.evo-home-editorial header.masthead > nav.nav > a[aria-current] {
+  color:#777!important; -webkit-text-fill-color:#777!important;
+  background:transparent!important; box-shadow:none!important; outline:0!important;
+ }
+}
+</style>
+
 </head>
 <body class="evo-home-editorial">
 <!-- Google Tag Manager (noscript) -->
@@ -122,17 +157,17 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   <div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div>
   <a class="brand" href="a.html?i=aW5kZXguaHRtbA"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a>
   <nav class="nav" aria-label="Secciones de EVOFORD NEWS">
-    <a href="a.html?i=aW5kZXguaHRtbA" data-es="Portada" data-en="Home">Portada</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw" data-es="Internacional" data-en="International">Internacional</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh" data-es="Política" data-en="Politics">Política</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh" data-es="Economía" data-en="Economy">Economía</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA" data-es="Seguridad" data-en="Security">Seguridad</a>
-    <a href="startups.html" data-es="Startups e innovación" data-en="Startups & innovation">Startups e innovación</a>
-    <a href="briefing.html" data-es="Evoford Briefing" data-en="Evoford Briefing">Evoford Briefing</a>
-    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM" data-es="Opinión" data-en="Opinion">Opinión</a>
-    <a href="a.html?i=dHUtcmVwdWJsaWNhLmh0bWw" data-es="Tu República" data-en="Your Republic">Tu República</a>
-    <a href="a.html?i=ZGlyZWN0b3J5Lmh0bWw" data-es="Directorio" data-en="Directory">Directorio</a>
-    <a href="participa.html" data-es="Participa" data-en="Participate">Participa</a>
+    <a href="a.html?i=aW5kZXguaHRtbA" data-es="portada" data-en="home">portada</a>
+    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw" data-es="internacional" data-en="international">internacional</a>
+    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh" data-es="política" data-en="politics">política</a>
+    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh" data-es="economía" data-en="economy">economía</a>
+    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA" data-es="seguridad" data-en="security">seguridad</a>
+    <a href="startups.html" data-es="startups e innovación" data-en="startups & innovation">startups e innovación</a>
+    <a href="briefing.html" data-es="evoford briefing" data-en="evoford briefing">evoford briefing</a>
+    <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM" data-es="opinión" data-en="opinion">opinión</a>
+    <a href="a.html?i=dHUtcmVwdWJsaWNhLmh0bWw" data-es="tu república" data-en="your republic">tu república</a>
+    <a href="a.html?i=ZGlyZWN0b3J5Lmh0bWw" data-es="directorio" data-en="directory">directorio</a>
+    <a href="participa.html" data-es="participa" data-en="participate">participa</a>
   </nav>
 </header>
 <div class="top-promo-row" id="topPromoRow">

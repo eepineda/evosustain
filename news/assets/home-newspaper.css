@@ -102,3 +102,108 @@ body.evo-home-editorial .masthead .nav .nav-subscribe::before,
 body.evo-home-editorial .masthead .nav .nav-subscribe::after{
  display:none!important;content:none!important;
 }
+
+
+/* Balanced weekly-edition preview and live advertising banner. */
+body.evo-home-editorial .top-promo-row{
+  width:min(1080px,calc(100% - 48px));
+  grid-template-columns:168px minmax(0,1fr);
+  gap:18px;
+  align-items:stretch;
+  margin:14px auto 18px;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview{
+  width:100%;height:164px;min-height:164px;max-height:164px;
+  box-sizing:border-box;align-self:stretch;
+  padding:8px;background:#fff;border:1px solid #e1e1e1;
+  border-radius:8px;box-shadow:0 2px 9px rgba(0,0,0,.035);
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading{
+  padding:0 0 5px;border-bottom:1px solid #e5e5e5;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading .kicker{
+  font:800 7px/1.2 Arial,sans-serif;letter-spacing:.14em;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading h2{
+  margin:2px 0 0;color:#202020;font:700 10px/1.15 Georgia,serif;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading p,
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__tag,
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__caption{display:none!important}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__body{
+  display:flex;flex:1;min-height:0;align-items:center;justify-content:center;padding:5px 0 0;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button{
+  width:92px;max-width:92px;height:126px;max-height:126px;margin:0 auto;padding:1px;
+  display:flex;align-items:center;justify-content:center;background:#fff;border:0;
+}
+body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button img{
+  display:block;width:88px;height:122px;max-width:88px;max-height:122px;object-fit:contain;
+  box-shadow:0 1px 5px rgba(0,0,0,.1);
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner{
+  width:100%;min-width:0;height:164px;min-height:164px;max-height:164px;
+  box-sizing:border-box;margin:0;padding:8px;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;border:1px solid #dedede;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner[hidden]{display:none!important}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card{
+  width:100%!important;max-width:814px!important;height:100%;max-height:146px;
+  box-sizing:border-box;margin:0 auto!important;padding:7px 10px!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px!important;border:0!important;box-shadow:none!important;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card picture{
+  display:flex!important;width:100%;height:100%;min-height:0;align-items:center;justify-content:center;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card img{
+  display:block;width:auto!important;max-width:100%!important;height:auto!important;
+  max-height:94px!important;object-fit:contain!important;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span{
+  padding:0 4px!important;gap:2px!important;text-align:center;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:first-child{
+  font-size:8px!important;line-height:1.2!important;
+}
+body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:last-child{
+  font-size:14px!important;line-height:1.2!important;
+}
+@media(max-width:700px){
+ body.evo-home-editorial .top-promo-row{
+  width:calc(100% - 28px);grid-template-columns:1fr;gap:8px;margin:10px auto 14px;
+ }
+ body.evo-home-editorial .top-promo-row #printCoverPreview{
+  height:82px;min-height:82px;max-height:82px;padding:5px 9px;
+  display:grid;grid-template-columns:minmax(0,1fr) 58px;align-items:center;gap:8px;
+ }
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading{
+  grid-column:1;grid-row:1;border:0;padding:0;
+ }
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading .kicker{font-size:7px}
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__heading h2{font-size:11px}
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__body{
+  grid-column:2;grid-row:1;justify-content:center;padding:0;
+ }
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button{
+  width:52px;max-width:52px;height:72px;max-height:72px;
+ }
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button img{
+  width:48px;height:68px;max-width:48px;max-height:68px;
+ }
+ body.evo-home-editorial .top-promo-row .ad-slot-banner{
+  height:132px;min-height:132px;max-height:132px;padding:5px;
+ }
+ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card{
+  max-height:120px;padding:5px!important;gap:4px!important;
+ }
+ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card img{max-height:76px!important}
+ body.evo-home-editorial .top-promo-row .ad-slot-banner .ad-slot-card>span>span:last-child{font-size:12px!important}
+}
+@media(max-width:380px){
+ body.evo-home-editorial .top-promo-row{width:calc(100% - 20px)}
+ body.evo-home-editorial .top-promo-row #printCoverPreview{grid-template-columns:minmax(0,1fr) 48px}
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button{width:44px;max-width:44px}
+ body.evo-home-editorial .top-promo-row #printCoverPreview .print-cover-preview__image-button img{width:40px;max-width:40px}
+}

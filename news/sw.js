@@ -1,7 +1,7 @@
 /* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
 
-const VERSION = "evoford-news-pwa-v98";
+const VERSION = "evoford-news-pwa-v99";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [
@@ -21,6 +21,7 @@ const PRECACHE = [
   "/news/assets/editorial-premium.css?v=20261114-premium5",
   "/news/assets/editorial-subscription-redesign.css?v=20261217-1",
   "/news/assets/home-subscription-banner.css?v=20261217-1",
+  "/news/assets/home-newspaper.css?v=20261217-cover-ad-layout1",
   "/news/assets/home-subscription-banner.js?v=20261217-1",
   "/news/assets/modern-home.css?v=8",
   "/news/assets/home-print.css?v=1",

@@ -457,3 +457,65 @@ body.evo-home-editorial header.masthead nav.nav{
  border-top:1px solid #292929!important;
  border-bottom:1px solid #d7d3cd!important;
 }
+
+
+/* Final SUR reference override: both masthead and cloned sticky reader bar.
+   Must live in this last-loaded stylesheet to win over theme/navigation rules. */
+html body.evo-home-editorial .masthead nav.nav,
+html body.evo-home-editorial .masthead nav.nav a,
+html body.evo-home-editorial .masthead nav.nav a:link,
+html body.evo-home-editorial .masthead nav.nav a:visited,
+html body.evo-home-editorial .masthead nav.nav a:hover,
+html body.evo-home-editorial .masthead nav.nav a:focus,
+html body.evo-home-editorial .masthead nav.nav a:focus-visible,
+html body.evo-home-editorial .masthead nav.nav a:active,
+html body.evo-home-editorial .masthead nav.nav a.active,
+html body.evo-home-editorial .masthead nav.nav a[aria-current],
+html body.evo-home-editorial .evo-scrollbar,
+html body.evo-home-editorial .evo-scrollbar *,
+html body.evo-home-editorial .evo-scrollbar a,
+html body.evo-home-editorial .evo-scrollbar a:link,
+html body.evo-home-editorial .evo-scrollbar a:visited,
+html body.evo-home-editorial .evo-scrollbar a:hover,
+html body.evo-home-editorial .evo-scrollbar a:focus,
+html body.evo-home-editorial .evo-scrollbar a:focus-visible,
+html body.evo-home-editorial .evo-scrollbar a:active,
+html body.evo-home-editorial .evo-scrollbar a.active,
+html body.evo-home-editorial .evo-scrollbar a[aria-current],
+html.evo-high-contrast body.evo-home-editorial .masthead nav.nav,
+html.evo-high-contrast body.evo-home-editorial .masthead nav.nav a,
+html.evo-high-contrast body.evo-home-editorial .evo-scrollbar,
+html.evo-high-contrast body.evo-home-editorial .evo-scrollbar *{
+ color:#777!important;
+ background-color:transparent!important;
+ box-shadow:none!important;
+ outline:0!important;
+ text-shadow:none!important;
+ border-color:transparent!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:14px!important;
+ font-weight:400!important;
+ letter-spacing:0!important;
+ text-transform:none!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+html body.evo-home-editorial .masthead nav.nav,
+html body.evo-home-editorial .evo-scrollbar,
+html.evo-high-contrast body.evo-home-editorial .masthead nav.nav,
+html.evo-high-contrast body.evo-home-editorial .evo-scrollbar{
+ background:#fff!important;
+ background-color:#fff!important;
+ border-top:1px solid #292929!important;
+ border-bottom:1px solid #d7d3cd!important;
+}
+html body.evo-home-editorial .evo-scrollbar .evo-menu-trigger span{
+ background:#777!important;
+}
+html body.evo-home-editorial .evo-scrollbar .evo-mini-brand{
+ color:#292929!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-weight:700!important;
+}
+html body.evo-home-editorial .evo-scrollbar .evo-mini-brand em{
+ color:#a52d3a!important;
+}

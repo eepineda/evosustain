@@ -891,6 +891,13 @@ async function uploadAdCreative(file,label,allowPdf=false){
  if(error)throw error;
  return {url:client.storage.from("news-images").getPublicUrl(path).data.publicUrl,path};
 }
+function isSafeAdUrl(value){
+ if(!value)return true;
+ try{
+  const parsed=new URL(value);
+  return parsed.protocol==="https:"&&!parsed.username&&!parsed.password;
+ }catch{return false;}
+}
 async function saveAd(event){
  event.preventDefault();
  const id=$("adId").value,amount=Number($("adAmount").value);
@@ -898,6 +905,7 @@ async function saveAd(event){
  const p={advertiser_name:$("adAdvertiser").value.trim(),contact_name:$("adContact").value.trim()||null,contact_email:$("adEmail").value.trim(),contact_phone:$("adPhone").value.trim()||null,campaign_title:$("adTitle").value.trim(),placement:$("adPlacement").value,status:$("adStatus").value,publication_mode:$("adPublicationMode").value,source_enquiry_id:$("adEnquiryId").value||null,creative_url:$("adCreative").value.trim()||null,creative_mobile_url:$("adCreativeMobile").value.trim()||null,target_url:$("adTarget").value.trim()||null,start_date:$("adStart").value||null,end_date:$("adEnd").value||null,amount,currency:$("adCurrency").value,payment_status:$("adPayment").value,invoice_reference:$("adInvoice").value.trim()||null,internal_notes:$("adNotes").value.trim()||null,updated_at:new Date().toISOString()};
  if(!p.advertiser_name||!p.contact_email||!p.campaign_title||!Number.isFinite(amount)||amount<0){say("adMessage","Revisa los campos obligatorios y el importe.");return;}
  if(p.start_date&&p.end_date&&p.end_date<p.start_date){say("adMessage","La fecha final no puede ser anterior al inicio.");return;}
+ if(!isSafeAdUrl(p.creative_url)||!isSafeAdUrl(p.creative_mobile_url)||!isSafeAdUrl(p.target_url)){say("adMessage","Los enlaces de las creatividades y el destino deben ser direcciones HTTPS válidas, sin credenciales.");return;}
  if(desktopFile&&!["image/jpeg","image/png","image/webp","application/pdf"].includes(desktopFile.type)){say("adMessage","La creatividad principal debe ser JPG, PNG, WebP o PDF.");return;}
  if(mobileFile&&!["image/jpeg","image/png","image/webp"].includes(mobileFile.type)){say("adMessage","La creatividad móvil debe ser JPG, PNG o WebP.");return;}
  const submit=$("adForm").querySelector('button[type="submit"]');

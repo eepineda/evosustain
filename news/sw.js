@@ -1,7 +1,7 @@
 /* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
 
-const VERSION = "evoford-news-pwa-v89";
+const VERSION = "evoford-news-pwa-v90";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [

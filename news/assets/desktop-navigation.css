@@ -796,3 +796,15 @@ body.article-page header.masthead nav.nav{background:#fff!important;border-top:1
     white-space: nowrap !important;
   }
 }
+
+
+/* Editorial sub-navigation: sentence/title case, matching the main newspaper menu. */
+body .startup-nav a,
+body .politics-nav a,
+body .aula-nav a,
+body .academy-local-nav a,
+body .directory-nav a,
+body .directory-nav a.directory-subnav {
+  text-transform: capitalize !important;
+  letter-spacing: 0 !important;
+}

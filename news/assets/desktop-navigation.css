@@ -680,3 +680,23 @@ html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-
     border-color:transparent!important;
   }
 }
+
+
+/* Article section menu: SUR-style light grey serif links, no dark active tab. */
+body.article-page header.masthead nav.nav,
+body.article-page header.masthead nav.nav a,
+body.article-page header.masthead nav.nav a:link,
+body.article-page header.masthead nav.nav a:visited,
+body.article-page header.masthead nav.nav a:hover,
+body.article-page header.masthead nav.nav a:focus,
+body.article-page header.masthead nav.nav a:focus-visible,
+body.article-page header.masthead nav.nav a:active,
+body.article-page header.masthead nav.nav a.active,
+body.article-page header.masthead nav.nav a[aria-current]{
+ color:#777!important;background:transparent!important;background-color:transparent!important;
+ box-shadow:none!important;outline:none!important;text-shadow:none!important;
+ font-family:Georgia,"Times New Roman",serif!important;font-size:14px!important;
+ font-weight:400!important;letter-spacing:0!important;text-transform:none!important;
+ border-color:transparent!important;-webkit-tap-highlight-color:transparent!important;
+}
+body.article-page header.masthead nav.nav{background:#fff!important;border-top:1px solid #292929!important;border-bottom:1px solid #d7d3cd!important}

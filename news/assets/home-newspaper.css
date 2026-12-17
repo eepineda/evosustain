@@ -424,3 +424,36 @@ body.evo-home-editorial header.masthead>nav.nav a:hover,
 body.evo-home-editorial header.masthead>nav.nav a:focus-visible{
   border-color:transparent!important;
 }
+
+
+/* Diario SUR menu reference: neutral light-grey serif text in every state. */
+body.evo-home-editorial header.masthead nav.nav,
+body.evo-home-editorial header.masthead nav.nav a,
+body.evo-home-editorial header.masthead nav.nav a:link,
+body.evo-home-editorial header.masthead nav.nav a:visited,
+body.evo-home-editorial header.masthead nav.nav a:hover,
+body.evo-home-editorial header.masthead nav.nav a:focus,
+body.evo-home-editorial header.masthead nav.nav a:focus-visible,
+body.evo-home-editorial header.masthead nav.nav a:active,
+body.evo-home-editorial header.masthead nav.nav a.active,
+body.evo-home-editorial header.masthead nav.nav a[aria-current]{
+ color:#777!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ box-shadow:none!important;
+ outline:none!important;
+ text-shadow:none!important;
+ text-decoration:none!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-size:14px!important;
+ font-weight:400!important;
+ letter-spacing:0!important;
+ text-transform:none!important;
+ border-color:transparent!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+body.evo-home-editorial header.masthead nav.nav{
+ background:#fff!important;
+ border-top:1px solid #292929!important;
+ border-bottom:1px solid #d7d3cd!important;
+}

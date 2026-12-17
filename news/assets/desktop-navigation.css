@@ -553,3 +553,18 @@ html[data-evo-theme="dark"] .masthead .brand .brand-name{color:#f1f5f9!important
 html[data-evo-theme="dark"] .masthead .brand em{color:#ff7b83!important;-webkit-text-fill-color:#ff7b83!important}
 html.evo-high-contrast .masthead .brand .brand-name{color:#102b4e!important;-webkit-text-fill-color:#102b4e!important}
 html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-fill-color:#a0001b!important}
+
+/* EVOFORD NEWS editorial neutral floating navigation — shared by homepage and article routes. */
+@media(min-width:761px) and (display-mode:browser){
+ .evo-scrollbar{
+  background:rgba(255,255,255,.98)!important;
+  color:#202020!important;
+  border-bottom:1px solid #d8d8d8!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.07)!important;
+ }
+ .evo-scrollbar a,.evo-menu-trigger{color:#202020!important}
+ .evo-menu-trigger span{background:currentColor!important}
+ .evo-mini-brand{color:#171717!important}
+ .evo-quick-links a{color:#3d3d3d!important}
+ .evo-scrollbar a:hover,.evo-menu-trigger:hover,.evo-quick-links a:hover{color:#a52d3a!important}
+}

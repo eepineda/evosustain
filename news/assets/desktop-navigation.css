@@ -568,3 +568,35 @@ html.evo-high-contrast .masthead .brand em{color:#a0001b!important;-webkit-text-
  .evo-quick-links a{color:#3d3d3d!important}
  .evo-scrollbar a:hover,.evo-menu-trigger:hover,.evo-quick-links a:hover{color:#a52d3a!important}
 }
+
+
+/* Diario SUR-inspired section menu: apply to article routes as well as the home page.
+   Article pages use body.article-page and load this shared desktop stylesheet. */
+@media(min-width:761px) and (display-mode:browser){
+ body.article-page header.masthead nav.nav,
+ body.article-page header.masthead nav.nav a,
+ body.article-page header.masthead nav.nav a:link,
+ body.article-page header.masthead nav.nav a:visited{
+  color:#292929!important;
+ }
+ body.article-page header.masthead nav.nav{
+  background:#fff!important;
+  border-top:1px solid #292929!important;
+  border-bottom:1px solid #d7d3cd!important;
+ }
+ body.article-page header.masthead nav.nav a{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:14px!important;
+  font-weight:400!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  background:transparent!important;
+  border-radius:0!important;
+ }
+ body.article-page header.masthead nav.nav a:hover,
+ body.article-page header.masthead nav.nav a:focus-visible,
+ body.article-page header.masthead nav.nav a[aria-current="page"]{
+  color:#292929!important;
+  background:#f7f5f2!important;
+ }
+}

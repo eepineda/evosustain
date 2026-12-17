@@ -519,3 +519,43 @@ html body.evo-home-editorial .evo-scrollbar .evo-mini-brand{
 html body.evo-home-editorial .evo-scrollbar .evo-mini-brand em{
  color:#a52d3a!important;
 }
+
+
+/* Definitive styling for the HORIZONTAL MASTHEAD MENU (not the sticky clone).
+   Reset the shorthand background as well as background-color: older navigation
+   rules set the blue hover/active block through the background shorthand. */
+html body header.masthead nav.nav,
+html body header.masthead nav.nav > a,
+html body header.masthead nav.nav > a:link,
+html body header.masthead nav.nav > a:visited,
+html body header.masthead nav.nav > a:hover,
+html body header.masthead nav.nav > a:focus,
+html body header.masthead nav.nav > a:focus-visible,
+html body header.masthead nav.nav > a:active,
+html body header.masthead nav.nav > a.active,
+html body header.masthead nav.nav > a[aria-current],
+html.evo-high-contrast body header.masthead nav.nav,
+html.evo-high-contrast body header.masthead nav.nav > a,
+html.evo-high-contrast body header.masthead nav.nav > a:hover,
+html.evo-high-contrast body header.masthead nav.nav > a:focus,
+html.evo-high-contrast body header.masthead nav.nav > a:active,
+html.evo-high-contrast body header.masthead nav.nav > a.active,
+html.evo-high-contrast body header.masthead nav.nav > a[aria-current] {
+  color: #777 !important;
+  -webkit-text-fill-color: #777 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  text-shadow: none !important;
+  border-color: transparent !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html body header.masthead nav.nav,
+html.evo-high-contrast body header.masthead nav.nav {
+  background: #fff !important;
+  background-color: #fff !important;
+  border-top: 1px solid #292929 !important;
+  border-bottom: 1px solid #d7d3cd !important;
+}

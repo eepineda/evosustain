@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261217-navgrey6">
   <link rel="stylesheet" href="assets/app-navigation.css?v=20261202-mobile-nav3">
   <link rel="stylesheet" href="assets/cream-editorial.css?v=5">
-  <link rel="stylesheet" href="assets/profiles.css?v=3">
+  <link rel="stylesheet" href="assets/profiles.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="assets/profiles.js?v=1"></script>
 </head>
@@ -68,7 +68,40 @@
           <label><span data-es="Tu correo electrónico de contacto" data-en="Your contact email">Tu correo electrónico de contacto</span><input name="contact_email" type="email" autocomplete="email" required maxlength="254"></label>
           <label class="full"><span data-es="Cómo quieres aparecer en el directorio" data-en="Name as it should appear in the directory">Cómo quieres aparecer en el directorio</span><input name="person_name" required maxlength="140"></label>
           <label><span data-es="Profesión, actividad o cómo te defines (opcional)" data-en="Profession, activity or how you describe yourself (optional)">Profesión, actividad o cómo te defines (opcional)</span><input name="professional_title" maxlength="180"></label>
-          <label><span data-es="Ámbito (opcional)" data-en="Field (optional)">Ámbito (opcional)</span><select name="sector"><option value="" data-es="Seleccionar" data-en="Select">Seleccionar</option><option>Educación</option><option>Empresa</option><option>Política y servicio público</option><option>Ciencia y tecnología</option><option>Cultura y comunicación</option><option>Salud</option><option>Comunidad y sociedad civil</option><option>Otro</option></select></label>
+          <label><span data-es="Ámbito (opcional)" data-en="Field (optional)">Ámbito (opcional)</span><select name="sector">
+<option value="" data-es="Seleccionar un ámbito" data-en="Select a field">Seleccionar un ámbito</option>
+<option value="Administración y gestión" data-es="Administración y gestión" data-en="Administration and management">Administración y gestión</option>
+<option value="Agricultura, ganadería y pesca" data-es="Agricultura, ganadería y pesca" data-en="Agriculture, livestock and fishing">Agricultura, ganadería y pesca</option>
+<option value="Alimentación, hostelería y restauración" data-es="Alimentación, hostelería y restauración" data-en="Food, hospitality and catering">Alimentación, hostelería y restauración</option>
+<option value="Arquitectura, construcción e inmobiliaria" data-es="Arquitectura, construcción e inmobiliaria" data-en="Architecture, construction and real estate">Arquitectura, construcción e inmobiliaria</option>
+<option value="Arte, diseño, moda y artesanía" data-es="Arte, diseño, moda y artesanía" data-en="Art, design, fashion and crafts">Arte, diseño, moda y artesanía</option>
+<option value="Asesoría y servicios profesionales" data-es="Asesoría y servicios profesionales" data-en="Consulting and professional services">Asesoría y servicios profesionales</option>
+<option value="Comercio, ventas y atención al cliente" data-es="Comercio, ventas y atención al cliente" data-en="Retail, sales and customer service">Comercio, ventas y atención al cliente</option>
+<option value="Comunicación, periodismo y medios" data-es="Comunicación, periodismo y medios" data-en="Communications, journalism and media">Comunicación, periodismo y medios</option>
+<option value="Deporte, actividad física y bienestar" data-es="Deporte, actividad física y bienestar" data-en="Sports, fitness and wellbeing">Deporte, actividad física y bienestar</option>
+<option value="Derecho y justicia" data-es="Derecho y justicia" data-en="Law and justice">Derecho y justicia</option>
+<option value="Educación, docencia y formación" data-es="Educación, docencia y formación" data-en="Education, teaching and training">Educación, docencia y formación</option>
+<option value="Energía y medioambiente" data-es="Energía y medioambiente" data-en="Energy and environment">Energía y medioambiente</option>
+<option value="Finanzas, banca y seguros" data-es="Finanzas, banca y seguros" data-en="Finance, banking and insurance">Finanzas, banca y seguros</option>
+<option value="Industria, producción y manufactura" data-es="Industria, producción y manufactura" data-en="Industry, production and manufacturing">Industria, producción y manufactura</option>
+<option value="Investigación y ciencia" data-es="Investigación y ciencia" data-en="Research and science">Investigación y ciencia</option>
+<option value="Logística, transporte y movilidad" data-es="Logística, transporte y movilidad" data-en="Logistics, transport and mobility">Logística, transporte y movilidad</option>
+<option value="Marketing, publicidad y relaciones públicas" data-es="Marketing, publicidad y relaciones públicas" data-en="Marketing, advertising and public relations">Marketing, publicidad y relaciones públicas</option>
+<option value="Política, administración pública y servicio público" data-es="Política, administración pública y servicio público" data-en="Politics, public administration and public service">Política, administración pública y servicio público</option>
+<option value="Salud, medicina y cuidados" data-es="Salud, medicina y cuidados" data-en="Health, medicine and care">Salud, medicina y cuidados</option>
+<option value="Seguridad y emergencias" data-es="Seguridad y emergencias" data-en="Security and emergency services">Seguridad y emergencias</option>
+<option value="Servicios personales, belleza y estética" data-es="Servicios personales, belleza y estética" data-en="Personal services, beauty and aesthetics">Servicios personales, belleza y estética</option>
+<option value="Servicios sociales, comunidad y ONG" data-es="Servicios sociales, comunidad y ONG" data-en="Social services, community and NGOs">Servicios sociales, comunidad y ONG</option>
+<option value="Tecnología, informática y digital" data-es="Tecnología, informática y digital" data-en="Technology, IT and digital">Tecnología, informática y digital</option>
+<option value="Turismo, viajes y ocio" data-es="Turismo, viajes y ocio" data-en="Tourism, travel and leisure">Turismo, viajes y ocio</option>
+<option value="Oficios, mantenimiento y reparaciones" data-es="Oficios, mantenimiento y reparaciones" data-en="Trades, maintenance and repairs">Oficios, mantenimiento y reparaciones</option>
+<option value="Emprendimiento y trabajo autónomo" data-es="Emprendimiento y trabajo autónomo" data-en="Entrepreneurship and self-employment">Emprendimiento y trabajo autónomo</option>
+<option value="Estudiante" data-es="Estudiante" data-en="Student">Estudiante</option>
+<option value="Trabajo doméstico y cuidados no remunerados" data-es="Trabajo doméstico y cuidados no remunerados" data-en="Household work and unpaid care">Trabajo doméstico y cuidados no remunerados</option>
+<option value="Jubilación" data-es="Jubilación" data-en="Retired">Jubilación</option>
+<option value="Otro" data-es="Otro ámbito" data-en="Other field">Otro ámbito</option>
+<option value="Prefiero no especificar" data-es="Prefiero no especificar" data-en="Prefer not to say">Prefiero no especificar</option>
+</select></label>
           <label class="full"><span data-es="Ciudad o país (opcional)" data-en="City or country (optional)">Ciudad o país (opcional)</span><input name="location" maxlength="160"></label>
           <label class="full"><span data-es="Presentación breve (20–500 caracteres)" data-en="Short introduction (20–500 characters)">Presentación breve (20–500 caracteres)</span><textarea name="short_bio" rows="3" required minlength="20" maxlength="500"></textarea></label>
           <label class="full"><span data-es="Más sobre ti: experiencia, intereses, proyectos o aportaciones (opcional)" data-en="More about you: experience, interests, projects or contributions (optional)">Más sobre ti: experiencia, intereses o proyectos (opcional)</span><textarea name="achievements" rows="4" maxlength="4000"></textarea></label>

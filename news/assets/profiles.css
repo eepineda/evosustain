@@ -194,3 +194,21 @@ html.evo-pwa .profiles-page .brand{color:#171717}
 @media(prefers-reduced-motion:no-preference){
  .profiles-page .profile-card{transition:box-shadow .18s ease,transform .18s ease}
 }
+
+
+/* Separate profile registration page */
+.profiles-invite-link{display:flex;align-items:center;justify-content:space-between;gap:24px;background:#fbfaf8}
+.profiles-invite-link .profiles-cta{white-space:nowrap}
+.profile-registration-page{min-height:100vh}
+.registration-masthead{display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(1050px,calc(100% - 36px));margin:0 auto;padding:22px 0;border-bottom:1px solid #e8e5e1}
+.registration-masthead .brand{margin:0;font-size:38px}
+.registration-back{color:#68717a;font:12px Arial,sans-serif;text-decoration:none}
+.registration-back:hover{color:#a65b60}
+.registration-wrap{width:min(850px,calc(100% - 32px));margin:0 auto;padding:34px 0 55px}
+.registration-intro{margin-bottom:22px}
+.registration-intro h1{margin:8px 0;color:#26384b;font:700 clamp(36px,5vw,52px)/1.08 Georgia,serif}
+.registration-intro>p:last-child{color:#68717a;font:17px/1.6 Georgia,serif}
+.profile-registration-page .nomination-form{padding:clamp(18px,3vw,30px);border:1px solid #ece9e5}
+.profile-registration-page .form-grid{gap:14px}
+.profile-registration-page .nomination-submit{min-width:190px}
+@media(max-width:620px){.profiles-invite-link{align-items:flex-start;flex-direction:column}.registration-masthead{align-items:flex-start;flex-direction:column}.registration-masthead .brand{font-size:32px}.registration-wrap{padding-top:25px}}

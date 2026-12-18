@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261217-navgrey6">
   <link rel="stylesheet" href="assets/app-navigation.css?v=20261202-mobile-nav3">
   <link rel="stylesheet" href="assets/cream-editorial.css?v=5">
-  <link rel="stylesheet" href="assets/profiles.css?v=5">
+  <link rel="stylesheet" href="assets/profiles.css?v=6">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="assets/profiles.js?v=2"></script>
 </head>
@@ -72,35 +72,14 @@
       <p id="profilesError" class="profiles-error" hidden></p>
     </section>
 
-    <section class="profiles-invite" id="proponer">
+    <section class="profiles-invite profiles-invite-link" id="proponer">
       <div class="invite-copy">
-        <p class="profiles-kicker">REGISTRO ABIERTO</p>
-        <h2>Comparte tu historia</h2>
-        <p>Cuéntanos quién eres, a qué te dedicas y qué te gustaría compartir. No necesitas tener un título o una profesión.</p>
-        <p class="invite-small">Completa el formulario en español. Revisaremos la información antes de publicar tu perfil.</p>
+        <p class="profiles-kicker">DIRECTORIO ABIERTO</p>
+        <h2>¿Quieres compartir tu historia?</h2>
+        <p>El registro de perfiles se realiza en un formulario independiente, sencillo y en español.</p>
+        <p class="invite-small">Puedes participar con o sin profesión, titulación o fotografía.</p>
       </div>
-      <form id="profileRegistrationForm" class="nomination-form">
-        <div class="form-heading"><span>PERSONAS Y TALENTO</span><h3>Añadir mi perfil</h3></div>
-        <div class="form-grid">
-          <label><span>Nombre y apellidos *</span><input name="contact_name" autocomplete="name" required maxlength="120"></label>
-          <label><span>Correo electrónico *</span><input name="contact_email" type="email" autocomplete="email" required maxlength="254"></label>
-          <label class="full"><span>Nombre que quieres mostrar públicamente *</span><input name="person_name" required maxlength="140"></label>
-          <label><span>Profesión o actividad (opcional)</span><input name="professional_title" maxlength="180"></label>
-          <label><span>Ámbito o sector (opcional)</span><select name="sector">
-            <option value="">Selecciona un ámbito</option>
-            <option>Administración y gestión</option><option>Agricultura y alimentación</option><option>Arte, diseño y cultura</option><option>Comercio y servicios</option><option>Comunicación y medios</option><option>Educación y formación</option><option>Emprendimiento</option><option>Investigación y ciencia</option><option>Salud y cuidados</option><option>Servicios sociales y comunidad</option><option>Tecnología</option><option>Turismo y hostelería</option><option>Oficios y trabajo autónomo</option><option>Estudiante</option><option>Otro</option><option>Prefiero no especificar</option>
-          </select></label>
-          <label class="full"><span>Ciudad o país (opcional)</span><input name="location" maxlength="160"></label>
-          <label class="full"><span>Cuéntanos tu historia *</span><textarea name="short_bio" rows="4" required minlength="20" maxlength="500" placeholder="Tu trayectoria, experiencia, intereses o lo que te gustaría aportar (20–500 caracteres)."></textarea></label>
-          <label class="full"><span>Más información (opcional)</span><textarea name="achievements" rows="3" maxlength="4000" placeholder="Proyectos, logros, formación o participación en tu comunidad."></textarea></label>
-          <label class="full"><span>Enlace a una fotografía (opcional)</span><input name="photo_url" type="url" placeholder="https://"></label>
-          <label class="consent full"><input type="checkbox" name="photo_permission"><span>Si comparto una fotografía, confirmo que tengo derecho a autorizar su uso editorial.</span></label>
-          <label class="consent full"><input type="checkbox" name="contact_permission" required><span>Autorizo la revisión de mi perfil y su publicación si es aprobado. *</span></label>
-        </div>
-        <button class="nomination-submit" type="submit"><span>Enviar mi perfil</span><span aria-hidden="true">↗</span></button>
-        <p id="nominationStatus" class="nomination-status" role="status" aria-live="polite"></p>
-        <p class="form-review-note">Tu perfil no aparecerá inmediatamente. Primero será revisado por el equipo editorial.</p>
-      </form>
+      <a class="profiles-cta" href="personas-registro.html">Añadir mi perfil <span aria-hidden="true">↗</span></a>
     </section>
   </main>
   <dialog id="profileDialog" class="profile-dialog"><button type="button" class="dialog-close" aria-label="Cerrar">×</button><div id="profileDetail"></div></dialog>

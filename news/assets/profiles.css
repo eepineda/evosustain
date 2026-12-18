@@ -124,3 +124,41 @@ html.evo-pwa .profiles-directory{padding:19px 14px}
 .profiles-footer{border-top:4px solid var(--profile-red);background:#071d3b}
 html.evo-pwa .profiles-page .masthead{background:rgba(255,255,255,.98)!important;border-bottom:1px solid #d5d5d5!important}
 html.evo-pwa .profiles-page .brand{color:#171717}
+
+
+/* Simplified registration and clear example of the public profile card */
+.profile-publication-example{margin:0 0 22px;padding:15px 18px;border:1px solid #d8d8d8;background:#fbfaf8}
+.example-label{margin-bottom:12px;color:#9f1d20;font:700 9px/1.4 Arial,sans-serif;letter-spacing:.13em}
+.example-publication{display:flex;align-items:center;gap:18px;max-width:760px}
+.example-avatar{display:grid;flex:0 0 92px;aspect-ratio:1;place-items:center;background:#e9e5df;color:#102b4e;font:700 30px Georgia,serif}
+.example-publication-copy h3{margin:6px 0;color:#171717;font:700 25px/1.1 Georgia,serif}
+.example-publication-copy p{margin:4px 0}
+.example-publication-copy .profile-card-summary{max-width:620px;font:14px/1.55 Georgia,serif}
+.profiles-invite{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:28px;background:#fff;border:1px solid #d8d8d8;border-top:3px solid #9f1d20;color:#171717;padding:clamp(20px,3vw,32px)}
+.invite-copy h2{color:#171717}
+.invite-copy p{color:#555}
+.invite-copy .invite-small{border-color:#ddd}
+.nomination-form{padding:20px;border:0;background:#fff}
+.form-heading{padding-bottom:10px}
+.form-heading h3{font-size:24px}
+.form-grid{gap:11px 14px}
+.form-grid label{font-size:12px}
+.form-grid input:not([type=checkbox]),.form-grid select,.form-grid textarea{min-height:40px;padding:10px 11px;font-size:14px}
+.form-grid textarea{line-height:1.5}
+.nomination-submit{width:auto;min-width:190px;justify-content:center;gap:20px;padding:13px 18px;border-radius:0;font-size:11px}
+.form-review-note{margin:8px 0 0;color:#666;font:12px/1.5 Arial,sans-serif}
+.profiles-invite:target{grid-template-columns:1fr;max-width:850px;margin-inline:auto}
+.profiles-invite:target .invite-copy{max-width:680px}
+.profiles-invite:target .nomination-form{padding:18px 0 0}
+.profiles-page:has(#proponer:target) .ecosystem-nav,
+.profiles-page:has(#proponer:target) .masthead .nav{display:none!important}
+.profiles-page:has(#proponer:target) .masthead{padding-bottom:14px}
+.profiles-page:has(#proponer:target) .profiles-hero{padding-top:22px}
+@media(max-width:620px){
+ .example-publication{align-items:flex-start;gap:12px}
+ .example-avatar{flex-basis:66px;font-size:23px}
+ .example-publication-copy h3{font-size:21px}
+ .profiles-invite{grid-template-columns:1fr;padding:18px 13px;gap:12px}
+ .nomination-form{padding:12px 0}
+ .nomination-submit{width:100%}
+}

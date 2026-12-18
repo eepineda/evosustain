@@ -755,3 +755,16 @@ html body .sub-menu a::first-letter,
 html body .submenu a::first-letter {
   text-transform: uppercase !important;
 }
+
+
+/* Evoford Academy promo: softer editorial navy and clearer text contrast */
+.technology-academy-promo{
+  background:linear-gradient(115deg,#193653,#244966);
+  border-left:3px solid #b78a45;
+}
+.technology-academy-copy h3{color:#f7f4ed}
+.technology-academy-copy p{color:#e2eaf0}
+.technology-academy-promo>a{color:#193653}
+@media print{
+  .technology-academy-promo{background:#193653!important}
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b4e">
+  <meta name="description" content="Conoce las historias, trayectorias y aportaciones de profesionales de nuestra comunidad.">
+  <title>Personas y talento | Evoford News</title>
+  <link rel="icon" href="/news/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css?v=20261218-profiles">
+  <link rel="stylesheet" href="assets/news-core.css?v=1">
+  <link rel="stylesheet" href="assets/app-shell.css?v=20261218-profiles">
+  <link rel="stylesheet" href="assets/profiles.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="assets/profiles.js?v=1"></script>
+</head>
+<body class="profiles-page">
+  <div class="ecosystem-nav"><div class="ecosystem-nav-inner">
+    <a class="ecosystem-mark" href="../index.html">EVOFORD <span>ECOSYSTEM</span></a>
+    <nav aria-label="Evoford ecosystem"><a href="../index.html">EvoSustain</a><a href="../hub.html">Hub</a><a href="aula-innovacion.html">Academy</a><a href="a.html?i=aW5kZXguaHRtbA">News</a></nav>
+  </div></div>
+  <header class="masthead">
+    <div class="topline"><span data-es="LONDRES · REINO UNIDO" data-en="LONDON · UNITED KINGDOM">LONDRES · REINO UNIDO</span><span class="profile-language" aria-label="Seleccionar idioma"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></span></div>
+    <a class="brand" href="a.html?i=aW5kZXguaHRtbA">EVOFORD <em>NEWS</em></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw" data-es="Internacional" data-en="International">Internacional</a>
+      <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh" data-es="Política" data-en="Politics">Política</a>
+      <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh" data-es="Economía" data-en="Economy">Economía</a>
+      <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA" data-es="Seguridad" data-en="Security">Seguridad</a>
+      <a href="startups.html" data-es="Startups e innovación" data-en="Startups & innovation">Startups e innovación</a>
+      <a href="briefing.html">Evoford Briefing</a>
+      <a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM" data-es="Opinión" data-en="Opinion">Opinión</a>
+      <a href="directory.html" data-es="Directorio" data-en="Directory">Directorio</a>
+      <a href="personas.html" aria-current="page" data-es="Personas y talento" data-en="People & talent">Personas y talento</a>
+      <a href="participa.html" data-es="Participa" data-en="Participate">Participa</a>
+    </nav>
+  </header>
+
+  <main class="profiles-wrap">
+    <section class="profiles-hero">
+      <div class="profiles-hero-copy">
+        <p class="profiles-kicker" data-es="PERSONAS · TRAYECTORIAS · COMUNIDAD" data-en="PEOPLE · CAREERS · COMMUNITY">PERSONAS · TRAYECTORIAS · COMUNIDAD</p>
+        <h1 data-es="Historias que inspiran.<br>Talento que conecta." data-en="Stories that inspire.<br>Talent that connects.">Historias que inspiran.<br>Talento que conecta.</h1>
+        <p data-es="Conoce a profesionales, emprendedores, académicos y líderes comunitarios cuyas experiencias y aportaciones enriquecen nuestra sociedad." data-en="Meet professionals, entrepreneurs, academics and community leaders whose experience and contributions enrich our society.">Conoce a profesionales, emprendedores, académicos y líderes comunitarios cuyas experiencias y aportaciones enriquecen nuestra sociedad.</p>
+        <a class="profiles-cta" href="#proponer" data-es="Proponer un perfil" data-en="Nominate a profile">Proponer un perfil <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="profiles-hero-note"><span>01 / EVOFORD PEOPLE</span><p data-es="Una mirada cercana a las personas que construyen, aportan y abren camino." data-en="A closer look at the people who build, contribute and open doors.">Una mirada cercana a las personas que construyen, aportan y abren camino.</p></div>
+    </section>
+
+    <section class="profiles-directory" aria-labelledby="profilesHeading">
+      <div class="profiles-section-head"><div><p class="profiles-kicker" data-es="EL ARCHIVO DE PERSONAS" data-en="THE PEOPLE ARCHIVE">EL ARCHIVO DE PERSONAS</p><h2 id="profilesHeading" data-es="Conoce sus historias" data-en="Discover their stories">Conoce sus historias</h2></div><span id="profileCount" class="profile-count" aria-live="polite"></span></div>
+      <div id="profilesGrid" class="profiles-grid" aria-live="polite"><div class="profiles-loading" data-es="Cargando perfiles…" data-en="Loading profiles…">Cargando perfiles…</div></div>
+      <p id="profilesError" class="profiles-error" hidden></p>
+    </section>
+
+    <section class="profiles-invite" id="proponer">
+      <div class="invite-copy"><p class="profiles-kicker" data-es="LA COMUNIDAD TAMBIÉN PROPONE" data-en="THE COMMUNITY CAN NOMINATE">LA COMUNIDAD TAMBIÉN PROPONE</p><h2 data-es="¿Conoces una historia que merece ser contada?" data-en="Know a story that deserves to be told?">¿Conoces una historia que merece ser contada?</h2><p data-es="Recomienda a una persona cuya trayectoria profesional, iniciativa o compromiso comunitario pueda aportar valor a nuestros lectores." data-en="Recommend someone whose professional journey, initiative or community commitment could bring value to our readers.">Recomienda a una persona cuya trayectoria profesional, iniciativa o compromiso comunitario pueda aportar valor a nuestros lectores.</p><p class="invite-small" data-es="Cada propuesta será revisada por el equipo editorial. Enviar el formulario no implica publicación." data-en="Every nomination is reviewed by the editorial team. Submitting the form does not guarantee publication.">Cada propuesta será revisada por el equipo editorial. Enviar el formulario no implica publicación.</p></div>
+      <form id="profileNominationForm" class="nomination-form">
+        <div class="form-heading"><span>02 / NOMINACIÓN</span><h3 data-es="Proponer una persona" data-en="Nominate someone">Proponer una persona</h3></div>
+        <div class="form-grid">
+          <label><span data-es="Tu nombre" data-en="Your name">Tu nombre</span><input name="contact_name" autocomplete="name" required maxlength="120"></label>
+          <label><span data-es="Tu correo electrónico" data-en="Your email address">Tu correo electrónico</span><input name="contact_email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label class="full"><span data-es="Nombre de la persona propuesta" data-en="Nominee's full name">Nombre de la persona propuesta</span><input name="person_name" required maxlength="140"></label>
+          <label><span data-es="Profesión o cargo" data-en="Profession or role">Profesión o cargo</span><input name="professional_title" maxlength="180"></label>
+          <label><span data-es="Sector profesional" data-en="Professional sector">Sector profesional</span><select name="sector"><option value="" data-es="Seleccionar" data-en="Select">Seleccionar</option><option>Educación</option><option>Empresa</option><option>Política y servicio público</option><option>Ciencia y tecnología</option><option>Cultura y comunicación</option><option>Salud</option><option>Comunidad y sociedad civil</option><option>Otro</option></select></label>
+          <label class="full"><span data-es="Ciudad o país donde desarrolla su actividad" data-en="City or country where they work">Ciudad o país donde desarrolla su actividad</span><input name="location" maxlength="160"></label>
+          <label class="full"><span data-es="Resumen de su trayectoria (20–500 caracteres)" data-en="Short profile (20–500 characters)">Resumen de su trayectoria (20–500 caracteres)</span><textarea name="short_bio" rows="3" required minlength="20" maxlength="500"></textarea></label>
+          <label class="full"><span data-es="Logros, aportaciones o motivo de la propuesta" data-en="Achievements, contributions or reason for nomination">Logros, aportaciones o motivo de la propuesta</span><textarea name="achievements" rows="4" maxlength="4000"></textarea></label>
+          <label class="full"><span data-es="Enlace a una fotografía (opcional)" data-en="Photo link (optional)">Enlace a una fotografía (opcional)</span><input name="photo_url" type="url" placeholder="https://"></label>
+          <label class="consent full"><input type="checkbox" name="photo_permission"><span data-es="Tengo autorización para compartir esta fotografía con fines editoriales." data-en="I have permission to share this photograph for editorial use.">Tengo autorización para compartir esta fotografía con fines editoriales.</span></label>
+          <label class="consent full"><input type="checkbox" name="contact_permission" required checked><span data-es="Confirmo que podemos contactar conmigo para verificar la información de esta propuesta." data-en="I agree that the newsroom may contact me to verify this nomination.">Confirmo que podemos contactar conmigo para verificar la información de esta propuesta.</span></label>
+        </div>
+        <button class="nomination-submit" type="submit"><span data-es="Enviar propuesta" data-en="Send nomination">Enviar propuesta</span><span aria-hidden="true">↗</span></button>
+        <p id="nominationStatus" class="nomination-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <dialog id="profileDialog" class="profile-dialog"><button type="button" class="dialog-close" aria-label="Cerrar">×</button><div id="profileDetail"></div></dialog>
+  <footer class="profiles-footer"><span>EVOFORD NEWS · PERSONAS Y TALENTO</span><a href="a.html?i=aW5kZXguaHRtbA" data-es="Volver a portada" data-en="Back to home">Volver a portada</a></footer>
+</body>
+</html>

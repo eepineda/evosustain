@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261217-navgrey6">
   <link rel="stylesheet" href="assets/app-navigation.css?v=20261202-mobile-nav3">
   <link rel="stylesheet" href="assets/cream-editorial.css?v=5">
-  <link rel="stylesheet" href="assets/profiles.css?v=4">
+  <link rel="stylesheet" href="assets/profiles.css?v=5">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="assets/profiles.js?v=1"></script>
+  <script defer src="assets/profiles.js?v=2"></script>
 </head>
 <body class="profiles-page">
   <div class="ecosystem-nav"><div class="ecosystem-nav-inner">
@@ -55,62 +55,51 @@
 
     <section class="profiles-directory" aria-labelledby="profilesHeading">
       <div class="profiles-section-head"><div><p class="profiles-kicker" data-es="EL ARCHIVO DE PERSONAS" data-en="THE PEOPLE ARCHIVE">EL ARCHIVO DE PERSONAS</p><h2 id="profilesHeading" data-es="Conoce sus historias" data-en="Discover their stories">Conoce sus historias</h2></div><span id="profileCount" class="profile-count" aria-live="polite"></span></div>
+      <article class="profile-publication-example" aria-label="Ejemplo ilustrativo de publicación">
+        <div class="example-label">EJEMPLO ILUSTRATIVO · ASÍ SE VERÁ UN PERFIL PUBLICADO</div>
+        <div class="example-publication">
+          <div class="example-avatar" aria-hidden="true">MP</div>
+          <div class="example-publication-copy">
+            <p class="profile-card-sector">EDUCACIÓN Y COMUNIDAD</p>
+            <h3>María Pérez</h3>
+            <p class="profile-card-title">Educadora y promotora cultural</p>
+            <p class="profile-card-summary">Residente en Londres. Comparte su experiencia en educación, iniciativas comunitarias y proyectos que conectan a la comunidad.</p>
+            <span class="profile-card-more">VER PERFIL COMPLETO ↗</span>
+          </div>
+        </div>
+      </article>
       <div id="profilesGrid" class="profiles-grid" aria-live="polite"><div class="profiles-loading" data-es="Cargando perfiles…" data-en="Loading profiles…">Cargando perfiles…</div></div>
       <p id="profilesError" class="profiles-error" hidden></p>
     </section>
 
     <section class="profiles-invite" id="proponer">
-      <div class="invite-copy"><p class="profiles-kicker" data-es="UN DIRECTORIO ABIERTO" data-en="AN OPEN DIRECTORY">UN DIRECTORIO ABIERTO</p><h2 data-es="¿Quieres formar parte de este directorio?" data-en="Would you like to be part of this directory?">¿Quieres formar parte de este directorio?</h2><p data-es="Registra tu propio perfil, con fotografía o sin ella. Puedes participar tengas o no una profesión, cargo o titulación. Comparte solo la información que quieras hacer pública." data-en="Create your own profile, with or without a photo. You can take part whether or not you have a profession, position or qualification. Share only the information you want to make public.">Registra tu propio perfil, con fotografía o sin ella. Puedes participar tengas o no una profesión, cargo o titulación.</p><p class="invite-small" data-es="Todos los perfiles quedan pendientes de aprobación editorial antes de aparecer en el directorio." data-en="All profiles require editorial approval before appearing in the directory.">Todos los perfiles quedan pendientes de aprobación editorial antes de aparecer en el directorio.</p></div>
+      <div class="invite-copy">
+        <p class="profiles-kicker">REGISTRO ABIERTO</p>
+        <h2>Comparte tu historia</h2>
+        <p>Cuéntanos quién eres, a qué te dedicas y qué te gustaría compartir. No necesitas tener un título o una profesión.</p>
+        <p class="invite-small">Completa el formulario en español. Revisaremos la información antes de publicar tu perfil.</p>
+      </div>
       <form id="profileRegistrationForm" class="nomination-form">
-        <div class="form-heading"><span>02 / REGISTRO DE PERFIL</span><h3 data-es="Crear mi perfil" data-en="Create my profile">Crear mi perfil</h3></div>
+        <div class="form-heading"><span>PERSONAS Y TALENTO</span><h3>Añadir mi perfil</h3></div>
         <div class="form-grid">
-          <label><span data-es="Tu nombre completo" data-en="Your full name">Tu nombre completo</span><input name="contact_name" autocomplete="name" required maxlength="120"></label>
-          <label><span data-es="Tu correo electrónico de contacto" data-en="Your contact email">Tu correo electrónico de contacto</span><input name="contact_email" type="email" autocomplete="email" required maxlength="254"></label>
-          <label class="full"><span data-es="Cómo quieres aparecer en el directorio" data-en="Name as it should appear in the directory">Cómo quieres aparecer en el directorio</span><input name="person_name" required maxlength="140"></label>
-          <label><span data-es="Profesión, actividad o cómo te defines (opcional)" data-en="Profession, activity or how you describe yourself (optional)">Profesión, actividad o cómo te defines (opcional)</span><input name="professional_title" maxlength="180"></label>
-          <label><span data-es="Ámbito (opcional)" data-en="Field (optional)">Ámbito (opcional)</span><select name="sector">
-<option value="" data-es="Seleccionar un ámbito" data-en="Select a field">Seleccionar un ámbito</option>
-<option value="Administración y gestión" data-es="Administración y gestión" data-en="Administration and management">Administración y gestión</option>
-<option value="Agricultura, ganadería y pesca" data-es="Agricultura, ganadería y pesca" data-en="Agriculture, livestock and fishing">Agricultura, ganadería y pesca</option>
-<option value="Alimentación, hostelería y restauración" data-es="Alimentación, hostelería y restauración" data-en="Food, hospitality and catering">Alimentación, hostelería y restauración</option>
-<option value="Arquitectura, construcción e inmobiliaria" data-es="Arquitectura, construcción e inmobiliaria" data-en="Architecture, construction and real estate">Arquitectura, construcción e inmobiliaria</option>
-<option value="Arte, diseño, moda y artesanía" data-es="Arte, diseño, moda y artesanía" data-en="Art, design, fashion and crafts">Arte, diseño, moda y artesanía</option>
-<option value="Asesoría y servicios profesionales" data-es="Asesoría y servicios profesionales" data-en="Consulting and professional services">Asesoría y servicios profesionales</option>
-<option value="Comercio, ventas y atención al cliente" data-es="Comercio, ventas y atención al cliente" data-en="Retail, sales and customer service">Comercio, ventas y atención al cliente</option>
-<option value="Comunicación, periodismo y medios" data-es="Comunicación, periodismo y medios" data-en="Communications, journalism and media">Comunicación, periodismo y medios</option>
-<option value="Deporte, actividad física y bienestar" data-es="Deporte, actividad física y bienestar" data-en="Sports, fitness and wellbeing">Deporte, actividad física y bienestar</option>
-<option value="Derecho y justicia" data-es="Derecho y justicia" data-en="Law and justice">Derecho y justicia</option>
-<option value="Educación, docencia y formación" data-es="Educación, docencia y formación" data-en="Education, teaching and training">Educación, docencia y formación</option>
-<option value="Energía y medioambiente" data-es="Energía y medioambiente" data-en="Energy and environment">Energía y medioambiente</option>
-<option value="Finanzas, banca y seguros" data-es="Finanzas, banca y seguros" data-en="Finance, banking and insurance">Finanzas, banca y seguros</option>
-<option value="Industria, producción y manufactura" data-es="Industria, producción y manufactura" data-en="Industry, production and manufacturing">Industria, producción y manufactura</option>
-<option value="Investigación y ciencia" data-es="Investigación y ciencia" data-en="Research and science">Investigación y ciencia</option>
-<option value="Logística, transporte y movilidad" data-es="Logística, transporte y movilidad" data-en="Logistics, transport and mobility">Logística, transporte y movilidad</option>
-<option value="Marketing, publicidad y relaciones públicas" data-es="Marketing, publicidad y relaciones públicas" data-en="Marketing, advertising and public relations">Marketing, publicidad y relaciones públicas</option>
-<option value="Política, administración pública y servicio público" data-es="Política, administración pública y servicio público" data-en="Politics, public administration and public service">Política, administración pública y servicio público</option>
-<option value="Salud, medicina y cuidados" data-es="Salud, medicina y cuidados" data-en="Health, medicine and care">Salud, medicina y cuidados</option>
-<option value="Seguridad y emergencias" data-es="Seguridad y emergencias" data-en="Security and emergency services">Seguridad y emergencias</option>
-<option value="Servicios personales, belleza y estética" data-es="Servicios personales, belleza y estética" data-en="Personal services, beauty and aesthetics">Servicios personales, belleza y estética</option>
-<option value="Servicios sociales, comunidad y ONG" data-es="Servicios sociales, comunidad y ONG" data-en="Social services, community and NGOs">Servicios sociales, comunidad y ONG</option>
-<option value="Tecnología, informática y digital" data-es="Tecnología, informática y digital" data-en="Technology, IT and digital">Tecnología, informática y digital</option>
-<option value="Turismo, viajes y ocio" data-es="Turismo, viajes y ocio" data-en="Tourism, travel and leisure">Turismo, viajes y ocio</option>
-<option value="Oficios, mantenimiento y reparaciones" data-es="Oficios, mantenimiento y reparaciones" data-en="Trades, maintenance and repairs">Oficios, mantenimiento y reparaciones</option>
-<option value="Emprendimiento y trabajo autónomo" data-es="Emprendimiento y trabajo autónomo" data-en="Entrepreneurship and self-employment">Emprendimiento y trabajo autónomo</option>
-<option value="Estudiante" data-es="Estudiante" data-en="Student">Estudiante</option>
-<option value="Trabajo doméstico y cuidados no remunerados" data-es="Trabajo doméstico y cuidados no remunerados" data-en="Household work and unpaid care">Trabajo doméstico y cuidados no remunerados</option>
-<option value="Jubilación" data-es="Jubilación" data-en="Retired">Jubilación</option>
-<option value="Otro" data-es="Otro ámbito" data-en="Other field">Otro ámbito</option>
-<option value="Prefiero no especificar" data-es="Prefiero no especificar" data-en="Prefer not to say">Prefiero no especificar</option>
-</select></label>
-          <label class="full"><span data-es="Ciudad o país (opcional)" data-en="City or country (optional)">Ciudad o país (opcional)</span><input name="location" maxlength="160"></label>
-          <label class="full"><span data-es="Presentación breve (20–500 caracteres)" data-en="Short introduction (20–500 characters)">Presentación breve (20–500 caracteres)</span><textarea name="short_bio" rows="3" required minlength="20" maxlength="500"></textarea></label>
-          <label class="full"><span data-es="Más sobre ti: experiencia, intereses, proyectos o aportaciones (opcional)" data-en="More about you: experience, interests, projects or contributions (optional)">Más sobre ti: experiencia, intereses o proyectos (opcional)</span><textarea name="achievements" rows="4" maxlength="4000"></textarea></label>
-          <label class="full"><span data-es="Enlace a tu fotografía (opcional)" data-en="Link to your photo (optional)">Enlace a tu fotografía (opcional; puedes dejarlo vacío)</span><input name="photo_url" type="url" placeholder="https://"></label>
-          <label class="consent full"><input type="checkbox" name="photo_permission"><span data-es="Confirmo que puedo autorizar el uso editorial de esta fotografía." data-en="I confirm I can authorize editorial use of this photograph.">Si incluyes una foto, confirmo que tengo autorización para su uso editorial.</span></label>
-          <label class="consent full"><input type="checkbox" name="contact_permission" required checked><span data-es="Autorizo a Evoford News a revisar y publicar este perfil si es aprobado, y a contactarme si necesita verificar algún dato." data-en="I authorize Evoford News to review and publish this profile if approved, and to contact me if any details need verification.">Autorizo a Evoford News a revisar mi perfil y contactarme si necesita verificar algún dato.</span></label>
+          <label><span>Nombre y apellidos *</span><input name="contact_name" autocomplete="name" required maxlength="120"></label>
+          <label><span>Correo electrónico *</span><input name="contact_email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label class="full"><span>Nombre que quieres mostrar públicamente *</span><input name="person_name" required maxlength="140"></label>
+          <label><span>Profesión o actividad (opcional)</span><input name="professional_title" maxlength="180"></label>
+          <label><span>Ámbito o sector (opcional)</span><select name="sector">
+            <option value="">Selecciona un ámbito</option>
+            <option>Administración y gestión</option><option>Agricultura y alimentación</option><option>Arte, diseño y cultura</option><option>Comercio y servicios</option><option>Comunicación y medios</option><option>Educación y formación</option><option>Emprendimiento</option><option>Investigación y ciencia</option><option>Salud y cuidados</option><option>Servicios sociales y comunidad</option><option>Tecnología</option><option>Turismo y hostelería</option><option>Oficios y trabajo autónomo</option><option>Estudiante</option><option>Otro</option><option>Prefiero no especificar</option>
+          </select></label>
+          <label class="full"><span>Ciudad o país (opcional)</span><input name="location" maxlength="160"></label>
+          <label class="full"><span>Cuéntanos tu historia *</span><textarea name="short_bio" rows="4" required minlength="20" maxlength="500" placeholder="Tu trayectoria, experiencia, intereses o lo que te gustaría aportar (20–500 caracteres)."></textarea></label>
+          <label class="full"><span>Más información (opcional)</span><textarea name="achievements" rows="3" maxlength="4000" placeholder="Proyectos, logros, formación o participación en tu comunidad."></textarea></label>
+          <label class="full"><span>Enlace a una fotografía (opcional)</span><input name="photo_url" type="url" placeholder="https://"></label>
+          <label class="consent full"><input type="checkbox" name="photo_permission"><span>Si comparto una fotografía, confirmo que tengo derecho a autorizar su uso editorial.</span></label>
+          <label class="consent full"><input type="checkbox" name="contact_permission" required><span>Autorizo la revisión de mi perfil y su publicación si es aprobado. *</span></label>
         </div>
-        <button class="nomination-submit" type="submit"><span data-es="Enviar mi perfil" data-en="Submit my profile">Enviar mi perfil</span><span aria-hidden="true">↗</span></button>
+        <button class="nomination-submit" type="submit"><span>Enviar mi perfil</span><span aria-hidden="true">↗</span></button>
         <p id="nominationStatus" class="nomination-status" role="status" aria-live="polite"></p>
+        <p class="form-review-note">Tu perfil no aparecerá inmediatamente. Primero será revisado por el equipo editorial.</p>
       </form>
     </section>
   </main>

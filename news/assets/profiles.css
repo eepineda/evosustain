@@ -70,3 +70,57 @@ html.evo-pwa .profiles-page .masthead{position:sticky;top:0;z-index:80;margin:0!
 html.evo-pwa .profiles-page .brand{display:block;text-align:center;padding:4px 0 6px;font-size:clamp(31px,8vw,39px)}
 html.evo-pwa .profiles-wrap{width:auto;margin:0;padding:0 17px}
 html.evo-pwa .profiles-directory{padding:19px 14px}
+
+
+/* Colour alignment with the current Evoford News front page */
+.profiles-page{
+  --profile-ink:#171717;
+  --profile-dark:#202020;
+  --profile-red:#9f1d20;
+  --profile-muted:#666;
+  --profile-line:#cfcfcf;
+  --profile-paper:#fff;
+  background:var(--profile-paper);
+  color:var(--profile-ink);
+  font-family:Georgia,'Times New Roman',serif;
+}
+.profiles-page .ecosystem-nav{background:#071d3b}
+.profiles-page .masthead{background:#fff}
+.profiles-page .brand{color:#171717;font-family:Georgia,'Times New Roman',serif}
+.profiles-page .brand em{color:var(--profile-red)}
+.profiles-page .masthead .nav{border-top:1px solid #222;border-bottom:1px solid #222;border-radius:0}
+.profiles-page .masthead .nav a{border-radius:0;color:#171717;font-family:Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.profiles-page .masthead .nav a:hover{color:var(--profile-red)}
+.profiles-page .masthead .nav a[aria-current=page]{background:transparent;color:var(--profile-red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.profile-language button{border-radius:0;border-color:#d1d1d1;color:#222}
+.profile-language button[aria-pressed=true]{background:#202020;border-color:#202020;color:#fff}
+.profiles-hero{border-top:3px solid #202020;border-bottom:1px solid var(--profile-line)}
+.profiles-kicker,.profiles-hero-note span,.profile-card-sector,.profile-card-more,.form-heading>span,.profile-detail-body h3{color:var(--profile-red)}
+.profiles-hero h1,.profiles-section-head h2,.profile-card h3,.form-heading h3,.profile-detail-hero h2{color:#171717}
+.profiles-hero-copy>p:not(.profiles-kicker),.profiles-hero-note,.profile-card-title,.profile-card-summary{color:#555}
+.profiles-cta{border-radius:0;background:#202020;color:#fff}
+.profiles-cta:hover{background:var(--profile-red)}
+.profiles-directory{border:1px solid #d8d8d8;border-radius:0;background:#fff;box-shadow:none}
+.profiles-section-head{border-bottom:3px double #202020}
+.profiles-grid{gap:18px}
+.profile-card{border:1px solid #d8d8d8;border-radius:0;background:#fff;box-shadow:none}
+.profile-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #00000012}
+.profile-photo{background:#f0efec}
+.profiles-loading,.profiles-empty{border:1px dashed #cfcfcf;border-radius:0;background:#faf9f7;color:#555}
+.profiles-invite{border-top:4px solid var(--profile-red);border-radius:0;background:#202020;color:#fff}
+.invite-copy h2{color:#fff}
+.invite-copy p{color:#e5e5e5}
+.nomination-form{border:1px solid #d8d8d8;border-radius:0;background:#fff;color:#171717;box-shadow:none}
+.form-heading{border-bottom:1px solid #d8d8d8}
+.form-grid label{color:#333}
+.form-grid input:not([type=checkbox]),.form-grid select,.form-grid textarea{border:1px solid #d0d0d0;border-radius:0;background:#fff;color:#171717}
+.form-grid .consent input{accent-color:#202020}
+.nomination-submit{border-radius:0;background:var(--profile-red);color:#fff}
+.nomination-submit:hover{background:#202020}
+.profile-dialog{border-radius:0}
+.profile-detail-hero{background:#f4f2ee}
+.profile-detail-hero img{border-radius:0}
+.profile-detail-body section{border-bottom:1px solid #d8d8d8}
+.profiles-footer{border-top:4px solid var(--profile-red);background:#071d3b}
+html.evo-pwa .profiles-page .masthead{background:rgba(255,255,255,.98)!important;border-bottom:1px solid #d5d5d5!important}
+html.evo-pwa .profiles-page .brand{color:#171717}

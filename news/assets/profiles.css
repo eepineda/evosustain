@@ -162,3 +162,35 @@ html.evo-pwa .profiles-page .brand{color:#171717}
  .nomination-form{padding:12px 0}
  .nomination-submit{width:100%}
 }
+
+
+/* Softer, friendlier palette for profile page borders and surfaces */
+.profiles-page{
+  --profile-red:#a65b60;
+  --profile-line:#e8e5e1;
+}
+.profiles-page .profiles-hero{border-top:2px solid #d8dfe5;border-bottom:1px solid #e9e7e3}
+.profiles-page .profiles-directory{border-color:#ece9e5;background:#fff}
+.profiles-page .profiles-section-head{border-bottom:2px solid #e5e2de}
+.profiles-page .profile-card{border-color:#ece9e5}
+.profiles-page .profiles-loading,.profiles-page .profiles-empty{border-color:#e8e5e1;background:#fbfaf8;color:#777}
+.profiles-page .profiles-invite{border:1px solid #e9e5e0;border-top:2px solid #c58b8d;background:#fbfaf8}
+.profiles-page .invite-copy h2{color:#26384b}
+.profiles-page .invite-copy p{color:#68717a}
+.profiles-page .invite-copy .invite-small{border-color:#e5e0dc}
+.profiles-page .nomination-form{border:1px solid #eeebe7;background:#fff}
+.profiles-page .form-heading{border-color:#ece8e3}
+.profiles-page .form-grid input:not([type=checkbox]),
+.profiles-page .form-grid select,
+.profiles-page .form-grid textarea{border-color:#e3e0dc;background:#fdfcfb}
+.profiles-page .form-grid input:not([type=checkbox]):focus,
+.profiles-page .form-grid select:focus,
+.profiles-page .form-grid textarea:focus{outline:2px solid #ead6d7;outline-offset:1px;border-color:#c58b8d}
+.profiles-page .nomination-submit{background:#a65b60}
+.profiles-page .nomination-submit:hover{background:#88484d}
+.profiles-page .profile-publication-example{border-color:#ece8e3;background:#fbfaf8}
+.profiles-page .example-avatar{background:#eeeae5;color:#536477}
+.profiles-page .profiles-footer{border-top:2px solid #c58b8d}
+@media(prefers-reduced-motion:no-preference){
+ .profiles-page .profile-card{transition:box-shadow .18s ease,transform .18s ease}
+}

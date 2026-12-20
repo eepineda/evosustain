@@ -110,7 +110,7 @@ function renderCards(found){
  list.innerHTML=found.length?found.map(original=>{
   const x=localize(original),desc=esc(x.description||""),short=desc.length>155?desc.slice(0,152).replace(/\\s+\\S*$/,"")+"…":desc;
   const [symbol,visualClass]=visualFor(x);
-  const imageUrl=/^https?:\\/\\//i.test(String(x.image_url||"").trim())?String(x.image_url).trim():"";
+  const imageValue=String(x.image_url||"").trim();const imageUrl=/^https?:\/\//i.test(imageValue)?imageValue:"";
   const avatar=imageUrl?'<span class="directory-row-avatar"><img src="'+esc(imageUrl)+'" alt="" loading="lazy" decoding="async"></span>':'<span class="directory-row-avatar directory-row-avatar--'+visualClass+'" aria-hidden="true">'+symbol+'</span>';
   const locationLine=[cityName(x.city||""),countryLabel(x.country)].filter(Boolean).join(", ");
   const category=esc(window.EvoDirectoryLanguage?.category(x.category)||x.category||"");

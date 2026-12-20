@@ -65,7 +65,7 @@ function render(){
  const norm=value=>String(value||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("es").trim();
  const values=key=>Array.from(new Set(listings.map(item=>String(item[key]||"").trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"es"));
  function fill(control,items,label){control.innerHTML='<option value="">'+label+'</option>'+items.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join("");}
- const directoryCategories=["Asociaciones","Instituciones dominicanas","Embajadas y consulados","Educación y formación","Vivienda y apoyo público","Vivienda e hipotecas","Banca y finanzas","Asesoría legal y migratoria","Salud y bienestar","Empleo y formación","Negocios dominicanos","Servicios profesionales","Comunidad y eventos"];
+ const directoryCategories=["Asociaciones","Instituciones","Embajadas y consulados","Educación y formación","Vivienda y apoyo público","Vivienda e hipotecas","Banca y finanzas","Asesoría legal y migratoria","Salud y bienestar","Empleo y formación","Negocios","Servicios profesionales","Comunidad y eventos"];
  fill(category,directoryCategories,"Todas las categorías");fill(city,values("city"),"Todas las ciudades");fill(type,values("listing_type"),"Todos los tipos");
  function filtered(){
   const q=norm(search.value);

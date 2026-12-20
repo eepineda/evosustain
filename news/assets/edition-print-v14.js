@@ -159,7 +159,14 @@ function generate(returnDocument,includeFeature){
   ty+=1.2;
   var deckSize=a3?9.2:8.1,deckLines=wrapped(leadSummary,deckSize,U*.91,"normal").slice(0,3);
   font("normal",deckSize,ink);
-  deckLines.forEach(function(t){doc.text(t,m,ty);ty+=deckSize*.46;});
+  deckLines.forEach(function(t,index){
+   var words=t.trim().split(/\s+/),lineWidth=doc.getTextWidth(t),gapCount=words.length-1;
+   if(index<deckLines.length-1&&gapCount>0&&lineWidth<U*.91){
+    var extra=(U*.91-lineWidth)/gapCount,cx=m;
+    words.forEach(function(word,wi){doc.text(word,cx,ty);cx+=doc.getTextWidth(word)+(wi<gapCount?extra:0);});
+   }else{doc.text(t,m,ty);}
+   ty+=deckSize*.46;
+  });
   ty+=1.2;
   font("italic",4.9,grey);doc.text((en?"BY ":"POR ")+leadByline.slice(0,110),m,ty);
   line(m,ty+2.5,W-m,ty+2.5,navy,.55);
@@ -217,12 +224,21 @@ function generate(returnDocument,includeFeature){
      if(r.spacer){cy+=r.height;return;}
      if(r.type==="quote"){doc.setDrawColor.apply(doc,red);doc.setLineWidth(.45);doc.line(x,cy-1,x,cy+r.height-1);}
      font(r.style,r.size,[43,43,43]);
-     doc.text(r.lines,x+(r.type==="quote"?1.8:0),cy+r.lineH*.76,{
-      align:(r.type==="paragraph")?"justify":"left",
-      maxWidth:colW-(r.type==="quote"?2:0),
-      lineHeightFactor:r.lineH/(r.size*25.4/72)
+     var textX=x+(r.type==="quote"?1.8:0),textWidth=colW-(r.type==="quote"?2:0);
+     r.lines.forEach(function(lineText,lineIndex){
+      var words=lineText.trim().split(/\s+/),naturalWidth=doc.getTextWidth(lineText),spaces=words.length-1;
+      var justify=r.type==="paragraph"&&lineIndex<r.lines.length-1&&spaces>0&&naturalWidth<textWidth;
+      if(justify){
+       var extraSpace=(textWidth-naturalWidth)/spaces,cursorX=textX;
+       words.forEach(function(word,wordIndex){
+        doc.text(word,cursorX,cy+r.lineH*.76);
+        cursorX+=doc.getTextWidth(word)+(wordIndex<spaces?extraSpace:0);
+       });
+      }else{
+       doc.text(lineText,textX,cy+r.lineH*.76);
+      }
+      cy+=r.lineH;
      });
-     cy+=r.height;
     });
    });
    line(m+colW+colGap/2,startY,m+colW+colGap/2,Math.max(startY+heights[0],startY+heights[1]),[195,195,195],.3);

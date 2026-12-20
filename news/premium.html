@@ -413,6 +413,63 @@ header.premium-masthead > a.premium-brand > span.premium-brand-news{
  .premium-top-inner .premium-language button{width:36px!important;height:36px!important;min-width:36px!important}
 }
 
+
+/* Language selector copied from the News homepage masthead: flat, no shadows. */
+.premium-top-inner .premium-language{
+  display:flex!important;
+  align-items:center!important;
+  justify-self:end!important;
+  gap:3px!important;
+  margin-left:8px!important;
+  padding:3px!important;
+  border:1px solid #e3e7eb!important;
+  border-radius:999px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+.premium-top-inner .premium-language button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:45px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:6px 8px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  color:#687789!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  font-size:10px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  cursor:pointer!important;
+}
+.premium-top-inner .premium-language button[aria-pressed="true"]{
+  border:0!important;
+  background:#102b4e!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+.premium-top-inner .premium-language button .premium-flag{
+  display:inline-block!important;
+  font-size:15px!important;
+  line-height:1!important;
+  filter:none!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+}
+@media(max-width:600px){
+ .premium-top-inner .premium-language button{min-width:42px!important;padding:6px 7px!important}
+ .premium-top-inner .premium-language button .premium-flag{font-size:14px!important}
+}
+
 </style>
 
 <meta name="subscription-offer-version" content="20261220-1gbp6m-299monthly-1999yearly"></head>

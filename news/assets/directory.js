@@ -99,22 +99,23 @@ function renderCards(found){
  const en=window.EvoDirectoryLanguage?.lang==="en",t=window.EvoDirectoryLanguage?.t||{};
  const visualFor=x=>{
   const c=String(x.category||"").toLowerCase();
-  if(/embajada|consulado|instituci/.test(c))return ["🏛️","Representación e instituciones","institution"];
-  if(/asocia|comunidad|cultur/.test(c))return ["🤝","Comunidad y organizaciones","community"];
-  if(/educa|formaci/.test(c))return ["🎓","Educación y formación","education"];
-  if(/salud|bienestar/.test(c))return ["✚","Salud y bienestar","health"];
-  if(/empresa|negocio|comerc/.test(c))return ["▦","Empresas y negocios","business"];
-  if(/legal|profesional|asesor/.test(c))return ["⚖","Servicios profesionales","professional"];
-  return ["⌖","Organizaciones y servicios","general"];
+  if(/embajada|consulado|instituci/.test(c))return ["🏛️","institution"];
+  if(/asocia|comunidad|cultur/.test(c))return ["🤝","community"];
+  if(/educa|formaci/.test(c))return ["🎓","education"];
+  if(/salud|bienestar/.test(c))return ["✚","health"];
+  if(/empresa|negocio|comerc/.test(c))return ["▦","business"];
+  if(/legal|profesional|asesor/.test(c))return ["⚖","professional"];
+  return ["⌖","general"];
  };
  list.innerHTML=found.length?found.map(original=>{
-  const x=localize(original),desc=esc(x.description||""),short=desc.length>145?desc.slice(0,142).replace(/\\s+\\S*$/,"")+"…":desc;
-  const [symbol,visualLabel,visualClass]=visualFor(x);
+  const x=localize(original),desc=esc(x.description||""),short=desc.length>155?desc.slice(0,152).replace(/\\s+\\S*$/,"")+"…":desc;
+  const [symbol,visualClass]=visualFor(x);
   const imageUrl=/^https?:\\/\\//i.test(String(x.image_url||"").trim())?String(x.image_url).trim():"";
-  const media=imageUrl?'<div class="directory-card-media"><img src="'+esc(imageUrl)+'" alt="" loading="lazy" decoding="async"><span class="directory-card-media-label">'+esc(visualLabel)+'</span></div>':'<div class="directory-card-media directory-card-media--'+visualClass+'"><span class="directory-card-symbol" aria-hidden="true">'+symbol+'</span><span class="directory-card-media-label">'+esc(visualLabel)+'</span><span class="directory-card-media-orbit" aria-hidden="true"></span></div>';
-  const details='<div class="directory-details">'+(x.description?'<p>'+desc+'</p>':'')+(x.city?'<p>⌖ '+esc(cityName(x.city))+(x.country?', '+esc(countryLabel(x.country)):'')+'</p>':'')+(x.address?'<p>'+esc(x.address)+(x.postcode?', '+esc(x.postcode):'')+'</p>':'')+(x.contact_name?'<p>'+(en?'Contact: ':'Contacto: ')+esc(x.contact_name)+'</p>':'')+(x.phone?'<p>'+(en?'Phone: ':'Tel. ')+'<a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></p>':'')+(x.email?'<p><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a></p>':'')+(x.website?'<p><a href="'+esc(x.website)+'" target="_blank" rel="noopener noreferrer">'+(en?'Visit website ↗':'Visitar sitio web ↗')+'</a></p>':'')+(x.opening_hours?'<p>'+(en?'Opening hours: ':'Horario: ')+esc(x.opening_hours)+'</p>':'')+((x.services||[]).length?'<p>'+(en?'Services: ':'Servicios: ')+(x.services||[]).map(esc).join(' · ')+'</p>':'')+'</div>';
+  const avatar=imageUrl?'<span class="directory-row-avatar"><img src="'+esc(imageUrl)+'" alt="" loading="lazy" decoding="async"></span>':'<span class="directory-row-avatar directory-row-avatar--'+visualClass+'" aria-hidden="true">'+symbol+'</span>';
   const locationLine=[cityName(x.city||""),countryLabel(x.country)].filter(Boolean).join(", ");
-  return '<article class="directory-card directory-card--visual">'+media+'<div class="directory-card-content"><span class="directory-tag">'+esc(window.EvoDirectoryLanguage?.category(x.category)||x.category)+(x.sponsored?(en?' · Sponsored':' · Patrocinado'):'')+'</span><h3>'+esc(x.name)+'</h3>'+(locationLine?'<p class="directory-card-location"><span aria-hidden="true">⌖</span> '+esc(localCity(locationLine))+'</p>':'')+'<p class="directory-summary">'+short+'</p><details><summary>'+(en?'View listing and contact':'Ver ficha y contacto')+'</summary>'+details+'</details></div></article>';
+  const category=esc(window.EvoDirectoryLanguage?.category(x.category)||x.category||"");
+  const details='<div class="directory-row-details">'+(x.description?'<p>'+desc+'</p>':'')+(x.address?'<p><strong>'+(en?'Address: ':'Dirección: ')+'</strong>'+esc(x.address)+(x.postcode?', '+esc(x.postcode):'')+'</p>':'')+(x.contact_name?'<p><strong>'+(en?'Contact: ':'Contacto: ')+'</strong>'+esc(x.contact_name)+'</p>':'')+(x.phone?'<p><strong>'+(en?'Phone: ':'Tel.: ')+'</strong><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></p>':'')+(x.email?'<p><strong>Email: </strong><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a></p>':'')+(x.website?'<p><a href="'+esc(x.website)+'" target="_blank" rel="noopener noreferrer">'+(en?'Visit website ↗':'Visitar sitio web ↗')+'</a></p>':'')+(x.opening_hours?'<p><strong>'+(en?'Hours: ':'Horario: ')+'</strong>'+esc(x.opening_hours)+'</p>':'')+((x.services||[]).length?'<p><strong>'+(en?'Services: ':'Servicios: ')+'</strong>'+(x.services||[]).map(esc).join(' · ')+'</p>':'')+'</div>';
+  return '<article class="directory-card directory-card--row">'+avatar+'<div class="directory-row-main"><div class="directory-row-heading"><span class="directory-tag">'+category+(x.sponsored?(en?' · Sponsored':' · Patrocinado'):'')+'</span><h3>'+esc(x.name)+'</h3><p class="directory-card-location">⌖ '+esc(localCity(locationLine))+'</p></div><p class="directory-summary">'+short+'</p><details><summary>'+(en?'View details and contact':'Ver datos y contacto')+'</summary>'+details+'</details></div></article>';
  }).join(""):'<p class="directory-empty">'+(t.empty||"Todavía no hay fichas publicadas en esta categoría.")+'</p>';
 }
 function ensureMap(){if(map)return true;if(!window.L){mapNote.textContent="No se pudo cargar el motor del mapa. Comprueba la conexión e inténtalo de nuevo.";return false;}try{map=L.map("directoryMap",{scrollWheelZoom:false}).setView([24,-25],2.5);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);cluster=typeof L.markerClusterGroup==="function"?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,maxClusterRadius:42,disableClusteringAtZoom:18,zoomToBoundsOnClick:false}):L.layerGroup();map.addLayer(cluster);if(typeof cluster.on==="function"&&typeof cluster.spiderfy==="function"){cluster.on("clusterclick",e=>{if(e&&e.layer&&typeof e.layer.spiderfy==="function"){L.DomEvent.stop(e.originalEvent);e.layer.spiderfy();}});}return true;}catch(error){console.error("Evoford directory map:",error);mapNote.textContent="No se pudo iniciar el mapa. Vuelve a intentarlo en unos segundos.";return false;}}

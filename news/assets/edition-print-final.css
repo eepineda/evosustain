@@ -87,8 +87,10 @@
     display: block !important;
     width: 100% !important;
     height: auto !important;
-    max-height: 58mm !important;
-    object-fit: cover !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: #f3f5f7 !important;
   }
   .lead-placeholder { min-height: 40mm !important; }
   .lead-sidebar { display: block !important; border-left: .6pt solid #c4cbd2 !important; padding-left: 3mm !important; }
@@ -210,7 +212,9 @@
     display: block !important;
     width: 100% !important;
     height: 20mm !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    background: #f3f5f7 !important;
     margin: 0 0 1.5mm !important;
   }
   .story h2 { font: 700 8.5pt/1.08 Georgia,serif !important; margin: 1mm 0 !important; overflow-wrap: anywhere !important; }
@@ -570,4 +574,34 @@
  }
  body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-label {font-size:6pt!important}
  body.print-edition #lead .lead-sidebar #printAdSlot .print-ad-title {font-size:7pt!important;text-align:center!important}
+}
+
+
+/* Editorial reading layout: five paragraphs maximum, balanced newspaper columns. */
+@media print {
+  #fullArticle .full-article-body {
+    column-count:2!important;
+    column-gap:7mm!important;
+    column-rule:.45pt solid #d5dbe1!important;
+    column-fill:balance!important;
+    text-align:justify!important;
+    text-justify:inter-word!important;
+    hyphens:auto!important;
+    line-height:1.42!important;
+    font-size:8.5pt!important;
+  }
+  #fullArticle .full-article-body p {
+    margin:0 0 2.5mm!important;
+    break-inside:avoid!important;
+    page-break-inside:avoid!important;
+  }
+  html[data-print-size="a3"] #fullArticle .full-article-body {
+    column-count:3!important;
+    column-gap:8mm!important;
+    font-size:9.4pt!important;
+    line-height:1.45!important;
+  }
+  html[data-print-size="a4"] #fullArticle .full-article-body {
+    column-count:2!important;
+  }
 }

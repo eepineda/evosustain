@@ -14,7 +14,7 @@ function renderStaticLanguage(){
  document.querySelectorAll("[data-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.language===currentLanguage)));
  // Los nombres del Evoford Ecosystem son marcas corporativas y no se traducen.
  set(".topline span:first-child",en?"LONDON · UNITED KINGDOM":"LONDRES · REINO UNIDO");
- set(".topline span:last-child",en?"NEWS · OPINION · ANALYSIS":"INFORMACIÓN · OPINIÓN · ANÁLISIS");
+ set(".topline > .topline-description",en?"NEWS · OPINION · ANALYSIS":"INFORMACIÓN · OPINIÓN · ANÁLISIS");
  document.querySelectorAll("[data-pwa-tu-label]").forEach(el=>el.textContent=en?"Your Republic":"Tu República");
  // El menú principal lo traduce app-navigation.js mediante data-es/data-en.
  // No traducir por posición: el número de enlaces puede variar entre vistas y

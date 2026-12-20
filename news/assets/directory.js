@@ -121,7 +121,7 @@ function renderMap(found){
    const b=L.latLngBounds(bounds);
    if(countryFilter.value){map.fitBounds(b,{padding:[55,55],maxZoom:9});}
    else{map.fitBounds(b,{padding:[65,65],maxZoom:7});}
- }else map.setView([48,10],4);
+ }else map.setView([24,-25],2.5);
  requestAnimationFrame(()=>map.invalidateSize());
 }
 function render(){const found=filteredRows();renderCards(found);const count=document.getElementById("directoryResultsCount");if(count){const en=window.EvoDirectoryLanguage?.lang==="en";count.textContent=en?found.length+" listings found":found.length+" fichas encontradas";}if(!mapPanel.hidden||currentView==="map")renderMap(found);renderCountryShortcuts();}

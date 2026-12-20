@@ -1,64 +1,96 @@
 <!doctype html>
-<html lang="es">
-<head>
+<html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b4e">
 <title>Añadir organización | Tu Directorio – Evoford News</title>
-<meta name="description" content="Solicita incluir una organización, asociación, institución, empresa o servicio profesional en Tu Directorio de Evoford News.">
+<meta name="description" content="Propón una organización, asociación, institución, empresa o profesional para formar parte de Tu Directorio de Evoford News.">
 <link rel="stylesheet" href="assets/style.css?v=20261217-menu-case2">
 <link rel="stylesheet" href="assets/app-shell.css?v=20261122-pwalayout60">
 <link rel="stylesheet" href="assets/news-core.css?v=1">
-<link rel="stylesheet" href="assets/directory-language.css?v=1">
-<link rel="stylesheet" href="assets/directory-modern.css?v=20261215-design1">
-<link rel="stylesheet" href="assets/directory-international.css?v=20261220-header1">
-<link rel="stylesheet" href="/news/assets/app-navigation.css?v=20261202-mobile-nav3">
+<link rel="stylesheet" href="assets/directory-language.css?v=20261220-form3">
+<link rel="stylesheet" href="assets/directory-modern.css?v=20261220-form3">
 <style>
-.directory-header{max-width:1160px;margin:0 auto;padding:16px 22px 0}
-.directory-brandrow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:7px 0 15px}
-.directory-brand{font:900 25px Arial,sans-serif;letter-spacing:-1.3px;color:#102b4e;text-decoration:none}
-.directory-brand em{font-style:normal;color:#a9232d}
-.directory-brand small{font:700 10px Arial,sans-serif;letter-spacing:.13em;color:#66717d;margin-left:10px}
-.directory-language-switch{display:flex;gap:5px;padding:4px;border:1px solid #dce4ec;border-radius:99px;background:#fff}
-.directory-language-switch button{min-width:42px;padding:8px 12px;border:0;border-radius:99px;background:transparent;color:#102b4e;font-weight:800;cursor:pointer}
-.directory-language-switch button[aria-pressed=true]{background:#102b4e;color:#fff}
-.directory-wrap{max-width:900px;margin:24px auto 50px;padding:0 22px}
-.directory-page-intro{padding:24px 0 12px}
-.directory-page-intro .kicker{font:800 10px Arial,sans-serif;letter-spacing:.14em;color:#168c83}
-.directory-page-intro h1{font:800 clamp(28px,4vw,40px)/1.12 Arial,sans-serif;color:#102b4e;margin:8px 0}
-.directory-page-intro p{color:#596574;line-height:1.6;max-width:700px}
-.directory-request{margin:0!important;padding:25px!important;background:#f7f9fb!important;border:1px solid #e2e9ef!important;border-radius:20px!important}
-.directory-request h2{font:750 25px Arial,sans-serif;color:#102b4e}
-.directory-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.directory-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
-.directory-form .full{grid-column:1/-1}
-.directory-form input,.directory-form select,.directory-form textarea{width:100%;min-width:0;padding:12px;border:1px solid #dce4eb;border-radius:10px;background:#fff;font:inherit}
-.directory-form-actions button{background:#c91f2b;color:#fff;border:0;border-radius:10px;padding:13px 20px;font-weight:800;cursor:pointer}
-@media(max-width:620px){.directory-header{padding:12px 15px 0}.directory-brandrow{flex-wrap:wrap}.directory-wrap{padding:0 15px;margin:14px auto 35px}.directory-form{grid-template-columns:1fr}.directory-form .full{grid-column:auto}.directory-request{padding:17px!important}}
+:root{--dir-navy:#102b4e;--dir-red:#c91f2b;--dir-teal:#168c83;--dir-ink:#24364a;--dir-muted:#667789;--dir-line:#e1e8ef;--dir-paper:#f5f8fb}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#f3f6fa 0%,#fff 46%,#f6f8fb 100%);color:var(--dir-ink);font-family:Arial,Helvetica,sans-serif}
+.directory-header{max-width:1160px;margin:18px auto 0;padding:13px 22px;background:#fff;border:1px solid #e4eaf0;border-radius:16px;box-shadow:0 8px 28px rgba(16,43,78,.055)}
+.directory-brandrow{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.directory-brand{font-size:23px;white-space:nowrap}
+.directory-brand small{font-size:9px}
+.directory-wrap{max-width:980px;margin:28px auto 64px;padding:0 22px}
+.directory-page-intro{padding:10px 2px 22px}
+.directory-page-intro .kicker{display:inline-flex;padding:7px 10px;border-radius:99px;background:#e8f4f3;color:#087c75;font-size:9px}
+.directory-page-intro h1{font-size:clamp(30px,4.2vw,44px);letter-spacing:-1.5px;margin:13px 0 9px}
+.directory-page-intro p{max-width:760px;font-size:15px;color:#5e6d7c;line-height:1.7;margin:0}
+.directory-request{margin:0!important;padding:clamp(20px,3.5vw,36px)!important;background:#fff!important;border:1px solid var(--dir-line)!important;border-radius:22px!important;box-shadow:0 18px 48px rgba(16,43,78,.07)}
+.directory-request>.directory-tag{display:inline-flex;padding:6px 10px;border-radius:99px;background:#fff6e5;color:#94650e!important}
+.directory-request h2{font-size:clamp(23px,3vw,30px)!important;letter-spacing:-.8px;margin:12px 0 8px}
+.directory-request-intro{max-width:760px;color:#68788a;line-height:1.65;font-size:14px;margin:0 0 24px}
+.directory-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.directory-form-section{min-width:0;padding:20px;border:1px solid #e7edf2;border-radius:16px;background:linear-gradient(180deg,#fff,#fbfcfe)}
+.directory-form-section:first-child,.directory-form-section:last-of-type{grid-column:1/-1}
+.directory-form-section h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;color:var(--dir-navy);font-size:16px;letter-spacing:-.2px}
+.directory-form-section h3:before{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:#eaf2f8;color:var(--dir-navy);font-size:12px;font-weight:800}
+.directory-form-section:nth-of-type(1) h3:before{content:"01"}
+.directory-form-section:nth-of-type(2) h3:before{content:"02"}
+.directory-form-section:nth-of-type(3) h3:before{content:"03"}
+.directory-form-section:nth-of-type(4) h3:before{content:"04"}
+.directory-form-section>p{margin:0 0 16px;color:#788696;font-size:12px;line-height:1.55}
+.directory-form-section label{display:grid;align-content:start;gap:7px;margin:12px 0;color:#34475b;font-size:12px;font-weight:700;line-height:1.4}
+.directory-form-section label.full{grid-column:1/-1}
+.directory-form input,.directory-form select,.directory-form textarea{width:100%;min-width:0;min-height:46px;padding:11px 13px;border:1px solid #d9e2ea!important;border-radius:10px!important;background:#fff!important;color:#1e3449;font:400 14px Arial,sans-serif!important;box-shadow:0 1px 2px rgba(16,43,78,.025)}
+.directory-form textarea{min-height:120px;resize:vertical;line-height:1.55}
+.directory-form input:focus,.directory-form select:focus,.directory-form textarea:focus{outline:3px solid rgba(22,140,131,.13);border-color:var(--dir-teal)!important}
+.directory-form input::placeholder,.directory-form textarea::placeholder{color:#9aa6b2}
+.directory-form-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:4px 2px}
+.directory-form-actions button{min-height:48px;padding:0 23px!important;border:0;border-radius:11px;background:var(--dir-red)!important;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(201,31,43,.16)}
+.directory-form-actions button:hover{background:#a91824!important}
+.directory-form-actions button:disabled{opacity:.65;cursor:wait}
+.directory-form-actions span{max-width:480px;color:#718092;font-size:12px;line-height:1.5}
+.directory-status{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.directory-status:empty{display:none}
+.directory-note{margin:17px 2px 0;color:#788696;font-size:11px;line-height:1.6}
+.directory-back{display:inline-flex;align-items:center;gap:8px;margin:20px 2px;color:var(--dir-navy);font-size:13px;font-weight:800;text-decoration:none}
+.directory-back:hover{color:var(--dir-teal)}
+@media(max-width:680px){.directory-header{margin:10px 12px 0;padding:12px 14px}.directory-brand{font-size:20px}.directory-wrap{margin:18px auto 38px;padding:0 13px}.directory-form{grid-template-columns:1fr;gap:12px}.directory-form-section,.directory-form-section:first-child,.directory-form-section:last-of-type{grid-column:1;padding:16px}.directory-form-section label.full{grid-column:auto}.directory-form-actions{align-items:stretch;flex-direction:column}.directory-form-actions button{width:100%}.directory-page-intro{padding:6px 2px 18px}}
 </style>
-</head>
-<body>
+</head><body>
 <header class="directory-header"><div class="directory-brandrow">
 <a class="directory-brand" href="/news/directory.html">EVOFORD <em>NEWS</em><small>TU DIRECTORIO</small></a>
 <div class="directory-language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
 </div></header>
 <main class="directory-wrap">
-<section class="directory-page-intro"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1 id="addOrgTitle">¿Quieres añadir una organización?</h1><p id="addOrgIntro">Completa el formulario para proponer una organización, asociación, institución, empresa o servicio profesional. La información será revisada antes de publicarse en Tu Directorio.</p></section>
+<section class="directory-page-intro"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1 id="addOrgTitle">Añade tu organización al Directorio</h1><p id="addOrgIntro">Presenta los datos de tu entidad para que nuestra redacción pueda verificarlos. Las fichas aprobadas ayudan a la comunidad latinoamericana a encontrar servicios y organizaciones fiables en Reino Unido y Europa.</p></section>
 <section class="directory-request" aria-labelledby="directoryRequestTitle"><span class="directory-tag">PARTICIPA</span><h2 id="directoryRequestTitle">¿Quieres formar parte del directorio?</h2><p class="directory-request-intro">Añade una organización, asociación, institución, empresa o servicio latinoamericano que opere en Reino Unido o Europa. La redacción revisará la información antes de publicarla.</p>
 <form id="directoryForm" class="directory-form">
 <section class="directory-form-section"><h3>Datos de la entidad</h3><p>Identifica la organización, asociación, institución, negocio o servicio que deseas incorporar.</p>
 <label>Nombre de la entidad, negocio o profesional<input name="listing_name" maxlength="160" autocomplete="organization" required></label>
-<label>Tipo de entidad<select name="listing_type" required><option value="">Selecciona una opción</option><option value="community">Institución pública o comunitaria</option><option value="business">Negocio o empresa</option></select></label>
+<label>Tipo de entidad<select name="listing_type" required><option value="">Selecciona una opción</option><option value="community">Institución pública o comunitaria</option><option value="association">Asociación u organización sin ánimo de lucro</option><option value="business">Negocio o empresa</option><option value="professional">Profesional independiente</option></select></label>
 <label>Categoría<select name="category" required><option value="">Selecciona una categoría</option><option>Embajadas y consulados</option><option>Instituciones dominicanas</option><option>Asociaciones</option><option>Educación y formación</option><option>Vivienda y apoyo público</option><option>Vivienda e hipotecas</option><option>Banca y finanzas</option><option>Asesoría legal y migratoria</option><option>Salud y bienestar</option><option>Empleo y formación</option><option>Negocios dominicanos</option><option>Servicios profesionales</option><option>Comunidad y eventos</option></select></label>
 </section>
-<p style="margin:18px 0"><a href="/news/directory.html" style="color:#102b4e;font-weight:700;text-decoration:none">← Volver al Directorio</a></p>
+<section class="directory-form-section"><h3>Persona y contacto</h3><p>Incluye una persona de referencia y un medio de contacto válido.</p>
+<label>Persona de contacto<input name="contact_name" maxlength="120" autocomplete="name" required></label>
+<label>Correo electrónico<input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Teléfono<input name="phone" maxlength="60" autocomplete="tel"></label>
+</section>
+<section class="directory-form-section"><h3>Ubicación de la sede</h3><p>La dirección postal completa permite situar la entidad correctamente en el mapa.</p>
+<label>Ciudad<input name="city" maxlength="120" placeholder="Ej. Londres" autocomplete="address-level2" required></label>
+<label>País<input name="country" maxlength="120" placeholder="Ej. Reino Unido" autocomplete="country-name" required></label>
+<label class="full">Dirección postal completa<input name="address" maxlength="250" placeholder="Calle, número, edificio y localidad" autocomplete="street-address" required></label>
+<label>Código postal<input name="postcode" maxlength="20" placeholder="Ej. SW1A 1AA" autocomplete="postal-code" required></label>
+<label>Sitio web<input name="website" type="url" placeholder="https://" autocomplete="url"></label>
+</section>
+<section class="directory-form-section"><h3>Información adicional</h3><p>Describe brevemente qué ofrece la entidad y a quién atiende.</p>
+<label class="full">Descripción de servicios<textarea name="description" rows="4" maxlength="3000" placeholder="Describe brevemente la actividad, los servicios y a quién están dirigidos." required></textarea></label>
+</section>
+<div class="directory-form-actions"><button type="submit">Enviar para revisión</button><span>La publicación no es automática: verificaremos los datos primero.</span></div><p id="directoryMessage" class="directory-status" role="status" aria-live="polite"></p></form>
+<p class="directory-note">Los campos de nombre, persona de contacto, correo, ciudad, país, dirección y código postal son obligatorios. La dirección se utiliza para facilitar la localización en el mapa. Las solicitudes se revisan antes de su publicación.</p></section>
+<a class="directory-back" href="/news/directory.html">← Volver al Directorio</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/directory-language.js?v=20261220-form2"></script>
-<script src="assets/directory.js?v=20261220-form2"></script>
+<script src="assets/directory-language.js?v=20261220-form3"></script>
+<script src="assets/directory-submit.js?v=20261220-form1"></script>
 <script>
-(()=>{const lang=new URLSearchParams(location.search).get("lang");if(lang==="en"&&window.applyDirectoryLanguage)window.applyDirectoryLanguage("en");})();
-</script>
-<script>
-(()=>{function translate(){const en=window.EvoDirectoryLanguage?.lang==="en";const title=document.getElementById("addOrgTitle"),intro=document.getElementById("addOrgIntro"),back=document.querySelector(".directory-wrap>a");if(title)title.textContent=en?"Would you like to add an organisation?":"¿Quieres añadir una organización?";if(intro)intro.textContent=en?"Complete the form to suggest an organisation, association, institution, business or professional service. Our editorial team will review the information before it appears in Your Directory.":"Completa el formulario para proponer una organización, asociación, institución, empresa o servicio profesional. La información será revisada antes de publicarse en Tu Directorio.";if(back)back.textContent=en?"← Back to the Directory":"← Volver al Directorio";}translate();window.addEventListener("evo-directory-language-change",translate);})();
+(()=>{const lang=new URLSearchParams(location.search).get("lang");if(lang==="en"&&window.applyDirectoryLanguage)window.applyDirectoryLanguage("en");function translate(){const en=window.EvoDirectoryLanguage?.lang==="en";const title=document.getElementById("addOrgTitle"),intro=document.getElementById("addOrgIntro");if(title)title.textContent=en?"Add your organisation to the Directory":"Añade tu organización al Directorio";if(intro)intro.textContent=en?"Submit your organisation's details for editorial verification. Approved listings help the Latin American community find reliable services and organisations across the UK and Europe.":"Presenta los datos de tu entidad para que nuestra redacción pueda verificarlos. Las fichas aprobadas ayudan a la comunidad latinoamericana a encontrar servicios y organizaciones fiables en Reino Unido y Europa.";const back=document.querySelector(".directory-back");if(back)back.textContent=en?"← Back to the Directory":"← Volver al Directorio";}translate();window.addEventListener("evo-directory-language-change",translate);})();
 </script>
 </body></html>

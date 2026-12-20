@@ -55,12 +55,13 @@ function renderStaticLanguage(){
  const author=document.querySelector(".author");if(author){const spans=author.querySelectorAll("span");const labels= en?["Columnist · Entrepreneur · Information Technology Professional","University education in Spain · BSc (Hons) Cyber Security in progress · London, England"]:["Articulista · Emprendedor · Profesional de Tecnologías de la Información","Formación universitaria en España · BSc (Hons) Cyber Security en curso · Londres, Inglaterra"];spans.forEach((el,i)=>{if(i<labels.length)el.textContent=labels[i];});}
  const footer=document.querySelector("body > footer");
  if(footer){
-  let adLink=null,accessLink=null,aboutLink=null;
+  let adLink=null,accessLink=null,aboutLink=null,legalLink=null;
   footer.querySelectorAll("a").forEach(link=>{
    const label=link.textContent;
    if(!adLink&&/publicidad|advertise|anúnciate/i.test(label))adLink=link;
    if(!accessLink&&/editorial access|acceso editorial/i.test(label))accessLink=link;
    if(!aboutLink&&/about evoford|sobre/i.test(label))aboutLink=link;
+   if(!legalLink&&/información legal|legal information/i.test(label))legalLink=link;
   });
   const footerText=footer.querySelector(":scope > span");
   if(footerText)footerText.textContent=tr("footer");
@@ -68,6 +69,7 @@ function renderStaticLanguage(){
   setFooterLabel(adLink,en?"Advertise":"Anúnciate");
   setFooterLabel(accessLink,en?"Editorial access":"Acceso editorial");
   setFooterLabel(aboutLink,en?"About Evoford News":"Sobre / About Evoford News");
+  setFooterLabel(legalLink,en?"Legal information":"Información legal");
   const yearLabel=footer.querySelector("span:last-child");
   if(yearLabel && yearLabel.querySelector("#year"))yearLabel.innerHTML="© <span id='year'>"+new Date().getFullYear()+"</span> Evoford";
  }

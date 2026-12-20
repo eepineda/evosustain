@@ -355,3 +355,28 @@ body:has(.directory-wrap) .directory-nav a.directory-subnav{
  body:has(.directory-wrap) .directory-nav{min-height:42px!important;margin-top:7px!important;padding:6px 0 8px!important}
  body:has(.directory-wrap) .directory-nav a{min-height:29px!important;padding:0 10px!important;font-size:9px!important}
 }
+
+
+/* Header layout: stable alignment on desktop and compact two-row layout on mobile */
+.directory-header{width:100%;max-width:1160px!important;margin:0 auto!important;padding:14px 22px 0!important;box-sizing:border-box!important}
+.directory-brandrow{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content max-content!important;align-items:center!important;column-gap:22px!important;row-gap:12px!important;width:100%!important;min-width:0!important;padding:7px 0 14px!important}
+.directory-brand{display:inline-flex!important;align-items:baseline!important;white-space:nowrap!important;min-width:0!important;font-size:clamp(20px,2vw,25px)!important;line-height:1.1!important}
+.directory-brand small{display:inline-block!important;white-space:nowrap!important;margin-left:10px!important;font-size:9px!important;letter-spacing:.12em!important}
+.directory-brandrow>.directory-tag{justify-self:center!important;white-space:nowrap!important;text-align:center!important;font-size:9px!important;letter-spacing:.12em!important}
+.directory-header-add{justify-self:end!important;margin:0!important;white-space:nowrap!important;min-height:38px!important;padding:10px 14px!important;border-radius:10px!important}
+.directory-language-switch{justify-self:end!important;display:flex!important;align-items:center!important;gap:3px!important;margin:0!important;white-space:nowrap!important;flex-wrap:nowrap!important}
+.directory-language-switch button{min-width:38px!important;padding:8px 10px!important;border-radius:99px!important}
+@media(max-width:760px){
+ .directory-header{padding:12px 15px 0!important}
+ .directory-brandrow{grid-template-columns:minmax(0,1fr) max-content!important;column-gap:10px!important;row-gap:10px!important}
+ .directory-brand{grid-column:1;grid-row:1;font-size:21px!important}
+ .directory-brand small{font-size:8px!important;margin-left:7px!important}
+ .directory-brandrow>.directory-tag{display:none!important}
+ .directory-header-add{grid-column:1;grid-row:2;justify-self:start!important;min-height:34px!important;padding:8px 11px!important;font-size:11px!important}
+ .directory-language-switch{grid-column:2;grid-row:1;justify-self:end!important}
+}
+@media(max-width:380px){
+ .directory-brand{font-size:18px!important;letter-spacing:-.8px!important}
+ .directory-brand small{font-size:7px!important;margin-left:5px!important}
+ .directory-language-switch button{min-width:33px!important;padding:7px 8px!important}
+}

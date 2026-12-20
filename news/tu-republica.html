@@ -483,7 +483,7 @@ body.tu-republica-session .edition{margin-top:0}
   ids.forEach((id,index)=>{
    const ringIndex=index<27?0:1,ring=flagRings[ringIndex],localIndex=ringIndex===0?index:index-27;
    const angle=(360/ringCounts[ringIndex])*localIndex-90,radius=Math.round(orbit.clientWidth*(ringIndex===0?.44:.34))+"px",data=countries[id],name=data[lang==="en"?1:0];
-   const link=document.createElement("a");link.className="atlas-flag-link";link.href="country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);
+   const link=document.createElement("a");link.className="atlas-flag-link";link.href=countryHistoryUrl(id);
    link.style.setProperty("--angle",angle+"deg");link.style.setProperty("--radius",radius);
    link.setAttribute("aria-label",(lang==="en"?"Open history of ":"Abrir historia de ")+name);link.title=name;
    const flag=document.createElement("span");flag.textContent=data[2];flag.setAttribute("aria-hidden","true");
@@ -495,7 +495,8 @@ body.tu-republica-session .edition{margin-top:0}
  window.addEventListener("resize",renderOrbit,{passive:true});
  const list=document.getElementById("continental-country-list"),search=document.getElementById("country-search"),filters=document.getElementById("country-region-filters");
  let region=0;
- function openCountry(id){location.href="country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);}
+ function countryHistoryUrl(id){return id==="do"?"tu-republica-dominicana.html?lang="+encodeURIComponent(lang)+"#historia-rd":"country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);}
+ function openCountry(id){location.href=countryHistoryUrl(id);}
  function render(){
   const q=(search.value||"").trim().toLocaleLowerCase();
   list.innerHTML="";

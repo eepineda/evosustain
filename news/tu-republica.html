@@ -303,7 +303,79 @@ x}
 @media(max-width:900px){.continental-countries{grid-template-columns:repeat(3,minmax(0,1fr))}.continental-map-wrap{max-width:760px}}
 @media(max-width:620px){.continental-explorer{margin:8px -4px 24px;padding:17px 12px}.continental-head{align-items:flex-start}.map-secondary-link{width:100%;justify-content:center}.continental-map-wrap{margin:0 -5px}.continental-map{max-height:490px}.continental-countries{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.continental-countries .country-card{min-height:48px;padding:8px 7px;gap:7px}.country-flag{font-size:21px;flex-basis:24px}.country-name{font-size:10px}.country-search-wrap{width:100%}.country-region-filters{gap:5px}.country-region-filters button{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.continental-map .map-country,.country-card{transition:none}}
-</style></head>
+</style><style id="americas-map-visual-redesign">
+/* Atlas editorial: mayor contraste, jerarquía y presencia visual */
+:root{--atlas-ink:#142b43;--atlas-blue:#244f70;--atlas-red:#a5232b;--atlas-gold:#d7ad68;--atlas-paper:#f2f4f5}
+body{background:#edf0f2}
+main.wrap{width:min(1320px,calc(100% - 48px));max-width:1320px;margin:0 auto 38px}
+.edition{padding:14px 0 13px;border-bottom:1px solid #d4dbe1;color:#627181;font:800 9px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.edition #today{font-weight:600;letter-spacing:.04em}
+.language-switch button{min-width:34px;border-radius:2px}
+.language-switch button[aria-pressed=true]{background:var(--atlas-ink);border-color:var(--atlas-ink)}
+#mapa-america.continental-explorer{position:relative;margin:22px 0 42px;padding:clamp(22px,4vw,48px);overflow:hidden;background:#fff;border:1px solid #d9e0e6;border-top:5px solid var(--atlas-red);border-radius:4px;box-shadow:0 14px 38px rgba(22,43,64,.08)}
+#mapa-america:before{content:"";position:absolute;right:-120px;top:-175px;width:390px;height:390px;border:1px solid #e7ebee;border-radius:50%;box-shadow:0 0 0 35px #f8f9fa,0 0 0 70px #fbfbfc;pointer-events:none}
+.continental-head{position:relative;z-index:1;max-width:1180px;margin:0 auto 22px;align-items:center}
+.continental-head .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 10px;background:#f6ecec;color:var(--atlas-red);font:800 9px Arial,sans-serif;letter-spacing:.17em}
+.continental-head h2{margin:13px 0 9px;color:var(--atlas-ink);font:700 clamp(34px,4.5vw,56px)/1.02 Georgia,serif;letter-spacing:-.045em}
+.continental-head p{max-width:720px;color:#596b7a;font:16px/1.65 Georgia,serif}
+.map-secondary-link{padding:13px 17px;background:var(--atlas-ink);border:1px solid var(--atlas-ink);border-radius:2px;box-shadow:0 5px 14px #142b431a;letter-spacing:.02em}
+.map-secondary-link:hover{background:var(--atlas-red);border-color:var(--atlas-red);color:#fff}
+.continental-map-wrap{position:relative;max-width:1080px;margin:4px auto 16px;padding:14px 18px 6px;background:radial-gradient(ellipse at 50% 44%,#fff 0%,#f1f5f7 72%,#e9eff3 100%);border:1px solid #e2e8ed;border-radius:3px}
+.continental-map{width:100%;max-height:680px;filter:drop-shadow(0 8px 5px rgba(22,52,75,.10))}
+.continental-map .map-country{fill:#7294aa;stroke:#f8fbfd;stroke-width:1.8;transition:fill .18s ease,filter .18s ease}
+.continental-map .map-country:nth-of-type(3n){fill:#5f829a}
+.continental-map .map-country:nth-of-type(4n){fill:#86a4b7}
+.continental-map .map-country:hover,.continental-map .map-country:focus-visible{fill:#d6a958;filter:drop-shadow(0 2px 4px rgba(20,43,67,.35))}
+.continental-map .map-country.is-selected{fill:var(--atlas-red)}
+.continental-map .map-island-marker{stroke:#fff;stroke-width:2.5}
+.continental-bottom{max-width:1080px;margin:0 auto;padding:15px 2px 17px;border-top:1px solid #dce2e7;color:#5d6c79;font:12px/1.5 Arial,sans-serif}
+.continental-bottom strong{color:var(--atlas-ink);font-weight:800;letter-spacing:.04em}
+.continental-bottom strong:before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:#3f806e}
+.country-directory-head{max-width:1080px;margin:32px auto 14px;padding-top:22px;border-top:1px solid #e0e5e9}
+.country-directory-kicker{font-size:9px;letter-spacing:.18em}
+.country-directory-head h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.025em}
+.country-search-wrap{min-width:280px;gap:7px}
+.country-search-wrap input{min-height:46px;padding:12px 14px;border:1px solid #cbd5dd;border-radius:3px;box-shadow:0 2px 7px #142b4308}
+.country-search-wrap input:focus{outline:2px solid #8eabbf;outline-offset:1px;border-color:#557b98}
+.country-region-filters{max-width:1080px;margin:16px auto 18px;gap:8px}
+.country-region-filters button{padding:9px 15px;border-radius:2px;font-size:10px;transition:all .15s}
+.country-region-filters button[aria-pressed=true]{background:var(--atlas-ink);border-color:var(--atlas-ink);box-shadow:0 3px 9px #142b4320}
+.continental-countries{max-width:1080px;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.continental-countries .country-card{position:relative;min-height:62px;padding:11px 13px;border:1px solid #e0e5e9;border-radius:3px;box-shadow:0 2px 7px rgba(20,43,67,.025);transition:transform .16s,border-color .16s,box-shadow .16s}
+.continental-countries .country-card:after{content:"↗";margin-left:auto;color:#a3afb9;font:12px Arial,sans-serif;opacity:0;transition:opacity .16s}
+.continental-countries .country-card:hover,.continental-countries .country-card:focus-visible{transform:translateY(-2px);border-color:#9fb2c0;box-shadow:0 7px 18px rgba(20,43,67,.09)}
+.continental-countries .country-card:hover:after,.continental-countries .country-card:focus-visible:after{opacity:1}
+.country-flag{flex-basis:32px;font-size:27px;filter:saturate(1.08)}
+.country-name{font-size:12px;line-height:1.35;color:#263e53}
+.country-empty{border:1px dashed #cbd5dd;border-radius:3px}
+footer{margin-top:35px}
+@media(max-width:900px){
+ main.wrap{width:min(100% - 28px,760px)}
+ #mapa-america.continental-explorer{padding:24px 18px}
+ .continental-countries{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .continental-head{align-items:flex-start}
+}
+@media(max-width:620px){
+ main.wrap{width:calc(100% - 20px)}
+ .edition{gap:8px;font-size:8px}
+ #mapa-america.continental-explorer{margin:12px 0 24px;padding:20px 12px}
+ .continental-head h2{font-size:clamp(30px,9vw,40px)}
+ .continental-head p{font-size:14px}
+ .map-secondary-link{width:100%;justify-content:center}
+ .continental-map-wrap{margin:0 -5px;padding:8px 4px 2px}
+ .continental-map{max-height:440px}
+ .continental-bottom{font-size:11px}
+ .country-directory-head{margin-top:24px;padding-top:18px}
+ .country-search-wrap{min-width:100%;width:100%}
+ .continental-countries{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .continental-countries .country-card{min-height:55px;padding:9px 8px;gap:7px}
+ .country-flag{flex-basis:25px;font-size:23px}
+ .country-name{font-size:10px}
+ .continental-countries .country-card:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){.continental-map .map-country,.continental-countries .country-card{transition:none}}
+</style>
+</head>
 <body>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5JJ2FSP3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>

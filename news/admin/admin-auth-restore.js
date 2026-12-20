@@ -373,7 +373,7 @@ function openDirectoryEdit(item){
   $("directoryEditId").value=item.id;
   $("directoryEditName").value=item.name||"";
   $("directoryEditSlug").value=item.slug||"";
-  $("directoryEditCategory").value=item.category||"Instituciones dominicanas";
+  $("directoryEditCategory").value=(item.category==="Instituciones dominicanas"?"Instituciones":item.category==="Negocios dominicanos"?"Negocios":item.category)||"Instituciones";
   $("directoryEditType").value=item.listing_type||"community";
   $("directoryEditCity").value=item.city||"";
   $("directoryEditPostcode").value=item.postcode||"";

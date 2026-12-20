@@ -810,5 +810,43 @@ header.premium-masthead > a.premium-brand > span.premium-brand-news{
   if(readerEditionCache.length)renderReaderEditions(readerEditionCache);
 })();
 </script>
+<script id="premium-language-control-fix">
+(function(){
+ "use strict";
+ const buttons=[...document.querySelectorAll(".premium-language [data-premium-lang]")];
+ const nodes=[...document.querySelectorAll("[data-es][data-en]")];
+ function applyPremiumLanguage(lang){
+  lang=lang==="en"?"en":"es";
+  document.documentElement.lang=lang;
+  document.documentElement.dataset.newsLanguage=lang;
+  nodes.forEach(node=>{
+   const value=node.getAttribute("data-"+lang);
+   if(value!==null)node.textContent=value;
+  });
+  buttons.forEach(button=>{
+   const active=button.dataset.premiumLang===lang;
+   button.setAttribute("aria-pressed",String(active));
+   button.classList.toggle("is-active",active);
+  });
+  try{localStorage.setItem("evoford-news-language",lang);}catch(_){}
+  if(window.EvofordNews&&window.EvofordNews.language!==lang){
+   window.EvofordNews.setLanguage(lang);
+  }
+  window.dispatchEvent(new CustomEvent("evoford:languagechange",{detail:{language:lang}}));
+ }
+ document.addEventListener("click",function(event){
+  const button=event.target.closest(".premium-language [data-premium-lang]");
+  if(!button)return;
+  event.preventDefault();
+  applyPremiumLanguage(button.dataset.premiumLang);
+ },true);
+ window.addEventListener("evoford:languagechange",event=>{
+  if(event.detail&&event.detail.language)applyPremiumLanguage(event.detail.language);
+ });
+ const saved=(()=>{try{return localStorage.getItem("evoford-news-language");}catch(_){return null;}})();
+ const initial=saved==="en"||saved==="es"?saved:(document.documentElement.lang==="en"?"en":"es");
+ applyPremiumLanguage(initial);
+})();
+</script>
 </body>
 </html>

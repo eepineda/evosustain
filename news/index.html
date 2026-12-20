@@ -209,7 +209,14 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 .country-desk .country-links a{border-radius:8px}
 @media(max-width:560px){.country-desk-intro{font-size:12px;line-height:1.5}}
 </style>
-</head>
+<style>
+.topline{display:flex!important;align-items:center!important;gap:18px!important;min-height:34px!important}
+.topline-description{margin-left:auto!important}
+.language-switch--masthead{display:flex!important;align-items:center!important;gap:3px!important;margin-left:8px!important;padding:3px!important;border:1px solid var(--hl)!important;border-radius:999px!important;background:#fff!important;white-space:nowrap}
+.language-switch--masthead button{min-width:34px!important;padding:6px 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--hm)!important;font-size:10px!important;font-weight:850!important;cursor:pointer}
+.language-switch--masthead button[aria-pressed=true]{background:var(--hn)!important;color:#fff!important}
+@media(max-width:600px){.topline{gap:7px!important;flex-wrap:wrap!important;padding:5px 0!important}.topline>span:first-child{font-size:9px!important}.topline-description{display:none!important}.language-switch--masthead{margin-left:auto!important}.language-switch--masthead button{min-width:32px!important;padding:6px 9px!important}}
+</style></head>
 <body class="evo-home-editorial">
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5JJ2FSP3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -224,7 +231,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   </div>
 </div>
 <header class="masthead">
-  <div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div>
+  <div class="topline"><span>Londres · Reino Unido</span><span class="topline-description">INFORMACIÓN · OPINIÓN · ANÁLISIS</span><div class="language-switch language-switch--masthead" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div>
   <a class="brand" href="a.html?i=aW5kZXguaHRtbA"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a>
   <nav class="nav" aria-label="Secciones de EVOFORD NEWS">
     <a href="a.html?i=aW5kZXguaHRtbA" data-es="Portada" data-en="Home">Portada</a>
@@ -253,7 +260,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 
 
 <main class="wrap">
-  <div class="edition"><span id="editionLabel">EDICIÓN DIGITAL</span><span id="today"></span><div class="edition-actions"><div class="language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div></div>
+  <div class="edition"><span id="editionLabel">EDICIÓN DIGITAL</span><span id="today"></span></div>
   <section class="app-install" id="appInstall" aria-label="Aplicación móvil Evoford News" hidden>
     <div><strong>Lee Evoford News como una app</strong><span>Instálala en tu móvil para acceder más rápido.</span></div>
     <button type="button" id="installAppBtn">Instalar app</button>

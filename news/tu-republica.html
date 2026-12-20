@@ -478,7 +478,7 @@ body.tu-republica-session .edition{margin-top:0}
  [0,1].forEach((ringIndex)=>{const ring=document.createElement("div");ring.className="atlas-flag-ring";ring.dataset.ring=ringIndex===0?"outer":"inner";orbit.appendChild(ring);flagRings.push(ring);});
  function renderOrbit(){
   flagRings.forEach(r=>r.innerHTML="");
-  const ids=Object.keys(countries).filter(id=>id!=="do");
+  const ids=Object.keys(countries);
   const ringCounts=[27,ids.length-27];
   ids.forEach((id,index)=>{
    const ringIndex=index<27?0:1,ring=flagRings[ringIndex],localIndex=ringIndex===0?index:index-27;

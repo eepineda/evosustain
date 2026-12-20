@@ -97,7 +97,7 @@
 </section>
 <div class="ad-slot ad-slot-banner" data-ad-slot="banner" hidden aria-label="Publicidad" style="width:min(814px,calc(100% - 36px));max-width:814px;margin:18px auto;padding:0;box-sizing:border-box"></div>
 <main id="articleView" class="wrap" style="max-width:850px;padding-top:40px;padding-bottom:70px"><p class="muted">Cargando artículo…</p></main>
-<footer><a class="footer-brand" href="index.html">EVOFORD NEWS</a><span id="articleFooter">Noticias · Opinión · Análisis</span><span>© <span id="year"></span> Evoford</span><a href="legal.html">Información legal / Legal information</a></footer>
+<footer><a class="footer-brand" href="index.html">EVOFORD NEWS</a><span id="articleFooter">Noticias · Opinión · Análisis</span><span>© <span id="year"></span> Evoford</span><a id="legalFooterLink" href="legal.html">Información legal</a></footer>
 <nav class="app-bottom-nav" aria-label="Navegación principal de EVOFORD NEWS">
 
 <a href="/news/aula-innovacion.html" aria-label="Academy"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v16.5M8 7h8M8 11h7M8 15h6"/></svg></span><span>Academy</span></a>
@@ -218,6 +218,7 @@ async function loadArticle(){
  languageLinks.forEach(link=>{const lang=link.textContent.trim()==="EN"?"en":"es";link.href=articleId?"?i="+encodeURIComponent(token)+"&lang="+lang:"?slug="+encodeURIComponent(a.slug)+"&lang="+lang;if(lang===requestedLanguage)link.setAttribute("aria-current","true");else link.removeAttribute("aria-current");});
 
  put("articleLocation",ui.location);put("articleDescriptor",ui.descriptor);put("navHome",ui.home);put("navInternational",ui.international);put("navPolitics",ui.politics);put("navEconomy",ui.economy);put("navSecurity",ui.security);put("navTechnology",ui.technology);put("navAcademy",ui.academy);put("navOpinion",ui.opinion);put("navTuRepublica",ui.yourRepublic);put("navDirectory",ui.directory);put("navParticipate",ui.participate);put("navPrintEdition",ui.printEdition);put("printArticleLabel",ui.print);put("articleFooter",ui.footer);
+ const legalFooterLink=document.getElementById("legalFooterLink");if(legalFooterLink)legalFooterLink.textContent=requestedLanguage==="en"?"Legal information":"Información legal";
  const printLabel=document.getElementById("printArticleBtn");if(printLabel)printLabel.textContent=ui.print+" ↗";
  const share=document.querySelector(".share-heading");if(share)share.textContent=ui.share;
  const labels=[[".comments-title .kicker",ui.participation],[".comments-title h2",ui.comments],[".comments-title p",ui.intro],["#commentLogin>p:first-child",ui.login],["#emailLoginButton",requestedLanguage==="en"?"Send verification link":"Enviar enlace de verificación"],["#commentSignOut",ui.signout],["#commentForm label",ui.comment],["#commentForm button[type=submit]",ui.submit]];

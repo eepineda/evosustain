@@ -81,7 +81,7 @@ function renderCategoryShortcuts(){
 function normalizeCategory(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").replace(/\s+/g," ").trim();}
 function categoryMatches(actual,selected){if(!selected)return true;const a=normalizeCategory(actual),s=normalizeCategory(selected);if(a===s)return true;const groups={
 "asociaciones":/asocia|redes de la diaspora|centros culturales y comunitarios|cultura y asociaciones|deporte y asociaciones/,
-"instituciones dominicanas":/instituciones.*dominicanas/,
+"instituciones":/instituciones|instituciones.*dominicanas/,
 "embajadas y consulados":/embajada|consulado/,
 "educacion y formacion":/educacion|formacion/,
 "vivienda y apoyo publico":/vivienda|apoyo publico/,
@@ -90,7 +90,7 @@ function categoryMatches(actual,selected){if(!selected)return true;const a=norma
 "asesoria legal y migratoria":/legal|migracion|inmigracion/,
 "salud y bienestar":/salud|bienestar/,
 "empleo y formacion":/empleo|laboral|formacion/,
-"negocios dominicanos":/negocio|comercio|restaurantes y gastronomia/,
+"negocios":/negocio|comercio|restaurantes y gastronomia|negocios dominicanos/,
 "servicios profesionales":/servicios profesionales|asesoria privada|orientacion legal/,
 "comunidad y eventos":/comunidad|eventos|cultural|asocia|deporte|redes de la diaspora/
 };return groups[s]?groups[s].test(a):false;}

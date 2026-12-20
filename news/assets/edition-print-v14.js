@@ -218,8 +218,9 @@ function generate(returnDocument,includeFeature){
   });
   function drawBodyColumns(records,startY,continuation){
    var capacity=bodyBottom-startY,capacityAll=capacity*2,chunk=[],used=0;
-   while(records.length&&used+records[0].lineH<=capacityAll){
-    var record=records.shift();chunk.push(record);used+=record.spacer?record.height:record.lineH;
+   function recordHeight(record){return record.spacer?record.height:record.lineH;}
+   while(records.length&&used+recordHeight(records[0])<=capacityAll){
+    var record=records.shift();chunk.push(record);used+=recordHeight(record);
    }
    if(!chunk.length&&records.length)chunk.push(records.shift());
    var total=chunk.reduce(function(sum,r){return sum+(r.spacer?r.height:r.lineH);},0);

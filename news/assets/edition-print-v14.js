@@ -830,11 +830,14 @@ function generate(returnDocument,includeFeature){
     if(lines.length>available){lines=lines.slice(0,available);wasCut=true;}
     font(style,size,isHeading?navy:ink);
     if(isHeading&&cy>top+imageH+12)line(x,cy-1,x+colW,cy-1,rule,.2);
-    lines.forEach(function(lineText,li){
-     var out=lineText;
-     if(wasCut&&li===lines.length-1)out=out.replace(/[.,;:!?]?$/,"")+"…";
-     doc.text(out,x+(isQuote?1.5:0),cy+lineH*.76);cy+=lineH;rendered++;
+    if(wasCut&&lines.length)lines[lines.length-1]=lines[lines.length-1].replace(/[.,;:!?]?$/,"")+"…";
+    // Justify body paragraphs across the full column width; headings and quotations keep their editorial alignment.
+    doc.text(lines,x+(isQuote?1.5:0),cy+lineH*.76,{
+     align:(isHeading||isQuote||isList)?"left":"justify",
+     maxWidth:colW-(isQuote?1.5:0),
+     lineHeightFactor:lineH/(size*25.4/72)
     });
+    cy+=lines.length*lineH;rendered+=lines.length;
     if(lines.length<wrapped(value,size,colW-(isQuote?1.5:0),style).length)break;
     if(rendered<maxLines){cy+=isHeading?1.2:1;rendered+=isHeading?0:0;}
    }

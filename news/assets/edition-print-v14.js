@@ -36,12 +36,11 @@ function cropImage(url,aspect){
    var objectUrl=URL.createObjectURL(blob),img=new Image();
    img.onload=function(){
     try{
-     var sw=img.naturalWidth||img.width,sh=img.naturalHeight||img.height,source=sw/sh;
-     var sx=0,sy=0,sw2=sw,sh2=sh;
-     if(source>aspect){sw2=sh*aspect;sx=(sw-sw2)/2;}else{sh2=sw/aspect;sy=(sh-sh2)/2;}
+     var sw=img.naturalWidth||img.width,sh=img.naturalHeight||img.height;
      var canvas=document.createElement("canvas");canvas.width=1200;canvas.height=Math.max(1,Math.round(1200/aspect));
-     var ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
-     ctx.drawImage(img,sx,sy,sw2,sh2,0,0,canvas.width,canvas.height);
+     var ctx=canvas.getContext("2d");ctx.fillStyle="#f3f5f7";ctx.fillRect(0,0,canvas.width,canvas.height);
+     var fit=Math.min(canvas.width/sw,canvas.height/sh),dw=sw*fit,dh=sh*fit;
+     ctx.drawImage(img,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
      var data=canvas.toDataURL("image/jpeg",.88);URL.revokeObjectURL(objectUrl);
      resolve({data:data,type:"JPEG"});
     }catch(e){URL.revokeObjectURL(objectUrl);resolve(null);}
@@ -625,8 +624,10 @@ function generate(returnDocument,includeFeature){
    var lines=wrapped(textValue,size,colW-(quote?2:0),style);
    if(heading)addSpacer(2.4);
    var lineHeight=heading?5.1:quote?4.55:4.25;
-   records.push({text:textValue,lines:lines,height:lineHeight*lines.length,lineHeight:lineHeight,
-    size:size,style:style,color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
+   lines.forEach(function(lineText){
+    records.push({text:lineText,lines:[lineText],height:lineHeight,lineHeight:lineHeight,
+     size:size,style:style,color:heading?navy:ink,type:heading?"heading":quote?"quote":"paragraph"});
+   });
    addSpacer(heading?1.8:quote?2.1:1.7);
   });
   function drawMasthead(continuation){
@@ -645,8 +646,8 @@ function generate(returnDocument,includeFeature){
    var total=pageRecords.reduce(function(sum,item){return sum+item.height;},0);
    var columns=[];
    if(cols===2){
-    /* Corte editorial por párrafos: buscar el punto que deja ambas columnas
-       con una altura lo más parecida posible, sin dividir bloques de texto. */
+    /* Reparto equilibrado por líneas: permite continuar párrafos largos sin
+       invadir el pie de página ni desbordar una columna. */
     var cumulative=0,splitAt=0,bestDifference=Infinity;
     for(var i=1;i<pageRecords.length;i++){
      cumulative+=pageRecords[i-1].height;

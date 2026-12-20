@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/app-shell.css?v=20261122-pwalayout60">
 <link rel="stylesheet" href="assets/news-core.css?v=1">
 <link rel="stylesheet" href="assets/directory-language.css?v=20261220-form3">
-<link rel="stylesheet" href="assets/directory-modern.css?v=20261220-form3">
+<link rel="stylesheet" href="assets/directory-modern.css?v=20261220-form4">
 <style>
 :root{--dir-navy:#102b4e;--dir-red:#c91f2b;--dir-teal:#168c83;--dir-ink:#24364a;--dir-muted:#667789;--dir-line:#e1e8ef;--dir-paper:#f5f8fb}
 *{box-sizing:border-box}
@@ -53,15 +53,69 @@ body{background:linear-gradient(180deg,#f3f6fa 0%,#fff 46%,#f6f8fb 100%);color:v
 .directory-back{display:inline-flex;align-items:center;gap:8px;margin:20px 2px;color:var(--dir-navy);font-size:13px;font-weight:800;text-decoration:none}
 .directory-back:hover{color:var(--dir-teal)}
 @media(max-width:680px){.directory-header{margin:10px 12px 0;padding:12px 14px}.directory-brand{font-size:20px}.directory-wrap{margin:18px auto 38px;padding:0 13px}.directory-form{grid-template-columns:1fr;gap:12px}.directory-form-section,.directory-form-section:first-child,.directory-form-section:last-of-type{grid-column:1;padding:16px}.directory-form-section label.full{grid-column:auto}.directory-form-actions{align-items:stretch;flex-direction:column}.directory-form-actions button{width:100%}.directory-page-intro{padding:6px 2px 18px}}
+
+/* Refined, compact submission experience */
+.directory-header{max-width:1120px!important;margin:18px auto 0!important;padding:14px 22px!important;border:1px solid #e7edf3!important;border-radius:16px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 5px 22px rgba(18,43,70,.045)!important}
+.directory-brand{display:flex!important;align-items:center!important;gap:12px!important;text-decoration:none!important;color:var(--dir-navy)!important;line-height:1!important}
+.directory-brand .brand-word{font-size:22px!important;font-weight:900!important;letter-spacing:-1.1px!important;text-decoration:none!important}
+.directory-brand em{font-style:normal!important;color:var(--dir-red)!important}
+.directory-brand .brand-section{padding-left:12px;border-left:1px solid #dce4eb;color:#748294;font-size:9px;font-weight:800;letter-spacing:.16em;text-decoration:none!important}
+.directory-language-switch{display:flex!important;align-items:center!important;gap:4px!important;padding:4px!important;border:1px solid #e3e9ef!important;border-radius:99px!important;background:#f8fafc!important}
+.directory-language-switch button{min-width:38px!important;padding:8px 10px!important;border:0!important;border-radius:99px!important;background:transparent!important;color:#516174!important;font-size:11px!important;font-weight:800!important;cursor:pointer}
+.directory-language-switch button[aria-pressed=true]{background:var(--dir-navy)!important;color:#fff!important;box-shadow:0 2px 6px rgba(16,43,78,.15)!important}
+.directory-wrap{max-width:1120px!important;margin:30px auto 64px!important}
+.directory-page-intro{padding:12px 4px 24px!important}
+.directory-page-intro .kicker{padding:7px 11px!important;font-weight:800!important;letter-spacing:.12em!important}
+.directory-page-intro h1{max-width:850px!important;font-size:clamp(32px,4.4vw,48px)!important;line-height:1.08!important;letter-spacing:-1.8px!important;color:#122f4e!important}
+.directory-page-intro p{max-width:760px!important;font-size:15px!important;line-height:1.65!important}
+.directory-request{padding:clamp(20px,3vw,32px)!important;border-radius:20px!important;box-shadow:0 14px 42px rgba(16,43,78,.055)!important}
+.directory-request>.directory-tag{background:#edf7f5!important;color:#087c75!important;font-weight:800!important;letter-spacing:.1em!important}
+.directory-request h2{margin:11px 0 7px!important;font-size:clamp(23px,2.8vw,29px)!important;line-height:1.2!important;letter-spacing:-.8px!important}
+.directory-request-intro{margin-bottom:22px!important;font-size:13px!important;line-height:1.6!important}
+.directory-form{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+.directory-form-section{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:start!important;gap:0 16px!important;padding:19px!important;border:1px solid #e8edf2!important;border-radius:14px!important;background:#fff!important}
+.directory-form-section h3,.directory-form-section>p{grid-column:1/-1!important}
+.directory-form-section h3{margin-bottom:5px!important;font-size:14px!important}
+.directory-form-section h3:before{border-radius:8px!important;background:#eef4f8!important;color:#173c5d!important}
+.directory-form-section>p{margin-bottom:10px!important;font-size:11px!important}
+.directory-form-section label{margin:8px 0!important;gap:6px!important;font-size:11px!important}
+.directory-form-section:first-child{grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.directory-form-section:nth-child(2),.directory-form-section:nth-child(3){grid-column:span 1!important}
+.directory-form-section:last-of-type{grid-column:1/-1!important}
+.directory-form-section:last-of-type label{grid-column:1/-1!important}
+.directory-form input,.directory-form select,.directory-form textarea{min-height:43px!important;border-radius:9px!important;font-size:13px!important}
+.directory-form textarea{min-height:104px!important}
+.directory-form-actions{padding:8px 2px 0!important}
+.directory-form-actions button{min-height:46px!important;padding:0 22px!important;border-radius:10px!important}
+.directory-note{max-width:850px!important;font-size:11px!important}
+.directory-back{margin-top:17px!important;font-weight:700!important}
+@media(max-width:760px){
+ .directory-header{margin:10px 12px 0!important;padding:11px 13px!important}
+ .directory-brand .brand-word{font-size:19px!important}
+ .directory-brand .brand-section{font-size:8px!important;padding-left:9px!important}
+ .directory-wrap{margin:18px auto 40px!important;padding:0 13px!important}
+ .directory-page-intro h1{font-size:34px!important}
+ .directory-form{grid-template-columns:1fr!important;gap:11px!important}
+ .directory-form-section,.directory-form-section:first-child,.directory-form-section:nth-child(2),.directory-form-section:nth-child(3),.directory-form-section:last-of-type{grid-column:1!important;grid-template-columns:1fr 1fr!important;padding:15px!important}
+ .directory-form-section h3,.directory-form-section>p,.directory-form-section label.full,.directory-form-section:last-of-type label{grid-column:1/-1!important}
+}
+@media(max-width:460px){
+ .directory-brand .brand-word{font-size:17px!important;letter-spacing:-.8px!important}
+ .directory-brand .brand-section{font-size:7px!important;letter-spacing:.1em!important}
+ .directory-page-intro h1{font-size:30px!important}
+ .directory-form-section,.directory-form-section:first-child,.directory-form-section:nth-child(2),.directory-form-section:nth-child(3),.directory-form-section:last-of-type{grid-template-columns:1fr!important}
+ .directory-form-section label{grid-column:1/-1!important}
+}
+
 </style>
 </head><body>
 <header class="directory-header"><div class="directory-brandrow">
-<a class="directory-brand" href="/news/directory.html">EVOFORD <em>NEWS</em><small>TU DIRECTORIO</small></a>
+<a class="directory-brand" href="/news/directory.html" aria-label="Evoford News — Tu Directorio"><span class="brand-word">EVOFORD <em>NEWS</em></span><span class="brand-section">DIRECTORIO</span></a>
 <div class="directory-language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
 </div></header>
 <main class="directory-wrap">
 <section class="directory-page-intro"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1 id="addOrgTitle">Añade tu organización al Directorio</h1><p id="addOrgIntro">Presenta los datos de tu entidad para que nuestra redacción pueda verificarlos. Las fichas aprobadas ayudan a la comunidad latinoamericana a encontrar servicios y organizaciones fiables en Reino Unido y Europa.</p></section>
-<section class="directory-request" aria-labelledby="directoryRequestTitle"><span class="directory-tag">PARTICIPA</span><h2 id="directoryRequestTitle">¿Quieres formar parte del directorio?</h2><p class="directory-request-intro">Añade una organización, asociación, institución, empresa o servicio latinoamericano que opere en Reino Unido o Europa. La redacción revisará la información antes de publicarla.</p>
+<section class="directory-request" aria-labelledby="directoryRequestTitle"><span class="directory-tag">TU DIRECTORIO</span><h2 id="directoryRequestTitle">Cuéntanos sobre tu organización</h2><p class="directory-request-intro">Añade una organización, asociación, institución, empresa o servicio latinoamericano que opere en Reino Unido o Europa. La redacción revisará la información antes de publicarla.</p>
 <form id="directoryForm" class="directory-form">
 <section class="directory-form-section"><h3>Datos de la entidad</h3><p>Identifica la organización, asociación, institución, negocio o servicio que deseas incorporar.</p>
 <label>Nombre de la entidad, negocio o profesional<input name="listing_name" maxlength="160" autocomplete="organization" required></label>

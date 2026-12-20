@@ -357,6 +357,62 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .premium-brand-news{color:#a52d3a!important;font-size:.72em;font-style:normal!important;letter-spacing:.025em}
 @media(max-width:560px){.premium-top-inner{grid-template-columns:1fr auto;padding:9px 16px;gap:8px}.premium-top-description{display:none}.premium-masthead{padding:18px 16px 0}.premium-brand{font-size:39px;margin:12px auto 15px}}
 
+
+/* Definitive masthead correction: same two-tone wordmark as the News homepage. */
+.premium-masthead{text-align:center!important}
+header.premium-masthead > a.premium-brand{
+  display:flex!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin:14px auto 18px!important;
+  padding:0!important;
+  align-items:baseline!important;
+  justify-content:center!important;
+  gap:8px!important;
+  color:#102b4e!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(37px,5vw,54px)!important;
+  font-weight:900!important;
+  letter-spacing:-.065em!important;
+  line-height:1!important;
+  text-transform:none!important;
+  text-decoration:none!important;
+}
+header.premium-masthead > a.premium-brand > span.premium-brand-name{
+  color:#102b4e!important;
+  font-style:normal!important;
+  font-size:1em!important;
+  font-weight:900!important;
+}
+header.premium-masthead > a.premium-brand > span.premium-brand-news{
+  color:#a52d3a!important;
+  font-style:normal!important;
+  font-size:.72em!important;
+  font-weight:900!important;
+  letter-spacing:.025em!important;
+}
+.premium-top-inner .premium-language button{
+  display:grid!important;
+  place-items:center!important;
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  padding:0!important;
+  border:1px solid #dce1e6!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  line-height:1!important;
+}
+.premium-top-inner .premium-language button[aria-pressed="true"]{
+  background:#102b4e!important;
+  border-color:#102b4e!important;
+}
+.premium-top-inner .premium-flag{display:block!important;font-size:19px!important;line-height:1!important}
+@media(max-width:560px){
+ header.premium-masthead > a.premium-brand{font-size:39px!important}
+ .premium-top-inner .premium-language button{width:36px!important;height:36px!important;min-width:36px!important}
+}
+
 </style>
 
 <meta name="subscription-offer-version" content="20261220-1gbp6m-299monthly-1999yearly"></head>

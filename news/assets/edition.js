@@ -116,16 +116,20 @@ function render(){
    Array.from(node.childNodes).forEach(child=>clean.appendChild(cleanNode(child)));
    return clean;
   };
+  let paragraphCount=0;
   Array.from(parsed.body.childNodes).forEach(node=>{
    const clean=cleanNode(node);
-   if(clean.nodeType===Node.DOCUMENT_FRAGMENT_NODE){
-    bodyHtml+=Array.from(clean.childNodes).map(n=>n.outerHTML||esc(n.textContent)).join("");
-   }else{
-    bodyHtml+=clean.outerHTML||esc(clean.textContent);
-   }
+   const nodes=clean.nodeType===Node.DOCUMENT_FRAGMENT_NODE?Array.from(clean.childNodes):[clean];
+   nodes.forEach(n=>{
+    if(n.nodeType===Node.ELEMENT_NODE&&n.tagName==="P"){
+     paragraphCount++;
+     if(paragraphCount>5)return;
+    }
+    bodyHtml+=n.outerHTML||esc(n.textContent);
+   });
   });
  }else{
-  const blocks=normalized.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).filter((x,i)=>!(i===0&&x===String(title).trim()));
+  const blocks=normalized.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).filter((x,i)=>!(i===0&&x===String(title).trim())).slice(0,5);
   bodyHtml=blocks.map(x=>"<p>"+esc(x).replace(/\n/g,"<br>")+"</p>").join("");
  }
  if(!bodyHtml)bodyHtml='<p class="empty">'+(language==="en"?"The full article text is not available in this language.":"El texto completo de este artículo no está disponible.")+'</p>';

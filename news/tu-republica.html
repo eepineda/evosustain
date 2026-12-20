@@ -177,6 +177,44 @@
 <script src="assets/news-core.js?v=1"></script>
 <script>/* Canonical compact URL: direct visits and short-link redirects stay on the same public code. */(function(){try{var q=new URLSearchParams(location.search),t=q.get("__short"),p=location.pathname.split("/").pop()||"index.html",h=location.hash;var map={"index.html":{"":"aW5kZXguaHRtbA","#section-internacional":"aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw","#section-politica":"aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh","#section-economia":"aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh","#section-seguridad":"aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA","#section-opinion-analisis":"aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM"},"startups.html":{"":"c3RhcnR1cHMuaHRtbA"},"briefing.html":{"":"YnJpZWZpbmcuaHRtbA"},"directory.html":{"":"ZGlyZWN0b3J5Lmh0bWw"},"tu-republica.html":{"":"dHUtcmVwdWJsaWNhLmh0bWw"},"enviar.html":{"":"ZW52aWFyLmh0bWw"},"politica.html":{"":"aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh"},"edicion.html":{"":"ZWRpY2lvbi5odG1s"},"aula-innovacion.html":{"":"YXVsYS1pbm5vdmFjaW9uLmh0bWw"},"sobre-evoford.html":{"":"c29icmUtZXZvZm9yZC5odG1s"},"publicidad.html":{"":"cHVibGljaWRhZC5odG1s"}};var code=t||(map[p]&&map[p][h]);if(!code)return;var lang=q.get("lang");history.replaceState(null,"","/news/a.html?i="+encodeURIComponent(code)+(lang?"&lang="+encodeURIComponent(lang):""));}catch(e){}})();</script>
 <link rel="stylesheet" href="/news/assets/app-navigation.css?v=20261202-mobile-nav3">
+<style id="tu-portal-layout">
+/* Tu República: jerarquía editorial del portal continental */
+main.wrap{max-width:1180px}
+.tu-portal-intro{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:28px;align-items:center;margin:24px 0 22px;padding:clamp(25px,4vw,48px);overflow:hidden;background:#14283d;color:#fff;border-top:5px solid #a5232b}
+.tu-portal-copy{position:relative;z-index:1;max-width:780px}
+.tu-portal-kicker{font:800 10px Arial,sans-serif;letter-spacing:.17em;color:#e7bb76}
+.tu-portal-intro h1{max-width:780px;margin:13px 0 12px;font:700 clamp(36px,6vw,66px)/.99 Georgia,serif;letter-spacing:-.045em;color:#fff}
+.tu-portal-intro p{max-width:700px;margin:0;color:#d9e1e8;font:clamp(15px,1.8vw,18px)/1.6 Georgia,serif}
+.tu-portal-links{display:flex;gap:10px 20px;flex-wrap:wrap;margin-top:24px}
+.tu-portal-links a{display:inline-block;padding:10px 13px;border:1px solid rgba(255,255,255,.42);color:#fff;text-decoration:none;font:700 11px Arial,sans-serif}
+.tu-portal-links a:first-child{background:#a5232b;border-color:#a5232b}
+.tu-portal-links a:hover{background:#fff;color:#14283d}
+.tu-portal-aside{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:8px;color:#d8e0e8}
+.tu-portal-aside span{font:700 10px Arial,sans-serif;letter-spacing:.2em}
+.tu-portal-aside strong{font:700 clamp(38px,5vw,58px)/1 Georgia,serif;color:#e7bb76}
+.tu-portal-aside i{font:700 9px Arial,sans-serif;letter-spacing:.13em;font-style:normal}
+#mapa-america{margin:0 0 48px;padding:clamp(18px,3vw,32px);background:#f5f6f7;border:1px solid #e0e4e8;border-top:4px solid #a5232b}
+#mapa-america .continental-head{max-width:850px;margin:0 auto 12px}
+#mapa-america .continental-map-wrap{max-width:850px;margin:12px auto 18px}
+#mapa-america .continental-map{max-height:620px}
+#mapa-america .continental-bottom{max-width:900px;margin:0 auto}
+#mapa-america .continental-countries{max-width:900px;margin:16px auto 0;gap:8px}
+#mapa-america .continental-countries button{padding:8px 10px;border-radius:2px}
+.politics-intro{margin-top:54px;padding:30px 0 25px;border-top:4px solid #a5232b;border-bottom:1px solid #c9cdd1}
+.politics-intro .kicker{color:#9f1d20}
+.politics-intro h1{max-width:900px}
+.politics-nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);gap:10px 22px}
+#historia-rd{scroll-margin-top:64px}
+@media(max-width:650px){
+ .tu-portal-intro{grid-template-columns:1fr;margin:16px 0 18px;padding:24px 19px}
+ .tu-portal-aside{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:8px 12px;margin-top:6px}
+ .tu-portal-aside strong{font-size:30px}
+ .tu-portal-aside i{align-self:center}
+ #mapa-america{margin-bottom:34px;padding:16px 12px}
+ .politics-intro{margin-top:38px;padding-top:24px}
+ .politics-nav{position:static;gap:12px 16px}
+}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -187,6 +225,15 @@
 <header class="masthead"><div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div><a class="brand" href="a.html?i=aW5kZXguaHRtbA">EVOFORD <em>NEWS</em></a><nav class="nav" aria-label="Secciones"><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWludGVybmFjaW9uYWw">Internacional</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXBvbGl0aWNh">Política</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLWVjb25vbWlh">Economía</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLXNlZ3VyaWRhZA">Seguridad</a><a href="a.html?i=c3RhcnR1cHMuaHRtbA">Startups e innovación</a><a href="a.html?i=aW5kZXguaHRtbCNzZWN0aW9uLW9waW5pb24tYW5hbGlzaXM">Opinión</a><a href="/news/directory.html">Directorio</a><a href="participa.html">Participa</a></nav></header>
 <main class="wrap">
 <div class="edition"><span id="editionLabel">SECCIÓN ESPECIAL · REPÚBLICA DOMINICANA</span><span id="today"></span><div class="language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true" onclick="setPoliticsLanguage(&quot;es&quot;)">ES</button><button type="button" data-language="en" aria-pressed="false" onclick="setPoliticsLanguage(&quot;en&quot;)">EN</button></div></div>
+<section class="tu-portal-intro" aria-labelledby="tu-portal-title">
+  <div class="tu-portal-copy">
+    <span class="tu-portal-kicker" data-tu-es="EVOFORD NEWS · ESPECIAL AMÉRICA" data-tu-en="EVOFORD NEWS · THE AMERICAS">EVOFORD NEWS · ESPECIAL AMÉRICA</span>
+    <h1 id="tu-portal-title" data-tu-es="Latinoamérica, país por país." data-tu-en="Latin America, country by country.">Latinoamérica, país por país.</h1>
+    <p data-tu-es="Actualidad, instituciones, historia, cultura y comunidades latinoamericanas en Europa. Explora el continente y el Caribe, y descubre la historia de cada país." data-tu-en="News, institutions, history, culture and Latin American communities in Europe. Explore the continent and the Caribbean, and discover each country's history.">Actualidad, instituciones, historia, cultura y comunidades latinoamericanas en Europa. Explora el continente y el Caribe, y descubre la historia de cada país.</p>
+    <div class="tu-portal-links"><a href="#mapa-america" data-tu-es="Explorar el mapa ↓" data-tu-en="Explore the map ↓">Explorar el mapa ↓</a><a href="#historia-rd" data-tu-es="República Dominicana ↓" data-tu-en="Dominican Republic ↓">República Dominicana ↓</a></div>
+  </div>
+  <div class="tu-portal-aside" aria-hidden="true"><span>AMÉRICA</span><strong>01—54</strong><i>PAÍSES Y TERRITORIOS</i></div>
+</section>
 <section class="continental-explorer" id="mapa-america" aria-labelledby="continental-title">
 <style>
 .continental-explorer{margin:24px 0 30px;padding:clamp(18px,3vw,30px);background:#f4f5f6;border-top:3px solid #9f1d20}
@@ -217,6 +264,9 @@
  let lang=new URLSearchParams(location.search).get("lang")||localStorage.getItem("evoford-news-language")||"es";
  const labels={es:{eyebrow:"HISTORIA DE AMÉRICA · MAPA INTERACTIVO",title:"Explora la historia de cada país",intro:"Selecciona un país en el mapa o en la lista para abrir su historia nacional.",hint:"Pulsa sobre cualquier país para consultar su historia.",count:"54 países y territorios de América"},en:{eyebrow:"HISTORY OF THE AMERICAS · INTERACTIVE MAP",title:"Explore each country's history",intro:"Select a country on the map or from the list to open its national history.",hint:"Select any country to explore its history.",count:"50 countries and territories across the Americas"}};
  const list=document.getElementById("continental-country-list");
+ function syncTuPortalLanguage(){const v=new URLSearchParams(location.search).get("lang")||localStorage.getItem("evoford-news-language")||"es";document.querySelectorAll("[data-tu-es][data-tu-en]").forEach(el=>{el.textContent=el.dataset[v==="en"?"tuEn":"tuEs"];});}
+ syncTuPortalLanguage();
+ document.querySelectorAll("[data-language]").forEach(btn=>btn.addEventListener("click",()=>{setTimeout(syncTuPortalLanguage,0);}));
  function refresh(next){lang=next==="en"?"en":"es";document.querySelectorAll("[data-map-label]").forEach(el=>el.textContent=labels[lang][el.dataset.mapLabel]);list.innerHTML="";Object.keys(countries).forEach(id=>{const name=countries[id][lang==="en"?1:0],path=document.querySelector('[data-country="'+id+'"]');path.setAttribute("aria-label",name);const btn=document.createElement("button");btn.type="button";btn.textContent=countries[id][2]+" "+name;btn.addEventListener("click",()=>openCountry(id));list.appendChild(btn);});}
  Object.keys(countries).forEach(id=>{const path=document.querySelector('[data-country="'+id+'"]');path.addEventListener("click",()=>openCountry(id));path.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openCountry(id);}});});
  function openCountry(id){location.href="country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);}
@@ -224,7 +274,7 @@
 })();
 </script>
 </section>
-<section class="politics-intro"><div class="kicker">TU REPÚBLICA · REPÚBLICA DOMINICANA</div><h1>El poder, las ideas y las decisiones públicas.</h1><p>Información sobre partidos políticos, Gobierno, Congreso, elecciones e instituciones dominicanas, con atención a los asuntos que afectan a los ciudadanos dentro y fuera del país.</p></section>
+<section class="politics-intro"><div class="kicker">PRIMERA SECCIÓN NACIONAL · REPÚBLICA DOMINICANA</div><h1>El poder, las ideas y las decisiones públicas.</h1><p>Información sobre partidos políticos, Gobierno, Congreso, elecciones e instituciones dominicanas, con atención a los asuntos que afectan a los ciudadanos dentro y fuera del país.</p></section>
 <nav class="politics-nav" aria-label="Subsecciones"><a href="#historia-rd">Historia 1844-2026</a><a href="#partidos">Partidos políticos</a><a href="#gobierno">Gobierno</a><a href="#congreso">Congreso</a><a href="#elecciones">Elecciones</a><a href="#diaspora">Diáspora</a></nav>
 <section class="section history-section" id="historia-rd">
 <div class="history-section-head"><h2>República Dominicana · 1844-2026</h2><span>HISTORIA PRESIDENCIAL Y CAMBIOS DE GOBIERNO</span></div>

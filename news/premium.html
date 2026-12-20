@@ -804,7 +804,7 @@ header.premium-masthead > a.premium-brand > span.premium-brand-news{
   if(readerEditionCache.length)renderReaderEditions(readerEditionCache);
   controls.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.premiumLang===lang)));
  }
- controls.forEach(button=>button.addEventListener("click",()=>window.EvofordNews?.setLanguage(button.dataset.premiumLang)));
+ controls.forEach(button=>button.addEventListener("click",()=>{const next=button.dataset.premiumLang;render(next);if(window.EvofordNews?.setLanguage)window.EvofordNews.setLanguage(next);}));
  if(window.EvofordNews?.onLanguageChange)window.EvofordNews.onLanguageChange(render);
  render(window.EvofordNews?.language||document.documentElement.lang||"es");
   if(readerEditionCache.length)renderReaderEditions(readerEditionCache);

@@ -76,7 +76,7 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 .directory-region-links a:hover{border-color:#168c91;color:#08777c}
 .directory-region-links a span{color:#a9232d}
 @media(max-width:680px){.directory-region-grid{grid-template-columns:1fr}.directory-region{padding:16px}}
-</style><link rel="stylesheet" href="assets/news-core.css?v=1"><link rel="stylesheet" href="assets/directory-language.css?v=1">
+ .directory-add-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:30px 0;padding:22px 24px;border:1px solid #e2e9ef;border-radius:18px;background:#f7f9fb}.directory-add-cta h2{margin:6px 0;color:#102b4e;font:800 22px Arial,sans-serif}.directory-add-cta p{margin:0;color:#596574;font-size:13px;line-height:1.5}.directory-add-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex:0 0 auto;padding:11px 15px;border-radius:10px;background:#102b4e;color:#fff;text-decoration:none;font:700 12px Arial,sans-serif}.directory-add-button:hover{background:#168c83}.directory-header-add{margin-left:auto}.directory-language-switch{margin-left:0!important}@media(max-width:620px){.directory-add-cta{align-items:flex-start;flex-direction:column}.directory-header-add{margin-left:0}.directory-brandrow{gap:10px!important}} </style><link rel="stylesheet" href="assets/news-core.css?v=1"><link rel="stylesheet" href="assets/directory-language.css?v=1">
 <link rel="stylesheet" href="assets/directory-modern.css?v=20261215-design1"><link rel="stylesheet" href="assets/directory-international.css?v=20261220-header1">
 <script src="assets/news-core.js?v=1"></script>
 
@@ -97,7 +97,7 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 <!-- End Google Tag Manager (noscript) -->
 
 <header class="masthead"><div class="topline"><span>Londres · Reino Unido</span><span>INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div><a class="brand" href="index.html">EVOFORD <em>NEWS</em></a></header>
-<header class="directory-header"><div class="directory-brandrow"><a class="directory-brand" href="index.html">EVOFORD <em>NEWS</em><small>DIRECTORIO</small></a><span class="directory-tag">REINO UNIDO · ESPAÑA · EUROPA</span><div class="directory-language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div></header>
+<header class="directory-header"><div class="directory-brandrow"><a class="directory-brand" href="index.html">EVOFORD <em>NEWS</em><small>DIRECTORIO</small></a><span class="directory-tag">REINO UNIDO · ESPAÑA · EUROPA</span><a class="directory-add-button directory-header-add" href="/news/directory-add.html"><span data-add-org-label>Añadir organización</span><span aria-hidden="true">＋</span></a><div class="directory-language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div></div></header>
 <main class="directory-wrap"><section class="directory-hero directory-hero-banner"><div class="directory-hero-copy"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1><span class="hero-pin" aria-hidden="true">⌖</span> Tu Directorio</h1><h2>La comunidad latinoamericana, más cerca.</h2><p>Empresas, profesionales, asociaciones e instituciones latinoamericanas que desarrollan su actividad en Reino Unido y Europa. Un espacio para encontrarnos, conectar y crecer.</p></div><div class="directory-hero-landmark" aria-hidden="true"><span>🇬🇧</span><small>LONDRES<br>SEDE EDITORIAL</small></div></section>
 <section class="directory-origin" aria-label="Origen y alcance del directorio"><div><span class="directory-tag">NUESTRAS RAÍCES</span><h2>Organizaciones latinoamericanas en Europa</h2><p>Un espacio para dar visibilidad a las organizaciones y proyectos latinoamericanos que trabajan, representan y acompañan a nuestras comunidades fuera de sus países de origen.</p></div><div><span class="directory-tag">UNA COMUNIDAD ABIERTA</span><p>Desde Londres, Evoford conecta asociaciones, instituciones, empresas y profesionales latinoamericanos que operan en Reino Unido y otros países europeos.</p></div></section>
 
@@ -121,13 +121,7 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
   <div id="directoryList" class="directory-grid"><p class="directory-empty">Cargando directorio…</p></div>
 </section>
 
-<section class="directory-request" aria-labelledby="directoryRequestTitle"><span class="directory-tag">PARTICIPA</span><h2 id="directoryRequestTitle">¿Quieres formar parte del directorio?</h2><p class="directory-request-intro">Añade una organización, asociación, institución, empresa o servicio latinoamericano que opere en Reino Unido o Europa. La redacción revisará la información antes de publicarla.</p>
-<form id="directoryForm" class="directory-form">
-<section class="directory-form-section"><h3>Datos de la entidad</h3><p>Identifica la organización, asociación, institución, negocio o servicio que deseas incorporar.</p>
-<label>Nombre de la entidad, negocio o profesional<input name="listing_name" maxlength="160" autocomplete="organization" required></label>
-<label>Tipo de entidad<select name="listing_type" required><option value="">Selecciona una opción</option><option value="community">Institución pública o comunitaria</option><option value="business">Negocio o empresa</option></select></label>
-<label>Categoría<select name="category" required><option value="">Selecciona una categoría</option><option>Embajadas y consulados</option><option>Instituciones dominicanas</option><option>Asociaciones</option><option>Educación y formación</option><option>Vivienda y apoyo público</option><option>Vivienda e hipotecas</option><option>Banca y finanzas</option><option>Asesoría legal y migratoria</option><option>Salud y bienestar</option><option>Empleo y formación</option><option>Negocios dominicanos</option><option>Servicios profesionales</option><option>Comunidad y eventos</option></select></label>
-</section>
+<section class="directory-add-cta"><div><span class="directory-tag">PARTICIPA</span><h2>¿Quieres aparecer en Tu Directorio?</h2><p>Propón una organización, asociación, institución, empresa o servicio profesional para revisión editorial.</p></div><a class="directory-add-button" href="/news/directory-add.html"><span data-add-org-label>Añadir organización</span><span aria-hidden="true">→</span></a></section>
 <section class="directory-form-section"><h3>Persona y contacto</h3><p>Incluye una persona de referencia y un medio de contacto válido.</p>
 <label>Persona de contacto<input name="contact_name" maxlength="120" autocomplete="name" required></label>
 <label>Correo electrónico<input name="contact_email" type="email" maxlength="254" autocomplete="email" required></label>
@@ -155,7 +149,7 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 </nav>
 <script src="assets/app-navigation.js?v=20261209-weeklyedition1" defer></script>
 <script src="assets/pwa.js?v=20261122-cache1" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/directory-language.js?v=20261220-portal3"></script><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="assets/directory.js?v=20261220-compact2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/directory-language.js?v=20261220-addbutton1"></script><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script><script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="assets/directory.js?v=20261220-compact2"></script>
 
 <script>
 /* Defensive cleanup for stale or inherited navigation markup on the directory page. */

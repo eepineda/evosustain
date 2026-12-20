@@ -40,7 +40,7 @@ function renderStaticLanguage(){
  const countryDesk=document.querySelector(".country-desk");if(countryDesk)countryDesk.setAttribute("aria-label",en?"Europe and Latin America":"Europa y América Latina");
  const countryNav=document.querySelector(".country-links");if(countryNav)countryNav.setAttribute("aria-label",en?"European coverage":"Cobertura europea");
  const countryLinks=document.querySelectorAll(".country-links a");
- [tr("uk"),tr("eu"),tr("spain")].forEach((v,i)=>{if(countryLinks[i])countryLinks[i].lastChild.textContent=" "+v;});
+ [tr("eu"),tr("uk"),tr("spain")].forEach((v,i)=>{if(countryLinks[i])countryLinks[i].lastChild.textContent=" "+v;});
  set(".frontpage-top .kicker",tr("front"));const live=document.querySelector(".live-mark");if(live)live.innerHTML="<i></i> "+tr("live");
  const latest=document.querySelector(".aside-heading");if(latest)latest.innerHTML="<span>"+(en?"IN DEVELOPMENT":"EN DESARROLLO")+"</span><span>"+tr("latest")+"</span>";
  const fallback=document.querySelector("#latestBriefs");

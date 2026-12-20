@@ -215,6 +215,67 @@ main.wrap{max-width:1180px}
  .politics-nav{position:static;gap:12px 16px}
 }
 </style>
+<style id="tu-sidebar-layout">
+/* Navegación lateral y estructura por áreas */
+main.wrap{max-width:1440px}
+.tu-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:30px;align-items:start;margin:10px 0 35px}
+.tu-sidebar{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;padding:18px 14px 15px;background:#f4f5f6;border:1px solid #e0e4e8;border-top:4px solid #a5232b}
+.tu-sidebar-brand{display:flex;flex-direction:column;gap:4px;padding:0 10px 16px;border-bottom:1px solid #d5dbe0;color:#172b40;font:800 15px Arial,sans-serif;letter-spacing:.08em}
+.tu-sidebar-brand small{font:700 9px Arial,sans-serif;letter-spacing:.16em;color:#8a2630}
+.tu-side-nav{display:flex;flex-direction:column;gap:3px;padding:12px 0}
+.tu-side-link{display:flex;align-items:center;gap:10px;padding:10px;border-left:2px solid transparent;color:#354658;text-decoration:none;font:600 12px/1.3 Arial,sans-serif;transition:background .15s,color .15s}
+.tu-side-link>span:first-child{width:17px;text-align:center;color:#8f2630;font-size:14px}
+.tu-side-link:hover,.tu-side-link:focus-visible{background:#e7eaed;color:#9f1d20;border-left-color:#9f1d20}
+.tu-side-primary{font-weight:800;color:#172b40}
+.tu-side-link em{margin-left:auto;padding:3px 6px;background:#e4e8eb;color:#526171;border-radius:2px;font:700 9px Arial,sans-serif;font-style:normal}
+.tu-side-group{margin-top:12px;padding-top:13px;border-top:1px solid #d5dbe0}
+.tu-side-heading{display:block;padding:0 10px 7px;color:#8f2630;font:800 9px Arial,sans-serif;letter-spacing:.1em}
+.tu-sidebar-return{display:block;padding:12px 10px 2px;border-top:1px solid #d5dbe0;color:#7e2028;text-decoration:none;font:700 10px Arial,sans-serif}
+.tu-content-column{min-width:0}
+.tu-content-column>section{scroll-margin-top:24p
+<div class="tu-layout" id="tu-layout">
+  <aside class="tu-sidebar" aria-label="Navegación de Tu República">
+    <div class="tu-sidebar-brand"><span data-tu-es="TU REPÚBLICA" data-tu-en="YOUR REPUBLIC">TU REPÚBLICA</span><small data-tu-es="PORTAL DE AMÉRICA" data-tu-en="THE AMERICAS PORTAL">PORTAL DE AMÉRICA</small></div>
+    <nav class="tu-side-nav">
+      <a class="tu-side-link tu-side-primary" href="#tu-portal-title"><span>⌂</span><span data-tu-es="Portada" data-tu-en="Home">Portada</span></a>
+      <a class="tu-side-link" href="#mapa-america"><span>◎</span><span data-tu-es="Mapa de países" data-tu-en="Country map">Mapa de países</span><em>54</em></a>
+      <div class="tu-side-group"><span class="tu-side-heading" data-tu-es="REPÚBLICA DOMINICANA" data-tu-en="DOMINICAN REPUBLIC">REPÚBLICA DOMINICANA</span>
+        <a class="tu-side-link" href="#historia-rd"><span>▤</span><span data-tu-es="Historia nacional" data-tu-en="National history">Historia nacional</span></a>
+        <a class="tu-side-link" href="#partidos"><span>◈</span><span data-tu-es="Partidos políticos" data-tu-en="Political parties">Partidos políticos</span></a>
+        <a class="tu-side-link" href="#gobierno"><span>▦</span><span data-tu-es="Gobierno" data-tu-en="Government">Gobierno</span></a>
+        <a class="tu-side-link" href="#congreso"><span>▥</span><span data-tu-es="Congreso Nacional" data-tu-en="National Congress">Congreso Nacional</span></a>
+        <a class="tu-side-link" href="#poder-judicial"><span>⚖</span><span data-tu-es="Justicia" data-tu-en="Justice">Justicia</span></a>
+        <a class="tu-side-link" href="#elecciones"><span>☑</span><span data-tu-es="Elecciones" data-tu-en="Elections">Elecciones</span></a>
+        <a class="tu-side-link" href="#diaspora"><span>◎</span><span data-tu-es="Diáspora" data-tu-en="Diaspora">Diáspora</span></a>
+      </div>
+    </nav>
+    <a class="tu-sidebar-return" href="#mapa-america" data-tu-es="↑ Volver al mapa de América" data-tu-en="↑ Back to the Americas map">↑ Volver al mapa de América</a>
+  </aside>
+  <div class="tu-content-column">
+x}
+.tu-content-column .tu-portal-intro{margin-top:0}
+.tu-content-column .politics-intro{margin-top:48px}
+.tu-content-column .politics-nav{display:none}
+.tu-content-column .history-section{padding-top:8px}
+.tu-content-column .section{margin-bottom:34px}
+@media(max-width:900px){
+ main.wrap{max-width:100%}
+ .tu-layout{grid-template-columns:1fr;gap:14px;margin-top:8px}
+ .tu-sidebar{position:relative;top:auto;max-height:none;overflow:visible;padding:10px 12px}
+ .tu-sidebar-brand{padding:0 4px 9px}
+ .tu-side-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:8px 0}
+ .tu-side-group{display:contents}
+ .tu-side-heading{grid-column:1/-1;padding:8px 5px 3px}
+ .tu-side-link{padding:9px 7px;font-size:11px}
+ .tu-sidebar-return{padding:9px 4px 1px}
+ .tu-content-column .tu-portal-intro{margin-top:0}
+}
+@media(max-width:520px){
+ .tu-side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tu-side-link{gap:6px}
+ .tu-content-column .politics-intro{margin-top:32px}
+}
+</style>
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -341,7 +402,10 @@ main.wrap{max-width:1180px}
 <details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Tribunal Constitucional</span><span class="card-teaser">Justicia constitucional, control de constitucionalidad, derechos fundamentales y consulta de sentencias.</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>El Tribunal Constitucional es un órgano constitucional con funciones propias. Esta ficha lo presenta por separado del Poder Judicial ordinario para explicar su papel en la justicia constitucional, sus decisiones y los mecanismos de consulta.</p><a class="official-link" href="https://www.tribunalconstitucional.gov.do/" target="_blank" rel="noopener noreferrer">Tribunal Constitucional ↗</a></div></details>
 <details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Tribunal Superior Electoral</span><span class="card-teaser">Jurisdicción especializada para asuntos contencioso-electorales y conflictos internos de organizaciones políticas.</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>El Tribunal Superior Electoral conoce los asuntos contencioso-electorales y determinados conflictos internos de partidos y organizaciones políticas. Se incluye como jurisdicción especializada, diferenciada de los tribunales del Poder Judicial ordinario.</p><a class="official-link" href="https://tse.do/" target="_blank" rel="noopener noreferrer">Tribunal Superior Electoral ↗</a><a class="official-link" href="https://tse.do/faqs/" target="_blank" rel="noopener noreferrer">Preguntas frecuentes y competencias ↗</a></div></details>
 </div></section>
-<section class="section" id="elecciones"><div class="section-head"><h2>Elecciones y sistema electoral</h2><span>JCE · PARTICIPACIÓN CIUDADANA</span></div><div class="politics-topics"><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Calendario electoral</span><span class="card-teaser">Calendarios, resoluciones, candidaturas, resultados y documentos del organismo electoral.</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Calendarios, resoluciones, candidaturas, resultados y documentos del organismo electoral.</p><a class="official-link" href="https://jce.gob.do/" target="_blank" rel="noopener noreferrer">Junta Central Electoral ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Voto en el exterior</span><span class="card-teaser">Información sobre el sufragio desde el exterior, circunscripciones, oficinas y procedimientos que publique…</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Información sobre el sufragio desde el exterior, circunscripciones, oficinas y procedimientos que publique la autoridad electoral.</p><a class="official-link" href="https://jce.gob.do/" target="_blank" rel="noopener noreferrer">Información electoral oficial ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Organizaciones políticas</span><span class="card-teaser">Registro de organizaciones reconocidas, delegados, informes económicos y normativa de partidos y procesos…</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Registro de organizaciones reconocidas, delegados, informes económicos y normativa de partidos y procesos electorales.</p><a class="official-link" href="https://jce.gob.do/partidos-politicos" target="_blank" rel="noopener noreferrer">Dirección de Partidos Políticos ↗</a></div></details></div></section>
+<section class="section" id="elecciones"><div class="section-head"><h2>Elecciones y sistema electoral</h2><span>JCE · PARTICIPACIÓN CIUDADANA</span></div><div class="politics-topics"><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Calendario electoral</span><span class="card-teaser">Calendarios, resoluciones, candidaturas, resultados y documentos del organismo electoral.</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Calendarios, resoluciones, candidaturas, resultados y documentos del organismo electoral.</p><a class="official-link" href="https://jce.gob.do/" target="_blank" rel="noopener noreferrer">Junta Central Electoral ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Voto en el exterior</span><span class="card-teaser">Información sobre el sufragio desde el exterior, circunscripciones, oficinas y procedimientos que publique…</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Información sobre el sufragio desde el exterior, circunscripciones, oficinas y procedimientos que publique la autoridad electoral.</p><a class="official-link" href="https://jce.gob.do/" target="_blank" rel="noopener noreferrer">Información electoral oficial ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Organizaciones políticas</span><span class="card-teaser">Registro de organizaciones reconocidas, delegados, informes económicos y normativa de partidos y procesos…</span></span><span class="party-toggle" aria-hidden="true">+</s
+  </div>
+</div>
+pan></summary><div class="politics-topic-details"><p>Registro de organizaciones reconocidas, delegados, informes económicos y normativa de partidos y procesos electorales.</p><a class="official-link" href="https://jce.gob.do/partidos-politicos" target="_blank" rel="noopener noreferrer">Dirección de Partidos Políticos ↗</a></div></details></div></section>
 <section class="section" id="diaspora"><div class="section-head"><h2>Política y diáspora</h2><span>REINO UNIDO · ESPAÑA · EUROPA</span></div><div class="politics-topics"><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Representación exterior</span><span class="card-teaser">Representación de la diáspora en el Congreso y participación de los dominicanos residentes en el exterior.</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Representación de la diáspora en el Congreso y participación de los dominicanos residentes en el exterior.</p><a class="official-link" href="https://www.senadord.gob.do/partidos-politicos/" target="_blank" rel="noopener noreferrer">Composición del Senado ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Derechos y servicios</span><span class="card-teaser">Seguimiento a leyes y programas con impacto en documentación, pensiones, vivienda, educación, inversión y…</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Seguimiento a leyes y programas con impacto en documentación, pensiones, vivienda, educación, inversión y retorno.</p><a class="official-link" href="https://mirex.gob.do/" target="_blank" rel="noopener noreferrer">Servicios consulares y exteriores ↗</a></div></details><details class="politics-topic"><summary><span class="politics-topic-label"><span class="politics-topic-heading">Relaciones con Europa</span><span class="card-teaser">Relaciones bilaterales, acuerdos, cooperación y medidas que puedan afectar a las comunidades dominicanas en…</span></span><span class="party-toggle" aria-hidden="true">+</span></summary><div class="politics-topic-details"><p>Relaciones bilaterales, acuerdos, cooperación y medidas que puedan afectar a las comunidades dominicanas en Europa.</p><a class="official-link" href="https://mirex.gob.do/" target="_blank" rel="noopener noreferrer">Relaciones exteriores ↗</a></div></details></div></section>
 <div class="editorial-note"><b>Criterio editorial:</b> Evoford News tratará a las organizaciones con neutralidad, identificará las fuentes, distinguirá información de opinión y actualizará los datos de representación y reconocimiento con documentación oficial.</div>
 </main>

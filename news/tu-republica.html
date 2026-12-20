@@ -378,8 +378,9 @@ footer{margin-top:35px}
 <style id="atlas-flag-orbit-style">
 #mapa-america .atlas-orbit-stage{position:relative;isolation:isolate;width:min(100%,920px);aspect-ratio:1/1;margin:16px auto 8px;display:grid;place-items:center}
 #mapa-america .atlas-flag-orbit{position:absolute;inset:0;z-index:3;pointer-events:none}
-#mapa-america .atlas-flag-ring{position:absolute;left:50%;top:50%;width:0;height:0;border:0}
-#mapa-america .atlas-flag-ring:before{content:"";position:absolute;left:0;top:0;width:var(--ring-diameter);height:var(--ring-diameter);border:1px dashed rgba(91,119,139,.3);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#mapa-america .atlas-orbit-stage:before,#mapa-america .atlas-orbit-stage:after{content:"";position:absolute;left:50%;top:50%;width:88%;height:88%;border:1px dashed rgba(91,119,139,.3);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#mapa-america .atlas-orbit-stage:after{width:68%;height:68%;border-color:rgba(91,119,139,.23)}
+#mapa-america .atlas-flag-ring{position:absolute;inset:0;width:100%;height:100%}
 #mapa-america .atlas-flag-link{position:absolute;left:0;top:0;display:grid;place-items:center;width:38px;height:34px;padding:0;border:1px solid #d6dfe6;border-radius:5px;background:#fff;box-shadow:0 3px 10px rgba(20,43,67,.13);text-decoration:none;font:25px/1 Arial,sans-serif;pointer-events:auto;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--angle)));transition:transform .18s,box-shadow .18s,border-color .18s;z-index:1}
 #mapa-america .atlas-flag-link:hover,#mapa-america .atlas-flag-link:focus-visible{z-index:5;border-color:#a5232b;box-shadow:0 6px 16px rgba(20,43,67,.24);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--radius))) rotate(calc(-1 * var(--angle))) scale(1.24);outline:2px solid #a5232b;outline-offset:2px}
 #mapa-america .atlas-flag-link .atlas-flag-name{position:absolute;left:50%;top:calc(100% + 7px);width:max-content;max-width:150px;padding:5px 7px;border-radius:3px;background:#142b43;color:#fff;font:700 9px/1.3 Arial,sans-serif;opacity:0;visibility:hidden;transform:translateX(-50%);pointer-events:none;white-space:normal;text-align:center}
@@ -440,12 +441,12 @@ footer{margin-top:35px}
  };
  const orbit=document.getElementById("atlas-flag-orbit");
  const flagRings=[];
- [0,1].forEach((ringIndex)=>{const ring=document.createElement("div");ring.className="atlas-flag-ring";ring.dataset.ring=ringIndex===0?"outer":"inner";ring.style.setProperty("--ring-diameter",ringIndex===0?"88%":"68%");orbit.appendChild(ring);flagRings.push(ring);});
+ [0,1].forEach((ringIndex)=>{const ring=document.createElement("div");ring.className="atlas-flag-ring";ring.dataset.ring=ringIndex===0?"outer":"inner";orbit.appendChild(ring);flagRings.push(ring);});
  function renderOrbit(){
   flagRings.forEach(r=>r.innerHTML="");
   Object.keys(countries).forEach((id,index)=>{
    const ringIndex=index<27?0:1,ring=flagRings[ringIndex],localIndex=ringIndex===0?index:index-27;
-   const angle=(360/27)*localIndex-90,radius=ringIndex===0?"44%":"34%",data=countries[id],name=data[lang==="en"?1:0];
+   const angle=(360/27)*localIndex-90,radius=Math.round(orbit.clientWidth*(ringIndex===0?.44:.34))+"px",data=countries[id],name=data[lang==="en"?1:0];
    const link=document.createElement("a");link.className="atlas-flag-link";link.href="country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);
    link.style.setProperty("--angle",angle+"deg");link.style.setProperty("--radius",radius);
    link.setAttribute("aria-label",(lang==="en"?"Open history of ":"Abrir historia de ")+name);link.title=name;
@@ -455,6 +456,7 @@ footer{margin-top:35px}
   });
  }
  renderOrbit();
+ window.addEventListener("resize",renderOrbit,{passive:true});
  const list=document.getElementById("continental-country-list"),search=document.getElementById("country-search"),filters=document.getElementById("country-region-filters");
  let region=0;
  function openCountry(id){location.href="country-history.html?country="+encodeURIComponent(id)+"&lang="+encodeURIComponent(lang);}

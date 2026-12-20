@@ -288,12 +288,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
  .premium-faq details{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Match the homepage masthead and bilingual flag controls. */
+.premium-top{background:transparent;color:#687789}
+.premium-top-inner{position:relative;min-height:42px;padding:9px 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;font-size:10px;letter-spacing:.14em}
+.premium-top a{color:#687789;text-decoration:none}
+.premium-top-description{text-align:center;color:#687789;font-size:9px;font-weight:700;letter-spacing:.14em}
+.premium-language{justify-self:end;display:flex;gap:5px}
+.premium-language button{display:inline-flex;align-items:center;gap:5px;min-width:40px;border:1px solid #dce1e6;background:transparent;color:#687789;border-radius:999px;padding:6px 9px;font-size:10px;font-weight:800}
+.premium-language button[aria-pressed=true]{background:#102b4e;border-color:#102b4e;color:#fff}
+.premium-flag{font-size:14px;line-height:1}
+.premium-masthead{padding:22px 28px 0}
+.premium-brand{display:flex;width:max-content;max-width:100%;justify-content:center;align-items:baseline;gap:8px;margin:14px auto 18px;color:#102b4e;font-family:"DM Sans",Arial,sans-serif;font-size:clamp(37px,5vw,54px);font-weight:900;letter-spacing:-.065em;line-height:1;text-transform:uppercase}
+.premium-brand-name{color:#102b4e!important;font-style:normal!important}
+.premium-brand-news{color:#a52d3a!important;font-size:.72em;font-style:normal!important;letter-spacing:.025em}
+@media(max-width:560px){.premium-top-inner{grid-template-columns:1fr auto;padding:9px 16px;gap:8px}.premium-top-description{display:none}.premium-masthead{padding:18px 16px 0}.premium-brand{font-size:39px;margin:12px auto 15px}}
+
 </style>
 
 <meta name="subscription-offer-version" content="20261220-1gbp6m-299monthly-1999yearly"></head>
 <body>
-<div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="EVOFORD NEWS · LONDRES" data-en="EVOFORD NEWS · LONDON">EVOFORD NEWS · LONDRES</a><div class="premium-language" aria-label="Idioma / Language"><button type="button" data-premium-lang="es" aria-label="Español" title="Español" aria-pressed="true">ES</button><button type="button" data-premium-lang="en" aria-label="English" title="English" aria-pressed="false">EN</button></div></div></div>
-<header class="premium-masthead"><a class="premium-brand" href="index.html">EVOFORD <span>NEWS</span></a><nav class="premium-nav" aria-label="Navegación de suscriptores"><a href="index.html" data-es="Noticias" data-en="News">Noticias</a><a href="#plans" data-es="Suscríbete" data-en="Subscribe">Suscríbete</a><a href="#reader-account" data-es="Mi cuenta" data-en="My account">Mi cuenta</a></nav></header>
+<div class="premium-top"><div class="premium-top-inner"><a href="index.html" data-es="LONDRES · REINO UNIDO" data-en="LONDON · UNITED KINGDOM">LONDRES · REINO UNIDO</a><span class="premium-top-description" data-es="INFORMACIÓN · OPINIÓN · ANÁLISIS" data-en="INFORMATION · OPINION · ANALYSIS">INFORMACIÓN · OPINIÓN · ANÁLISIS</span><div class="premium-language" aria-label="Idioma / Language"><button type="button" data-premium-lang="es" aria-label="Español" title="Español" aria-pressed="true"><span class="premium-flag" aria-hidden="true">🇪🇸</span><span>ES</span></button><button type="button" data-premium-lang="en" aria-label="English" title="English" aria-pressed="false"><span class="premium-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div></div></div>
+<header class="premium-masthead"><a class="premium-brand" href="index.html"><span class="premium-brand-name">EVOFORD</span> <span class="premium-brand-news">NEWS</span></a><nav class="premium-nav" aria-label="Navegación de suscriptores"><a href="index.html" data-es="Noticias" data-en="News">Noticias</a><a href="#plans" data-es="Suscríbete" data-en="Subscribe">Suscríbete</a><a href="#reader-account" data-es="Mi cuenta" data-en="My account">Mi cuenta</a></nav></header>
 <main class="premium-wrap">
 <section class="premium-hero" aria-hidden="true" hidden></section>
 <section class="premium-section reader-account-section" id="reader-account" hidden>

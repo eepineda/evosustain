@@ -200,12 +200,13 @@ function generate(returnDocument,includeFeature){
   selectedBlocks.forEach(function(block){
    var heading=block.type==="heading",quote=block.type==="quote",list=block.type==="list";
    var value=(list?"•  ":"")+clean(block.text),size=heading?bodySize+.7:bodySize,style=heading?"bold":quote?"italic":"normal";
-   wrapped(value,size,colW-(quote?2:0),style).forEach(function(t){bodyRecords.push({text:t,size:size,style:style,lineH:lineH,type:heading?"heading":quote?"quote":"paragraph"});});
+   var blockLines=wrapped(value,size,colW-(quote?2:0),style);
+   bodyRecords.push({lines:blockLines,size:size,style:style,lineH:lineH,height:blockLines.length*lineH,type:heading?"heading":quote?"quote":list?"list":"paragraph"});
    bodyRecords.push({spacer:true,height:heading?1.6:1.8});
   });
   function drawBodyColumns(records,startY){
    var capacity=bodyBottom-startY,capacityAll=capacity*2,chunk=[],used=0;
-   function recordHeight(r){return r.spacer?r.height:r.lineH;}
+   function recordHeight(r){return r.spacer?r.height:(r.height||r.lineH);}
    while(records.length&&used+recordHeight(records[0])<=capacityAll){var item=records.shift();chunk.push(item);used+=recordHeight(item);}
    if(!chunk.length&&records.length)chunk.push(records.shift());
    var total=chunk.reduce(function(sum,r){return sum+recordHeight(r);},0),target=total/2,columns=[[],[]],heights=[0,0],column=0;
@@ -214,9 +215,14 @@ function generate(returnDocument,includeFeature){
     var x=m+index*(colW+colGap),cy=startY;
     items.forEach(function(r){
      if(r.spacer){cy+=r.height;return;}
-     if(r.type==="quote"){doc.setDrawColor.apply(doc,red);doc.setLineWidth(.45);doc.line(x,cy-1,x,cy+r.lineH-1);}
-     font(r.style,r.size,[43,43,43]);doc.text(r.text,x+(r.type==="quote"?1.8:0),cy+r.lineH*.76);
-     cy+=r.lineH;
+     if(r.type==="quote"){doc.setDrawColor.apply(doc,red);doc.setLineWidth(.45);doc.line(x,cy-1,x,cy+r.height-1);}
+     font(r.style,r.size,[43,43,43]);
+     doc.text(r.lines,x+(r.type==="quote"?1.8:0),cy+r.lineH*.76,{
+      align:(r.type==="paragraph")?"justify":"left",
+      maxWidth:colW-(r.type==="quote"?2:0),
+      lineHeightFactor:r.lineH/(r.size*25.4/72)
+     });
+     cy+=r.height;
     });
    });
    line(m+colW+colGap/2,startY,m+colW+colGap/2,Math.max(startY+heights[0],startY+heights[1]),[195,195,195],.3);

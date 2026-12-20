@@ -209,3 +209,149 @@ body:has(.directory-wrap) .directory-wrap{max-width:1320px!important;margin:18px
 .directory-row-details p{margin:5px 0!important;overflow-wrap:anywhere}
 .directory-row-details a{color:#167e78!important;font-weight:700}
 @media(max-width:760px){.directory-grid{grid-template-columns:1fr!important;gap:9px!important}.directory-card--row{grid-template-columns:48px minmax(0,1fr)!important;gap:11px!important;padding:12px!important}.directory-row-avatar{width:48px;height:48px;border-radius:10px}.directory-row-heading h3{font-size:14px!important}}
+
+
+/* Cabecera editorial moderna · Tu Directorio */
+body:has(.directory-wrap) .directory-header{
+ position:relative!important;
+ z-index:20!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"brand language" "nav nav"!important;
+ align-items:center!important;
+ max-width:1280px!important;
+ margin:18px auto 0!important;
+ padding:13px 22px 0!important;
+ border:1px solid #e2e8ef!important;
+ border-bottom:0!important;
+ border-radius:18px 18px 0 0!important;
+ background:rgba(255,255,255,.94)!important;
+ box-shadow:0 8px 26px rgba(17,43,68,.045)!important;
+ backdrop-filter:blur(14px);
+}
+body:has(.directory-wrap) .directory-brandrow{
+ grid-area:brand!important;
+ display:flex!important;
+ align-items:center!important;
+ gap:15px!important;
+ min-width:0!important;
+ min-height:46px!important;
+ padding:0!important;
+ border:0!important;
+}
+body:has(.directory-wrap) .directory-brand{
+ display:inline-flex!important;
+ align-items:baseline!important;
+ gap:5px!important;
+ color:#102b4e!important;
+ font-size:25px!important;
+ font-weight:950!important;
+ line-height:1!important;
+ letter-spacing:-1.25px!important;
+ text-decoration:none!important;
+ white-space:nowrap;
+}
+body:has(.directory-wrap) .directory-brand em{color:#bd2732!important;font-style:normal!important}
+body:has(.directory-wrap) .directory-brand small{
+ align-self:center!important;
+ margin-left:7px!important;
+ padding-left:10px!important;
+ border-left:1px solid #dce4eb!important;
+ color:#718092!important;
+ font-size:9px!important;
+ font-weight:900!important;
+ letter-spacing:.16em!important;
+}
+body:has(.directory-wrap) .directory-brandrow>.directory-tag{
+ display:inline-flex!important;
+ align-items:center!important;
+ gap:7px!important;
+ margin:0!important;
+ padding:7px 10px!important;
+ border:1px solid #e5edf1!important;
+ border-radius:99px!important;
+ background:#f7fafb!important;
+ color:#337c7a!important;
+ font-size:9px!important;
+ font-weight:850!important;
+ letter-spacing:.12em!important;
+ white-space:nowrap;
+}
+body:has(.directory-wrap) .directory-language-switch{
+ grid-area:language!important;
+ align-self:center!important;
+ margin:0 0 0 14px!important;
+ padding:4px!important;
+ gap:3px!important;
+ border:1px solid #e1e8ee!important;
+ border-radius:99px!important;
+ background:#f5f7f9!important;
+}
+body:has(.directory-wrap) .directory-language-switch button{
+ min-width:38px!important;
+ padding:8px 11px!important;
+ border-radius:99px!important;
+ color:#526477!important;
+ font-size:10px!important;
+ font-weight:850!important;
+}
+body:has(.directory-wrap) .directory-language-switch button[aria-pressed=true]{
+ background:#102b4e!important;
+ color:#fff!important;
+ box-shadow:0 2px 7px rgba(16,43,78,.18)!important;
+}
+body:has(.directory-wrap) .directory-nav{
+ grid-area:nav!important;
+ display:flex!important;
+ align-items:center!important;
+ gap:7px!important;
+ min-height:48px!important;
+ margin-top:8px!important;
+ padding:8px 0 10px!important;
+ border-top:1px solid #edf1f4!important;
+}
+body:has(.directory-wrap) .directory-nav a{
+ display:inline-flex!important;
+ align-items:center!important;
+ min-height:31px!important;
+ padding:0 13px!important;
+ border:1px solid transparent!important;
+ border-radius:9px!important;
+ color:#657587!important;
+ font-size:10px!important;
+ font-weight:800!important;
+ letter-spacing:.08em!important;
+ text-decoration:none!important;
+ transition:background .16s,color .16s,border-color .16s!important;
+}
+body:has(.directory-wrap) .directory-nav a:hover{
+ background:#f3f7f9!important;
+ color:#173b59!important;
+}
+body:has(.directory-wrap) .directory-nav a[aria-current=page]{
+ border-color:#e5ebf0!important;
+ background:#f2f6f8!important;
+ color:#b32631!important;
+}
+body:has(.directory-wrap) .directory-nav a.directory-subnav{
+ margin-left:auto!important;
+ border-color:#e7ecef!important;
+ background:#fff!important;
+ color:#287b78!important;
+}
+@media(max-width:760px){
+ body:has(.directory-wrap) .directory-header{
+  grid-template-columns:minmax(0,1fr) auto!important;
+  margin:8px 10px 0!important;
+  padding:10px 12px 0!important;
+  border-radius:14px 14px 0 0!important;
+ }
+ body:has(.directory-wrap) .directory-brandrow{gap:7px!important;flex-wrap:wrap!important}
+ body:has(.directory-wrap) .directory-brand{font-size:20px!important}
+ body:has(.directory-wrap) .directory-brand small{font-size:8px!important;margin-left:3px!important;padding-left:6px!important}
+ body:has(.directory-wrap) .directory-brandrow>.directory-tag{display:none!important}
+ body:has(.directory-wrap) .directory-language-switch{margin-left:5px!important}
+ body:has(.directory-wrap) .directory-language-switch button{min-width:32px!important;padding:7px 9px!important}
+ body:has(.directory-wrap) .directory-nav{min-height:42px!important;margin-top:7px!important;padding:6px 0 8px!important}
+ body:has(.directory-wrap) .directory-nav a{min-height:29px!important;padding:0 10px!important;font-size:9px!important}
+}

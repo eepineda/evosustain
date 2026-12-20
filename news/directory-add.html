@@ -42,7 +42,7 @@
 <div class="directory-language-switch" aria-label="Language"><button type="button" data-language="es" aria-pressed="true">ES</button><button type="button" data-language="en" aria-pressed="false">EN</button></div>
 </div></header>
 <main class="directory-wrap">
-<section class="directory-page-intro"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1>¿Quieres añadir una organización?</h1><p>Completa el formulario para proponer una organización, asociación, institución, empresa o servicio profesional. La información será revisada antes de publicarse en Tu Directorio.</p></section>
+<section class="directory-page-intro"><span class="kicker">EVOFORD NEWS · LONDRES, REINO UNIDO</span><h1 id="addOrgTitle">¿Quieres añadir una organización?</h1><p id="addOrgIntro">Completa el formulario para proponer una organización, asociación, institución, empresa o servicio profesional. La información será revisada antes de publicarse en Tu Directorio.</p></section>
 <section class="directory-request" aria-labelledby="directoryRequestTitle"><span class="directory-tag">PARTICIPA</span><h2 id="directoryRequestTitle">¿Quieres formar parte del directorio?</h2><p class="directory-request-intro">Añade una organización, asociación, institución, empresa o servicio latinoamericano que opere en Reino Unido o Europa. La redacción revisará la información antes de publicarla.</p>
 <form id="directoryForm" class="directory-form">
 <section class="directory-form-section"><h3>Datos de la entidad</h3><p>Identifica la organización, asociación, institución, negocio o servicio que deseas incorporar.</p>
@@ -52,8 +52,13 @@
 </section>
 <p style="margin:18px 0"><a href="/news/directory.html" style="color:#102b4e;font-weight:700;text-decoration:none">← Volver al Directorio</a></p>
 </main>
-<script src="assets/directory-language.js?v=20261220-form1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/directory-language.js?v=20261220-form2"></script>
+<script src="assets/directory.js?v=20261220-form2"></script>
 <script>
 (()=>{const lang=new URLSearchParams(location.search).get("lang");if(lang==="en"&&window.applyDirectoryLanguage)window.applyDirectoryLanguage("en");})();
+</script>
+<script>
+(()=>{function translate(){const en=window.EvoDirectoryLanguage?.lang==="en";const title=document.getElementById("addOrgTitle"),intro=document.getElementById("addOrgIntro"),back=document.querySelector(".directory-wrap>a");if(title)title.textContent=en?"Would you like to add an organisation?":"¿Quieres añadir una organización?";if(intro)intro.textContent=en?"Complete the form to suggest an organisation, association, institution, business or professional service. Our editorial team will review the information before it appears in Your Directory.":"Completa el formulario para proponer una organización, asociación, institución, empresa o servicio profesional. La información será revisada antes de publicarse en Tu Directorio.";if(back)back.textContent=en?"← Back to the Directory":"← Volver al Directorio";}translate();window.addEventListener("evo-directory-language-change",translate);})();
 </script>
 </body></html>

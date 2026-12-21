@@ -163,6 +163,7 @@ async function main() {
   await fs.mkdir(OUT, {recursive:true});
   const sitemapEntries = [];
   let count = 0;
+  const generatedSlugs = new Set();
   for (const article of articles) {
     const slug = safeSlug(article.slug);
     if (!slug) continue;
@@ -172,6 +173,7 @@ async function main() {
       lang, articleUrl(slug, lang, original)
     ]));
     alternates["x-default"] = alternates[original];
+    generatedSlugs.add(slug);
     for (const language of languages) {
       const html = render(article, language, alternates);
       const relative = language === original ? slug : path.join(slug, language);
@@ -181,6 +183,25 @@ async function main() {
       sitemapEntries.push({url:alternates[language], alternates});
       count++;
     }
+  }
+  // Preserve stable URLs for legacy, hand-authored HTML articles that are not
+  // present in the published Supabase feed. These aliases redirect to the
+  // original page, preserving its existing assets and interactive behaviour.
+  const legacyDir = path.join(ROOT, "news", "articles");
+  const legacyFiles = await fs.readdir(legacyDir, {withFileTypes:true}).catch(() => []);
+  for (const entry of legacyFiles) {
+    if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".html")) continue;
+    const legacySlug = safeSlug(entry.name.replace(/\\.html$/i, ""));
+    if (!legacySlug || generatedSlugs.has(legacySlug)) continue;
+    const target = "/news/articles/" + encodeURIComponent(entry.name);
+    const aliasDir = path.join(OUT, legacySlug);
+    await fs.mkdir(aliasDir, {recursive:true});
+    await fs.writeFile(path.join(aliasDir, "index.html"), `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow"><link rel="canonical" href="${SITE}${target}">
+<meta http-equiv="refresh" content="0;url=${target}"><title>Evoford News</title>
+<script>location.replace(${JSON.stringify(target)});</script></head>
+<body><p>El artículo continúa en <a href="${target}">Evoford News</a>.</p></body></html>`, "utf8");
   }
   const sitemapPath = path.join(ROOT, "news", "sitemap.xml");
   const old = await fs.readFile(sitemapPath,"utf8").catch(()=> '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');

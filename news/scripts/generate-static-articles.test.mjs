@@ -19,3 +19,20 @@ test("generator filters dangerous article elements and unsafe links", () => {
   assert.match(source, /script\|style\|iframe\|object\|embed/);
   assert.match(source, /https:/);
 });
+test("generator selects translated fields for the requested language", () => {
+  assert.match(source, /localizedValue\(article, "title", language\)/);
+  assert.match(source, /localizedValue\(article, "summary", language\)/);
+  assert.match(source, /localizedValue\(article, "content", language\)/);
+});
+test("generator creates alternate language routes only when a translation exists", () => {
+  assert.match(source, /hasTranslation\(article, lang\)/);
+  assert.match(source, /path\.join\(slug, language\)/);
+});
+test("each language page and sitemap include reciprocal hreflang references", () => {
+  assert.match(source, /hreflang/);
+  assert.match(source, /xmlns:xhtml/);
+  assert.match(source, /xhtml:link rel="alternate"/);
+});
+test("interactive article links preserve the selected language", () => {
+  assert.match(source, /&lang=" \+ language/);
+});

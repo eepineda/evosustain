@@ -37,3 +37,8 @@ test("each language page and sitemap include reciprocal hreflang references", ()
 test("interactive article links preserve the selected language", () => {
   assert.match(source, /&lang=" \+ language/);
 });
+
+test("generator never falls back to the original-language summary on translated pages", () => {
+  assert.match(source, /if \(language === originalLanguage\(article\)\) return article\[field\] \|\| "";/);
+  assert.match(source, /return article\[field \+ "_" \+ language\] \|\| "";/);
+});

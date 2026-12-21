@@ -56,3 +56,20 @@ test("published article routes bypass the global maintenance screen", async () =
   assert.match(maintenance, /pathname\.startsWith\("\/news\/articles\/"\)/);
   assert.match(maintenance, /pathname\.startsWith\("\/news\/articulos\/"\)/);
 });
+
+test("generator emits language-specific editorial keywords in NewsArticle structured data", () => {
+  assert.match(source, /article\.seo_keyword_en/);
+  assert.match(source, /article\.seo_keywords_en/);
+  assert.match(source, /article\.seo_keyword \|\|/);
+  assert.match(source, /"keywords":\[primaryKeyword,\.\.\.secondaryKeywords\]\.filter\(Boolean\)/);
+});
+
+test("editorial form stores separate Spanish and English SEO keyword fields", async () => {
+  const form = await readFile(new URL("../admin/index.html", import.meta.url), "utf8");
+  const editor = await readFile(new URL("../admin/admin-auth.js", import.meta.url), "utf8");
+  for (const id of ["seoKeyword", "seoKeywords", "seoKeywordEn", "seoKeywordsEn"]) {
+    assert.ok(form.includes('id="' + id + '"'), "missing SEO form field: " + id);
+  }
+  assert.match(editor, /seo_keyword:\$\("seoKeyword"\)\.value\.trim\(\)\|\|null/);
+  assert.match(editor, /seo_keyword_en:\$\("seoKeywordEn"\)\.value\.trim\(\)\|\|null/);
+});

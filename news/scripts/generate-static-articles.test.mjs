@@ -42,3 +42,9 @@ test("generator never falls back to the original-language summary on translated 
   assert.match(source, /if \(language === originalLanguage\(article\)\) return article\[field\] \|\| "";/);
   assert.match(source, /return article\[field \+ "_" \+ language\] \|\| "";/);
 });
+
+test("published article routes bypass the global maintenance screen", async () => {
+  const maintenance = await readFile(new URL("../../maintenance.js", import.meta.url), "utf8");
+  assert.match(maintenance, /pathname\.startsWith\("\/news\/articles\/"\)/);
+  assert.match(maintenance, /pathname\.startsWith\("\/news\/articulos\/"\)/);
+});

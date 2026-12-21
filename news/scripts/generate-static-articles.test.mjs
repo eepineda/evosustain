@@ -47,7 +47,7 @@ test("legacy HTML articles receive a stable /articulos/ redirect when absent fro
   assert.ok(source.includes('const legacyDir = path.join(ROOT, "news", "articles")'));
   assert.ok(source.includes("generatedSlugs.has(legacySlug)"));
   assert.ok(source.includes('entry.name.replace(/\\.html$/i, "")'));
-  assert.match(source, /location\\.replace/);
+  assert.match(source, /location\.replace/);
   assert.ok(source.includes('"/news/articles/" + encodeURIComponent(entry.name)'));
 });
 

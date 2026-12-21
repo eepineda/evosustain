@@ -2,7 +2,9 @@ const SUPABASE_URL = "https://poywsdigujbarvnzbfnz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1t7gv1Y9-6HHwMqW5E343A_51GH_L7f";
 const now = new Date();
 const date = document.getElementById("today");
-let currentLanguage=localStorage.getItem("evoford-news-language")==="en"?"en":"es";
+const requestedPageLanguage=new URLSearchParams(window.location.search).get("lang");
+let currentLanguage=requestedPageLanguage==="en"?"en":requestedPageLanguage==="es"?"es":(localStorage.getItem("evoford-news-language")==="en"?"en":"es");
+try{localStorage.setItem("evoford-news-language",currentLanguage)}catch(e){}
 const translations={es:{edition:"EDICIÓN DIGITAL",print:"Imprimir edición",markets:"MERCADOS",marketData:"INDICADORES FINANCIEROS · DATOS DE TRADINGVIEW",marketNote:"Los datos pueden tener retraso según el mercado y el proveedor. No constituyen asesoramiento financiero.",international:"Europa y América Latina",coverage:"ÁMBITOS DE COBERTURA",uk:"Reino Unido",eu:"Unión Europea",spain:"España",front:"EN PORTADA",live:"ACTUALIDAD",latest:"ÚLTIMAS",latestPublications:"Últimas publicaciones",published:"ARTÍCULOS PUBLICADOS",opinion:"ESPACIO DE OPINIÓN",ideas:"Ideas, argumentos y análisis.",opinionText:"Los artículos de opinión aparecen identificados y separados de las noticias.",origin:"Conoce el origen y el plan editorial de Evoford News ↗",authors:"AUTORES Y COLABORADORES",latestOpinion:"ÚLTIMO ARTÍCULO DE OPINIÓN",sections:"Secciones",explore:"EXPLORA EVOFORD NEWS",politics:"Política",security:"Seguridad y defensa",economy:"Economía",technology:"Startups e innovación",world:"Internacional",analysis:"Opinión y análisis",aula:"Aula de Innovación",read:"Leer noticia ↗",readArticle:"Leer artículo",readFeature:"Leer reportaje",empty:"Todavía no hay artículos publicados.",noCountry:"Aún no hay artículos publicados con esta etiqueta. La cobertura aparecerá aquí cuando la redacción publique noticias de este país.",footer:"Noticias · Opinión · Análisis",author:"POR",source:"EDICIÓN LONDRES"},en:{edition:"DIGITAL EDITION",print:"Print edition",markets:"MARKETS",marketData:"FINANCIAL INDICATORS · TRADINGVIEW DATA",marketNote:"Market data may be delayed depending on the exchange and provider. Not financial advice.",international:"Europe and Latin America",coverage:"COVERAGE AREAS",uk:"United Kingdom",eu:"European Union",spain:"Spain",front:"TOP STORY",live:"LATEST",latest:"LATEST",latestPublications:"Latest stories",published:"PUBLISHED ARTICLES",opinion:"OPINION",ideas:"Ideas, arguments and analysis.",opinionText:"Opinion articles are clearly identified and separated from news reporting.",origin:"Read about the origins and editorial plan of Evoford News ↗",authors:"AUTHORS & CONTRIBUTORS",latestOpinion:"LATEST OPINION ARTICLE",sections:"Sections",explore:"EXPLORE EVOFORD NEWS",politics:"Politics",security:"Security & defence",economy:"Economy",technology:"Startups & innovation",world:"International",analysis:"Opinion & analysis",aula:"Innovation Academy",read:"Read story ↗",readArticle:"Read article",readFeature:"Read full story",empty:"There are no published articles yet.",noCountry:"No articles have been published under this country yet. Coverage will appear here when the newsroom publishes a story.",footer:"News · Opinion · Analysis",author:"BY",source:"LONDON EDITION"}};
 const tr=key=>translations[currentLanguage][key]||key;
 function categoryLabel(value){const map={Internacional:"International",Política:"Politics",Economía:"Economy",Seguridad:"Security",Tecnología:"Technology",Opinión:"Opinion",Clima:"Climate",Sociedad:"Society"};return currentLanguage==="en"?(map[value]||value):value;}
@@ -91,7 +93,11 @@ function shortArticleToken(id){
 }
 function articleUrl(article){
   const token=shortArticleToken(article&&article.id);
-  return token?"a.html?i="+token:"articles/plantilla-articulo.html?slug="+encodeURIComponent(article&&article.slug||"");
+  const languageQuery="&lang="+currentLanguage;
+  return token?"a.html?i="+token+languageQuery:"articles/plantilla-articulo.html?slug="+encodeURIComponent(article&&article.slug||"")+"&lang="+currentLanguage;
+}
+function hasEnglishEdition(article){
+  return !!String(article?.title_en||"").trim() && !!String(article?.content_en||"").trim();
 }
 function categoryInitials(value){
   const normalized=String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/&/g," y ");
@@ -142,7 +148,7 @@ async function loadPublishedArticles() {
 
   publishedArticlesLoadPromise = (async () => {
     const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-    let {data,error} = await client.from("articles").select("id,title,title_en,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured")
+    let {data,error} = await client.from("articles").select("id,title,title_en,content_en,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured")
       .eq("status","published").order("created_at",{ascending:false}).limit(30);
     if(error && String(error.message||"").includes("title_en")){
       ({data,error}=await client.from("articles").select("id,title,slug,category,author,summary,image_url,created_at,country,region,is_featured")
@@ -173,7 +179,8 @@ async function loadPublishedArticles() {
 function renderPublishedArticles(articles) {
   const container = document.getElementById("publishedArticles");
   if (!container) return;
-  if (!articles?.length) {
+  const visibleArticles=currentLanguage==="en"?articles.filter(hasEnglishEdition):articles;
+  if (!visibleArticles?.length) {
     container.innerHTML='<p class="muted">'+tr("empty")+'</p>';
     const root=document.getElementById("countryCoverage");
     if(root) root.innerHTML=[
@@ -188,8 +195,8 @@ function renderPublishedArticles(articles) {
   const articlesByCategory=new Map(),articlesByCountry=new Map();
   const frontStories=[],remaining=[],frontStorySlugs=new Set();
   let opinionArticle=null;
-  for(let articleIndex=0;articleIndex<articles.length;articleIndex++){
-    const article=articles[articleIndex];
+  for(let articleIndex=0;articleIndex<visibleArticles.length;articleIndex++){
+    const article=visibleArticles[articleIndex];
     articleOrder.set(article,articleIndex);
     const category=normalize(article.category),country=normalize(article.country);
     if(category){
@@ -232,7 +239,7 @@ function renderPublishedArticles(articles) {
     const label=currentLanguage==="en"?"LATEST OPINION ARTICLE":"ÚLTIMO ARTÍCULO DE OPINIÓN";
     const readLabel=currentLanguage==="en"?"READ ARTICLE":"LEER ARTÍCULO";
     if(opinionArticle){
-      opinionRoot.innerHTML='<span class="kicker">'+label+'</span><a class="opinion-article-link" href="'+articleUrl(opinionArticle)+'"><h3>'+escapeHtml(currentLanguage==="en"?(opinionArticle.title_en||opinionArticle.title):opinionArticle.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(opinionArticle.summary_en||opinionArticle.summary||""):(opinionArticle.summary||""))+'</p><span class="read-link">'+readLabel+' ↗</span></a>';
+      opinionRoot.innerHTML='<span class="kicker">'+label+'</span><a class="opinion-article-link" href="'+articleUrl(opinionArticle)+'"><h3>'+escapeHtml(currentLanguage==="en"?(opinionArticle.title_en||opinionArticle.title):opinionArticle.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(opinionArticle.summary_en||""):(opinionArticle.summary||""))+'</p><span class="read-link">'+readLabel+' ↗</span></a>';
     }else{
       opinionRoot.innerHTML='<span class="kicker">'+label+'</span><p class="muted">'+(currentLanguage==="en"?"No opinion articles have been published yet.":"Todavía no hay artículos de opinión publicados.")+'</p>';
     }
@@ -245,15 +252,15 @@ function renderPublishedArticles(articles) {
     feature.classList.add("feature-pair-shell");
     feature.innerHTML='<div class="feature-pair">'+frontStories.map((a,i)=>{
       const title=currentLanguage==="en"?(a.title_en||a.title):a.title;
-      const summary=currentLanguage==="en"?(a.summary_en||a.summary||""):(a.summary||"");
+      const summary=currentLanguage==="en"?(a.summary_en||""):(a.summary||"");
       const isBriefing=String(a.category||"").toLowerCase()==="evoford briefing" || String(a.slug||"").includes("evoford-briefing");
       return '<article class="feature-card'+(i===0?' feature-card-lead':'')+(isBriefing?' feature-card-briefing':'')+'"><a class="feature-card-image" href="'+articleUrl(a)+'">'+articleImage(a,"feature-image")+(!isBriefing&&i===0?'<span class="image-stamp">EVOFORD<br>NEWS</span>':'')+'</a><div class="feature-copy"><div class="kicker">'+escapeHtml(categoryLabel(a.category||"INTERNACIONAL"))+'</div>'+(i===0?'<h1>':'<h2>')+'<a href="'+articleUrl(a)+'">'+escapeHtml(title)+'</a>'+(i===0?'</h1>':'</h2>')+'<p class="dek">'+escapeHtml(summary)+'</p><div class="feature-meta"><span>'+tr("author")+' '+escapeHtml(a.author||"EVOFORD NEWS")+'</span><span>'+tr("source")+'</span></div><a class="feature-cta" href="'+articleUrl(a)+'">'+tr("readFeature")+' <b>↗</b></a></div></article>';
     }).join("")+'</div>';
   }
   const briefs=document.getElementById("latestBriefs");
-  if(briefs) briefs.innerHTML=briefItems.map((a,i)=>'<a class="brief brief-link" href="'+articleUrl(a)+'"><span class="number">'+String(i+1).padStart(2,"0")+'</span><div><span class="brief-category">'+escapeHtml(categoryLabel(a.category||"INTERNACIONAL"))+'</span><b>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</b><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||a.summary||""):(a.summary||""))+'</p></div><span class="brief-arrow">↗</span></a>').join("")||'<p class="muted">'+(currentLanguage==="en"?"More stories coming soon.":"Más noticias próximamente.")+'</p>';
+  if(briefs) briefs.innerHTML=briefItems.map((a,i)=>'<a class="brief brief-link" href="'+articleUrl(a)+'"><span class="number">'+String(i+1).padStart(2,"0")+'</span><div><span class="brief-category">'+escapeHtml(categoryLabel(a.category||"INTERNACIONAL"))+'</span><b>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</b><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||""):(a.summary||""))+'</p></div><span class="brief-arrow">↗</span></a>').join("")||'<p class="muted">'+(currentLanguage==="en"?"More stories coming soon.":"Más noticias próximamente.")+'</p>';
   container.innerHTML=publicationItems.map((a,i)=>'<article class="story reveal" style="--delay:'+i*70+'ms"><a class="story-link" href="'+articleUrl(a)+'">'+articleImage(a,"story-image")+
-    '<div class="story-copy"><div class="kicker">'+escapeHtml(categoryLabel(a.category||"INTERNACIONAL"))+'</div><h3>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||a.summary||""):(a.summary||""))+'</p></div></a>'+
+    '<div class="story-copy"><div class="kicker">'+escapeHtml(categoryLabel(a.category||"INTERNACIONAL"))+'</div><h3>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||""):(a.summary||""))+'</p></div></a>'+
     '<div class="lead-meta">'+escapeHtml(a.author||"EVOFORD NEWS")+'</div><a href="'+articleUrl(a)+'" class="read-link">'+tr("readArticle")+' <span>↗</span></a></article>').join("");
   const countryRoot=document.getElementById("countryCoverage");
   if(countryRoot){
@@ -285,7 +292,7 @@ function renderPublishedArticles(articles) {
 
       const cards=matches.map((a,i)=>{
         const dateText=a.created_at?new Date(a.created_at).toLocaleDateString(currentLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"short",year:"numeric"}):"";
-        return '<article class="story reveal" style="--delay:'+i*60+'ms"><a class="story-link" href="'+articleUrl(a)+'">'+articleImage(a,"story-image")+'<div class="story-copy"><div class="kicker">'+escapeHtml(categoryLabel(section.name))+'</div><h3>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||a.summary||""):(a.summary||""))+'</p></div></a><div class="lead-meta">'+escapeHtml(a.author||"EVOFORD NEWS")+(dateText?" · "+escapeHtml(dateText):"")+'</div><a href="'+articleUrl(a)+'" class="read-link">'+tr("readArticle")+' <span>↗</span></a></article>';
+        return '<article class="story reveal" style="--delay:'+i*60+'ms"><a class="story-link" href="'+articleUrl(a)+'">'+articleImage(a,"story-image")+'<div class="story-copy"><div class="kicker">'+escapeHtml(categoryLabel(section.name))+'</div><h3>'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||""):(a.summary||""))+'</p></div></a><div class="lead-meta">'+escapeHtml(a.author||"EVOFORD NEWS")+(dateText?" · "+escapeHtml(dateText):"")+'</div><a href="'+articleUrl(a)+'" class="read-link">'+tr("readArticle")+' <span>↗</span></a></article>';
       }).join("");
       const sectionContent=cards||'<p class="muted">'+(currentLanguage==="en"?"No stories in this section yet.":"Todavía no hay noticias en esta sección.")+'</p>';
       const academyPromo=section.id==="tecnologia"?(currentLanguage==="en"?'<aside class="technology-academy-promo"><div class="technology-academy-mark">EVOFORD ACADEMY</div><div class="technology-academy-copy"><h3>Learn beyond the headlines</h3><p>Explore practical courses and learning pathways connected to technology, artificial intelligence, cybersecurity and digital innovation.</p></div><a href="aula-innovacion.html">Explore Academy <span aria-hidden="true">↗</span></a></aside>':'<aside class="technology-academy-promo"><div class="technology-academy-mark">EVOFORD ACADEMY</div><div class="technology-academy-copy"><h3>Aprende más allá de las noticias</h3><p>Explora cursos prácticos e itinerarios formativos vinculados con tecnología, inteligencia artificial, ciberseguridad e innovación digital.</p></div><a href="aula-innovacion.html">Explorar Academy <span aria-hidden="true">↗</span></a></aside>'):"";
@@ -310,7 +317,7 @@ function renderPublishedArticles(articles) {
 
 }
 function opinionAuthorText(author,field){
- if(currentLanguage==="en")return author[field+"_en"]||author[field]||"";
+ if(currentLanguage==="en")return author[field+"_en"]||"";
  return author[field]||"";
 }
 let opinionAuthorsCache=null;
@@ -336,7 +343,7 @@ async function loadOpinionAuthors(){
 const EVO_FAV_KEY="evoford-news-favorites-v1";
 function getSavedIds(){try{return JSON.parse(localStorage.getItem(EVO_FAV_KEY)||"[]").filter(x=>typeof x==="string");}catch(_){return [];}}
 function setSavedIds(ids){try{localStorage.setItem(EVO_FAV_KEY,JSON.stringify([...new Set(ids)]));}catch(_){}}
-function savedArticles(){const ids=new Set(getSavedIds());return (publishedArticlesCache||[]).filter(a=>ids.has(a.id));}
+function savedArticles(){const ids=new Set(getSavedIds());return (publishedArticlesCache||[]).filter(a=>(currentLanguage!=="en"||hasEnglishEdition(a))&&ids.has(a.id));}
 function favoriteButton(article){const saved=getSavedIds().includes(article.id);return '<button type="button" class="story-favorite" data-favorite-id="'+escapeHtml(article.id)+'" aria-pressed="'+saved+'" aria-label="'+(saved?'Quitar de favoritos':'Guardar en favoritos')+'">'+(saved?'♥':'♡')+'</button>';}
 function updateFavoriteButtons(){document.querySelectorAll("[data-favorite-id]").forEach(button=>{const saved=getSavedIds().includes(button.dataset.favoriteId);const pressed=String(saved);const symbol=saved?"♥":"♡";const label=saved?"Quitar de favoritos":"Guardar en favoritos";if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);if(button.textContent!==symbol)button.textContent=symbol;if(button.getAttribute("aria-label")!==label)button.setAttribute("aria-label",label);});const count=document.getElementById("savedStoriesCount");if(count){const value=String(getSavedIds().length);if(count.textContent!==value)count.textContent=value;}}
 function readerText(es,en){return currentLanguage==="en"?en:es;}
@@ -360,7 +367,7 @@ function translateReaderTools(){
  if(!document.getElementById("savedStoriesPanel")?.hidden)renderSavedStories();
 }
 function renderSavedStories(){const root=document.getElementById("savedStoriesList");if(!root)return;const list=savedArticles();root.innerHTML=list.length?list.map(a=>'<article class="reader-result"><div><span class="kicker">'+escapeHtml(categoryLabel(a.category||"EVOFORD NEWS"))+'</span><a href="'+articleUrl(a)+'">'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</a></div>'+favoriteButton(a)+'</article>').join(""):'<p class="muted">Todavía no has guardado noticias en este dispositivo.</p>';updateFavoriteButtons();}
-function renderNewsSearch(){const root=document.getElementById("newsSearchResults");if(!root)return;const q=(document.getElementById("newsSearchInput")?.value||"").trim().toLocaleLowerCase();const category=document.getElementById("newsCategoryFilter")?.value||"";const country=document.getElementById("newsCountryFilter")?.value||"";if(!q&&!category&&!country){root.hidden=true;root.innerHTML="";return;}const matches=(publishedArticlesCache||[]).filter(a=>{const text=[a.title,a.title_en,a.title_es,a.summary,a.summary_en,a.summary_es,a.category,a.author,a.country,a.region].join(" ").toLocaleLowerCase();return (!q||text.includes(q))&&(!category||a.category===category)&&(!country||a.country===country);}).slice(0,30);root.hidden=false;root.innerHTML=matches.length?'<div class="reader-panel-heading"><strong>'+matches.length+' '+readerText('resultado(s)','result(s)')+'</strong></div>'+matches.map(a=>'<article class="reader-result"><div><span class="kicker">'+escapeHtml(categoryLabel(a.category||"EVOFORD NEWS"))+' · '+escapeHtml(a.country||"")+'</span><a href="'+articleUrl(a)+'">'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</a><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||a.summary||""):(a.summary||""))+'</p></div>'+favoriteButton(a)+'</article>').join("") :'<p class="muted">'+readerText('No se encontraron noticias con esos criterios.','No stories match your search.')+'</p>';updateFavoriteButtons();}
+function renderNewsSearch(){const root=document.getElementById("newsSearchResults");if(!root)return;const q=(document.getElementById("newsSearchInput")?.value||"").trim().toLocaleLowerCase();const category=document.getElementById("newsCategoryFilter")?.value||"";const country=document.getElementById("newsCountryFilter")?.value||"";if(!q&&!category&&!country){root.hidden=true;root.innerHTML="";return;}const matches=(publishedArticlesCache||[]).filter(a=>(currentLanguage!=="en"||hasEnglishEdition(a))).filter(a=>{const text=[a.title,a.title_en,a.title_es,a.summary,a.summary_en,a.summary_es,a.category,a.author,a.country,a.region].join(" ").toLocaleLowerCase();return (!q||text.includes(q))&&(!category||a.category===category)&&(!country||a.country===country);}).slice(0,30);root.hidden=false;root.innerHTML=matches.length?'<div class="reader-panel-heading"><strong>'+matches.length+' '+readerText('resultado(s)','result(s)')+'</strong></div>'+matches.map(a=>'<article class="reader-result"><div><span class="kicker">'+escapeHtml(categoryLabel(a.category||"EVOFORD NEWS"))+' · '+escapeHtml(a.country||"")+'</span><a href="'+articleUrl(a)+'">'+escapeHtml(currentLanguage==="en"?(a.title_en||a.title):a.title)+'</a><p>'+escapeHtml(currentLanguage==="en"?(a.summary_en||""):(a.summary||""))+'</p></div>'+favoriteButton(a)+'</article>').join("") :'<p class="muted">'+readerText('No se encontraron noticias con esos criterios.','No stories match your search.')+'</p>';updateFavoriteButtons();}
 function initialiseReaderTools(){const input=document.getElementById("newsSearchInput");if(!input)return;const categories=document.getElementById("newsCategoryFilter"),countries=document.getElementById("newsCountryFilter");const fill=(select,values,placeholder)=>{select.innerHTML='<option value="">'+placeholder+'</option>'+values.map(v=>'<option value="'+escapeHtml(v)+'">'+escapeHtml(v)+'</option>').join("");};const refreshFilters=()=>{const articles=publishedArticlesCache||[];fill(categories,[...new Set(articles.map(a=>a.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),"Todas las secciones");fill(countries,[...new Set(articles.map(a=>a.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),"Todos los países");};input.addEventListener("input",renderNewsSearch);categories.addEventListener("change",renderNewsSearch);countries.addEventListener("change",renderNewsSearch);document.getElementById("showSavedStories")?.addEventListener("click",()=>{const panel=document.getElementById("savedStoriesPanel");panel.hidden=!panel.hidden;document.getElementById("showSavedStories").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)renderSavedStories();});document.getElementById("closeSavedStories")?.addEventListener("click",()=>{document.getElementById("savedStoriesPanel").hidden=true;document.getElementById("showSavedStories").setAttribute("aria-expanded","false");});document.addEventListener("click",event=>{const button=event.target.closest("[data-favorite-id]");if(!button)return;event.preventDefault();event.stopPropagation();const id=button.dataset.favoriteId;const ids=getSavedIds();setSavedIds(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);updateFavoriteButtons();renderNewsSearch();if(!document.getElementById("savedStoriesPanel").hidden)renderSavedStories();});refreshFilters();updateFavoriteButtons();window.addEventListener("evoford:articles-loaded",refreshFilters);window.addEventListener("evoford:languagechange",translateReaderTools);translateReaderTools();}
 initialiseReaderTools();
 const favoriteObserver=new MutationObserver(()=>{if(publishedArticlesCache){document.querySelectorAll("#featuredStory .feature-card, #latestBriefs .brief-link, #publishedArticles .story").forEach(card=>{const href=card.querySelector("a[href]")?.getAttribute("href");const article=(publishedArticlesCache||[]).find(a=>articleUrl(a)===href);if(article&&!card.querySelector("[data-favorite-id]")){const button=document.createElement("button");button.type="button";button.className="story-favorite";button.dataset.favoriteId=article.id;button.textContent=getSavedIds().includes(article.id)?"♥":"♡";button.setAttribute("aria-pressed",String(getSavedIds().includes(article.id)));button.setAttribute("aria-label","Guardar en favoritos");card.appendChild(button);}});updateFavoriteButtons();}});

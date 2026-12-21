@@ -1,13 +1,14 @@
 /* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
 
-const VERSION = "evoford-news-pwa-v109";
+const VERSION = "evoford-news-pwa-v110";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [
   "/news/",
   "/news/offline.html",
   "/news/tu-republica.html",
+  "/news/directory.html",
   "/news/country-history.html",
   "/news/tu-republica-dominicana.html",
   "/news/premium.html",

@@ -62,7 +62,9 @@ function localizedValue(article, field, language) {
 }
 function hasTranslation(article, language) {
   if (language === originalLanguage(article)) return true;
-  return ["title", "summary", "content"].some(field =>
+  // Do not publish a language-specific URL unless its headline and full body
+  // are translated. A missing optional summary may remain empty.
+  return ["title", "content"].every(field =>
     String(article[field + "_" + language] || "").trim().length > 0
   );
 }

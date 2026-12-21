@@ -43,6 +43,13 @@ test("generator never falls back to the original-language summary on translated 
   assert.match(source, /return article\[field \+ "_" \+ language\] \|\| "";/);
 });
 
+test("legacy HTML articles receive a stable /articulos/ redirect when absent from Supabase", () => {
+  assert.match(source, /const legacyDir = path\\.join\\(ROOT, "news", "articles"\\)/);
+  assert.match(source, /generatedSlugs\\.has\\(legacySlug\\)/);
+  assert.match(source, /location\\.replace/);
+  assert.match(source, /news\\/articles\\/.*encodeURIComponent/);
+});
+
 test("published article routes bypass the global maintenance screen", async () => {
   const maintenance = await readFile(new URL("../../maintenance.js", import.meta.url), "utf8");
   assert.match(maintenance, /pathname\.startsWith\("\/news\/articles\/"\)/);

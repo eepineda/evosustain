@@ -57,8 +57,8 @@ function originalLanguage(article) {
   return String(article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
 }
 function localizedValue(article, field, language) {
-  const translated = article[field + "_" + language];
-  return translated || article[field] || "";
+  if (language === originalLanguage(article)) return article[field] || "";
+  return article[field + "_" + language] || "";
 }
 function hasTranslation(article, language) {
   if (language === originalLanguage(article)) return true;

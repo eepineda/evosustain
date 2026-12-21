@@ -139,4 +139,95 @@ html.evo-pwa .directory-form .full{grid-column:auto!important}
 /* Defensive cleanup for stale or inherited navigation markup on the directory page. */
 (()=>{const nav=document.querySelector(".directory-header .directory-nav");if(nav){nav.querySelectorAll("a").forEach(a=>{const label=(a.textContent||"").trim().toLowerCase(),href=(a.getAttribute("href")||"").toLowerCase();if(/env[ií]a tu noticia|participa|submit news/.test(label)||/participa|enviar\.html/.test(href))a.remove();});}if(window.matchMedia("(min-width: 761px)").matches){document.querySelectorAll("nav.app-bottom-nav").forEach(n=>n.remove());}})();
 </script>
+
+<style id="directory-pwa-mobile-refinement-20261221">
+/* Directorio PWA: jerarquía compacta y espacio seguro para la navegación inferior */
+@media (max-width:760px){
+ html body:has(main.directory-wrap){padding-bottom:calc(166px + env(safe-area-inset-bottom))!important}
+ body:has(main.directory-wrap) .directory-header{
+  display:block!important;width:auto!important;max-width:none!important;
+  margin:8px 10px 0!important;padding:13px 14px 12px!important;
+  border:1px solid #e2e8ef!important;border-radius:16px!important;
+  background:rgba(255,255,255,.98)!important;box-shadow:0 5px 18px rgba(16,43,78,.06)!important
+ }
+ body:has(main.directory-wrap) .directory-brandrow{
+  display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;
+  grid-template-rows:auto auto!important;align-items:center!important;
+  gap:12px 8px!important;padding:0!important;border:0!important
+ }
+ body:has(main.directory-wrap) .directory-brand{
+  grid-column:1!important;grid-row:1!important;min-width:0!important;
+  font-size:clamp(18px,5vw,23px)!important;letter-spacing:-1px!important
+ }
+ body:has(main.directory-wrap) .directory-brand small{font-size:8px!important;margin-left:5px!important;padding-left:7px!important}
+ body:has(main.directory-wrap) .directory-language-switch{
+  grid-column:2!important;grid-row:1!important;justify-self:end!important;
+  margin:0!important;padding:3px!important
+ }
+ body:has(main.directory-wrap) .directory-language-switch button{min-width:34px!important;padding:7px 9px!important}
+ body:has(main.directory-wrap) .directory-header-add{
+  grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;
+  min-height:42px!important;padding:10px 18px!important;border-radius:12px!important;
+  font-size:13px!important
+ }
+ body:has(main.directory-wrap) .directory-wrap{
+  width:100%!important;max-width:none!important;margin:12px auto 24px!important;
+  padding:0 12px!important;box-sizing:border-box!important
+ }
+ body:has(main.directory-wrap) .directory-hero-banner{
+  min-height:0!important;display:block!important;padding:23px 19px!important;
+  border-radius:17px!important;border-left-width:4px!important
+ }
+ body:has(main.directory-wrap) .directory-hero-banner:after{display:none!important}
+ body:has(main.directory-wrap) .directory-hero-banner:before{inset:0 0 0 40%!important;opacity:.13!important}
+ body:has(main.directory-wrap) .directory-hero-copy{max-width:100%!important}
+ body:has(main.directory-wrap) .directory-hero-banner .kicker{font-size:9px!important;line-height:1.4!important}
+ body:has(main.directory-wrap) .directory-hero-banner h1{
+  margin:12px 0 5px!important;font-size:clamp(31px,8.5vw,39px)!important;line-height:1.05!important
+ }
+ body:has(main.directory-wrap) .directory-hero-banner h2{
+  max-width:100%!important;margin:0 0 10px!important;font-size:clamp(17px,4.8vw,21px)!important;line-height:1.25!important
+ }
+ body:has(main.directory-wrap) .directory-hero-banner p{
+  max-width:100%!important;margin:0!important;font-size:14px!important;line-height:1.52!important
+ }
+ body:has(main.directory-wrap) .directory-hero-landmark{
+  display:inline-flex!important;margin:15px 0 0!important;padding:8px 11px!important;
+  border-radius:10px!important;background:rgba(255,255,255,.12)!important
+ }
+ body:has(main.directory-wrap) .directory-origin{
+  display:grid!important;grid-template-columns:1fr!important;gap:12px!important;
+  margin:12px 0 18px!important;padding:17px!important;border-radius:15px!important
+ }
+ body:has(main.directory-wrap) .directory-origin h2{font-size:21px!important;line-height:1.2!important}
+ body:has(main.directory-wrap) .directory-origin p{font-size:13px!important;line-height:1.55!important}
+ body:has(main.directory-wrap) .directory-explorer{
+  margin:0 0 18px!important;padding:15px 12px!important;border-radius:16px!important
+ }
+ body:has(main.directory-wrap) .directory-explorer-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;margin-bottom:13px!important}
+ body:has(main.directory-wrap) .directory-explorer-head h2{font-size:24px!important;line-height:1.15!important}
+ body:has(main.directory-wrap) .directory-explorer-head p{font-size:12px!important;line-height:1.5!important}
+ body:has(main.directory-wrap) .directory-view-toggle{align-self:flex-end!important}
+ body:has(main.directory-wrap) .directory-search-panel{
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;
+  margin:0 0 13px!important;padding:9px!important;border-radius:12px!important
+ }
+ body:has(main.directory-wrap) .directory-search-field{grid-column:1/-1!important;min-height:44px!important}
+ body:has(main.directory-wrap) .directory-search-panel select{min-width:0!important;width:100%!important;min-height:42px!important;font-size:11px!important}
+ body:has(main.directory-wrap) #directoryCategory{grid-column:1/-1!important}
+ body:has(main.directory-wrap) #directorySearchButton{grid-column:1/-1!important;min-height:43px!important}
+ body:has(main.directory-wrap) .directory-category-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:12px 0 15px!important}
+ body:has(main.directory-wrap) .directory-category-shortcuts button{min-height:66px!important;padding:6px 3px!important;font-size:9px!important}
+ body:has(main.directory-wrap) .directory-map-layout{grid-template-columns:1fr!important;gap:10px!important}
+ body:has(main.directory-wrap) #directoryMap{height:300px!important;min-height:260px!important}
+ body:has(main.directory-wrap) .directory-results-bar{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;margin:15px 2px 10px!important}
+ body:has(main.directory-wrap) .directory-grid{grid-template-columns:1fr!important;gap:9px!important}
+ body:has(main.directory-wrap) .directory-card--row{grid-template-columns:46px minmax(0,1fr)!important;padding:12px!important}
+ body:has(main.directory-wrap) .directory-row-avatar{width:46px!important;height:46px!important}
+}
+@media(max-width:380px){
+ body:has(main.directory-wrap) .directory-brand{font-size:17px!important}
+ body:has(main.directory-wrap) .directory-brand small{font-size:7px!important}
+}
+</style>
 </body></html>

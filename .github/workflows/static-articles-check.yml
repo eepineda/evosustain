@@ -4,6 +4,7 @@ on:
     branches:
       - feat/evoford-news-hybrid-rendering-2026-12-21
       - fix/evoford-news-bilingual-seo-2026-12-21
+      - fix/evoford-english-edition-completeness-2026-12-21
     paths:
       - "news/scripts/**"
       - ".github/workflows/static-articles-check.yml"

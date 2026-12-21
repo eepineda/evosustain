@@ -24,8 +24,9 @@ test("generator selects translated fields for the requested language", () => {
   assert.match(source, /localizedValue\(article, "summary", language\)/);
   assert.match(source, /localizedValue\(article, "content", language\)/);
 });
-test("generator creates alternate language routes only when a translation exists", () => {
+test("generator creates alternate language routes only when headline and full body are translated", () => {
   assert.match(source, /hasTranslation\(article, lang\)/);
+  assert.match(source, /\["title", "content"\]\.every/);
   assert.match(source, /path\.join\(slug, language\)/);
 });
 test("each language page and sitemap include reciprocal hreflang references", () => {
@@ -35,4 +36,9 @@ test("each language page and sitemap include reciprocal hreflang references", ()
 });
 test("interactive article links preserve the selected language", () => {
   assert.match(source, /&lang=" \+ language/);
+});
+
+test("generator never falls back to the original-language summary on translated pages", () => {
+  assert.match(source, /if \(language === originalLanguage\(article\)\) return article\[field\] \|\| "";/);
+  assert.match(source, /return article\[field \+ "_" \+ language\] \|\| "";/);
 });

@@ -57,12 +57,14 @@ function originalLanguage(article) {
   return String(article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
 }
 function localizedValue(article, field, language) {
-  const translated = article[field + "_" + language];
-  return translated || article[field] || "";
+  if (language === originalLanguage(article)) return article[field] || "";
+  return article[field + "_" + language] || "";
 }
 function hasTranslation(article, language) {
   if (language === originalLanguage(article)) return true;
-  return ["title", "summary", "content"].some(field =>
+  // Do not publish a language-specific URL unless its headline and full body
+  // are translated. A missing optional summary may remain empty.
+  return ["title", "content"].every(field =>
     String(article[field + "_" + language] || "").trim().length > 0
   );
 }

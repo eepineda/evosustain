@@ -153,9 +153,13 @@ async function loadArticle(){
  const originalLanguage=(a.language||"es").toLowerCase().startsWith("en")?"en":"es";
  // Use the original-language fields as the fallback and the matching translation fields when available.
  const title=english?(a.title_en||(originalLanguage==="en"?a.title:a.title)):(a.title_es||(originalLanguage==="es"?a.title:a.title));
- const summary=english?(a.summary_en||(originalLanguage==="en"?a.summary:a.summary)):(a.summary_es||(originalLanguage==="es"?a.summary:a.summary));
+ const summary=english?(a.summary_en||(originalLanguage==="en"?a.summary:"")):(a.summary_es||(originalLanguage==="es"?a.summary:""));
  let body=english?(a.content_en||(originalLanguage==="en"?a.content:a.content)):(a.content_es||(originalLanguage==="es"?a.content:a.content));
- const missingTranslation=english?(!a.title_en&&!a.summary_en&&!a.content_en):(!a.title_es&&!a.summary_es&&!a.content_es);
+ const requestedFields=english?["title_en","content_en"]:["title_es","content_es"];
+ const optionalSummaryMissing=!!String(a.summary||"").trim()&&!String((english?a.summary_en:a.summary_es)||"").trim();
+ const missingTranslation=requestedLanguage!==originalLanguage&&(
+   requestedFields.some(field=>!String(a[field]||"").trim())||optionalSummaryMissing
+ );
  const languageNotice=missingTranslation?(english?"<p class='muted language-notice'>The English translation is not complete yet. The original text is shown for any missing part.</p>":"<p class='muted language-notice'>La traducción al español todavía no está completa. Se muestra el texto original en las partes pendientes.</p>"):"";
  let sourceUrl=a.source_url||"";
  let sourceTitle=a.source_title||"";
@@ -240,7 +244,7 @@ async function loadArticle(){
  // Comentarios: se muestran los aprobados; los nuevos se publican tras superar los filtros automáticos.
  const commentsBox=document.getElementById("approvedComments");
  const {data:comments,error:commentsError}=await client.from("article_comments").select("author_name,body,created_at").eq("article_id",a.id).eq("status","approved").order("created_at",{ascending:false}).limit(50);
- if(commentsBox){commentsBox.innerHTML=commentsError?"<p class='muted'>"+ui.loadFail+"</p>":(comments?.length?comments.map(c=>"<article class='comment-item'><b>"+esc(c.author_name)+"</b><p>"+esc(c.body).replace(/\\n/g,"<br>")+"</p><time>"+new Date(c.created_at).toLocaleDateString(requestedLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"})+"</time></article>").join(""):"<p class='muted'>Todavía no hay comentarios. Puedes iniciar la conversación.</p>");}
+ if(commentsBox){commentsBox.innerHTML=commentsError?"<p class='muted'>"+ui.loadFail+"</p>":(comments?.length?comments.map(c=>"<article class='comment-item'><b>"+esc(c.author_name)+"</b><p>"+esc(c.body).replace(/\\n/g,"<br>")+"</p><time>"+new Date(c.created_at).toLocaleDateString(requestedLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"})+"</time></article>").join(""):"<p class='muted'>"+ui.noComments+"</p>");}
  const loginBox=document.getElementById("commentLogin");
  const signedInBox=document.getElementById("commentSignedIn");
  const commentForm=document.getElementById("commentForm");

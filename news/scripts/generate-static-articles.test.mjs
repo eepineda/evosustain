@@ -26,7 +26,7 @@ test("generator selects translated fields for the requested language", () => {
 });
 test("generator creates alternate language routes only when headline and full body are translated", () => {
   assert.match(source, /hasTranslation\(article, lang\)/);
-  assert.match(source, /["title", "content"]\.every/);
+  assert.match(source, /\["title", "content"\]\.every/);
   assert.match(source, /path\.join\(slug, language\)/);
 });
 test("each language page and sitemap include reciprocal hreflang references", () => {

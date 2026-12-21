@@ -191,7 +191,7 @@ async function main() {
   const legacyFiles = await fs.readdir(legacyDir, {withFileTypes:true}).catch(() => []);
   for (const entry of legacyFiles) {
     if (!entry.isFile() || !entry.name.toLowerCase().endsWith(".html")) continue;
-    const legacySlug = safeSlug(entry.name.replace(/\\.html$/i, ""));
+    const legacySlug = safeSlug(entry.name.replace(/\.html$/i, ""));
     if (!legacySlug || generatedSlugs.has(legacySlug)) continue;
     const target = "/news/articles/" + encodeURIComponent(entry.name);
     const aliasDir = path.join(OUT, legacySlug);

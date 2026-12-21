@@ -244,7 +244,7 @@ async function loadArticle(){
  // Comentarios: se muestran los aprobados; los nuevos se publican tras superar los filtros automáticos.
  const commentsBox=document.getElementById("approvedComments");
  const {data:comments,error:commentsError}=await client.from("article_comments").select("author_name,body,created_at").eq("article_id",a.id).eq("status","approved").order("created_at",{ascending:false}).limit(50);
- if(commentsBox){commentsBox.innerHTML=commentsError?"<p class='muted'>"+ui.loadFail+"</p>":(comments?.length?comments.map(c=>"<article class='comment-item'><b>"+esc(c.author_name)+"</b><p>"+esc(c.body).replace(/\\n/g,"<br>")+"</p><time>"+new Date(c.created_at).toLocaleDateString(requestedLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"})+"</time></article>").join(""):"<p class='muted'>Todavía no hay comentarios. Puedes iniciar la conversación.</p>");}
+ if(commentsBox){commentsBox.innerHTML=commentsError?"<p class='muted'>"+ui.loadFail+"</p>":(comments?.length?comments.map(c=>"<article class='comment-item'><b>"+esc(c.author_name)+"</b><p>"+esc(c.body).replace(/\\n/g,"<br>")+"</p><time>"+new Date(c.created_at).toLocaleDateString(requestedLanguage==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"})+"</time></article>").join(""):"<p class='muted'>"+ui.noComments+"</p>");}
  const loginBox=document.getElementById("commentLogin");
  const signedInBox=document.getElementById("commentSignedIn");
  const commentForm=document.getElementById("commentForm");

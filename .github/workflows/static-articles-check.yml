@@ -1,0 +1,23 @@
+name: Validate static article generation
+on:
+  push:
+    branches:
+      - feat/evoford-news-hybrid-rendering-2026-12-21
+    paths:
+      - "news/scripts/**"
+      - ".github/workflows/static-articles-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test generator
+        run: node --test news/scripts/generate-static-articles.test.mjs
+      - name: Generate static pages
+        run: node news/scripts/generate-static-articles.mjs

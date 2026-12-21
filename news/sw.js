@@ -1,7 +1,7 @@
 /* Evoford News service worker: resilient app shell, network-first pages, offline page fallback. */
 "use strict";
 
-const VERSION = "evoford-news-pwa-v110";
+const VERSION = "evoford-news-pwa-v111";
 const SHELL = VERSION + "-shell";
 const STATIC = VERSION + "-static";
 const PRECACHE = [
@@ -39,6 +39,7 @@ const PRECACHE = [
   "/news/assets/app-navigation.css?v=20261202-mobile-nav3",
   "/news/assets/app-navigation.js?v=20261209-weeklyedition1",
   "/news/assets/app-navigation.js?v=20261221-tu-republica-pwa1",
+  "/news/assets/app-navigation.js?v=20261221-directory-country-globe1",
   "/news/assets/academy-access.js?v=20261202-login-speed1",
 
 

@@ -79,6 +79,8 @@ function render(article, language, alternates) {
   const title = localizedValue(article, "title", language) || "Evoford News";
   const summary = localizedValue(article, "summary", language);
   const body = localizedValue(article, "content", language);
+  const primaryKeyword = String(language === "en" ? article.seo_keyword_en || "" : article.seo_keyword || "").trim();
+  const secondaryKeywords = String(language === "en" ? article.seo_keywords_en || "" : article.seo_keywords || "").split(",").map(value => value.trim()).filter(Boolean);
   const canonical = articleUrl(slug, language, original);
   const interactive = SITE + "/news/a.html?slug=" + encodeURIComponent(slug) + "&lang=" + language;
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
@@ -105,6 +107,7 @@ ${hreflang}
 <script type="application/ld+json">${JSON.stringify({
     "@context":"https://schema.org","@type":"NewsArticle","headline":title,
     "description":plainText(summary),"inLanguage":language,
+    "keywords":[primaryKeyword,...secondaryKeywords].filter(Boolean),
     "datePublished":article.published_at || undefined,
     "dateModified":article.updated_at || article.published_at || undefined,
     "author":{"@type":"Organization","name":article.author || "Evoford News"},

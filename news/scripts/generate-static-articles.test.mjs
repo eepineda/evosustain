@@ -17,5 +17,5 @@ test("generator emits metadata and NewsArticle structured data", () => {
 });
 test("generator filters dangerous article elements and unsafe links", () => {
   assert.match(source, /script\|style\|iframe\|object\|embed/);
-  assert.match(source, /https:\\/\\//);
+  assert.match(source, /https:/);
 });

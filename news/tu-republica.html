@@ -426,6 +426,9 @@ body.tu-republica-session .masthead,
 body.tu-republica-session .app-bottom-nav{display:none!important}
 body.tu-republica-session main.wrap{margin-top:18px}
 body.tu-republica-session .edition{margin-top:0}
+</style><style id="tu-republica-pwa-navigation">
+@media(max-width:760px){body.tu-republica-session nav.app-bottom-nav{display:grid!important}body.tu-republica-session{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}body.tu-republica-session main.wrap{padding-bottom:12px}}
+@media(min-width:761px){body.tu-republica-session nav.app-bottom-nav{display:none!important}}
 </style><style id="tu-news-return-style">.edition .tu-news-return{display:inline-flex;align-items:center;min-height:26px;padding:6px 9px;border:1px solid #d4dce3;background:#fff;color:#173550;text-decoration:none;font:800 9px Arial,sans-serif;letter-spacing:.12em;white-space:nowrap}.edition .tu-news-return:hover,.edition .tu-news-return:focus-visible{background:#173550;border-color:#173550;color:#fff}@media(max-width:560px){.edition .tu-news-return{order:0}.edition #editionLabel{order:1}.edition #today{order:2}.edition .language-switch{order:3;margin-left:auto}}</style>
 </head>
 <body class="tu-republica-session">
@@ -546,10 +549,16 @@ body.tu-republica-session .edition{margin-top:0}
 </script>
 </section>
 </main>
+<nav class="app-bottom-nav" aria-label="Navegación de la aplicación">
+<a data-primary-section="1" href="/news/aula-innovacion.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v16.5M8 7h8M8 11h7"/></svg></span><span class="nav-label">Academy</span></a>
+<a data-primary-section="2" href="/news/startups.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></span><span class="nav-label">Startups</span></a>
+<a data-primary-section="3" href="/news/tu-republica.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.2 2.4 3.3 5.4 3.3 9s-1.1 6.6-3.3 9M12 3c-2.2 2.4-3.3 5.4-3.3 9s1.1 6.6 3.3 9"/></svg></span><span class="nav-label">Países</span></a>
+<a data-primary-section="4" href="/news/directory.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span class="nav-label">Directorio</span></a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/politica.js?v=20261114-legend-sync1"></script>
 
 
-<script src="assets/app-navigation.js?v=20261209-weeklyedition1" defer></script>
+<script src="assets/app-navigation.js?v=20261221-tu-republica-pwa1" defer></script>
 <script src="assets/pwa.js?v=3" defer></script>
 </body></html>

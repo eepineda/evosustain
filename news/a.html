@@ -156,7 +156,7 @@ async function loadArticle(){
  const summary=english?(a.summary_en||(originalLanguage==="en"?a.summary:"")):(a.summary_es||(originalLanguage==="es"?a.summary:""));
  let body=english?(a.content_en||(originalLanguage==="en"?a.content:a.content)):(a.content_es||(originalLanguage==="es"?a.content:a.content));
  const requestedFields=english?["title_en","content_en"]:["title_es","content_es"];
- const optionalSummaryMissing=!!String(a.summary||"").trim()&&!String(english?a.summary_en:a.summary_es||"").trim();
+ const optionalSummaryMissing=!!String(a.summary||"").trim()&&!String((english?a.summary_en:a.summary_es)||"").trim();
  const missingTranslation=requestedLanguage!==originalLanguage&&(
    requestedFields.some(field=>!String(a[field]||"").trim())||optionalSummaryMissing
  );

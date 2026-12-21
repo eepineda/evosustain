@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build crawlable, static article pages from published Supabase articles.
- * Existing /news/a.html routes remain the interactive canonical experience.
- * Generated pages are progressive SEO/AI-reader entry points and link to it.
+ * Build crawlable static article pages from published Supabase articles.
+ * The original-language URL remains unchanged; an available translation gets
+ * a language-specific child URL and reciprocal hreflang metadata.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -53,26 +53,47 @@ function paragraphHtml(raw) {
   return plainText(raw).split(/\n\s*\n/).filter(Boolean)
     .map(p => "<p>" + escapeHtml(p) + "</p>").join("\n");
 }
-function render(article) {
+function originalLanguage(article) {
+  return String(article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+}
+function localizedValue(article, field, language) {
+  const translated = article[field + "_" + language];
+  return translated || article[field] || "";
+}
+function hasTranslation(article, language) {
+  if (language === originalLanguage(article)) return true;
+  return ["title", "summary", "content"].some(field =>
+    String(article[field + "_" + language] || "").trim().length > 0
+  );
+}
+function articleUrl(slug, language, original) {
+  return SITE + "/news/articulos/" + encodeURIComponent(slug) +
+    (language === original ? "/" : "/" + language + "/");
+}
+function render(article, language, alternates) {
   const slug = safeSlug(article.slug);
   if (!slug) return null;
-  const title = article.title_es || article.title || article.title_en || "Evoford News";
-  const summary = article.summary_es || article.summary || article.summary_en || "";
-  const body = article.content_es || article.content || article.content_en || "";
-  const canonical = SITE + "/news/articulos/" + encodeURIComponent(slug) + "/";
-  const interactive = SITE + "/news/a.html?slug=" + encodeURIComponent(slug);
+  const original = originalLanguage(article);
+  const title = localizedValue(article, "title", language) || "Evoford News";
+  const summary = localizedValue(article, "summary", language);
+  const body = localizedValue(article, "content", language);
+  const canonical = articleUrl(slug, language, original);
+  const interactive = SITE + "/news/a.html?slug=" + encodeURIComponent(slug) + "&lang=" + language;
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
-  const lang = (article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
   const date = article.published_at ? new Date(article.published_at) : null;
   const dateText = date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0,10) : "";
   const articleBody = paragraphHtml(body);
+  const hreflang = Object.entries(alternates).map(([lang, url]) =>
+    '<link rel="alternate" hreflang="' + lang + '" href="' + escapeHtml(url) + '">'
+  ).join("\n");
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${language}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)} | Evoford News</title>
 <meta name="description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
 <link rel="canonical" href="${escapeHtml(canonical)}">
+${hreflang}
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Evoford News">
 <meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
@@ -81,7 +102,8 @@ function render(article) {
 <meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(plainText(summary).slice(0, 200))}">
 <script type="application/ld+json">${JSON.stringify({
     "@context":"https://schema.org","@type":"NewsArticle","headline":title,
-    "description":plainText(summary),"datePublished":article.published_at || undefined,
+    "description":plainText(summary),"inLanguage":language,
+    "datePublished":article.published_at || undefined,
     "dateModified":article.updated_at || article.published_at || undefined,
     "author":{"@type":"Organization","name":article.author || "Evoford News"},
     "publisher":{"@type":"Organization","name":"Evoford News"},
@@ -103,20 +125,20 @@ h1{color:#102b4e;font:800 clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing
 </style>
 </head>
 <body>
-<header><a href="/news/">EVOFORD NEWS</a> · NOTICIAS · OPINIÓN · ANÁLISIS</header>
+<header><a href="/news/">EVOFORD NEWS</a> · ${language === "en" ? "NEWS · OPINION · ANALYSIS" : "NOTICIAS · OPINIÓN · ANÁLISIS"}</header>
 <main>
-<div class="kicker">${escapeHtml(article.category || (lang === "en" ? "NEWS" : "NOTICIAS"))}</div>
+<div class="kicker">${escapeHtml(article.category || (language === "en" ? "NEWS" : "NOTICIAS"))}</div>
 <h1>${escapeHtml(title)}</h1>
 ${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
 <div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(article.country) : ""}</div>
 ${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
 <article class="article-body">${articleBody}</article>
 <div class="actions">
-<a href="${escapeHtml(interactive)}">${lang === "en" ? "Open full article and join the discussion" : "Abrir artículo completo y participar"}</a>
+<a href="${escapeHtml(interactive)}">${language === "en" ? "Open full article and join the discussion" : "Abrir artículo completo y participar"}</a>
 <a class="secondary" href="/news/">Evoford News</a>
 </div>
 </main>
-<footer><a href="/news/legal.html">${lang === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
+<footer><a href="/news/legal.html">${language === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
 </body></html>`;
 }
 async function main() {
@@ -137,25 +159,39 @@ async function main() {
   if (!Array.isArray(articles)) throw new Error("Supabase response was not an article array.");
   await fs.rm(OUT, {recursive:true,force:true});
   await fs.mkdir(OUT, {recursive:true});
-  const urls = [];
+  const sitemapEntries = [];
   let count = 0;
   for (const article of articles) {
-    const html = render(article);
-    if (!html) continue;
     const slug = safeSlug(article.slug);
-    const dir = path.join(OUT, slug);
-    await fs.mkdir(dir, {recursive:true});
-    await fs.writeFile(path.join(dir,"index.html"), html, "utf8");
-    urls.push(SITE + "/news/articulos/" + encodeURIComponent(slug) + "/");
-    count++;
+    if (!slug) continue;
+    const original = originalLanguage(article);
+    const languages = [original, ...["es", "en"].filter(lang => lang !== original && hasTranslation(article, lang))];
+    const alternates = Object.fromEntries(languages.map(lang => [
+      lang, articleUrl(slug, lang, original)
+    ]));
+    alternates["x-default"] = alternates[original];
+    for (const language of languages) {
+      const html = render(article, language, alternates);
+      const relative = language === original ? slug : path.join(slug, language);
+      const dir = path.join(OUT, relative);
+      await fs.mkdir(dir, {recursive:true});
+      await fs.writeFile(path.join(dir,"index.html"), html, "utf8");
+      sitemapEntries.push({url:alternates[language], alternates});
+      count++;
+    }
   }
   const sitemapPath = path.join(ROOT, "news", "sitemap.xml");
   const old = await fs.readFile(sitemapPath,"utf8").catch(()=> '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
   const retained = [...old.matchAll(/<url>[\s\S]*?<\/url>/g)].map(m=>m[0])
     .filter(block=>!block.includes("/news/articulos/"));
-  const generated = urls.map(loc=>"<url><loc>"+escapeHtml(loc)+"</loc></url>");
-  const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...retained,...generated].join("\n")+"\n</urlset>\n";
+  const generated = sitemapEntries.map(entry =>
+    "<url><loc>" + escapeHtml(entry.url) + "</loc>" +
+    Object.entries(entry.alternates).filter(([lang]) => lang !== "x-default")
+      .map(([lang, href]) => '<xhtml:link rel="alternate" hreflang="' + lang + '" href="' + escapeHtml(href) + '"/>').join("") +
+    "</url>"
+  );
+  const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+[...retained,...generated].join("\n")+"\n</urlset>\n";
   await fs.writeFile(sitemapPath,sitemap,"utf8");
-  console.log("Generated "+count+" static article pages and updated news/sitemap.xml.");
+  console.log("Generated "+count+" static article pages (including available translations) and updated news/sitemap.xml.");
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

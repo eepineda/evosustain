@@ -66,20 +66,20 @@ function render(article) {
   const date = article.published_at ? new Date(article.published_at) : null;
   const dateText = date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0,10) : "";
   const articleBody = paragraphHtml(body);
-  return \`<!doctype html>
-<html lang="\${lang}">
+  return `<!doctype html>
+<html lang="${lang}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>\${escapeHtml(title)} | Evoford News</title>
-<meta name="description" content="\${escapeHtml(plainText(summary).slice(0, 300))}">
-<link rel="canonical" href="\${escapeHtml(canonical)}">
+<title>${escapeHtml(title)} | Evoford News</title>
+<meta name="description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
+<link rel="canonical" href="${escapeHtml(canonical)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Evoford News">
-<meta property="og:title" content="\${escapeHtml(title)}"><meta property="og:description" content="\${escapeHtml(plainText(summary).slice(0, 300))}">
-<meta property="og:url" content="\${escapeHtml(canonical)}">\${image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : ""}
-<meta name="twitter:card" content="\${image ? "summary_large_image" : "summary"}">
-<meta name="twitter:title" content="\${escapeHtml(title)}"><meta name="twitter:description" content="\${escapeHtml(plainText(summary).slice(0, 200))}">
-<script type="application/ld+json">\${JSON.stringify({
+<meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
+<meta property="og:url" content="${escapeHtml(canonical)}">${image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : ""}
+<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
+<meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(plainText(summary).slice(0, 200))}">
+<script type="application/ld+json">${JSON.stringify({
     "@context":"https://schema.org","@type":"NewsArticle","headline":title,
     "description":plainText(summary),"datePublished":article.published_at || undefined,
     "dateModified":article.updated_at || article.published_at || undefined,
@@ -105,19 +105,19 @@ h1{color:#102b4e;font:800 clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing
 <body>
 <header><a href="/news/">EVOFORD NEWS</a> · NOTICIAS · OPINIÓN · ANÁLISIS</header>
 <main>
-<div class="kicker">\${escapeHtml(article.category || (lang === "en" ? "NEWS" : "NOTICIAS"))}</div>
-<h1>\${escapeHtml(title)}</h1>
-\${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
-<div class="meta">\${escapeHtml(article.author || "EVOFORD NEWS")}\${dateText ? " · " + escapeHtml(dateText) : ""}\${article.country ? " · " + escapeHtml(article.country) : ""}</div>
-\${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
-<article class="article-body">\${articleBody}</article>
+<div class="kicker">${escapeHtml(article.category || (lang === "en" ? "NEWS" : "NOTICIAS"))}</div>
+<h1>${escapeHtml(title)}</h1>
+${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
+<div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(article.country) : ""}</div>
+${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
+<article class="article-body">${articleBody}</article>
 <div class="actions">
-<a href="\${escapeHtml(interactive)}">\${lang === "en" ? "Open full article and join the discussion" : "Abrir artículo completo y participar"}</a>
+<a href="${escapeHtml(interactive)}">${lang === "en" ? "Open full article and join the discussion" : "Abrir artículo completo y participar"}</a>
 <a class="secondary" href="/news/">Evoford News</a>
 </div>
 </main>
-<footer><a href="/news/legal.html">\${lang === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
-</body></html>\`;
+<footer><a href="/news/legal.html">${lang === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
+</body></html>`;
 }
 async function main() {
   let url = API_URL, key = API_KEY;

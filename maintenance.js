@@ -6,6 +6,8 @@
     pathname === "/news/enviar.html" ||
     pathname === "/news/reader.html" ||
     pathname === "/news/lectura.html" ||
+    pathname.startsWith("/news/articles/") ||
+    pathname.startsWith("/news/articulos/") ||
     pathname.startsWith("/news/admin/") ||
     pathname.startsWith("/app/") ||
     pathname.startsWith("/edwin-portfolio/")

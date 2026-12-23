@@ -100,8 +100,8 @@ test("English static pages localize category and country labels", () => {
 });
 
 test("English SEO URLs use translated title slugs and Spanish URLs remain stable", () => {
-  assert.match(source, /function slugFromTitle/);
-  assert.match(source, /\\/news\\/articles\\/);
-  assert.match(source, /\\/news\\/articulos\\/);
-  assert.match(source, /const alternates = \\{ es: articleUrl\\(slug, "es"\\), en: articleUrl\\(englishSlug, "en"\\) \\}/);
+  assert.ok(source.includes("function slugFromTitle"));
+  assert.ok(source.includes("/news/articles/"));
+  assert.ok(source.includes("/news/articulos/"));
+  assert.ok(source.includes('const alternates = { es: articleUrl(slug, "es"), en: articleUrl(englishSlug, "en") }'));
 });

@@ -119,3 +119,7 @@ test("generator preserves hand-authored HTML articles while refreshing generated
   assert.ok(source.includes("await cleanGeneratedDirectories(OUT_EN)"));
   assert.ok(!source.includes('await fs.rm(OUT_EN, {recursive:true,force:true})'));
 });
+
+test("generator preserves existing Spanish slugs with a trailing hyphen", () => {
+  assert.match(source, /\^\[a-z0-9\]\+\(\?:-\[a-z0-9\]\+\)\*-\?\$/);
+});

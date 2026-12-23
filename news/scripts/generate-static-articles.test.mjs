@@ -35,7 +35,7 @@ test("generator creates static SEO pages only when Spanish and English headlines
   assert.match(source, /hasTranslation\(article, "es"\) \|\| !hasTranslation\(article, "en"\)/);
   assert.match(source, /\["es", "en"\]\.every/);
   assert.match(source, /const languages = \["es", "en"\]/);
-  assert.match(source, /path\.join\(slug, language\)/);
+  assert.ok(source.includes('path.join(language === "en" ? OUT_EN : OUT_ES, languageSlug)'));
 });
 test("each language page and sitemap include reciprocal hreflang references", () => {
   assert.match(source, /hreflang/);

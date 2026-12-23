@@ -105,6 +105,16 @@ function articleUrl(slug, language) {
   const base = language === "en" ? "/news/articles/" : "/news/articulos/";
   return SITE + base + encodeURIComponent(slug) + "/";
 }
+
+async function cleanGeneratedDirectories(directory) {
+  await fs.mkdir(directory, {recursive:true});
+  const entries = await fs.readdir(directory, {withFileTypes:true});
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      await fs.rm(path.join(directory, entry.name), {recursive:true,force:true});
+    }
+  }
+}
 function render(article, language, alternates) {
   const slug = language === "en" ? (slugFromTitle(localizedValue(article, "title", "en")) || (safeSlug(article.slug) + "-en")) : safeSlug(article.slug);
   if (!slug) return null;
@@ -195,10 +205,10 @@ async function main() {
   if (!response.ok) throw new Error("Supabase returned HTTP " + response.status + ": " + (await response.text()).slice(0,500));
   const articles = await response.json();
   if (!Array.isArray(articles)) throw new Error("Supabase response was not an article array.");
-  await fs.rm(OUT_ES, {recursive:true,force:true});
-  await fs.rm(OUT_EN, {recursive:true,force:true});
-  await fs.mkdir(OUT_ES, {recursive:true});
-  await fs.mkdir(OUT_EN, {recursive:true});
+  // Clear only generated article directories. Keep hand-authored .html
+  // files in /news/articles/ so legacy pages and redirects remain available.
+  await cleanGeneratedDirectories(OUT_ES);
+  await cleanGeneratedDirectories(OUT_EN);
   const sitemapEntries = [];
   let count = 0;
   const generatedSlugs = new Set();

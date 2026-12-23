@@ -111,3 +111,11 @@ test("English slug normalization preserves ASCII letters and removes only combin
   assert.ok(!source.includes("replace(/[\\\\u0300-\\\\u036f]/g, \"\")"));
   assert.ok(source.includes('const englishSlugBase = slugFromTitle(englishTitle)'));
 });
+
+test("generator preserves hand-authored HTML articles while refreshing generated directories", () => {
+  assert.match(source, /async function cleanGeneratedDirectories\(directory\)/);
+  assert.match(source, /if \(entry\.isDirectory\(\)\)/);
+  assert.ok(source.includes("await cleanGeneratedDirectories(OUT_ES)"));
+  assert.ok(source.includes("await cleanGeneratedDirectories(OUT_EN)"));
+  assert.ok(!source.includes('await fs.rm(OUT_EN, {recursive:true,force:true})'));
+});

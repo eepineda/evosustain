@@ -46,9 +46,10 @@ test("interactive article links preserve the selected language", () => {
   assert.match(source, /&lang=" \+ language/);
 });
 
-test("generator never falls back to the original-language summary on translated pages", () => {
-  assert.match(source, /if \(language === originalLanguage\(article\)\) return article\[field\] \|\| "";/);
-  assert.match(source, /return article\[field \+ "_" \+ language\] \|\| "";/);
+test("generator prefers explicit locale fields and only falls back for the original language", () => {
+  assert.ok(source.includes('const localized = article[field + "_" + language];'));
+  assert.ok(source.includes('if (String(localized || "").trim()) return localized;'));
+  assert.ok(source.includes('return language === originalLanguage(article) ? article[field] || "" : "";'));
 });
 
 test("legacy HTML articles receive a stable /articulos/ redirect when absent from Supabase", () => {

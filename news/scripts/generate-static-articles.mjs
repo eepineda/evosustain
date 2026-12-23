@@ -27,7 +27,7 @@ function plainText(value = "") {
 }
 function safeSlug(value) {
   const slug = String(value || "").trim().toLowerCase();
-  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
+  if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*-?$/.test(slug)) return null;
   return slug;
 }
 function slugFromTitle(value) {

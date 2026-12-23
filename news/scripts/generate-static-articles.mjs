@@ -222,6 +222,18 @@ async function main() {
       const dir = path.join(language === "en" ? OUT_EN : OUT_ES, languageSlug);
       await fs.mkdir(dir, {recursive:true});
       await fs.writeFile(path.join(dir,"index.html"), html, "utf8");
+      // Keep the former Spanish-slug /en/ URL working while Google and readers
+      // transition to the dedicated English article URL.
+      if (language === "en") {
+        const legacyEnglishDir = path.join(OUT_ES, slug, "en");
+        await fs.mkdir(legacyEnglishDir, {recursive:true});
+        const target = alternates.en;
+        await fs.writeFile(path.join(legacyEnglishDir, "index.html"), `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow">
+<link rel="canonical" href="${escapeHtml(target)}"><meta http-equiv="refresh" content="0;url=${escapeHtml(target)}">
+<title>Article moved | Evoford News</title><script>location.replace(${JSON.stringify(target)});</script></head>
+<body><p>This article has moved to <a href="${escapeHtml(target)}">its English edition</a>.</p></body></html>`, "utf8");
+      }
       sitemapEntries.push({url:alternates[language], alternates});
       count++;
     }

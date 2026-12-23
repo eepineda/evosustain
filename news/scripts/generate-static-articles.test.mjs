@@ -107,7 +107,7 @@ test("English SEO URLs use translated title slugs and Spanish URLs remain stable
 });
 
 test("English slug normalization preserves ASCII letters and removes only combining accents", () => {
-  assert.ok(source.includes(String.raw\`replace(/[\\u0300-\\u036f]/g, "")\`));
-  assert.ok(!source.includes(String.raw\`replace(/[\\\\u0300-\\\\u036f]/g, "")\`));
+  assert.ok(source.includes("replace(/[\\u0300-\\u036f]/g, \"\")"));
+  assert.ok(!source.includes("replace(/[\\\\u0300-\\\\u036f]/g, \"\")"));
   assert.ok(source.includes('const englishSlugBase = slugFromTitle(englishTitle)'));
 });

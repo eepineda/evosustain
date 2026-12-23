@@ -6,6 +6,11 @@ on:
   push:
     branches: ["main"]
 
+  # Refresh published Supabase articles and the sitemap every 30 minutes.
+  # RSS ingestion runs every 15 minutes; this keeps the static site in sync.
+  schedule:
+    - cron: "17,47 * * * *"
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 

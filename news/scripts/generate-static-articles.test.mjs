@@ -98,3 +98,10 @@ test("English static pages localize category and country labels", () => {
   assert.ok(source.includes("localizedLabel(article.category"));
   assert.ok(source.includes("localizedLabel(article.country, language)"));
 });
+
+test("English SEO URLs use translated title slugs and Spanish URLs remain stable", () => {
+  assert.match(source, /function slugFromTitle/);
+  assert.match(source, /\\/news\\/articles\\/);
+  assert.match(source, /\\/news\\/articulos\\/);
+  assert.match(source, /const alternates = \\{ es: articleUrl\\(slug, "es"\\), en: articleUrl\\(englishSlug, "en"\\) \\}/);
+});

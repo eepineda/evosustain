@@ -207,9 +207,14 @@ async function main() {
     const slug = safeSlug(article.slug);
     if (!slug) continue;
     if (!hasTranslation(article, "es") || !hasTranslation(article, "en")) continue;
-    const englishSlug = slugFromTitle(localizedValue(article, "title", "en"));
-    if (!englishSlug || generatedEnglishSlugs.has(englishSlug)) {
-      throw new Error("Missing or duplicate English article slug for: " + slug);
+    const englishTitle = localizedValue(article, "title", "en");
+    const englishSlugBase = slugFromTitle(englishTitle) || (slug + "-en");
+    let englishSlug = englishSlugBase;
+    if (generatedEnglishSlugs.has(englishSlug)) {
+      englishSlug = englishSlugBase + "-" + slug;
+    }
+    if (generatedEnglishSlugs.has(englishSlug)) {
+      throw new Error("Duplicate English article slug after fallback: " + slug);
     }
     const languages = ["es", "en"];
     const alternates = { es: articleUrl(slug, "es"), en: articleUrl(englishSlug, "en") };

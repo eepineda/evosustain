@@ -63,6 +63,26 @@ function localizedValue(article, field, language) {
   if (String(localized || "").trim()) return localized;
   return language === originalLanguage(article) ? article[field] || "" : "";
 }
+function localizedLabel(value, language) {
+  const raw = String(value || "").trim();
+  if (language !== "en") return raw;
+  const translations = {
+    "Internacional": "International",
+    "Nacional": "National",
+    "Política": "Politics",
+    "Economía": "Economy",
+    "Sociedad": "Society",
+    "Cultura": "Culture",
+    "Deportes": "Sports",
+    "Tecnología": "Technology",
+    "Opinión": "Opinion",
+    "Reino Unido": "United Kingdom",
+    "Estados Unidos": "United States",
+    "España": "Spain",
+    "República Dominicana": "Dominican Republic"
+  };
+  return translations[raw] || raw;
+}
 function hasTranslation(article, language) {
   // Only create SEO pages when both Spanish and English have a headline
   // and full article body. Keep incomplete records out of this static feed.
@@ -139,7 +159,7 @@ h1{color:#102b4e;font:800 clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing
 <body>
 <header><a href="/news/">EVOFORD NEWS</a> · ${language === "en" ? "NEWS · OPINION · ANALYSIS" : "NOTICIAS · OPINIÓN · ANÁLISIS"}</header>
 <main>
-<div class="kicker">${escapeHtml(article.category || (language === "en" ? "NEWS" : "NOTICIAS"))}</div>
+<div class="kicker">${escapeHtml(localizedLabel(article.category || (language === "en" ? "NEWS" : "NOTICIAS"), language))}</div>
 <h1>${escapeHtml(title)}</h1>
 ${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
 <div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(article.country) : ""}</div>

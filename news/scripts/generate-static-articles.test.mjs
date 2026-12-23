@@ -89,3 +89,12 @@ test("explicit locale fields take precedence over the unsuffixed original title"
   assert.ok(source.includes('if (String(localized || "").trim()) return localized;'));
   assert.ok(source.includes('return language === originalLanguage(article) ? article[field] || "" : "";'));
 });
+
+
+test("English static pages localize category and country labels", () => {
+  assert.match(source, /function localizedLabel\\(value, language\\)/);
+  assert.match(source, /"Internacional": "International"/);
+  assert.match(source, /"Reino Unido": "United Kingdom"/);
+  assert.match(source, /localizedLabel\\(article\\.category/);
+  assert.match(source, /localizedLabel\\(article\\.country, language\\)/);
+});

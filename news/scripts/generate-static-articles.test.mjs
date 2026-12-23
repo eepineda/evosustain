@@ -24,9 +24,10 @@ test("generator selects translated fields for the requested language", () => {
   assert.match(source, /localizedValue\(article, "summary", language\)/);
   assert.match(source, /localizedValue\(article, "content", language\)/);
 });
-test("generator creates alternate language routes only when headline and full body are translated", () => {
-  assert.match(source, /hasTranslation\(article, lang\)/);
-  assert.match(source, /\["title", "content"\]\.every/);
+test("generator creates static SEO pages only when Spanish and English headlines and full bodies exist", () => {
+  assert.match(source, /hasTranslation\(article, "es"\) \|\| !hasTranslation\(article, "en"\)/);
+  assert.match(source, /\["es", "en"\]\.every/);
+  assert.match(source, /const languages = \["es", "en"\]/);
   assert.match(source, /path\.join\(slug, language\)/);
 });
 test("each language page and sitemap include reciprocal hreflang references", () => {

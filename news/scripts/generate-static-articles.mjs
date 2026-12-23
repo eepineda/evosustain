@@ -162,7 +162,7 @@ h1{color:#102b4e;font:800 clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing
 <div class="kicker">${escapeHtml(localizedLabel(article.category || (language === "en" ? "NEWS" : "NOTICIAS"), language))}</div>
 <h1>${escapeHtml(title)}</h1>
 ${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
-<div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(article.country) : ""}</div>
+<div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(localizedLabel(article.country, language)) : ""}</div>
 ${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
 <article class="article-body">${articleBody}</article>
 <div class="actions">

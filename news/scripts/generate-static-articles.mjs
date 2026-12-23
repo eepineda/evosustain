@@ -106,7 +106,7 @@ function articleUrl(slug, language) {
   return SITE + base + encodeURIComponent(slug) + "/";
 }
 function render(article, language, alternates) {
-  const slug = language === "en" ? slugFromTitle(localizedValue(article, "title", "en")) : safeSlug(article.slug);
+  const slug = language === "en" ? (slugFromTitle(localizedValue(article, "title", "en")) || (safeSlug(article.slug) + "-en")) : safeSlug(article.slug);
   if (!slug) return null;
   const original = originalLanguage(article);
   const title = localizedValue(article, "title", language) || "Evoford News";

@@ -8,7 +8,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, "news", "articulos");
+const OUT_ES = path.join(ROOT, "news", "articulos");
+const OUT_EN = path.join(ROOT, "news", "articles");
 const SITE = (process.env.SITE_URL || "https://evoford.com").replace(/\/+$/, "");
 const API_URL = process.env.SUPABASE_URL;
 const API_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -28,6 +29,11 @@ function safeSlug(value) {
   const slug = String(value || "").trim().toLowerCase();
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
   return slug;
+}
+function slugFromTitle(value) {
+  const slug = String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return safeSlug(slug);
 }
 function safeArticleHtml(raw = "") {
   let html = String(raw || "").replace(/\\(?=<\/?[a-z])/gi, "");
@@ -95,12 +101,12 @@ function hasTranslation(article, language) {
     })
   );
 }
-function articleUrl(slug, language, original) {
-  return SITE + "/news/articulos/" + encodeURIComponent(slug) +
-    (language === original ? "/" : "/" + language + "/");
+function articleUrl(slug, language) {
+  const base = language === "en" ? "/news/articles/" : "/news/articulos/";
+  return SITE + base + encodeURIComponent(slug) + "/";
 }
 function render(article, language, alternates) {
-  const slug = safeSlug(article.slug);
+  const slug = language === "en" ? slugFromTitle(localizedValue(article, "title", "en")) : safeSlug(article.slug);
   if (!slug) return null;
   const original = originalLanguage(article);
   const title = localizedValue(article, "title", language) || "Evoford News";
@@ -108,7 +114,7 @@ function render(article, language, alternates) {
   const body = localizedValue(article, "content", language);
   const primaryKeyword = String(language === "en" ? article.seo_keyword_en || "" : article.seo_keyword || "").trim();
   const secondaryKeywords = String(language === "en" ? article.seo_keywords_en || "" : article.seo_keywords || "").split(",").map(value => value.trim()).filter(Boolean);
-  const canonical = articleUrl(slug, language, original);
+  const canonical = articleUrl(slug, language);
   const interactive = SITE + "/news/a.html?slug=" + encodeURIComponent(slug) + "&lang=" + language;
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
   const date = article.published_at ? new Date(article.published_at) : null;
@@ -189,26 +195,31 @@ async function main() {
   if (!response.ok) throw new Error("Supabase returned HTTP " + response.status + ": " + (await response.text()).slice(0,500));
   const articles = await response.json();
   if (!Array.isArray(articles)) throw new Error("Supabase response was not an article array.");
-  await fs.rm(OUT, {recursive:true,force:true});
-  await fs.mkdir(OUT, {recursive:true});
+  await fs.rm(OUT_ES, {recursive:true,force:true});
+  await fs.rm(OUT_EN, {recursive:true,force:true});
+  await fs.mkdir(OUT_ES, {recursive:true});
+  await fs.mkdir(OUT_EN, {recursive:true});
   const sitemapEntries = [];
   let count = 0;
   const generatedSlugs = new Set();
+  const generatedEnglishSlugs = new Set();
   for (const article of articles) {
     const slug = safeSlug(article.slug);
     if (!slug) continue;
     if (!hasTranslation(article, "es") || !hasTranslation(article, "en")) continue;
-    const original = originalLanguage(article);
+    const englishSlug = slugFromTitle(localizedValue(article, "title", "en"));
+    if (!englishSlug || generatedEnglishSlugs.has(englishSlug)) {
+      throw new Error("Missing or duplicate English article slug for: " + slug);
+    }
     const languages = ["es", "en"];
-    const alternates = Object.fromEntries(languages.map(lang => [
-      lang, articleUrl(slug, lang, original)
-    ]));
-    alternates["x-default"] = alternates[original];
+    const alternates = { es: articleUrl(slug, "es"), en: articleUrl(englishSlug, "en") };
+    alternates["x-default"] = alternates.es;
     generatedSlugs.add(slug);
+    generatedEnglishSlugs.add(englishSlug);
     for (const language of languages) {
       const html = render(article, language, alternates);
-      const relative = language === original ? slug : path.join(slug, language);
-      const dir = path.join(OUT, relative);
+      const languageSlug = language === "en" ? englishSlug : slug;
+      const dir = path.join(language === "en" ? OUT_EN : OUT_ES, languageSlug);
       await fs.mkdir(dir, {recursive:true});
       await fs.writeFile(path.join(dir,"index.html"), html, "utf8");
       sitemapEntries.push({url:alternates[language], alternates});
@@ -225,7 +236,7 @@ async function main() {
     const legacySlug = safeSlug(entry.name.replace(/\.html$/i, ""));
     if (!legacySlug || generatedSlugs.has(legacySlug)) continue;
     const target = "/news/articles/" + encodeURIComponent(entry.name);
-    const aliasDir = path.join(OUT, legacySlug);
+    const aliasDir = path.join(OUT_ES, legacySlug);
     await fs.mkdir(aliasDir, {recursive:true});
     await fs.writeFile(path.join(aliasDir, "index.html"), `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -237,7 +248,7 @@ async function main() {
   const sitemapPath = path.join(ROOT, "news", "sitemap.xml");
   const old = await fs.readFile(sitemapPath,"utf8").catch(()=> '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
   const retained = [...old.matchAll(/<url>[\s\S]*?<\/url>/g)].map(m=>m[0])
-    .filter(block=>!block.includes("/news/articulos/"));
+    .filter(block=>!block.includes("/news/articulos/") && !block.includes("/news/articles/"));
   const generated = sitemapEntries.map(entry =>
     "<url><loc>" + escapeHtml(entry.url) + "</loc>" +
     Object.entries(entry.alternates).filter(([lang]) => lang !== "x-default")

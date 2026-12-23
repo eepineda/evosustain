@@ -19,6 +19,13 @@ test("generator filters dangerous article elements and unsafe links", () => {
   assert.match(source, /script\|style\|iframe\|object\|embed/);
   assert.match(source, /https:/);
 });
+test("published title for each language is reused verbatim in H1, HTML title, Open Graph and NewsArticle", () => {
+  assert.match(source, /const title = localizedValue\(article, "title", language\)/);
+  assert.match(source, /<title>\$\{escapeHtml\(title\)\} \| Evoford News<\/title>/);
+  assert.match(source, /<h1>\$\{escapeHtml\(title\)\}<\/h1>/);
+  assert.match(source, /og:title" content="\$\{escapeHtml\(title\)\}\">/);
+  assert.match(source, /"headline":title/);
+});
 test("generator selects translated fields for the requested language", () => {
   assert.match(source, /localizedValue\(article, "title", language\)/);
   assert.match(source, /localizedValue\(article, "summary", language\)/);

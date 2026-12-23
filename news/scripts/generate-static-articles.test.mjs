@@ -84,7 +84,7 @@ test("editorial form stores separate Spanish and English SEO keyword fields", as
 
 
 test("explicit locale fields take precedence over the unsuffixed original title", () => {
-  assert.match(source, /const localized = article\\[field \\+ "_" \\+ language\\]/);
-  assert.match(source, /if \\(String\\(localized \\|\\| ""\\)\\.trim\\(\\)\\) return localized/);
-  assert.match(source, /language === originalLanguage\\(article\\) \\? article\\[field\\] \\|\\| "" : ""/);
+  assert.ok(source.includes('const localized = article[field + "_" + language];'));
+  assert.ok(source.includes('if (String(localized || "").trim()) return localized;'));
+  assert.ok(source.includes('return language === originalLanguage(article) ? article[field] || "" : "";'));
 });

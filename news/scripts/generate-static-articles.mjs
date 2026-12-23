@@ -61,11 +61,15 @@ function localizedValue(article, field, language) {
   return article[field + "_" + language] || "";
 }
 function hasTranslation(article, language) {
-  if (language === originalLanguage(article)) return true;
-  // Do not publish a language-specific URL unless its headline and full body
-  // are translated. A missing optional summary may remain empty.
+  // Only create SEO pages when both Spanish and English have a headline
+  // and full article body. Keep incomplete records out of this static feed.
   return ["title", "content"].every(field =>
-    String(article[field + "_" + language] || "").trim().length > 0
+    ["es", "en"].every(lang => {
+      const value = lang === originalLanguage(article)
+        ? article[field]
+        : article[field + "_" + lang];
+      return String(value || "").trim().length > 0;
+    })
   );
 }
 function articleUrl(slug, language, original) {
@@ -170,8 +174,9 @@ async function main() {
   for (const article of articles) {
     const slug = safeSlug(article.slug);
     if (!slug) continue;
+    if (!hasTranslation(article, "es") || !hasTranslation(article, "en")) continue;
     const original = originalLanguage(article);
-    const languages = [original, ...["es", "en"].filter(lang => lang !== original && hasTranslation(article, lang))];
+    const languages = ["es", "en"];
     const alternates = Object.fromEntries(languages.map(lang => [
       lang, articleUrl(slug, lang, original)
     ]));

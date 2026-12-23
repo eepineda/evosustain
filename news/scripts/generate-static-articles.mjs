@@ -57,8 +57,11 @@ function originalLanguage(article) {
   return String(article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
 }
 function localizedValue(article, field, language) {
-  if (language === originalLanguage(article)) return article[field] || "";
-  return article[field + "_" + language] || "";
+  // Prefer the explicitly published locale field for BOTH languages.
+  // The unsuffixed field is only a fallback for the article's original language.
+  const localized = article[field + "_" + language];
+  if (String(localized || "").trim()) return localized;
+  return language === originalLanguage(article) ? article[field] || "" : "";
 }
 function hasTranslation(article, language) {
   // Only create SEO pages when both Spanish and English have a headline

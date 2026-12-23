@@ -10,7 +10,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const OUT_ES = path.join(ROOT, "news", "articulos");
 const OUT_EN = path.join(ROOT, "news", "articles");
-const SITE = (process.env.SITE_URL || "https://evoford.com").replace(/\/+$/, "");
+const SITE = "https://evoford.com";
 const API_URL = process.env.SUPABASE_URL;
 const API_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
 

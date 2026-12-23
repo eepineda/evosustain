@@ -123,3 +123,10 @@ test("generator preserves hand-authored HTML articles while refreshing generated
 test("generator preserves existing Spanish slugs with a trailing hyphen", () => {
   assert.match(source, /\^\[a-z0-9\]\+\(\?:-\[a-z0-9\]\+\)\*-\?\$/);
 });
+
+
+test("generated article metadata always uses the official HTTPS origin", () => {
+  assert.match(source, /const SITE = "https:\\/\\/evoford\\.com";/);
+  assert.doesNotMatch(source, /process\\.env\\.SITE_URL/);
+  assert.match(source, /const canonical = articleUrl\\(slug, language\\)/);
+});

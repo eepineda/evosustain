@@ -92,9 +92,13 @@ function shortArticleToken(id){
   return btoa(binary).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");
 }
 function articleUrl(article){
-  const token=shortArticleToken(article&&article.id);
-  const languageQuery="&lang="+currentLanguage;
-  return token?"a.html?i="+token+languageQuery:"articles/plantilla-articulo.html?slug="+encodeURIComponent(article&&article.slug||"")+"&lang="+currentLanguage;
+  const sourceSlug=String(article&&article.slug||"").trim();
+  if(!sourceSlug)return "articles/plantilla-articulo.html?slug=&lang="+currentLanguage;
+  if(currentLanguage==="en"&&hasEnglishEdition(article)){
+    const englishSlug=String(article.title_en||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||sourceSlug+"-en";
+    return "/news/articles/"+encodeURIComponent(englishSlug)+"/";
+  }
+  return "/news/articulos/"+encodeURIComponent(sourceSlug)+"/";
 }
 function hasEnglishEdition(article){
   return !!String(article?.title_en||"").trim() && !!String(article?.content_en||"").trim();

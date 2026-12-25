@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-5JJ2FSP3');</script>
@@ -17,11 +17,11 @@
   <meta name="apple-mobile-web-app-title" content="Evoford News">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="/news/icons/icon-192.svg">
-  <meta name="description" content="Evoford News: noticias internacionales, análisis y opinión.">
+  <meta name="description" content="Evoford News: international news, analysis and opinion from London.">
   <link rel="canonical" href="https://evoford.com/news/">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta property="og:url" content="https://evoford.com/news/">
-  <title>Evoford News</title>
+  <title>Evoford News | International News, Analysis & Opinion</title>
   <link rel="stylesheet" href="assets/style.css?v=20261217-menu-case2">
   <link rel="stylesheet" href="assets/news-core.css?v=1">
 <link rel="stylesheet" href="assets/editorial-premium.css?v=20261115-opinion2">
@@ -509,21 +509,21 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   </div>
 </div>
 <header class="masthead">
-  <div class="topline"><span>Londres · Reino Unido</span><span class="topline-description">INFORMACIÓN · OPINIÓN · ANÁLISIS</span><div class="language-switch language-switch--masthead" aria-label="Language"><button type="button" data-language="es" aria-pressed="true" aria-label="Español" title="Español"><span class="language-flag" aria-hidden="true">🇪🇸</span><span>ES</span></button><button type="button" data-language="en" aria-pressed="false" aria-label="English" title="English"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div></div>
+  <div class="topline"><span>Londres · Reino Unido</span><span class="topline-description">NEWS · OPINION · ANALYSIS</span><div class="language-switch language-switch--masthead" aria-label="Language"><button type="button" data-language="es" aria-pressed="false" aria-label="Español" title="Español"><span class="language-flag" aria-hidden="true">🇪🇸</span><span>ES</span></button><button type="button" data-language="en" aria-pressed="true" aria-label="English" title="English"><span class="language-flag" aria-hidden="true">🇬🇧</span><span>EN</span></button></div></div>
   <a class="brand" href="/news/"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a>
-  <nav class="nav" aria-label="Secciones de EVOFORD NEWS">
-    <a href="/news/" data-es="Portada" data-en="Home">Portada</a>
-    <a href="/news/#section-internacional" data-es="Internacional" data-en="International">Internacional</a>
-    <a href="/news/#section-politica" data-es="Política" data-en="Politics">Política</a>
-    <a href="/news/#section-economia" data-es="Economía" data-en="Economy">Economía</a>
-    <a href="/news/#section-seguridad" data-es="Seguridad" data-en="Security">Seguridad</a>
-    <a href="startups.html" data-es="Startups e innovación" data-en="Startups & innovation">Startups e innovación</a>
+  <nav class="nav" aria-label="EVOFORD NEWS sections">
+    <a href="/news/" data-es="Portada" data-en="Home">Home</a>
+    <a href="/news/#section-internacional" data-es="Internacional" data-en="International">International</a>
+    <a href="/news/#section-politica" data-es="Política" data-en="Politics">Politics</a>
+    <a href="/news/#section-economia" data-es="Economía" data-en="Economy">Economy</a>
+    <a href="/news/#section-seguridad" data-es="Seguridad" data-en="Security">Security</a>
+    <a href="startups.html" data-es="Startups e innovación" data-en="Startups & innovation">Startups & innovation</a>
     <a href="briefing.html" data-es="Evoford briefing" data-en="Evoford briefing">Evoford briefing</a>
-    <a href="/news/#section-opinion-analisis" data-es="Opinión" data-en="Opinion">Opinión</a>
-    <a href="/news/tu-republica.html" data-es="Tu república" data-en="Your republic">Tu república</a>
-    <a href="/news/directory.html" data-es="Directorio" data-en="Directory">Directorio</a>
-    <a href="personas.html" data-es="Personas y talento" data-en="People & talent">Personas y talento</a>
-    <a href="participa.html" data-es="Participa" data-en="Participate">Participa</a>
+    <a href="/news/#section-opinion-analisis" data-es="Opinión" data-en="Opinion">Opinion</a>
+    <a href="/news/tu-republica.html" data-es="Tu república" data-en="Your republic">Your Republic</a>
+    <a href="/news/directory.html" data-es="Directorio" data-en="Directory">Directory</a>
+    <a href="personas.html" data-es="Personas y talento" data-en="People & talent">People & talent</a>
+    <a href="participa.html" data-es="Participa" data-en="Participate">Participate</a>
   </nav>
 </header>
 <div class="top-promo-row" id="topPromoRow">
@@ -656,9 +656,9 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
   if(button)button.setAttribute("aria-label",t.aria);
   if(img)img.setAttribute("alt",t.alt);
  }
- const initial=new URLSearchParams(location.search).get("lang")||localStorage.getItem("evoford-news-language")||"es";
+ const initial=new URLSearchParams(location.search).get("lang")||localStorage.getItem("evoford-news-language")||"en";
  applyCoverLanguage(initial);
- window.addEventListener("evoford:languagechange",event=>applyCoverLanguage(event.detail?.language||"es"));
+ window.addEventListener("evoford:languagechange",event=>applyCoverLanguage(event.detail?.language||"en"));
 })();
 </script>
 </body></html>

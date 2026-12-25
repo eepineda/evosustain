@@ -50,7 +50,7 @@ function safeArticleHtml(raw = "") {
     })
     .replace(/&lt;(\/?(?:a|p|h2|h3|ul|ol|li|strong|b|em|i|blockquote|br|hr)\b)/gi, "<$1")
     .replace(/&gt;/g, ">")
-    .replace(/\(?=<\/?[a-z])/gi, "");
+    .replace(/\\(?=<\/?[a-z])/gi, "");
   // Unwrap Markdown links whose label already contains an HTML anchor.
   html = html.replace(/\[(<a\b[^>]*>[\s\S]*?<\/a>)\]\(https?:\/\/[^)]+\)/gi, "$1");
   // Convert ordinary Markdown links and emphasis into safe HTML before filtering.

@@ -125,7 +125,7 @@ function render(article, language, alternates) {
   const primaryKeyword = String(language === "en" ? article.seo_keyword_en || "" : article.seo_keyword || "").trim();
   const secondaryKeywords = String(language === "en" ? article.seo_keywords_en || "" : article.seo_keywords || "").split(",").map(value => value.trim()).filter(Boolean);
   const canonical = articleUrl(slug, language);
-  const interactive = SITE + "/news/a.html?slug=" + encodeURIComponent(slug) + "&lang=" + language;
+  const interactive = canonical;
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
   const date = article.published_at ? new Date(article.published_at) : null;
   const dateText = date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0,10) : "";

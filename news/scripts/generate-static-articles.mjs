@@ -48,27 +48,27 @@ function safeArticleHtml(raw = "") {
       const point = parseInt(code, 10);
       return point <= 0x10ffff ? String.fromCodePoint(point) : "";
     })
-    .replace(/&lt;(\\/?(?:a|p|h2|h3|ul|ol|li|strong|b|em|i|blockquote|br|hr)\\b)/gi, "<$1")
+    .replace(/&lt;(\/?(?:a|p|h2|h3|ul|ol|li|strong|b|em|i|blockquote|br|hr)\b)/gi, "<$1")
     .replace(/&gt;/g, ">")
-    .replace(/\\\\(?=<\\/?[a-z])/gi, "");
+    .replace(/\\(?=<\/?[a-z])/gi, "");
   // Unwrap Markdown links whose label already contains an HTML anchor.
-  html = html.replace(/\\[(<a\\b[^>]*>[\\s\\S]*?<\\/a>)\\]\\(https?:\\/\\/[^)]+\\)/gi, "$1");
+  html = html.replace(/\[(<a\b[^>]*>[\s\S]*?<\/a>)\]\(https?:\/\/[^)]+\)/gi, "$1");
   // Convert ordinary Markdown links and emphasis into safe HTML before filtering.
-  html = html.replace(/\\[([^\\]\\n]+)\\]\\((https?:\\/\\/[^\\s)]+)(?:\\s+[^)]*)?\\)/g,
+  html = html.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)(?:\s+[^)]*)?\)/g,
     (_m, label, href) => '<a href="' + escapeHtml(href) + '">' + label + "</a>");
-  html = html.replace(/\\*\\*([^*\\n]+)\\*\\*/g, "<strong>$1</strong>");
-  html = html.replace(/__([^_\\n]+)__/g, "<strong>$1</strong>");
-  html = html.replace(/(?<!\\*)\\*([^*\\n]+)\\*(?!\\*)/g, "<em>$1</em>");
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+  html = html.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
   html = html.replace(/&nbsp;/gi, " ");
-  html = html.replace(/<(script|style|iframe|object|embed|form|input|button)[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, "");
-  html = html.replace(/<(script|style|iframe|object|embed|form|input|button)\\b[^>]*\\/?>/gi, "");
-  html = html.replace(/<!--[\\s\\S]*?-->/g, "");
+  html = html.replace(/<(script|style|iframe|object|embed|form|input|button)[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+  html = html.replace(/<(script|style|iframe|object|embed|form|input|button)\b[^>]*\/?>/gi, "");
+  html = html.replace(/<!--[\s\S]*?-->/g, "");
   const allowed = new Set(["p","h2","h3","ul","ol","li","strong","b","em","i","blockquote","br","hr","a"]);
-  html = html.replace(/<\\/?([a-z0-9-]+)(?:\\s[^>]*)?>/gi, (whole, tag) => {
+  html = html.replace(/<\/?([a-z0-9-]+)(?:\s[^>]*)?>/gi, (whole, tag) => {
     const t = tag.toLowerCase();
     if (!allowed.has(t)) return "";
     if (t === "a" && !whole.startsWith("</")) {
-      const href = whole.match(/\\bhref\\s*=\\s*["'](https?:\\/\\/[^"']+)["']/i)?.[1];
+      const href = whole.match(/\bhref\s*=\s*["'](https?:\/\/[^"']+)["']/i)?.[1];
       return href ? '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' : "";
     }
     if (t === "br" || t === "hr") return "<" + t + ">";

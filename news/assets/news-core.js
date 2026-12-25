@@ -29,7 +29,7 @@
       if (SUPPORTED.includes(saved)) return saved;
     } catch (_) {}
     const documentLanguage = (document.documentElement.lang || "").slice(0, 2).toLowerCase();
-    return SUPPORTED.includes(documentLanguage) ? documentLanguage : "es";
+    return SUPPORTED.includes(documentLanguage) ? documentLanguage : "en";
   }
 
   let language = readLanguage();

@@ -82,9 +82,6 @@ async function loadArticle(){
    ({data:a,error}=await client.from("articles").select("*").eq("slug",slug).eq("status","published").maybeSingle());
  }
  if(error||!a){root.innerHTML="<h1>Artículo no disponible</h1><p>La publicación no existe o no está disponible.</p><a class='read-link' href='../'>Volver a portada →</a>";return;}
- let shortToken="";
- const hex=String(a.id||"").replace(/-/g,"").toLowerCase();
- if(/^[0-9a-f]{32}$/.test(hex)){const bytes=new Uint8Array(hex.match(/../g).map(pair=>parseInt(pair,16)));let binary="";bytes.forEach(byte=>binary+=String.fromCharCode(byte));shortToken=btoa(binary).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");const lang=new URLSearchParams(location.search).get("lang")||"es";location.replace("https://evoford.com/news/articulos/"+encodeURIComponent(a.slug||"")+"?lang="+encodeURIComponent(lang));return;}
  const languageParam=new URLSearchParams(location.search).get("lang");
  const storedLanguage=(()=>{try{return localStorage.getItem("evoford-news-language")==="en"?"en":"es"}catch(_e){return "es"}})();
  const requestedLanguage=languageParam==="en"?"en":languageParam==="es"?"es":storedLanguage;
@@ -162,7 +159,7 @@ async function loadArticle(){
  document.documentElement.lang=requestedLanguage;
  document.title=title+" | Evoford News";
  // Enlaces sociales y copia del enlace permanente
- const pageUrl=new URL("../a.html?i="+encodeURIComponent(shortToken)+"&lang="+encodeURIComponent(requestedLanguage),location.href).href;
+ const pageUrl=location.origin+location.pathname;
  const shareText=title+" | Evoford News";
  const setShare=(id,url)=>{const el=document.getElementById(id);if(el)el.href=url;};
  setShare("shareWhatsapp","https://wa.me/?text="+encodeURIComponent(shareText+" "+pageUrl));

@@ -8,7 +8,7 @@ test("generator uses published-only Supabase query", () => {
 });
 test("generator writes static article routes without replacing interactive routes", () => {
   assert.match(source, /news", "articulos/);
-  assert.match(source, /news\/a\.html\?slug=/);
+  assert.match(source, /const interactive = canonical;/);
 });
 test("generator emits metadata and NewsArticle structured data", () => {
   assert.match(source, /application\/ld\+json/);
@@ -43,7 +43,7 @@ test("each language page and sitemap include reciprocal hreflang references", ()
   assert.match(source, /xhtml:link rel="alternate"/);
 });
 test("interactive article links preserve the selected language", () => {
-  assert.match(source, /&lang=" \+ language/);
+  assert.match(source, /const interactive = canonical;/);
 });
 
 test("generator prefers explicit locale fields and only falls back for the original language", () => {

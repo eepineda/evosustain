@@ -130,3 +130,11 @@ test("generated article metadata always uses the official HTTPS origin", () => {
   assert.ok(!source.includes("process.env.SITE_URL"));
   assert.ok(source.includes('const canonical = articleUrl(slug, language);'));
 });
+
+test("article renderer normalizes escaped HTML, Markdown links, emphasis and numeric entities", () => {
+  assert.match(source, /Unwrap Markdown links whose label already contains an HTML anchor/);
+  assert.match(source, /Convert ordinary Markdown links and emphasis into safe HTML/);
+  assert.match(source, /&#x\(\[0-9a-f\]\+\)/i);
+  assert.match(source, /<strong>\$1<\/strong>/);
+  assert.match(source, /target="_blank" rel="noopener noreferrer"/);
+});

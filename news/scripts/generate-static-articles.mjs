@@ -189,59 +189,10 @@ ${hreflang}
     "publisher":{"@type":"Organization","name":"Evoford News"},
     "image":image || undefined,"mainEntityOfPage":canonical
   }).replace(/</g,"\\\\u003c")}</script>
-<style>
-:root{color-scheme:light;--ink:#102b4e;--red:#a9232d;--muted:#627184;--line:#e1e6eb}
-*{box-sizing:border-box}
-body{margin:0;background:#f4f3ef;color:#263443;font:17px/1.82 Georgia,"Times New Roman",serif}
-header,main,footer{width:min(1100px,calc(100% - 40px));margin-left:auto;margin-right:auto}
-header.masthead{padding:0 0 16px;border-bottom:1px solid #d7d6d1;color:var(--ink);font:inherit}
-.masthead .topline{display:flex;justify-content:space-between;gap:12px;padding:14px 0;color:#788391;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-.masthead .brand{display:block;padding:16px 0 20px;color:#102b4e;font:700 clamp(38px,5vw,62px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.055em;text-align:center;text-decoration:none}
-.masthead .brand em{color:#a9232d;font-style:normal}
-.masthead .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;padding:13px 0 12px;border-top:1px solid #d7d6d1;border-bottom:2px solid #102b4e}
-.masthead .nav a{color:#344456;font:700 11px/1.4 Arial,sans-serif;text-decoration:none}
-.masthead .nav a:hover{color:#a9232d}
-header a,footer a{color:inherit;text-decoration:none}
-main{margin:34px auto 42px;background:#f8f7f3;padding:clamp(28px,4.5vw,58px);border:1px solid #e7e5df;border-radius:14px;box-shadow:0 8px 28px rgba(16,43,78,.045)}
-.kicker{color:var(--red);font:800 11px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
-h1{max-width:900px;color:var(--ink);font:800 clamp(38px,5.6vw,64px)/1.06 Arial,Helvetica,sans-serif;letter-spacing:-.045em;margin:22px 0 20px;text-wrap:balance}
-.dek{max-width:900px;margin:0 0 25px;padding:2px 0 2px 20px;border-left:3px solid var(--ink);color:#526171;font:400 clamp(18px,1.8vw,21px)/1.62 Arial,Helvetica,sans-serif;text-align:justify;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal}
-.meta{font:700 10px/1.6 Arial,sans-serif;color:#788391;letter-spacing:.1em;text-transform:uppercase;margin:24px 0}
-.hero{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#eeece6;margin:28px 0}
-.article-body{max-width:710px;margin:30px auto 0}
-.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:justify;text-justify:inter-word;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal}
-.article-body h2,.article-body h3{color:var(--ink);line-height:1.3;margin:2em 0 .8em}
-.article-body a,.article-body a:visited{color:#155b91;font-weight:700;text-decoration:underline;text-decoration-color:#a9232d;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
-.article-body a:hover,.article-body a:focus-visible{color:#a9232d;text-decoration-thickness:2px}
-.article-body a:focus-visible{outline:2px solid #a9232d;outline-offset:3px;border-radius:2px}
-.comments-panel{max-width:710px;margin:42px auto 0;padding:30px 0 8px;border-top:1px solid var(--line)}
-.comments-panel .section-label{color:var(--red);font:800 10px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.comments-panel h2{margin:10px 0 8px;color:var(--ink);font:700 clamp(26px,3vw,32px)/1.2 Georgia,"Times New Roman",serif}
-.comments-panel p{margin:0 0 18px;color:#627184;font:14px/1.65 Arial,Helvetica,sans-serif}
-.comments-panel .comments-link{display:inline-block;padding:13px 18px;background:var(--ink);color:#fff;border-radius:4px;text-decoration:none;font:700 12px/1.4 Arial,sans-serif}
-.comments-panel .comments-link:hover{background:#a9232d}
-.comments-panel .comments-backup{margin-top:12px;font-size:12px}
-footer{padding:0 0 34px;color:#657282;font:12px/1.6 Arial,sans-serif}
-@media(max-width:700px){
- body{font-size:17px;line-height:1.75}
- header,main,footer{width:calc(100% - 20px)}
- header{padding:12px 0 14px}
- .masthead .topline{font-size:9px}
- .masthead .brand{font-size:clamp(34px,10vw,46px);padding:13px 0 16px}
- .masthead .nav{gap:9px 15px}
- main{margin:18px auto 30px;padding:25px 19px;border-radius:10px}
- h1{font-size:clamp(34px,9vw,46px);line-height:1.08;margin:17px 0 19px}
- .dek{font-size:17px;padding-left:15px}
- .meta{margin:19px 0}
- .article-body{margin-top:24px}
- .article-body p{font-size:17px;line-height:1.78}
- .actions{margin-top:30px}
-}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="/news/assets/article-template.css?v=20261226-editorial1">\n
 </head>
 <body>
-<header class="masthead"><div class="topline"><span>${language === "en" ? "LONDON · UNITED KINGDOM" : "LONDRES · REINO UNIDO"}</span><span>${language === "en" ? "INFORMATION · OPINION · ANALYSIS" : "INFORMACIÓN · OPINIÓN · ANÁLISIS"}</span></div><a class="brand" href="/news/">EVOFORD <em>NEWS</em></a><nav class="nav"><a href="/news/">${language === "en" ? "Home" : "Inicio"}</a><a href="/news/#section-internacional">${language === "en" ? "International" : "Internacional"}</a><a href="/news/#section-politica">${language === "en" ? "Politics" : "Política"}</a><a href="/news/#section-economia">${language === "en" ? "Economy" : "Economía"}</a><a href="/news/#section-opinion-analisis">${language === "en" ? "Opinion" : "Opinión"}</a></nav></header>
+<div class="ecosystem-nav"><div class="ecosystem-nav-inner"><a class="ecosystem-mark" href="/news/">EVOFORD <span>NEWS</span></a><nav><a href="/news/">${language === "en" ? "News" : "Noticias"}</a><a href="/evosustain.html">EvoSustain</a></nav></div></div><header class="masthead"><div class="topline"><span>${language === "en" ? "LONDON · UNITED KINGDOM" : "LONDRES · REINO UNIDO"}</span><span>${language === "en" ? "INFORMATION · OPINION · ANALYSIS" : "INFORMACIÓN · OPINIÓN · ANÁLISIS"}</span></div><a class="brand" href="/news/">EVOFORD <em>NEWS</em></a><nav class="nav"><a href="/news/">${language === "en" ? "Home" : "Inicio"}</a><a href="/news/#section-internacional">${language === "en" ? "International" : "Internacional"}</a><a href="/news/#section-politica">${language === "en" ? "Politics" : "Política"}</a><a href="/news/#section-economia">${language === "en" ? "Economy" : "Economía"}</a><a href="/news/#section-opinion-analisis">${language === "en" ? "Opinion" : "Opinión"}</a></nav></header>
 <main>
 <div class="kicker">${escapeHtml(localizedLabel(article.category || (language === "en" ? "NEWS" : "NOTICIAS"), language))}</div>
 <h1>${escapeHtml(title)}</h1>
@@ -256,7 +207,7 @@ ${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml
 <a class="comments-link" href="${escapeHtml(commentsUrl)}">${language === "en" ? "Sign in and leave a comment" : "Iniciar sesión y dejar un comentario"}</a>
 </section>
 </main>
-<footer><a href="/news/legal.html">${language === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
+<footer class="site-footer"><div class="footer-inner"><a class="footer-brand" href="/news/">EVOFORD <em>NEWS</em></a><nav><a href="/news/legal.html">${language === "en" ? "Legal information" : "Información legal"}</a><a href="/news/">${language === "en" ? "News home" : "Portada"}</a></nav><span>© Evoford News · ${language === "en" ? "London, United Kingdom" : "Londres, Reino Unido"}</span></div></footer>
 </body></html>`;
 }
 async function main() {

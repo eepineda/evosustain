@@ -328,7 +328,7 @@ let opinionAuthorsCache=null;
 let opinionAuthorsLoadPromise=null;
 function renderOpinionAuthors(root,data){
  if(!data?.length){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Author profiles will appear here soon.":"Los perfiles de los autores aparecerán aquí próximamente.")+'</p>';return;}
- root.innerHTML='<div class="opinion-authors-heading">'+(currentLanguage==="en"?"AUTHORS & CONTRIBUTORS":"AUTORES Y COLABORADORES")+'</div>'+data.map(author=>'<article class="opinion-author">'+(author.photo_url&&/^https:\/\//i.test(author.photo_url)?'<img class="opinion-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="Retrato de '+escapeHtml(author.name)+'" loading="lazy">':'<span class="opinion-author-placeholder" aria-hidden="true">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>')+'<div class="opinion-author-copy"><h3>'+escapeHtml(author.name)+'</h3>'+(opinionAuthorText(author,"profession")?'<p class="opinion-author-profession">'+escapeHtml(opinionAuthorText(author,"profession"))+'</p>':'')+(opinionAuthorText(author,"bio")?'<p>'+escapeHtml(opinionAuthorText(author,"bio"))+'</p>':'')+'</div></article>').join("");
+ root.innerHTML='<div class="opinion-authors-heading">'+(currentLanguage==="en"?"AUTHORS & CONTRIBUTORS":"AUTORES Y COLABORADORES")+'</div>'+data.map(author=>'<article class="opinion-author">'+(author.photo_url&&/^https:\/\//i.test(author.photo_url)?'<img class="opinion-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="Retrato de '+escapeHtml(author.name)+'" loading="lazy">':'<span class="opinion-author-placeholder" aria-hidden="true">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>')+'<div class="opinion-author-copy"><h3>'+escapeHtml(author.name)+'</h3>'+(opinionAuthorText(author,"profession")?'<p class="opinion-author-profession">'+escapeHtml(opinionAuthorText(author,"profession"))+'</p>':'')+(opinionAuthorText(author,"bio")?'<p>'+escapeHtml(opinionAuthorText(author,"bio"))+'</p>':'')+(author.linkedin_url?'<a class="opinion-author-linkedin" href="'+escapeHtml(author.linkedin_url)+'" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn · '+escapeHtml(author.name)+'">LinkedIn</a>':'')+'</div></article>').join("");
 }
 async function loadOpinionAuthors(){
  const root=document.getElementById("opinionAuthors");if(!root||!window.supabase)return;
@@ -336,7 +336,7 @@ async function loadOpinionAuthors(){
  if(opinionAuthorsLoadPromise){await opinionAuthorsLoadPromise;return;}
  opinionAuthorsLoadPromise=(async()=>{
   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-  const {data,error}=await client.from("opinion_authors").select("name,profession,bio,profession_en,bio_en,photo_url").eq("active",true).order("display_order",{ascending:true}).order("name",{ascending:true});
+  const {data,error}=await client.from("opinion_authors").select("name,profession,bio,profession_en,bio_en,photo_url,linkedin_url").eq("active",true).order("display_order",{ascending:true}).order("name",{ascending:true});
   if(error){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Authors could not be loaded.":"No se pudieron cargar los autores.")+'</p>';console.error("Evoford News authors:",error.message);return;}
   opinionAuthorsCache=data||[];
   renderOpinionAuthors(root,opinionAuthorsCache);

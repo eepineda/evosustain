@@ -323,7 +323,7 @@ function renderOpinionAuthorStories(){
  const root=document.getElementById("latestOpinion");
  if(!root||!opinionAuthorsCache||!publishedArticlesCache)return;
  const en=currentLanguage==="en";
- const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
  const rows=[];
  for(const author of opinionAuthorsCache){
   const fullName=normalize(author.name);if(!fullName)continue;

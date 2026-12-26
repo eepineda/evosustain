@@ -285,3 +285,9 @@ body.article-page #articleView .kicker,
 body.article-page #articleView .lead-meta {
   text-align: left !important;
 }
+
+/* Social links on public opinion author profiles */
+.opinion-author-socials{display:flex;align-items:center;gap:10px;margin-top:9px}
+.opinion-social-link{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;color:var(--navy);border:1px solid var(--line);border-radius:50%;text-decoration:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.opinion-social-link svg{display:block;width:13px;height:13px;fill:currentColor}
+.opinion-social-link:hover,.opinion-social-link:focus-visible{background:var(--navy);color:#fff;border-color:var(--navy);outline:none}

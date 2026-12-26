@@ -629,6 +629,55 @@
     </section>
   </main>
   <footer>© Evoford News · Londres, Reino Unido</footer>
+  <script>
+  (function(){
+    "use strict";
+    function initPromotionWorkspace(){
+      var panel=document.getElementById("editionPromotionWorkspace");
+      var stage=document.getElementById("editionPromotionWorkspaceStage");
+      var frame=document.getElementById("editionPromotionWorkspaceFrame");
+      var status=document.getElementById("editionPromotionWorkspaceStatus");
+      if(!panel||!stage||!frame||panel.dataset.actionsReady==="1")return;
+      panel.dataset.actionsReady="1";
+      var targets={social:"campaignBtn",dossier:"dossierOpenBtn",letter:"letterOpenBtn"};
+      function launch(action){
+        var label={social:"Redes sociales",dossier:"Dossier institucional",letter:"Carta de presentación"}[action];
+        panel.hidden=false;stage.hidden=false;
+        if(status)status.textContent="Abriendo "+label.toLocaleLowerCase("es")+"…";
+        panel.scrollIntoView({behavior:"smooth",block:"start"});
+        var attempts=0;
+        function activate(){
+          try{
+            var doc=frame.contentDocument;
+            var target=doc&&doc.getElementById(targets[action]);
+            if(target){target.click();if(status)status.textContent=label+" abierto. Utiliza la herramienta en este espacio.";return;}
+          }catch(error){
+            if(status)status.textContent="No se pudo abrir la herramienta dentro del espacio editorial.";
+            console.error("Promotion workspace:",error);return;
+          }
+          if(attempts++<30){window.setTimeout(activate,300);return;}
+          if(status)status.textContent="La herramienta no respondió. Recarga el espacio e inténtalo de nuevo.";
+        }
+        if(frame.dataset.ready==="1")activate();
+        else frame.addEventListener("load",function onLoad(){frame.removeEventListener("load",onLoad);frame.dataset.ready="1";activate();},{once:true});
+      }
+      document.querySelectorAll("[data-edition-action]").forEach(function(button){
+        button.addEventListener("click",function(){launch(button.dataset.editionAction);});
+      });
+      document.querySelectorAll('[data-workspace-close="promotion"]').forEach(function(button){
+        button.addEventListener("click",function(){panel.hidden=true;});
+      });
+      document.querySelectorAll('[data-workspace-language="promotion"]').forEach(function(button){
+        button.addEventListener("click",function(){
+          try{var doc=frame.contentDocument;var toggle=doc&&doc.getElementById("languageToggle");if(toggle)toggle.click();}
+          catch(error){console.warn("Promotion language toggle:",error);}
+        });
+      });
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initPromotionWorkspace);
+    else initPromotionWorkspace();
+  })();
+  </script>
   <script defer src="/news/admin/article-editor.js?v=20261210-full-toolbar1"></script>
 </body>
 </html>

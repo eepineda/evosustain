@@ -161,7 +161,7 @@ window.addEventListener("unhandledrejection",function(event){
  document.body.setAttribute("data-admin-workspace",workspace);
  var style=document.createElement("style");
  style.textContent=workspace==="publish"
- ? "#socialHub,#editionCampaignPanel,#campaignBtn,#dossierRoot,#letterStudio{display:none!important}"
+ ? "#socialHub,#editionCampaignPanel,#campaignBtn,#letterStudio{display:none!important}"
  : workspace==="print"
  ? "#printAdvertiserManager,#socialHub,#editionCampaignPanel,#campaignBtn,#printAdvertiserToggle,#refreshBtn,#printBtn,#pngBtn,#dossierRoot,#letterStudio{display:none!important}"
  : "#printAdvertiserManager,#newspaper,#paperSize,#languageToggle,#printAdvertiserToggle,#refreshBtn,#printBtn,#pngBtn{display:none!important}";

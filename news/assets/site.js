@@ -326,13 +326,22 @@ function renderOpinionAuthorStories(){
  const root=document.getElementById("latestOpinion");
  if(!root||!opinionAuthorsCache||!publishedArticlesCache)return;
  const en=currentLanguage==="en";
+ const dateOf=article=>new Date(article.published_at||article.created_at||0).getTime()||0;
+ const titleOf=article=>en?(article.title_en||article.title):(article.title_es||article.title);
+ const summaryOf=article=>en?(article.summary_en||article.summary_es||article.summary||""):(article.summary_es||article.summary||"");
+ const isOpinion=article=>/opini[oó]n|opinion/.test(String([article.category,article.section,article.type,article.content_type,article.kind,...(Array.isArray(article.tags)?article.tags:[])].join(" ")).toLocaleLowerCase());
  const rows=[];
  for(const author of opinionAuthorsCache){
   const fullName=normalizeOpinionName(author.name);
   if(!fullName)continue;
-  const matches=publishedArticlesCache.filter(article=>{
-   if(en&&!hasEnglishEdition(article))return false;
+  const eligible=publishedArticlesCache.filter(article=>!en||hasEnglishEdition(article));
+  const authoredOpinion=eligible.filter(article=>
+   normalizeOpinionName(article.author)===fullName && isOpinion(article)
+  ).sort((a,b)=>dateOf(b)-dateOf(a))[0]||null;
+  const mentionedNews=eligible.filter(article=>{
+   if(isOpinion(article))return false;
    const byline=normalizeOpinionName(article.author);
+   if(byline===fullName)return false;
    const searchable=normalizeOpinionName([
     article.title,article.title_en,article.title_es,
     article.summary,article.summary_en,article.summary_es,
@@ -340,34 +349,46 @@ function renderOpinionAuthorStories(){
     typeof article.content_en==="string"?article.content_en:"",
     typeof article.content_es==="string"?article.content_es:""
    ].join(" "));
-   const titleMatch=normalizeOpinionName([article.title,article.title_en,article.title_es].join(" ")).includes(fullName);
-   const nameParts=fullName.split(" ").filter(Boolean);
-   const strongNameMatch=nameParts.length>=2&&nameParts.every(part=>searchable.includes(part));
-   return byline===fullName || titleMatch || searchable.includes(fullName) || strongNameMatch;
-  }).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
-  if(matches.length)rows.push({author,article:matches[0]});
+   const parts=fullName.split(" ").filter(Boolean);
+   return searchable.includes(fullName)||(parts.length>=2&&parts.every(part=>searchable.includes(part)));
+  }).sort((a,b)=>dateOf(b)-dateOf(a))[0]||null;
+  rows.push({author,authoredOpinion,mentionedNews});
  }
- const heading=en?"LATEST STORIES LINKED TO OUR AUTHORS":"ÚLTIMAS PUBLICACIONES VINCULADAS A NUESTROS AUTORES";
- root.innerHTML='<span class="kicker">'+heading+'</span><div class="opinion-author-stories">'+rows.map(({author,article})=>{
-  const title=en?(article.title_en||article.title):(article.title_es||article.title);
-  const summary=en?(article.summary_en||article.summary_es||article.summary||""):(article.summary_es||article.summary||"");
-  return '<article class="opinion-related-story" data-author-name="'+escapeHtml(normalizeOpinionName(author.name))+'"><div class="opinion-related-byline"><strong>'+escapeHtml(author.name)+'</strong></div><a class="opinion-article-link" href="'+articleUrl(article)+'"><h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
+ const heading=en?"LATEST STORIES LINKED TO OUR AUTHORS":"PUBLICACIONES RELACIONADAS CON CADA AUTOR";
+ const card=(article,kind,author)=>{
+  if(!article)return "";
+  const title=titleOf(article)|| (en?"Untitled story":"Artículo sin título");
+  const summary=summaryOf(article);
+  const label=kind==="opinion"?(en?"LATEST OPINION ARTICLE":"ÚLTIMO ARTÍCULO DE OPINIÓN"):(en?"LATEST NEWS MENTION":"ÚLTIMA NOTICIA QUE LO MENCIONA");
+  return '<article class="opinion-related-story opinion-related-'+kind+'" data-author-name="'+escapeHtml(normalizeOpinionName(author.name))+'"><span class="opinion-related-type">'+label+'</span><a class="opinion-article-link" href="'+articleUrl(article)+'"><h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
+ };
+ root.innerHTML='<span class="kicker">'+heading+'</span><div class="opinion-author-stories">'+rows.map(({author,authoredOpinion,mentionedNews})=>{
+  const cards=card(authoredOpinion,"opinion",author)+card(mentionedNews,"news",author);
+  return cards?cards:'<p class="opinion-no-story">'+(en?"No related publications yet.":"Todavía no hay publicaciones relacionadas.")+'</p>';
  }).join("")+'</div>';
  renderOpinionAuthorPairs();
 }
 function renderOpinionAuthorPairs(){
  const section=document.getElementById("espacio-opinion"),authorRoot=document.getElementById("opinionAuthors"),storyRoot=document.getElementById("latestOpinion");
  if(!section||!authorRoot||!storyRoot)return;
- const profiles=[...authorRoot.querySelectorAll(".opinion-author")],stories=[...storyRoot.querySelectorAll(".opinion-related-story")];
+ const profiles=[...authorRoot.querySelectorAll(".opinion-author")],storyGroups=[...storyRoot.querySelectorAll(".opinion-author-stories")];
  if(!profiles.length)return;
+ const stories=storyGroups[0];
  const pairs=document.createElement("div");pairs.className="opinion-author-pairs";
  profiles.forEach(profile=>{
   const name=normalizeOpinionName(profile.querySelector("h3")?.textContent);
-  const story=stories.find(card=>normalizeOpinionName(card.dataset.authorName)===name);
-  const row=document.createElement("div");row.className="opinion-author-pair";row.appendChild(profile.cloneNode(true));
-  if(story)row.appendChild(story.cloneNode(true));
-  else{const empty=document.createElement("p");empty.className="opinion-no-story";empty.textContent=currentLanguage==="en"?"No recent linked stories.":"Sin noticias recientes vinculadas.";row.appendChild(empty);}
-  pairs.appendChild(row);
+  const row=document.createElement("div");row.className="opinion-author-pair";
+  row.appendChild(profile.cloneNode(true));
+  const related=document.createElement("div");related.className="opinion-author-related";
+  if(stories){
+   [...stories.children].filter(card=>normalizeOpinionName(card.dataset.authorName)===name).forEach(card=>related.appendChild(card.cloneNode(true)));
+  }
+  if(!related.children.length){
+   const empty=document.createElement("p");empty.className="opinion-no-story";
+   empty.textContent=currentLanguage==="en"?"No related publications yet.":"Todavía no hay publicaciones relacionadas.";
+   related.appendChild(empty);
+  }
+  row.appendChild(related);pairs.appendChild(row);
  });
  authorRoot.hidden=true;storyRoot.hidden=true;
  section.querySelector(".opinion-author-pairs")?.remove();

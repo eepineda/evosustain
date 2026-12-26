@@ -152,10 +152,10 @@ async function loadPublishedArticles() {
 
   publishedArticlesLoadPromise = (async () => {
     const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-    let {data,error} = await client.from("articles").select("id,title,title_en,content_en,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured")
+    let {data,error} = await client.from("articles").select("id,title,title_en,content_en,content,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured,published_at")
       .eq("status","published").order("created_at",{ascending:false}).limit(30);
     if(error && String(error.message||"").includes("title_en")){
-      ({data,error}=await client.from("articles").select("id,title,slug,category,author,summary,image_url,created_at,country,region,is_featured")
+      ({data,error}=await client.from("articles").select("id,title,slug,category,author,content,summary,image_url,created_at,country,region,is_featured,published_at")
         .eq("status","published").order("created_at",{ascending:false}).limit(30));
     }
     if (error) {
@@ -166,6 +166,7 @@ async function loadPublishedArticles() {
     }
     publishedArticlesCache = data || [];
     renderPublishedArticles(publishedArticlesCache);
+    renderOpinionAuthorStories();
     window.dispatchEvent(new CustomEvent("evoford:articles-loaded"));
   })().catch(error => {
     container.innerHTML='<p class="muted">'+(currentLanguage==="en"?"A connection error prevented stories from loading.":"Un error de conexión impidió cargar las noticias.")+'</p>';
@@ -238,16 +239,7 @@ function renderPublishedArticles(articles) {
     }
     return matches;
   };
-  const opinionRoot=document.getElementById("latestOpinion");
-  if(opinionRoot){
-    const label=currentLanguage==="en"?"LATEST OPINION ARTICLE":"ÚLTIMO ARTÍCULO DE OPINIÓN";
-    const readLabel=currentLanguage==="en"?"READ ARTICLE":"LEER ARTÍCULO";
-    if(opinionArticle){
-      opinionRoot.innerHTML='<span class="kicker">'+label+'</span><a class="opinion-article-link" href="'+articleUrl(opinionArticle)+'"><h3>'+escapeHtml(currentLanguage==="en"?(opinionArticle.title_en||opinionArticle.title):opinionArticle.title)+'</h3><p>'+escapeHtml(currentLanguage==="en"?(opinionArticle.summary_en||""):(opinionArticle.summary||""))+'</p><span class="read-link">'+readLabel+' ↗</span></a>';
-    }else{
-      opinionRoot.innerHTML='<span class="kicker">'+label+'</span><p class="muted">'+(currentLanguage==="en"?"No opinion articles have been published yet.":"Todavía no hay artículos de opinión publicados.")+'</p>';
-    }
-  }
+  renderOpinionAuthorStories();
 
   const briefItems=remaining.slice(0,3);
   const publicationItems=remaining.slice(3,9);
@@ -326,6 +318,35 @@ function opinionAuthorText(author,field){
 }
 let opinionAuthorsCache=null;
 let opinionAuthorsLoadPromise=null;
+
+function renderOpinionAuthorStories(){
+ const root=document.getElementById("latestOpinion");
+ if(!root||!opinionAuthorsCache||!publishedArticlesCache)return;
+ const en=currentLanguage==="en";
+ const normalize=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+ const rows=[];
+ for(const author of opinionAuthorsCache){
+  const fullName=normalize(author.name);if(!fullName)continue;
+  const matches=publishedArticlesCache.filter(article=>{
+   if(en&&!hasEnglishEdition(article))return false;
+   const byline=normalize(article.author);
+   const body=normalize([article.title,article.title_en,article.summary,article.summary_en,article.content,article.content_en].join(" "));
+   return byline===fullName || body.includes(fullName);
+  }).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
+  if(matches.length)rows.push({author,article:matches[0]});
+ }
+ const heading=en?"LATEST STORIES LINKED TO OUR AUTHORS":"ÚLTIMAS PUBLICACIONES VINCULADAS A NUESTROS AUTORES";
+ if(!rows.length){
+  root.innerHTML='<span class="kicker">'+heading+'</span><p class="muted">'+(en?"Related stories will appear here when an author is credited or explicitly mentioned.":"Aquí aparecerán las noticias cuando un autor figure como firmante o sea mencionado expresamente.")+'</p>';
+  return;
+ }
+ root.innerHTML='<span class="kicker">'+heading+'</span><div class="opinion-author-stories">'+rows.map(({author,article})=>{
+  const title=en?(article.title_en||article.title):(article.title_es||article.title);
+  const summary=en?(article.summary_en||article.summary||""):(article.summary_es||article.summary||"");
+  const portrait=author.photo_url&&/^https:\\/\\//i.test(author.photo_url)?'<img class="opinion-related-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="" loading="lazy">':'<span class="opinion-related-author-initial">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>';
+  return '<article class="opinion-related-story"><div class="opinion-related-byline">'+portrait+'<strong>'+escapeHtml(author.name)+'</strong></div><a class="opinion-article-link" href="'+articleUrl(article)+'">'+articleImage(article,"opinion-related-image")+'<h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
+ }).join("")+'</div>';
+}
 function renderOpinionAuthors(root,data){
  if(!data?.length){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Author profiles will appear here soon.":"Los perfiles de los autores aparecerán aquí próximamente.")+'</p>';return;}
  root.innerHTML='<div class="opinion-authors-heading">'+(currentLanguage==="en"?"AUTHORS & CONTRIBUTORS":"AUTORES Y COLABORADORES")+'</div>'+data.map(author=>'<article class="opinion-author">'+(author.photo_url&&/^https:\/\//i.test(author.photo_url)?'<img class="opinion-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="Retrato de '+escapeHtml(author.name)+'" loading="lazy">':'<span class="opinion-author-placeholder" aria-hidden="true">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>')+'<div class="opinion-author-copy"><h3>'+escapeHtml(author.name)+'</h3>'+(opinionAuthorText(author,"profession")?'<p class="opinion-author-profession">'+escapeHtml(opinionAuthorText(author,"profession"))+'</p>':'')+(opinionAuthorText(author,"bio")?'<p>'+escapeHtml(opinionAuthorText(author,"bio"))+'</p>':'')+(function(){const html=(function(){const links=[["linkedin_url","LinkedIn",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.4H2V22h3.2zM3.6 2A1.9 1.9 0 1 0 3.6 5.8 1.9 1.9 0 0 0 3.6 2M22 13.6c0-4.1-2.2-6-5.1-6a4.4 4.4 0 0 0-4 2.2V8.4H9.7V22h3.2v-7.1c0-1.9.4-3.8 2.8-3.8s2.4 2.2 2.4 3.9V22H22z"/></svg>'],["facebook_url","Facebook",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.9h3l.5-3.5h-3.5V7.4c0-1 .3-1.7 1.8-1.7h1.9V2.6c-.9-.1-1.9-.2-2.8-.2-2.8 0-4.7 1.7-4.7 4.9v2.3H6.6v3.5h3.1V22z"/></svg>'],["instagram_url","Instagram",'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2"/></svg>'],["x_url","X",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.8 5.7 22H2.5l7.3-8.4L1.8 2h6.5l4.5 6.7zm-1.1 18h1.7L7.3 3.9H5.5z"/></svg>'],["tiktok_url","TikTok",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2h3c.2 2.2 1.5 3.8 4 4v3.1a9 9 0 0 1-4-1.2v7.2a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.1.1v3.2a3 3 0 1 0 1.9 2.8z"/></svg>']];return links.filter(([key])=>author[key]&&author[key.replace("_url","_public")]!==false).map(([key,label,svg])=>'<a class="opinion-social-link opinion-social-'+label.toLowerCase()+'" href="'+escapeHtml(author[key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+label+' · '+escapeHtml(author.name)+'" title="'+label+'">'+svg+'</a>').join("");})();return html?'<div class="opinion-author-socials">'+html+'</div>':"";})()+'</div></article>').join("");
@@ -340,6 +361,7 @@ async function loadOpinionAuthors(){
   if(error){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Authors could not be loaded.":"No se pudieron cargar los autores.")+'</p>';console.error("Evoford News authors:",error.message);return;}
   opinionAuthorsCache=data||[];
   renderOpinionAuthors(root,opinionAuthorsCache);
+  renderOpinionAuthorStories();
  })();
  try{await opinionAuthorsLoadPromise;}finally{opinionAuthorsLoadPromise=null;}
 }

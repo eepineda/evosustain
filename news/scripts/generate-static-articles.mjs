@@ -181,18 +181,41 @@ ${hreflang}
     "image":image || undefined,"mainEntityOfPage":canonical
   }).replace(/</g,"\\\\u003c")}</script>
 <style>
-:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#263443;font:17px/1.8 Georgia,"Times New Roman",serif}
-header,main,footer{width:min(900px,calc(100% - 36px));margin:auto}header{padding:25px 0 18px;border-bottom:1px solid #dce2e8;font:700 13px Arial,sans-serif;letter-spacing:.12em;color:#102b4e}
-header a,footer a{color:inherit;text-decoration:none}main{margin:42px auto 60px;background:#fff;padding:clamp(22px,5vw,58px);box-shadow:0 8px 32px #102b4e0b}
-.kicker{color:#a9232d;font:800 11px Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}
-h1{color:#102b4e;font:800 clamp(34px,6vw,58px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:16px 0}
-.dek{font-size:20px;color:#526171;border-left:3px solid #a9232d;padding-left:18px}
-.meta{font:700 11px Arial,sans-serif;color:#788391;letter-spacing:.08em;text-transform:uppercase;margin:24px 0}
-.hero{display:block;width:100%;height:auto;max-height:500px;object-fit:cover;margin:28px 0}
-.article-body{max-width:710px;margin:28px auto}.article-body p{margin:0 0 1.4em}.article-body h2,.article-body h3{color:#102b4e;line-height:1.3;margin:2em 0 .8em}
-.article-body a{color:#102b4e}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:38px;padding-top:24px;border-top:1px solid #e1e6eb}
-.actions a{display:inline-block;padding:12px 16px;background:#102b4e;color:white;text-decoration:none;border-radius:5px;font:700 12px Arial,sans-serif}
-.actions a.secondary{background:#edf1f5;color:#102b4e}footer{padding:0 0 32px;color:#657282;font:12px Arial,sans-serif}
+:root{color-scheme:light;--ink:#102b4e;--red:#a9232d;--muted:#627184;--line:#e1e6eb}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#263443;font:18px/1.82 Georgia,"Times New Roman",serif}
+header,main,footer{width:min(1200px,calc(100% - 48px));margin-left:auto;margin-right:auto}
+header{padding:28px 0 20px;border-bottom:1px solid #dce2e8;color:var(--ink);font:800 13px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+header a,footer a{color:inherit;text-decoration:none}
+header a:hover,footer a:hover{text-decoration:underline;text-underline-offset:3px}
+main{margin:56px auto 64px;background:#fff;padding:clamp(34px,5.5vw,78px);box-shadow:0 8px 32px #102b4e08}
+.kicker{color:var(--red);font:800 11px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+h1{max-width:1050px;color:var(--ink);font:700 clamp(42px,5.6vw,78px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin:22px 0 26px;text-wrap:balance}
+.dek{max-width:1040px;margin:0 0 26px;padding:2px 0 2px 24px;border-left:3px solid var(--red);color:#526171;font:400 clamp(19px,1.8vw,25px)/1.62 Georgia,"Times New Roman",serif}
+.meta{font:700 11px/1.6 Arial,sans-serif;color:#788391;letter-spacing:.1em;text-transform:uppercase;margin:26px 0}
+.hero{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;margin:30px 0}
+.article-body{max-width:960px;margin:34px auto 0}
+.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:left}
+.article-body h2,.article-body h3{color:var(--ink);line-height:1.3;margin:2em 0 .8em}
+.article-body a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:42px auto 0;padding-top:26px;border-top:1px solid var(--line)}
+.actions a{display:inline-block;padding:13px 18px;background:var(--ink);color:white;text-decoration:none;border-radius:5px;font:700 12px/1.4 Arial,sans-serif}
+.actions a:hover{filter:brightness(1.12)}
+.actions a.secondary{background:#edf1f5;color:var(--ink)}
+footer{padding:0 0 34px;color:#657282;font:12px/1.6 Arial,sans-serif}
+@media(max-width:700px){
+ body{font-size:17px;line-height:1.75}
+ header,main,footer{width:calc(100% - 24px)}
+ header{padding:20px 0 15px;font-size:11px}
+ main{margin:22px auto 38px;padding:28px 20px}
+ h1{font-size:clamp(36px,10vw,48px);line-height:1.08;margin:17px 0 21px}
+ .dek{font-size:18px;padding-left:16px}
+ .meta{margin:20px 0}
+ .article-body{margin-top:26px}
+ .article-body p{font-size:17px;line-height:1.78}
+ .actions{margin-top:32px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>

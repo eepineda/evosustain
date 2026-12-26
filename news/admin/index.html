@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./editorial-navigation.css?v=20261213-edition-panels1">
   <link rel="stylesheet" href="./academy-workspace.css?v=20261122-workspace1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="/news/admin/admin-auth.js?v=20261226-linkedin1"></script>
+  <script defer src="/news/admin/admin-auth.js?v=20261226-social2"></script>
   <script defer src="/news/admin/article-management.js?v=20261121-5"></script>
   <script defer src="/news/admin/academy-workspace.js?v=20261122-workspace1"></script>
 </head>
@@ -389,7 +389,7 @@
               <div class="field full"><h3 style="margin:12px 0 0">ENGLISH</h3></div>
               <div class="field"><label for="opinionAuthorProfessionEn">Profession / speciality · English</label><input id="opinionAuthorProfessionEn" maxlength="160" placeholder="Columnist, entrepreneur, technology…"></div>
               <div class="field full"><label for="opinionAuthorBioEn">Short biography · English</label><textarea id="opinionAuthorBioEn" rows="3" maxlength="500" placeholder="Professional biography in English…"></textarea></div>
-              <div class="field full"><label for="opinionAuthorLinkedin">URL de LinkedIn</label><input id="opinionAuthorLinkedin" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/…"></div>
+              <div class="field full"><h3 style="margin:8px 0 0">REDES SOCIALES</h3><p class="muted">Añade solo las redes que quieras mostrar en el perfil público.</p></div><div class="field"><label for="opinionAuthorLinkedin">LinkedIn</label><input id="opinionAuthorLinkedin" type="url" inputmode="url" placeholder="https://www.linkedin.com/in/…"></div><div class="field"><label for="opinionAuthorFacebook">Facebook</label><input id="opinionAuthorFacebook" type="url" inputmode="url" placeholder="https://www.facebook.com/…"></div><div class="field"><label for="opinionAuthorInstagram">Instagram</label><input id="opinionAuthorInstagram" type="url" inputmode="url" placeholder="https://www.instagram.com/…"></div><div class="field"><label for="opinionAuthorX">X</label><input id="opinionAuthorX" type="url" inputmode="url" placeholder="https://x.com/…"></div><div class="field"><label for="opinionAuthorTiktok">TikTok</label><input id="opinionAuthorTiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@…"></div>
               <div class="field full"><label for="opinionAuthorPhotoFile">Fotografía del autor (JPG, PNG o WebP; máximo 8 MB)</label><input id="opinionAuthorPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><button type="button" id="uploadOpinionAuthorPhotoBtn" class="secondary">Subir fotografía</button><p id="opinionAuthorPhotoMessage" class="message" role="status"></p><img id="opinionAuthorPhotoPreview" alt="Vista previa del retrato" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;margin-top:10px"><label for="opinionAuthorPhotoUrl">URL de fotografía</label><input id="opinionAuthorPhotoUrl" type="url" placeholder="https://…"></div>
               <div class="field"><label for="opinionAuthorOrder">Orden de aparición</label><input id="opinionAuthorOrder" type="number" min="0" max="999" value="100"></div>
               <div class="field"><label><input id="opinionAuthorActive" type="checkbox" checked> Mostrar en la web pública</label></div>

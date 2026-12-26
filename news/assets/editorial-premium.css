@@ -434,3 +434,26 @@ body.article-page #articleView .lead-meta {
  display:none!important;
 }
 #espacio-opinion .opinion-related-byline{display:block!important;margin:0 0 9px!important}
+
+
+/* Desktop: keep each author profile and its linked story on the same row. */
+@media (min-width: 701px){
+ #espacio-opinion .opinion-author-pairs{
+  display:flex!important;flex-direction:column!important;width:100%!important;
+ }
+ #espacio-opinion .opinion-author-pair{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:30px!important;
+  width:100%!important;
+ }
+ #espacio-opinion .opinion-author-pair>.opinion-author,
+ #espacio-opinion .opinion-author-pair>.opinion-related-story,
+ #espacio-opinion .opinion-author-pair>.opinion-no-story{
+  grid-column:auto!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;
+ }
+ #espacio-opinion .opinion-author-pair>.opinion-related-story,
+ #espacio-opinion .opinion-author-pair>.opinion-no-story{justify-self:stretch}
+}

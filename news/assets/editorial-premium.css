@@ -294,3 +294,17 @@ body.article-page #articleView .lead-meta {
 
 /* Public opinion author social icons */
 .opinion-author-socials{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}.opinion-author-socials .opinion-social-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #d7dde2;border-radius:50%;color:#173653;background:#fff;text-decoration:none}.opinion-author-socials .opinion-social-link svg{width:14px;height:14px;display:block;fill:currentColor}.opinion-author-socials .opinion-social-link:hover,.opinion-author-socials .opinion-social-link:focus-visible{background:#173653;color:#fff;border-color:#173653}
+
+
+/* Author-linked stories in the homepage opinion area */
+.opinion-author-stories{display:grid;gap:14px;margin-top:16px}
+.opinion-related-story{padding:14px;border:1px solid #ffffff38;border-radius:10px;background:#ffffff0b}
+.opinion-related-byline{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#fff;font:700 12px/1.3 Arial,sans-serif}
+.opinion-related-author-photo,.opinion-related-author-initial{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;border:1px solid #ffffff55}
+.opinion-related-author-initial{display:grid;place-items:center;background:#fff;color:#102b4e;font-weight:800}
+.opinion-related-image{display:block;width:100%;max-height:145px;object-fit:cover;margin:0 0 10px;border-radius:6px}
+.opinion-related-story .opinion-article-link{display:block;color:#fff}
+.opinion-related-story .opinion-article-link h3{margin:0 0 7px;color:#fff;font:700 18px/1.22 Arial,sans-serif}
+.opinion-related-story .opinion-article-link p{margin:0 0 9px;color:#d4deea;font:12px/1.55 Arial,sans-serif}
+.opinion-related-story .read-link{color:#e4c58f}
+@media(max-width:800px){.opinion-author-stories{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}

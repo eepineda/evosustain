@@ -356,11 +356,29 @@ function generate(returnDocument,includeFeature){
   });
  }
  function directoryCountry(item){
+  var identity=[item&&item.name,item&&item.description,item&&item.category].join(" ").toLocaleLowerCase();
+  // For consulates and explicitly named national institutions, show the represented country's flag,
+  // not the country where the office happens to be located.
+  var represented=[
+   {code:"DO",terms:["consulado general dominicano","consulado dominicano","república dominicana","republica dominicana","dominican republic"]},
+   {code:"EC",terms:["consulado de ecuador","consulado general de ecuador","ecuador"]},
+   {code:"CO",terms:["consulado de colombia","colombia"]},
+   {code:"PE",terms:["consulado de peru","consulado del peru","perú","peru"]},
+   {code:"AR",terms:["consulado de argentina","argentina"]},
+   {code:"MX",terms:["consulado de mexico","consulado de méxico","méxico","mexico"]},
+   {code:"US",terms:["consulado de estados unidos","united states consulate"]},
+   {code:"ES",terms:["consulado de españa","consulado de espana","spanish consulate"]},
+   {code:"GB",terms:["consulado británico","consulado britanico","british consulate"]}
+  ];
+  for(var ri=0;ri<represented.length;ri++)if(represented[ri].terms.some(function(t){return identity.indexOf(t)>=0;})){
+   var representedNames={DO:"República Dominicana",EC:"Ecuador",CO:"Colombia",PE:"Perú",AR:"Argentina",MX:"México",US:"Estados Unidos",ES:"España",GB:"Reino Unido"};
+   return{name:representedNames[represented[ri].code],code:represented[ri].code};
+  }
   var raw=String(item&&item.country||"").trim().toUpperCase();
-  var byCode={GB:"Reino Unido",UK:"Reino Unido",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia"};
+  var byCode={GB:"Reino Unido",UK:"Reino Unido",EC:"Ecuador",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia"};
   if(byCode[raw])return{name:byCode[raw],code:raw==="UK"?"GB":raw};
   var normalized=raw.normalize?raw.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""):raw;
-  var names={"REINO UNIDO":"GB","UNITED KINGDOM":"GB","ALEMANIA":"DE","GERMANY":"DE","ITALIA":"IT","ITALY":"IT","BELGICA":"BE","BELGIUM":"BE","ESPANA":"ES","SPAIN":"ES","FRANCIA":"FR","FRANCE":"FR","PAISES BAJOS":"NL","NETHERLANDS":"NL","PORTUGAL":"PT","SUIZA":"CH","SWITZERLAND":"CH","GRECIA":"GR","GREECE":"GR","REPUBLICA DOMINICANA":"DO","DOMINICAN REPUBLIC":"DO","IRLANDA":"IE","IRELAND":"IE","AUSTRIA":"AT","ESTADOS UNIDOS":"US","UNITED STATES":"US","CANADA":"CA","MEXICO":"MX","SUECIA":"SE","SWEDEN":"SE","NORUEGA":"NO","NORWAY":"NO","REPUBLICA CHECA":"CZ","CZECH REPUBLIC":"CZ","RUSIA":"RU","RUSSIA":"RU"};
+  var names={"ECUADOR":"EC","REINO UNIDO":"GB","UNITED KINGDOM":"GB","ALEMANIA":"DE","GERMANY":"DE","ITALIA":"IT","ITALY":"IT","BELGICA":"BE","BELGIUM":"BE","ESPANA":"ES","SPAIN":"ES","FRANCIA":"FR","FRANCE":"FR","PAISES BAJOS":"NL","NETHERLANDS":"NL","PORTUGAL":"PT","SUIZA":"CH","SWITZERLAND":"CH","GRECIA":"GR","GREECE":"GR","REPUBLICA DOMINICANA":"DO","DOMINICAN REPUBLIC":"DO","IRLANDA":"IE","IRELAND":"IE","AUSTRIA":"AT","ESTADOS UNIDOS":"US","UNITED STATES":"US","CANADA":"CA","MEXICO":"MX","SUECIA":"SE","SWEDEN":"SE","NORUEGA":"NO","NORWAY":"NO","REPUBLICA CHECA":"CZ","CZECH REPUBLIC":"CZ","RUSIA":"RU","RUSSIA":"RU"};
   var nameCode=names[normalized];if(nameCode)return{name:byCode[nameCode],code:nameCode};
   var text=[item&&item.city,item&&item.address,item&&item.postcode].join(" ").toLocaleLowerCase();
   var places=[

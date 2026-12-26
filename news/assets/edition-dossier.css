@@ -387,3 +387,16 @@
  body.dossier-printing #dossierRoot .dossier-cover h1{font-size:39pt!important}
  body.dossier-printing #dossierRoot .dossier-article-image{height:58mm!important;max-height:58mm!important}
 }
+
+
+/* PDF dossier: isolate the document from the newspaper/editorial workspace. */
+@media print{
+ html,body{width:210mm!important;min-width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ body.dossier-printing>*:not(#dossierRoot){display:none!important}
+ body.dossier-printing>#dossierRoot{display:block!important;position:static!important;visibility:visible!important;width:210mm!important;max-width:210mm!important;margin:0!important;padding:0!important;background:#fff!important}
+ body.dossier-printing>#dossierRoot *{visibility:visible!important}
+ body.dossier-printing>#dossierRoot .dossier-toolbar{display:none!important}
+ body.dossier-printing>#dossierRoot .dossier-page{display:flex!important;position:relative!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:14mm 15mm 19mm!important;overflow:hidden!important;box-shadow:none!important;break-after:page!important;page-break-after:always!important}
+ body.dossier-printing>#dossierRoot .dossier-page:last-child{break-after:auto!important;page-break-after:auto!important}
+ body.dossier-printing>#dossierRoot .dossier-cover{display:flex!important;background:#102b46!important;padding:23mm 16mm 14mm!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}

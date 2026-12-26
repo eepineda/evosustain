@@ -262,3 +262,26 @@ footer a:not(.footer-brand):hover{color:#fff;text-decoration:underline}
 .opinion-author-copy p{margin:3px 0 0;color:var(--muted);font:11px/1.45 Arial,sans-serif}
 .opinion-author-copy .opinion-author-profession{color:var(--ink);font-weight:700}
 @media(max-width:620px){.opinion-authors{gap:8px}.opinion-author{grid-template-columns:42px minmax(0,1fr);gap:10px}.opinion-author-photo,.opinion-author-placeholder{width:40px;height:40px}}
+
+/* Consistent justified reading for every published article in both languages.
+   Disable automatic word hyphenation so words are never split with inserted hyphens. */
+body.article-page #articleView .dek,
+body.article-page #articleView .article-body,
+body.article-page #articleView .article-body p,
+body.article-page #articleView .article-body li,
+body.article-page #articleView .comments-panel p,
+.article-body p {
+  text-align: justify !important;
+  text-justify: inter-word !important;
+  -webkit-hyphens: none !important;
+  hyphens: none !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+body.article-page #articleView h1,
+body.article-page #articleView h2,
+body.article-page #articleView h3,
+body.article-page #articleView .kicker,
+body.article-page #articleView .lead-meta {
+  text-align: left !important;
+}

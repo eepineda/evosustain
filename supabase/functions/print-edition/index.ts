@@ -97,42 +97,82 @@ Deno.serve(async (req: Request) => {
 
   if (action === "cleanup_old_edition_pdfs") {
     if (!isAdmin) return json({ error: "No tienes permiso para limpiar archivos." }, 403);
-    const keep = new Set([
-      "a-dicio-n-emanal-20261213215924950-es-1797199164950.pdf",
-      "a-dicio-n-emanal-20261213215924950-en-1797199164950.pdf",
-    ]);
-    const bucket = db.storage.from("weekly-editions");
-    const { data: listed, error: listError } = await bucket.list("published", {
-      limit: 1000, sortBy: { column: "name", order: "asc" },
-    });
-    if (listError) {
-      console.error("Storage cleanup listing failed:", listError.message);
-      return json({ error: "No se pudieron enumerar los archivos del bucket." }, 500);
+
+    // Keep the exact files referenced by the latest published edition.
+    // Never hard-code issue dates or storage filenames here.
+    const { data: latest, error: editionError } = await db.from("published_editions")
+      .select("id,title,published_at,pdf_path,pdf_path_en")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (editionError || !latest) {
+      console.error("Storage cleanup could not identify the latest published edition:", editionError?.message);
+      return json({ error: "No se pudo identificar la última edición publicada. No se ha borrado nada." }, 500);
     }
-    const files = (listed || []).filter((item: { name?: string; id?: string | null }) =>
-      item.name && item.id && item.name.toLowerCase().endsWith(".pdf")
-    );
-    const keepFound = [...keep].every((name) => files.some((item: { name?: string }) => item.name === name));
-    if (!keepFound) return json({ error: "No se encuentran ambos PDF que deben conservarse. No se ha borrado nada." }, 409);
-    const pathsToRemove = files.map((item: { name: string }) => `published/${item.name}`)
-      .filter((path: string) => !keep.has(path.split("/").pop() || ""));
+    const paths = [latest.pdf_path, latest.pdf_path_en];
+    if (paths.some((path) => typeof path !== "string" || !path.startsWith("published/") || !path.toLowerCase().endsWith(".pdf"))) {
+      return json({ error: "La última edición no tiene vinculados correctamente los dos PDF (español e inglés). No se ha borrado nada." }, 409);
+    }
+    const keep = new Set(paths.map((path) => path.split("/").pop() as string));
+    if (keep.size !== 2) return json({ error: "Los dos PDF de la edición vigente no son archivos distintos. No se ha borrado nada." }, 409);
+
+    const bucket = db.storage.from("weekly-editions");
+    const listAllPdfs = async () => {
+      const all: Array<{ name: string; id: string | null }> = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await bucket.list("published", {
+          limit: pageSize, offset, sortBy: { column: "name", order: "asc" },
+        });
+        if (error) throw error;
+        const page = (data || []).filter((item: { name?: string; id?: string | null }) =>
+          item.name && item.id && item.name.toLowerCase().endsWith(".pdf")
+        ).map((item: { name: string; id: string | null }) => ({ name: item.name, id: item.id }));
+        all.push(...page);
+        if (!data || data.length < pageSize) break;
+      }
+      return all;
+    };
+
+    let files: Array<{ name: string; id: string | null }>;
+    try { files = await listAllPdfs(); }
+    catch (error) {
+      console.error("Storage cleanup listing failed:", error);
+      return json({ error: "No se pudieron enumerar los PDF del almacenamiento. No se ha borrado nada." }, 500);
+    }
+
+    const missing = [...keep].filter((name) => !files.some((item) => item.name === name));
+    if (missing.length) {
+      return json({ error: "No se encuentran los dos PDF vinculados a la edición vigente. No se ha borrado nada.", missing }, 409);
+    }
+
+    const pathsToRemove = files
+      .filter((item) => !keep.has(item.name))
+      .map((item) => `published/${item.name}`);
     let removed = 0;
     for (let i = 0; i < pathsToRemove.length; i += 100) {
       const batch = pathsToRemove.slice(i, i + 100);
       const { data: result, error: removeError } = await bucket.remove(batch);
       if (removeError) {
         console.error("Storage cleanup removal failed:", removeError.message);
-        return json({ error: "La limpieza quedó incompleta. Revisa el bucket antes de repetirla.", removed, remaining_candidates: pathsToRemove.length - removed }, 502);
+        return json({ error: "La limpieza quedó incompleta. Revisa el almacenamiento antes de repetirla.", removed, remaining_candidates: pathsToRemove.length - removed }, 502);
       }
       removed += (result || []).length;
     }
-    const { data: after, error: verifyError } = await bucket.list("published", { limit: 1000 });
-    if (verifyError) return json({ error: "Se borraron archivos, pero no se pudo verificar el resultado.", removed }, 502);
-    const remainingPdfs = (after || []).filter((item: { name?: string; id?: string | null }) =>
-      item.name && item.id && item.name.toLowerCase().endsWith(".pdf")
-    ).map((item: { name: string }) => item.name);
-    const exactKeep = remainingPdfs.length === 2 && [...keep].every((name) => remainingPdfs.includes(name));
-    return json({ ok: exactKeep, removed, remaining_pdf_count: remainingPdfs.length, preserved: remainingPdfs, verified: exactKeep });
+
+    let remainingPdfs: string[];
+    try { remainingPdfs = (await listAllPdfs()).map((item) => item.name); }
+    catch (error) {
+      console.error("Storage cleanup verification failed:", error);
+      return json({ error: "Se procesó la limpieza, pero no se pudo verificar el resultado.", removed }, 502);
+    }
+    const verified = remainingPdfs.length === 2 && [...keep].every((name) => remainingPdfs.includes(name));
+    return json({
+      ok: verified, verified, removed, remaining_pdf_count: remainingPdfs.length,
+      preserved: remainingPdfs, edition_id: latest.id, edition_title: latest.title,
+      published_at: latest.published_at,
+    });
   }
 
   if (action === "replace_published_pdf") {

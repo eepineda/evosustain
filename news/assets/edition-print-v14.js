@@ -375,7 +375,7 @@ function generate(returnDocument,includeFeature){
    return{name:representedNames[represented[ri].code],code:represented[ri].code};
   }
   var raw=String(item&&item.country||"").trim().toUpperCase();
-  var byCode={GB:"Reino Unido",UK:"Reino Unido",EC:"Ecuador",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia"};
+  var byCode={GB:"Reino Unido",UK:"Reino Unido",EC:"Ecuador",CO:"Colombia",PE:"Perú",AR:"Argentina",DE:"Alemania",IT:"Italia",BE:"Bélgica",ES:"España",FR:"Francia",NL:"Países Bajos",PT:"Portugal",CH:"Suiza",GR:"Grecia",DO:"República Dominicana",IE:"Irlanda",AT:"Austria",US:"Estados Unidos",CA:"Canadá",MX:"México",SE:"Suecia",NO:"Noruega",CZ:"República Checa",RU:"Rusia"};
   if(byCode[raw])return{name:byCode[raw],code:raw==="UK"?"GB":raw};
   var normalized=raw.normalize?raw.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""):raw;
   var names={"ECUADOR":"EC","REINO UNIDO":"GB","UNITED KINGDOM":"GB","ALEMANIA":"DE","GERMANY":"DE","ITALIA":"IT","ITALY":"IT","BELGICA":"BE","BELGIUM":"BE","ESPANA":"ES","SPAIN":"ES","FRANCIA":"FR","FRANCE":"FR","PAISES BAJOS":"NL","NETHERLANDS":"NL","PORTUGAL":"PT","SUIZA":"CH","SWITZERLAND":"CH","GRECIA":"GR","GREECE":"GR","REPUBLICA DOMINICANA":"DO","DOMINICAN REPUBLIC":"DO","IRLANDA":"IE","IRELAND":"IE","AUSTRIA":"AT","ESTADOS UNIDOS":"US","UNITED STATES":"US","CANADA":"CA","MEXICO":"MX","SUECIA":"SE","SWEDEN":"SE","NORUEGA":"NO","NORWAY":"NO","REPUBLICA CHECA":"CZ","CZECH REPUBLIC":"CZ","RUSIA":"RU","RUSSIA":"RU"};
@@ -424,6 +424,13 @@ function generate(returnDocument,includeFeature){
    doc.setFillColor(255,255,255);doc.rect(x,y,w,h,"F");doc.setFillColor(213,0,50);doc.rect(x,y,w*.25,h,"F");doc.rect(x+w*.75,y,w*.25,h,"F");doc.setFillColor(213,0,50);doc.triangle(x+w*.5,y+h*.2,x+w*.38,y+h*.76,x+w*.62,y+h*.76,"F");
   }else if(code==="MX"){
    doc.setFillColor(0,104,71);doc.rect(x,y,w/3,h,"F");doc.setFillColor(255,255,255);doc.rect(x+w/3,y,w/3,h,"F");doc.setFillColor(206,17,38);doc.rect(x+2*w/3,y,w/3,h,"F");
+  }else if(code==="EC"||code==="CO"){
+   var colors=code==="EC"?[[255,221,0],[255,221,0],[0,56,147],[206,17,38]]:[[252,209,22],[37,61,142],[206,17,38]];
+   colors.forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/colors.length,w,h/colors.length,"F");});
+  }else if(code==="PE"){
+   doc.setFillColor(208,28,45);doc.rect(x,y,w/3,h,"F");doc.setFillColor(255,255,255);doc.rect(x+w/3,y,w/3,h,"F");doc.setFillColor(208,28,45);doc.rect(x+2*w/3,y,w/3,h,"F");
+  }else if(code==="AR"){
+   [[116,172,223],[255,255,255],[116,172,223]].forEach(function(col,i){doc.setFillColor.apply(doc,col);doc.rect(x,y+i*h/3,w,h/3,"F");});
   }else if(code==="PT"){
    doc.setFillColor(0,102,0);doc.rect(x,y,w*.4,h,"F");doc.setFillColor(255,0,0);doc.rect(x+w*.4,y,w*.6,h,"F");
   }else if(code==="CH"){

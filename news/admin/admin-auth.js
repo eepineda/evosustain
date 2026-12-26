@@ -500,10 +500,35 @@ async function uploadOpinionAuthorPhoto(){
  catch(error){say("opinionAuthorPhotoMessage","No se pudo subir la fotografía: "+(error.message||"error desconocido"));}
  finally{button.disabled=false;}
 }
+function normalizeSocialUrl(value, network){
+ const raw=String(value||"").trim();if(!raw)return null;
+ if(/^https?:\/\//i.test(raw))return raw;
+ const handle=raw.replace(/^@/,"").replace(/^\/+|\/+$/g,"");
+ const bases={linkedin:"https://www.linkedin.com/in/",facebook:"https://www.facebook.com/",instagram:"https://www.instagram.com/",x:"https://x.com/",tiktok:"https://www.tiktok.com/@"};
+ return bases[network]+handle;
+}
 async function saveOpinionAuthor(event){
- event.preventDefault();const name=$("opinionAuthorName").value.trim(),photo=$("opinionAuthorPhotoUrl").value.trim();if(!name){say("opinionAuthorMessage","Escribe el nombre del autor.");return;}if(photo&&!/^https:\/\//i.test(photo)){say("opinionAuthorMessage","La URL de fotografía debe comenzar por https://.");return;}
- const linkedin=$("opinionAuthorLinkedin").value.trim(),facebook=$("opinionAuthorFacebook").value.trim(),instagram=$("opinionAuthorInstagram").value.trim(),xUrl=$("opinionAuthorX").value.trim(),tiktok=$("opinionAuthorTiktok").value.trim();const socialUrls=[["LinkedIn",linkedin,/^https:\/\/(www\.)?linkedin\.com\//i],["Facebook",facebook,/^https:\/\/(www\.)?facebook\.com\//i],["Instagram",instagram,/^https:\/\/(www\.)?instagram\.com\//i],["X",xUrl,/^https:\/\/(www\.)?(x\.com|twitter\.com)\//i],["TikTok",tiktok,/^https:\/\/(www\.)?tiktok\.com\//i]];const invalidSocial=socialUrls.find(([label,url,pattern])=>url&&!pattern.test(url));if(invalidSocial){say("opinionAuthorMessage","Introduce una URL válida de "+invalidSocial[0]+".");return;}const id=$("opinionAuthorId").value;const payload={name,linkedin_url:linkedin||null,facebook_url:facebook||null,instagram_url:instagram||null,x_url:xUrl||null,tiktok_url:tiktok||null,linkedin_public:$("opinionAuthorLinkedinPublic").checked,facebook_public:$("opinionAuthorFacebookPublic").checked,instagram_public:$("opinionAuthorInstagramPublic").checked,x_public:$("opinionAuthorXPublic").checked,tiktok_public:$("opinionAuthorTiktokPublic").checked,profession:$("opinionAuthorProfession").value.trim()||null,bio:$("opinionAuthorBio").value.trim()||null,profession_en:$("opinionAuthorProfessionEn").value.trim()||null,bio_en:$("opinionAuthorBioEn").value.trim()||null,photo_url:photo||null,display_order:Math.max(0,Math.min(999,Number($("opinionAuthorOrder").value)||0)),active:$("opinionAuthorActive").checked,updated_at:new Date().toISOString()};
- const result=id?await client.from("opinion_authors").update(payload).eq("id",id):await client.from("opinion_authors").insert(payload);if(result.error){say("opinionAuthorMessage","No se pudo guardar: "+result.error.message);return;}say("opinionAuthorMessage","Perfil guardado.");$("opinionAuthorForm").reset();$("opinionAuthorFormPanel").hidden=true;await loadOpinionAuthorsAdmin();
+ event.preventDefault();
+ const form=$("opinionAuthorForm"),button=form.querySelector('button[type="submit"]');
+ const name=$("opinionAuthorName").value.trim(),photo=$("opinionAuthorPhotoUrl").value.trim();
+ if(!name){say("opinionAuthorMessage","Escribe el nombre del autor.");$("opinionAuthorName").focus();return;}
+ if(photo&&!/^https:\/\//i.test(photo)){say("opinionAuthorMessage","La URL de fotografía debe comenzar por https://.");return;}
+ const socials={linkedin:normalizeSocialUrl($("opinionAuthorLinkedin").value,"linkedin"),facebook:normalizeSocialUrl($("opinionAuthorFacebook").value,"facebook"),instagram:normalizeSocialUrl($("opinionAuthorInstagram").value,"instagram"),x:normalizeSocialUrl($("opinionAuthorX").value,"x"),tiktok:normalizeSocialUrl($("opinionAuthorTiktok").value,"tiktok")};
+ const patterns={linkedin:/^https:\/\/(www\.)?linkedin\.com\//i,facebook:/^https:\/\/(www\.)?facebook\.com\//i,instagram:/^https:\/\/(www\.)?instagram\.com\//i,x:/^https:\/\/(www\.)?(x\.com|twitter\.com)\//i,tiktok:/^https:\/\/(www\.)?tiktok\.com\//i};
+ const labels={linkedin:"LinkedIn",facebook:"Facebook",instagram:"Instagram",x:"X",tiktok:"TikTok"};
+ const invalid=Object.keys(socials).find(key=>socials[key]&&!patterns[key].test(socials[key]));
+ if(invalid){say("opinionAuthorMessage","Revisa la dirección de "+labels[invalid]+". Puedes escribir el usuario o pegar el enlace completo.");return;}
+ const id=$("opinionAuthorId").value;
+ const payload={name,linkedin_url:socials.linkedin,facebook_url:socials.facebook,instagram_url:socials.instagram,x_url:socials.x,tiktok_url:socials.tiktok,linkedin_public:$("opinionAuthorLinkedinPublic").checked,facebook_public:$("opinionAuthorFacebookPublic").checked,instagram_public:$("opinionAuthorInstagramPublic").checked,x_public:$("opinionAuthorXPublic").checked,tiktok_public:$("opinionAuthorTiktokPublic").checked,profession:$("opinionAuthorProfession").value.trim()||null,bio:$("opinionAuthorBio").value.trim()||null,profession_en:$("opinionAuthorProfessionEn").value.trim()||null,bio_en:$("opinionAuthorBioEn").value.trim()||null,photo_url:photo||null,display_order:Math.max(0,Math.min(999,Number($("opinionAuthorOrder").value)||0)),active:$("opinionAuthorActive").checked,updated_at:new Date().toISOString()};
+ button.disabled=true;button.textContent="Guardando…";say("opinionAuthorMessage","Guardando el perfil…");
+ try{
+  const result=id?await client.from("opinion_authors").update(payload).eq("id",id):await client.from("opinion_authors").insert(payload);
+  if(result.error)throw result.error;
+  say("opinionAuthorMessage","Perfil guardado correctamente.");
+  await loadOpinionAuthorsAdmin();
+  $("opinionAuthorForm").reset();$("opinionAuthorFormPanel").hidden=true;
+ }catch(error){say("opinionAuthorMessage","No se pudo guardar el perfil: "+(error.message||"Error desconocido")+". Revisa los datos e inténtalo de nuevo.");}
+ finally{button.disabled=false;button.textContent="Guardar perfil";}
 }
 let editionDeliveryHistoryRows=[];
 function renderEditionDeliveryHistory(){

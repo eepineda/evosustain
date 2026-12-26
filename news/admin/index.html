@@ -255,7 +255,7 @@
    else if(action==="letter")controls.letterOpenBtn=true;
    Object.keys(controls).forEach(function(id){var el=d.getElementById(id);if(el)el.style.display=controls[id]?"":"none";});
    var toolbar=d.querySelector(".toolbar");if(toolbar)toolbar.style.display="none";
-   function show(id){var el=d.getElementById(id);if(el){el.hidden=false;el.style.removeProperty("display");if(id==="dossierRoot")el.classList.add("is-active");}}
+   function show(id){var el=d.getElementById(id);if(el){el.hidden=false;el.style.setProperty("display","block","important");if(id==="dossierRoot")el.classList.add("is-active");}}
    if(action==="refresh"||action==="review"||action==="deploy") {show("printAdvertiserManager");show("newspaper");}
    else if(action==="print"||action==="png"||action==="newspaper")show("newspaper");
    else if(action==="coverPreview")show("newspaper");

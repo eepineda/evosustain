@@ -95,7 +95,7 @@ function articleUrl(article){
   const sourceSlug=String(article&&article.slug||"").trim();
   if(!sourceSlug)return "articles/plantilla-articulo.html?slug=&lang="+currentLanguage;
   if(currentLanguage==="en"&&hasEnglishEdition(article)){
-    const englishSlug=String(article.title_en||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||sourceSlug+"-en";
+    const englishSlug=String(article.title_en||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||sourceSlug+"-en";
     return "/news/articles/"+encodeURIComponent(englishSlug)+"/";
   }
   return "/news/articulos/"+encodeURIComponent(sourceSlug)+"/";

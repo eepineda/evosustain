@@ -9,7 +9,7 @@ function articleExcerpt(a,limit){var full=articleBody(a);if(full.length<=limit)r
 function articleTitle(a){return currentLanguage()==="en"?(a.title_en||a.title||a.title_es||"EVOFORD NEWS"):(a.title_es||a.title||a.title_en||"Actualidad EVOFORD NEWS");}
 function articleSummary(a){return currentLanguage()==="en"?(a.summary_en||a.summary||a.summary_es||""):(a.summary_es||a.summary||a.summary_en||"");}
 function footer(n){return '<div class="dossier-footer"><span>EVOFORD NEWS · EDICIÓN INSTITUCIONAL</span><span>'+String(n).padStart(2,"0")+' / 06</span></div>';}
-function header(){var date=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();return '<div class="dossier-top"><span>'+esc(date)+'</span><span>EVOFORD NEWS · DOSSIER INSTITUCIONAL</span></div><div class="dossier-brand">EVOFORD NEWS</div><div class="dossier-tagline">Noticias para entender el mundo</div><div class="dossier-rule"></div><div class="dossier-sections">INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN</div>';}
+function header(){var date=new Date().toLocaleDateString(currentLanguage()==="en"?"en-GB":"es-ES",{day:"numeric",month:"long",year:"numeric"}).toUpperCase();return '<div class="dossier-top"><span>'+esc(date)+'</span><span>EVOFORD NEWS · DOSSIER INSTITUCIONAL</span></div><div class="dossier-brand">EVOFORD NEWS</div><div class="dossier-tagline">Noticias para entender el mundo</div><div class="dossier-rule"></div><div class="dossier-sections">INTERNACIONAL · ECONOMÍA · SOCIEDAD · TECNOLOGÍA · OPINIÓN</div>';}
 function page(n,k,title,deck,body){return '<section class="dossier-page">'+header()+'<div class="dossier-content"><div class="dossier-kicker">'+k+'</div><h1>'+title+'</h1>'+(deck?'<p class="dossier-deck">'+deck+'</p>':'')+body+'</div>'+footer(n)+'</section>';}
 function translateDossier(html){
  var pairs=[
@@ -80,25 +80,25 @@ async function loadDirectoryListings(){
 async function openDossier(){
  await loadDirectoryListings();
  var root=$("#dossierRoot");if(!root){root=document.createElement("div");root.id="dossierRoot";document.body.appendChild(root);}
- root.innerHTML='<div class="dossier-toolbar"><button type="button" class="dossier-back" id="dossierBack">← Volver a edición impresa</button><span class="dossier-status" id="dossierStatus">Dossier institucional · 6 páginas</span><button type="button" id="dossierRefresh">Actualizar contenido</button><button type="button" id="dossierExport">Exportar PDF</button></div>'+build();
+ var en=currentLanguage()==="en";root.innerHTML='<div class="dossier-toolbar"><button type="button" class="dossier-back" id="dossierBack">'+(en?"← Back to print edition":"← Volver a edición impresa")+'</button><span class="dossier-status" id="dossierStatus">'+(en?"Institutional dossier · 6 pages":"Dossier institucional · 6 páginas")+'</span><button type="button" id="dossierRefresh">'+(en?"Refresh content":"Actualizar contenido")+'</button><button type="button" id="dossierExport">'+(en?"Export PDF":"Exportar PDF")+'</button></div>'+build();
  root.classList.add("is-active");document.body.classList.add("dossier-printing");$(".newspaper").hidden=true;var toolbar=$(".toolbar");if(toolbar)toolbar.hidden=true;var hub=$("#socialHub");if(hub)hub.hidden=true;var campaign=$("#editionCampaignPanel");if(campaign)campaign.hidden=true;
  $("#dossierBack").onclick=closeDossier;
  $("#dossierRefresh").onclick=async function(){
   var button=$("#dossierRefresh"),status=$("#dossierStatus");
   if(button.disabled)return;
-  button.disabled=true;button.textContent="Actualizando…";
-  if(status)status.textContent="Actualizando contenido…";
+  button.disabled=true;button.textContent=currentLanguage()==="en"?"Refreshing…":"Actualizando…";
+  if(status)status.textContent=currentLanguage()==="en"?"Refreshing content…":"Actualizando contenido…";
   try{
    await loadDirectoryListings();
    var updatedPages=build();
    root.querySelectorAll(".dossier-page").forEach(function(node){node.remove();});
    root.insertAdjacentHTML("beforeend",updatedPages);
-   if(status)status.textContent=window.EvofordDirectoryLoadError?"Dossier actualizado · directorio no disponible":"Dossier actualizado · 6 páginas";
+   if(status)status.textContent=window.EvofordDirectoryLoadError?(currentLanguage()==="en"?"Dossier updated · directory unavailable":"Dossier actualizado · directorio no disponible"):(currentLanguage()==="en"?"Dossier updated · 6 pages":"Dossier actualizado · 6 páginas");
   }catch(error){
    if(status)status.textContent="No se pudo actualizar: "+(error.message||"Error inesperado");
    console.error("Evoford dossier refresh:",error);
   }finally{
-   button.disabled=false;button.textContent="Actualizar contenido";
+   button.disabled=false;button.textContent=currentLanguage()==="en"?"Refresh content":"Actualizar contenido";
   }
  };
  $("#dossierExport").onclick=exportPDF;
@@ -141,7 +141,7 @@ function init(){var tools=$(".toolbar .tools");if(!tools)return;var button=docum
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 document.addEventListener("edition:languagechange",function(){
  var root=$("#dossierRoot");if(!root||!root.classList.contains("is-active"))return;
- try{root.querySelectorAll(".dossier-page").forEach(function(node){node.remove();});root.insertAdjacentHTML("beforeend",build());var status=$("#dossierStatus");if(status)status.textContent=currentLanguage()==="en"?"Institutional dossier · 6 pages":"Dossier institucional · 12 páginas";var refresh=$("#dossierRefresh"),exportButton=$("#dossierExport"),back=$("#dossierBack");if(refresh)refresh.textContent=currentLanguage()==="en"?"Refresh content":"Actualizar contenido";if(exportButton)exportButton.textContent=currentLanguage()==="en"?"Export PDF":"Exportar PDF";if(back)back.textContent=currentLanguage()==="en"?"← Back to print edition":"← Volver a edición impresa";}catch(error){var status=$("#dossierStatus");if(status)status.textContent=(currentLanguage()==="en"?"Could not translate dossier: ":"No se pudo traducir el dossier: ")+(error.message||"Error");}
+ try{root.querySelectorAll(".dossier-page").forEach(function(node){node.remove();});root.insertAdjacentHTML("beforeend",build());var status=$("#dossierStatus");if(status)status.textContent=currentLanguage()==="en"?"Institutional dossier · 6 pages":"Dossier institucional · 6 páginas";var refresh=$("#dossierRefresh"),exportButton=$("#dossierExport"),back=$("#dossierBack");if(refresh)refresh.textContent=currentLanguage()==="en"?"Refresh content":"Actualizar contenido";if(exportButton)exportButton.textContent=currentLanguage()==="en"?"Export PDF":"Exportar PDF";if(back)back.textContent=currentLanguage()==="en"?"← Back to print edition":"← Volver a edición impresa";}catch(error){var status=$("#dossierStatus");if(status)status.textContent=(currentLanguage()==="en"?"Could not translate dossier: ":"No se pudo traducir el dossier: ")+(error.message||"Error");}
 });
 window.addEventListener("afterprint",function(){if(document.body.classList.contains("dossier-printing"))document.body.classList.remove("dossier-printing");});
 })();

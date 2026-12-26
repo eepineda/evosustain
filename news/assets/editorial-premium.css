@@ -424,3 +424,13 @@ body.article-page #articleView .lead-meta {
  #espacio-opinion .opinion-author-pair>.opinion-related-story,
  #espacio-opinion .opinion-author-pair>.opinion-no-story{margin-left:0!important}
 }
+
+
+/* Opinion story cards are text-only: author portraits remain beside author profiles. */
+#espacio-opinion .opinion-related-story img,
+#espacio-opinion .opinion-related-story picture,
+#espacio-opinion .opinion-related-story .opinion-related-author-photo,
+#espacio-opinion .opinion-related-story .opinion-related-author-initial{
+ display:none!important;
+}
+#espacio-opinion .opinion-related-byline{display:block!important;margin:0 0 9px!important}

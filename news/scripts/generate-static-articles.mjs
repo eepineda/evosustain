@@ -79,9 +79,20 @@ function safeArticleHtml(raw = "") {
 }
 function paragraphHtml(raw) {
   const safe = safeArticleHtml(raw);
-  if (/<(p|h2|h3|ul|ol|blockquote|hr)\b/i.test(safe)) return safe;
-  return plainText(raw).split(/\n\s*\n/).filter(Boolean)
-    .map(p => "<p>" + escapeHtml(p) + "</p>").join("\n");
+  const blocks = safe.match(/<p\\b[\\s\\S]*?<\\/p>/gi) || [];
+  // Reflow imported articles that contain one very long, uninterrupted paragraph.
+  if (blocks.length === 1 && !/<a\\b/i.test(blocks[0])) {
+    const text = plainText(blocks[0]);
+    if (text.length > 420) {
+      const sentences = text.match(/[^.!?]+[.!?]+(?:["'”’)]*)|[^.!?]+$/g) || [text];
+      const groups = [];
+      for (let i = 0; i < sentences.length; i += 3) groups.push(sentences.slice(i, i + 3).join(" ").trim());
+      return groups.filter(Boolean).map(p => "<p>" + escapeHtml(p) + "</p>").join("\\n");
+    }
+  }
+  if (/<(p|h2|h3|ul|ol|blockquote|hr)\\b/i.test(safe)) return safe;
+  return plainText(raw).split(/\\n\\s*\\n/).filter(Boolean)
+    .map(p => "<p>" + escapeHtml(p) + "</p>").join("\\n");
 }
 function originalLanguage(article) {
   return String(article.language || "es").toLowerCase().startsWith("en") ? "en" : "es";

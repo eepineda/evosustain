@@ -419,3 +419,62 @@
  body.dossier-printing #dossierRoot .dossier-news-card h2{font-size:11pt!important}
  body.dossier-printing #dossierRoot .dossier-news-card p{font-size:8pt!important;line-height:1.32!important}
 }
+
+/* PREMIUM EDITORIAL ART DIRECTION — six-page institutional dossier */
+#dossierRoot{background:#e6e9ed;color:#182b40;font-family:Georgia,"Times New Roman",serif}
+#dossierRoot .dossier-page{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:210mm;height:297mm;min-height:297mm;margin:0 auto 8mm;padding:14mm 15mm 13mm;background:#fff;border:0;border-top:5px solid #9e3445;box-shadow:0 8px 28px rgba(16,35,56,.12);overflow:hidden}
+#dossierRoot .dossier-top{display:flex;align-items:center;gap:8mm;justify-content:space-between;margin:0 0 4mm;padding:0 0 2.5mm;border-bottom:1px solid #cbd3dc;color:#657487;font:700 6.5pt/1.4 Arial,sans-serif;letter-spacing:.12em}
+#dossierRoot .dossier-brand{color:#122b45;text-align:left;font:700 25pt/.95 Georgia,serif;letter-spacing:-.8pt}
+#dossierRoot .dossier-tagline{text-align:left;margin:1.5mm 0 2.5mm;color:#788596;font:italic 8pt Georgia,serif}
+#dossierRoot .dossier-rule{height:1px;margin:0 0 2.5mm;background:#9e3445}
+#dossierRoot .dossier-sections{text-align:left;padding:0 0 3mm;border:0;color:#344f6b;font:700 6pt/1.4 Arial,sans-serif;letter-spacing:.1em}
+#dossierRoot .dossier-content{flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;padding-top:3mm}
+#dossierRoot .dossier-kicker{display:flex;align-items:center;gap:3mm;margin:0 0 2.5mm;color:#9e3445;font:700 7pt/1.2 Arial,sans-serif;letter-spacing:.16em}
+#dossierRoot .dossier-kicker:after{content:"";height:1px;flex:1;background:#d9dfe5}
+#dossierRoot .dossier-page:not(.dossier-cover) h1{max-width:165mm;margin:0 0 3mm;color:#132b43;font:700 27pt/1.02 Georgia,serif;letter-spacing:-.65pt}
+#dossierRoot .dossier-page:not(.dossier-cover) .dossier-deck{margin:0 0 4mm!important;padding:0 0 4mm;border-bottom:1px solid #d6dde5;color:#5f6f80!important;font:italic 11pt/1.35 Georgia,serif}
+#dossierRoot .dossier-page:not(.dossier-cover) h2{margin:4mm 0 2.5mm;padding:0;border:0;color:#183a59;font:700 13pt/1.1 Georgia,serif}
+#dossierRoot .dossier-page:not(.dossier-cover) h2:after{content:"";display:block;width:18mm;height:2px;margin-top:1.5mm;background:#9e3445}
+#dossierRoot .dossier-page:not(.dossier-cover) h3{margin:0 0 2mm;color:#9e3445;font:700 7pt/1.25 Arial,sans-serif;letter-spacing:.12em}
+#dossierRoot .dossier-page:not(.dossier-cover) p{margin:0 0 2.5mm;color:#354354;font:9pt/1.42 Georgia,serif}
+#dossierRoot .dossier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm;margin:3mm 0}
+#dossierRoot .dossier-grid article{min-width:0;padding:4mm;background:#f5f7f9;border:1px solid #e0e5ea;border-top:2px solid #294866;border-radius:0}
+#dossierRoot .dossier-card{margin:3mm 0;padding:4mm 5mm;background:#f4f6f8;border-left:3px solid #9e3445}
+#dossierRoot .dossier-card p{margin:0;font-size:8.5pt!important}
+#dossierRoot .dossier-footer{display:flex;flex:0 0 auto;justify-content:space-between;margin-top:auto;padding-top:2.5mm;border-top:1px solid #d4dbe2;color:#788493;font:700 6pt/1.2 Arial,sans-serif;letter-spacing:.1em}
+#dossierRoot .dossier-cover{justify-content:flex-start;background:#122d49;color:#fff;border-top:7px solid #a83a4d;padding:18mm 17mm 14mm}
+#dossierRoot .dossier-cover .dossier-top{margin-bottom:17mm;padding-bottom:3mm;border-color:#60768d;color:#d9e2eb}
+#dossierRoot .dossier-cover .dossier-brand{color:#fff;text-align:left;font-size:43pt;letter-spacing:-1.6pt}
+#dossierRoot .dossier-cover .dossier-tagline{margin:3mm 0 0;color:#d6e0e9;font-size:11pt}
+#dossierRoot .dossier-cover .dossier-rule{width:34mm;height:3px;margin:13mm 0 9mm;background:#b44859}
+#dossierRoot .dossier-cover h1{max-width:160mm;margin:0 0 7mm;color:#fff;font:700 40pt/.98 Georgia,serif;letter-spacing:-1pt}
+#dossierRoot .dossier-cover .dossier-deck{max-width:145mm;margin:0!important;padding:0;border:0;color:#dce5ed!important;font:13pt/1.45 Georgia,serif}
+#dossierRoot .dossier-cover-meta{position:absolute;left:17mm;right:17mm;bottom:24mm;padding-top:4mm;border-top:1px solid #657b91;color:#dce5ed;font:700 7pt/1.7 Arial,sans-serif;letter-spacing:.12em}
+#dossierRoot .dossier-cover-meta strong{display:block;margin-bottom:2mm;color:#fff;font-size:8pt}
+#dossierRoot .dossier-cover .dossier-footer{border-color:#657b91;color:#dce5ed}
+#dossierRoot .dossier-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4mm;margin:2mm 0 0;align-items:start}
+#dossierRoot .dossier-news-card{min-width:0;padding:0 0 3mm;border:0;border-bottom:1px solid #d5dce4;break-inside:avoid}
+#dossierRoot .dossier-news-image{width:100%;height:39mm;margin:0 0 2.5mm;overflow:hidden;background:#e9edf1}
+#dossierRoot .dossier-news-image img{display:block;width:100%;height:100%;object-fit:cover}
+#dossierRoot .dossier-news-meta{margin:0 0 2mm;color:#a0394a;font:700 6pt/1.3 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+#dossierRoot .dossier-news-card h2{margin:0 0 2mm;padding:0;border:0;color:#142e48;font:700 12pt/1.08 Georgia,serif;letter-spacing:-.15pt;overflow-wrap:anywhere}
+#dossierRoot .dossier-news-card h2:after{display:none}
+#dossierRoot .dossier-news-card p{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#475668;font:8pt/1.36 Georgia,serif}
+#dossierRoot .dossier-news-placeholder{display:flex;height:100%;align-items:center;justify-content:center;background:#edf1f4;color:#8492a1;font:700 7pt Arial,sans-serif;letter-spacing:.14em}
+#dossierRoot .dossier-article-page .dossier-note{margin-top:3mm;color:#778493;font:italic 7pt/1.3 Georgia,serif}
+#dossierRoot .dossier-quote{margin:6mm 0;padding:3mm 0 3mm 5mm;border-left:3px solid #a83a4d;color:#1a3a59;font:700 17pt/1.2 Georgia,serif}
+#dossierRoot .dossier-list{margin:2mm 0 4mm;padding-left:5mm}
+#dossierRoot .dossier-list li{margin-bottom:2mm;color:#354354;font:9pt/1.4 Georgia,serif}
+@media print{
+ body.dossier-printing #dossierRoot .dossier-page{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:14mm 15mm 13mm!important;border-top:5px solid #9e3445!important;box-shadow:none!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body.dossier-printing #dossierRoot .dossier-cover{padding:18mm 17mm 14mm!important;background:#122d49!important;border-top:7px solid #a83a4d!important}
+ body.dossier-printing #dossierRoot .dossier-cover .dossier-top{margin-bottom:17mm!important}
+ body.dossier-printing #dossierRoot .dossier-cover .dossier-brand{font-size:43pt!important}
+ body.dossier-printing #dossierRoot .dossier-cover h1{font-size:40pt!important}
+ body.dossier-printing #dossierRoot .dossier-content{overflow:hidden!important}
+ body.dossier-printing #dossierRoot .dossier-news-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4mm!important}
+ body.dossier-printing #dossierRoot .dossier-news-image{height:39mm!important}
+ body.dossier-printing #dossierRoot .dossier-news-card h2{font-size:12pt!important}
+ body.dossier-printing #dossierRoot .dossier-news-card p{font-size:8pt!important;line-height:1.36!important}
+ body.dossier-printing #dossierRoot .dossier-footer{position:static!important;margin-top:auto!important}
+}

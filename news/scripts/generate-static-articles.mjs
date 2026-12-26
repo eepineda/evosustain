@@ -174,9 +174,9 @@ ${hreflang}
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Evoford News">
 <meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
-<meta property="og:url" content="${escapeHtml(canonical)}">${image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : ""}
+<meta property="og:url" content="${escapeHtml(canonical)}">${image ? '<meta property="og:image" content="' + escapeHtml(image) + '"><meta property="og:image:alt" content="' + escapeHtml(title) + '">' : ""}
 <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">
-<meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(plainText(summary).slice(0, 200))}">
+<meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(plainText(summary).slice(0, 200))}">${image ? '<meta name="twitter:image" content="' + escapeHtml(image) + '"><meta name="twitter:image:alt" content="' + escapeHtml(title) + '">' : ""}
 <script type="application/ld+json">${JSON.stringify({
     "@context":"https://schema.org","@type":"NewsArticle","headline":title,
     "description":plainText(summary),"inLanguage":language,
@@ -205,7 +205,7 @@ main{margin:34px auto 42px;background:#f8f7f3;padding:clamp(28px,4.5vw,58px);bor
 h1{max-width:900px;color:var(--ink);font:800 clamp(38px,5.6vw,64px)/1.06 Arial,Helvetica,sans-serif;letter-spacing:-.045em;margin:22px 0 20px;text-wrap:balance}
 .dek{max-width:900px;margin:0 0 25px;padding:2px 0 2px 20px;border-left:3px solid var(--ink);color:#526171;font:400 clamp(18px,1.8vw,21px)/1.62 Arial,Helvetica,sans-serif}
 .meta{font:700 10px/1.6 Arial,sans-serif;color:#788391;letter-spacing:.1em;text-transform:uppercase;margin:24px 0}
-.hero{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;margin:28px 0}
+.hero{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#eeece6;margin:28px 0}
 .article-body{max-width:710px;margin:30px auto 0}
 .article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:justify;text-justify:inter-word}
 .article-body h2,.article-body h3{color:var(--ink);line-height:1.3;margin:2em 0 .8em}

@@ -224,3 +224,10 @@
 #opinionAuthorForm .field:has(.social-public-toggle)>input:focus-visible{outline:2px solid #397da8;outline-offset:2px}
 #opinionAuthorMessage{display:block;margin-top:12px;font-weight:600}
 @media(max-width:640px){#opinionAuthorForm .field:has(.social-public-toggle){padding:12px}}
+
+/* Compact, aligned social visibility controls in author editor */
+#opinionAuthorForm .field:has(.social-public-toggle){display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:12px 14px;background:#f7f9fb;border:1px solid #dce3e8;border-radius:10px;min-width:0}
+#opinionAuthorForm .field:has(.social-public-toggle)>label:first-child{margin:0 0 2px;font-weight:700}
+#opinionAuthorForm .field:has(.social-public-toggle)>input[type=text]{width:100%;max-width:100%;box-sizing:border-box;min-height:40px}
+#opinionAuthorForm .field .social-public-toggle{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;margin:2px 0 0;padding:0;font-size:13px;line-height:1.3;font-weight:500;white-space:normal}
+#opinionAuthorForm .field .social-public-toggle input[type=checkbox]{display:inline-block!important;appearance:auto!important;-webkit-appearance:checkbox!important;width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;margin:0!important;padding:0!important;flex:0 0 15px!important;accent-color:#17466d}

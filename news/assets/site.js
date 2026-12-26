@@ -345,6 +345,19 @@ function renderOpinionAuthorStories(){
   const summary=en?(article.summary_en||article.summary||""):(article.summary_es||article.summary||"");
   const portrait=author.photo_url&&/^https:\/\//i.test(author.photo_url)?'<img class="opinion-related-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="" loading="lazy">':'<span class="opinion-related-author-initial">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>';
   return '<article class="opinion-related-story"><div class="opinion-related-byline">'+portrait+'<strong>'+escapeHtml(author.name)+'</strong></div><a class="opinion-article-link" href="'+articleUrl(article)+'"><h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
+  const section=document.getElementById("espacio-opinion"),authorRoot=document.getElementById("opinionAuthors"),storyRoot=document.getElementById("latestOpinion");
+  if(section&&authorRoot&&storyRoot){
+   const profiles=[...authorRoot.querySelectorAll(":scope > .opinion-author")],stories=[...storyRoot.querySelectorAll(".opinion-related-story")];
+   const pairs=document.createElement("div");pairs.className="opinion-author-pairs";
+   profiles.forEach(profile=>{
+    const name=profile.querySelector("h3")?.textContent?.trim().toLocaleLowerCase();
+    const story=stories.find(card=>card.querySelector(".opinion-related-byline strong")?.textContent?.trim().toLocaleLowerCase()===name);
+    const row=document.createElement("div");row.className="opinion-author-pair";row.appendChild(profile);
+    if(story)row.appendChild(story);else{const empty=document.createElement("p");empty.className="opinion-no-story";empty.textContent=en?"No recent linked stories.":"Sin noticias recientes vinculadas.";row.appendChild(empty);}
+    pairs.appendChild(row);
+   });
+   authorRoot.hidden=true;storyRoot.hidden=true;section.querySelector(".opinion-author-pairs")?.remove();section.appendChild(pairs);
+  }
  }).join("")+'</div>';
 }
 function renderOpinionAuthors(root,data){

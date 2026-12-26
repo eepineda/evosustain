@@ -291,3 +291,6 @@ body.article-page #articleView .lead-meta {
 .opinion-social-link{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;color:var(--navy);border:1px solid var(--line);border-radius:50%;text-decoration:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .opinion-social-link svg{display:block;width:13px;height:13px;fill:currentColor}
 .opinion-social-link:hover,.opinion-social-link:focus-visible{background:var(--navy);color:#fff;border-color:var(--navy);outline:none}
+
+/* Public opinion author social icons */
+.opinion-author-socials{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}.opinion-author-socials .opinion-social-link{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid #d7dde2;border-radius:50%;color:#173653;background:#fff;text-decoration:none}.opinion-author-socials .opinion-social-link svg{width:14px;height:14px;display:block;fill:currentColor}.opinion-author-socials .opinion-social-link:hover,.opinion-author-socials .opinion-social-link:focus-visible{background:#173653;color:#fff;border-color:#173653}

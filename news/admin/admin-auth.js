@@ -504,7 +504,7 @@ function normalizeSocialUrl(value, network){
  const raw=String(value||"").trim();if(!raw)return null;
  if(/^https?:\/\//i.test(raw))return raw;
  const handle=raw.replace(/^@/,"").replace(/^\/+|\/+$/g,"");
- const bases={linkedin:"https://www.linkedin.com/in/",facebook:"https://www.facebook.com/",instagram:"https://www.instagram.com/",x:"https://x.com/",tiktok:"https://www.tiktok.com/@"};
+ const bases={linkedin:"https://www.linkedin.com/in/",facebook:"https://facebook.com/",instagram:"https://www.instagram.com/",x:"https://x.com/",tiktok:"https://www.tiktok.com/@"};
  return bases[network]+handle;
 }
 async function saveOpinionAuthor(event){

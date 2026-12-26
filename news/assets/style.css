@@ -768,3 +768,34 @@ html body .submenu a::first-letter {
 @media print{
   .technology-academy-promo{background:#193653!important}
 }
+
+
+/* Unified justified reading layout — Spanish and English article editions. */
+body.article-page #articleView,
+body.article-page #articleView .dek,
+body.article-page #articleView .article-body,
+body.article-page #articleView .article-body p,
+body.article-page #articleView .article-body li,
+body.article-page #articleView .comments-panel p,
+body.article-page #articleView .source-credit,
+body:not(.article-page) main,
+body:not(.article-page) main .dek,
+body:not(.article-page) main .article-body,
+body:not(.article-page) main .article-body p,
+body:not(.article-page) main .article-body li,
+body:not(.article-page) main .comments-panel p {
+  text-align: justify !important;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+body.article-page #articleView h1,
+body.article-page #articleView .kicker,
+body.article-page #articleView .lead-meta,
+body:not(.article-page) main h1,
+body:not(.article-page) main h2,
+body:not(.article-page) main h3,
+body:not(.article-page) main .kicker,
+body:not(.article-page) main .meta,
+body:not(.article-page) main .comments-panel .section-label {
+  text-align: left !important;
+}

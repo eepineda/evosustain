@@ -340,7 +340,10 @@ function renderOpinionAuthorStories(){
     typeof article.content_en==="string"?article.content_en:"",
     typeof article.content_es==="string"?article.content_es:""
    ].join(" "));
-   const titleMatch=normalizeOpinionName([article.title,article.title_en,article.title_es].join(" ")).includes(fullName);\n   const nameParts=fullName.split(" ").filter(Boolean);\n   const strongNameMatch=nameParts.length>=2&&nameParts.every(part=>searchable.includes(part));\n   return byline===fullName || titleMatch || searchable.includes(fullName) || strongNameMatch;
+   const titleMatch=normalizeOpinionName([article.title,article.title_en,article.title_es].join(" ")).includes(fullName);
+   const nameParts=fullName.split(" ").filter(Boolean);
+   const strongNameMatch=nameParts.length>=2&&nameParts.every(part=>searchable.includes(part));
+   return byline===fullName || titleMatch || searchable.includes(fullName) || strongNameMatch;
   }).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
   if(matches.length)rows.push({author,article:matches[0]});
  }

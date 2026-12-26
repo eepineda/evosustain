@@ -168,7 +168,7 @@ function render(article, language, alternates) {
 <meta name="theme-color" content="#102b4e">
 <link rel="stylesheet" href="/news/assets/style.css?v=20261226-justified1">
 <link rel="stylesheet" href="/news/assets/news-core.css?v=20261226-article-brand">
-<link rel="stylesheet" href="/news/assets/editorial-premium.css?v=20261226-article-brand">
+<link rel="stylesheet" href="/news/assets/editorial-premium.css?v=20261226-justification2">
 <title>${escapeHtml(title)} | Evoford News</title>
 <meta name="description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
 <link rel="canonical" href="${escapeHtml(canonical)}">
@@ -205,11 +205,11 @@ header a,footer a{color:inherit;text-decoration:none}
 main{margin:34px auto 42px;background:#f8f7f3;padding:clamp(28px,4.5vw,58px);border:1px solid #e7e5df;border-radius:14px;box-shadow:0 8px 28px rgba(16,43,78,.045)}
 .kicker{color:var(--red);font:800 11px/1.4 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
 h1{max-width:900px;color:var(--ink);font:800 clamp(38px,5.6vw,64px)/1.06 Arial,Helvetica,sans-serif;letter-spacing:-.045em;margin:22px 0 20px;text-wrap:balance}
-.dek{max-width:900px;margin:0 0 25px;padding:2px 0 2px 20px;border-left:3px solid var(--ink);color:#526171;font:400 clamp(18px,1.8vw,21px)/1.62 Arial,Helvetica,sans-serif}
+.dek{max-width:900px;margin:0 0 25px;padding:2px 0 2px 20px;border-left:3px solid var(--ink);color:#526171;font:400 clamp(18px,1.8vw,21px)/1.62 Arial,Helvetica,sans-serif;text-align:justify;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal}
 .meta{font:700 10px/1.6 Arial,sans-serif;color:#788391;letter-spacing:.1em;text-transform:uppercase;margin:24px 0}
 .hero{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#eeece6;margin:28px 0}
 .article-body{max-width:710px;margin:30px auto 0}
-.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:justify;text-justify:inter-word}
+.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:justify;text-justify:inter-word;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:normal}
 .article-body h2,.article-body h3{color:var(--ink);line-height:1.3;margin:2em 0 .8em}
 .article-body a,.article-body a:visited{color:#155b91;font-weight:700;text-decoration:underline;text-decoration-color:#a9232d;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
 .article-body a:hover,.article-body a:focus-visible{color:#a9232d;text-decoration-thickness:2px}

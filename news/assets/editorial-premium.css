@@ -457,3 +457,32 @@ body.article-page #articleView .lead-meta {
  #espacio-opinion .opinion-author-pair>.opinion-related-story,
  #espacio-opinion .opinion-author-pair>.opinion-no-story{justify-self:stretch}
 }
+
+
+/* Ensure the source containers disappear after their content is moved into paired rows.
+   Author styles define display:grid, so the native [hidden] rule must be reinforced. */
+#espacio-opinion #opinionAuthors[hidden],
+#espacio-opinion #latestOpinion[hidden]{
+ display:none!important;
+}
+#espacio-opinion>.opinion-author-pairs{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;
+}
+#espacio-opinion>.opinion-author-pairs>.opinion-author-pair{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;
+ gap:clamp(18px,3vw,34px)!important;
+ width:100%!important;
+}
+#espacio-opinion .opinion-author-pair>.opinion-related-story,
+#espacio-opinion .opinion-author-pair>.opinion-no-story{
+ align-self:center!important;
+}
+@media(max-width:700px){
+ #espacio-opinion>.opinion-author-pairs>.opinion-author-pair{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}

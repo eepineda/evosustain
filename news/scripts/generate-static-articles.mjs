@@ -189,7 +189,7 @@ ${hreflang}
     "publisher":{"@type":"Organization","name":"Evoford News"},
     "image":image || undefined,"mainEntityOfPage":canonical
   }).replace(/</g,"\\\\u003c")}</script>
-<link rel="stylesheet" href="/news/assets/article-template.css?v=20261226-editorial1">\n
+<link rel="stylesheet" href="/news/assets/article-template.css?v=20261226-spacing2">\n
 </head>
 <body>
 <div class="ecosystem-nav"><div class="ecosystem-nav-inner"><a class="ecosystem-mark" href="/news/">EVOFORD <span>NEWS</span></a><nav><a href="/news/">${language === "en" ? "News" : "Noticias"}</a><a href="/evosustain.html">EvoSustain</a></nav></div></div><header class="masthead"><div class="topline"><span>${language === "en" ? "LONDON · UNITED KINGDOM" : "LONDRES · REINO UNIDO"}</span><span>${language === "en" ? "INFORMATION · OPINION · ANALYSIS" : "INFORMACIÓN · OPINIÓN · ANÁLISIS"}</span></div><a class="brand" href="/news/">EVOFORD <em>NEWS</em></a><nav class="nav"><a href="/news/">${language === "en" ? "Home" : "Inicio"}</a><a href="/news/#section-internacional">${language === "en" ? "International" : "Internacional"}</a><a href="/news/#section-politica">${language === "en" ? "Politics" : "Política"}</a><a href="/news/#section-economia">${language === "en" ? "Economy" : "Economía"}</a><a href="/news/#section-opinion-analisis">${language === "en" ? "Opinion" : "Opinión"}</a></nav></header>

@@ -153,7 +153,7 @@ async function loadPublishedArticles() {
   publishedArticlesLoadPromise = (async () => {
     const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
     let {data,error} = await client.from("articles").select("id,title,title_en,content_en,content,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured,published_at")
-      .eq("status","published").order("created_at",{ascending:false}).limit(30);
+      .eq("status","published").order("created_at",{ascending:false}).limit(100);
     if(error && String(error.message||"").includes("title_en")){
       ({data,error}=await client.from("articles").select("id,title,slug,category,author,content,summary,image_url,created_at,country,region,is_featured,published_at")
         .eq("status","published").order("created_at",{ascending:false}).limit(30));
@@ -331,7 +331,7 @@ function renderOpinionAuthorStories(){
    if(en&&!hasEnglishEdition(article))return false;
    const byline=normalize(article.author);
    const body=normalize([article.title,article.title_en,article.summary,article.summary_en,article.content,article.content_en].join(" "));
-   return byline===fullName||body.includes(fullName);
+   return byline===fullName||byline.includes(fullName)||body.includes(fullName);
   }).sort((x,y)=>new Date(y.published_at||y.created_at||0)-new Date(x.published_at||x.created_at||0));
   if(matches.length)rows.push({author,article:matches[0]});
  }
@@ -347,18 +347,21 @@ function renderOpinionAuthorStories(){
 function renderOpinionAuthorPairs(){
  const section=document.getElementById("espacio-opinion"),authorRoot=document.getElementById("opinionAuthors"),storyRoot=document.getElementById("latestOpinion");
  if(!section||!authorRoot||!storyRoot)return;
+ const normalizeName=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
  const profiles=[...authorRoot.querySelectorAll(".opinion-author")],stories=[...storyRoot.querySelectorAll(".opinion-related-story")];
  if(!profiles.length)return;
  const pairs=document.createElement("div");pairs.className="opinion-author-pairs";
  profiles.forEach(profile=>{
-  const name=profile.querySelector("h3")?.textContent?.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const story=stories.find(card=>card.dataset.authorName===name);
+  const name=normalizeName(profile.querySelector("h3")?.textContent);
+  const story=stories.find(card=>normalizeName(card.dataset.authorName)===name);
   const row=document.createElement("div");row.className="opinion-author-pair";row.appendChild(profile);
   if(story)row.appendChild(story);
   else{const empty=document.createElement("p");empty.className="opinion-no-story";empty.textContent=currentLanguage==="en"?"No recent linked stories.":"Sin noticias recientes vinculadas.";row.appendChild(empty);}
   pairs.appendChild(row);
  });
- authorRoot.hidden=true;storyRoot.hidden=true;section.querySelector(".opinion-author-pairs")?.remove();section.appendChild(pairs);
+ authorRoot.hidden=true;storyRoot.hidden=true;
+ section.querySelector(".opinion-author-pairs")?.remove();
+ section.appendChild(pairs);
 }
 function renderOpinionAuthors(root,data){
  if(!data?.length){root.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Author profiles will appear here soon.":"Los perfiles de los autores aparecerán aquí próximamente.")+'</p>';return;}

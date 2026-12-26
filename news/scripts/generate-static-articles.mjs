@@ -199,6 +199,11 @@ h1{max-width:1050px;color:var(--ink);font:700 clamp(42px,5.6vw,78px)/1.06 Georgi
 .article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.25vw,19px)/1.85 Georgia,"Times New Roman",serif;text-align:left}
 .article-body h2,.article-body h3{color:var(--ink);line-height:1.3;margin:2em 0 .8em}
 .article-body a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+.article-body a,.article-body a:visited{color:#155b91;font-weight:700;text-decoration:underline;text-decoration-color:#a9232d;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
+.article-body a:hover,.article-body a:focus-visible{color:#a9232d;text-decoration-thickness:2px}
+.article-body a:focus-visible{outline:2px solid #a9232d;outline-offset:3px;border-radius:2px}
+
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:42px auto 0;padding-top:26px;border-top:1px solid var(--line)}
 .actions a{display:inline-block;padding:13px 18px;background:var(--ink);color:white;text-decoration:none;border-radius:5px;font:700 12px/1.4 Arial,sans-serif}
 .actions a:hover{filter:brightness(1.12)}

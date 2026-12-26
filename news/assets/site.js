@@ -153,10 +153,10 @@ async function loadPublishedArticles() {
   publishedArticlesLoadPromise = (async () => {
     const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
     let {data,error} = await client.from("articles").select("id,title,title_en,content_en,content,slug,category,author,summary,summary_en,image_url,created_at,country,region,is_featured,published_at")
-      .eq("status","published").order("created_at",{ascending:false}).limit(100);
+      .eq("status","published").order("created_at",{ascending:false}).limit(500);
     if(error && String(error.message||"").includes("title_en")){
       ({data,error}=await client.from("articles").select("id,title,slug,category,author,content,summary,image_url,created_at,country,region,is_featured,published_at")
-        .eq("status","published").order("created_at",{ascending:false}).limit(30));
+        .eq("status","published").order("created_at",{ascending:false}).limit(500));
     }
     if (error) {
       container.innerHTML='<p class="muted">'+(currentLanguage==="en"?"Stories could not be loaded. Please try again later.":"No se pudieron cargar las publicaciones. Inténtalo más tarde.")+'</p>';
@@ -340,7 +340,7 @@ function renderOpinionAuthorStories(){
     typeof article.content_en==="string"?article.content_en:"",
     typeof article.content_es==="string"?article.content_es:""
    ].join(" "));
-   return byline===fullName || searchable.includes(fullName);
+   const titleMatch=normalizeOpinionName([article.title,article.title_en,article.title_es].join(" ")).includes(fullName);\n   const nameParts=fullName.split(" ").filter(Boolean);\n   const strongNameMatch=nameParts.length>=2&&nameParts.every(part=>searchable.includes(part));\n   return byline===fullName || titleMatch || searchable.includes(fullName) || strongNameMatch;
   }).sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0));
   if(matches.length)rows.push({author,article:matches[0]});
  }

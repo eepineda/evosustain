@@ -1713,13 +1713,13 @@ function wire(){
   wireArticleFormatters();
   $("purgeOldEditionPdfsBtn")?.addEventListener("click",async event=>{
     const button=event.currentTarget,status=$("purgeOldEditionPdfsStatus");
-    const confirmation="Esta acción eliminará los PDF antiguos del bucket weekly-editions. Solo conservará los dos PDF de la edición 20261213215924950 (español e inglés). No borra artículos, suscripciones ni lectores. Es irreversible. ¿Confirmas la purga?";
+    const confirmation="Esta acción eliminará los PDF históricos del almacenamiento y conservará únicamente los dos PDF (español e inglés) vinculados a la edición publicada más reciente. No borra artículos, suscripciones ni lectores. Es irreversible. ¿Confirmas la purga?";
     if(!window.confirm(confirmation))return;
     button.disabled=true;button.textContent="Purgando archivos…";status.textContent="Conectando con el almacenamiento y verificando los archivos que deben conservarse…";
     try{
       const result=await invokePrintEdition("cleanup_old_edition_pdfs");
       if(!result?.verified)throw new Error("La verificación no confirma que queden exactamente los dos PDF permitidos.");
-      status.textContent="Purga verificada: "+result.removed+" archivos eliminados. Permanecen exactamente 2 PDF (español e inglés).";
+      status.textContent="Purga verificada: "+result.removed+" PDF antiguos eliminados. Se conservan los 2 PDF de la edición vigente ("+(result.edition_title||"edición publicada")+", "+new Date(result.published_at).toLocaleDateString("es-GB")+").";
       button.textContent="Purga completada";button.classList.remove("danger");
     }catch(error){
       status.textContent="No se pudo completar la purga: "+(error?.message||"Error inesperado.");

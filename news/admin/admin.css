@@ -214,3 +214,13 @@
 .directory-pagination button{min-width:100px}
 @media(max-width:850px){.directory-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.directory-filters--listings{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.directory-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.directory-stat{padding:12px}.directory-manager-block{padding:13px}.directory-block-heading{flex-direction:column}.directory-filters,.directory-filters--listings{grid-template-columns:1fr}.directory-record{display:block}.directory-record>.item-actions{justify-content:flex-start;margin-top:12px}.directory-pagination{gap:8px}.directory-pagination button{min-width:84px;padding:10px}.directory-pagination span{font-size:11px}}
+
+/* Opinion author social profile editor */
+#opinionAuthorForm .field:has(.social-public-toggle){padding:14px 16px 12px;border:1px solid #dce3e8;border-radius:12px;background:#f8fafb;min-width:0}
+#opinionAuthorForm .field:has(.social-public-toggle)>label:first-child{display:block;font-weight:700;margin-bottom:8px;color:#263b50}
+#opinionAuthorForm .field:has(.social-public-toggle)>input[type="text"]{width:100%;min-height:44px;border:1px solid #cbd5df;border-radius:8px;padding:10px 12px;background:#fff;font:inherit;box-sizing:border-box}
+#opinionAuthorForm .social-public-toggle{display:flex;align-items:center;gap:9px;margin:11px 0 0;font-size:14px;font-weight:600;color:#415466;cursor:pointer}
+#opinionAuthorForm .social-public-toggle input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-width:18px;margin:0;accent-color:#1e5b86}
+#opinionAuthorForm .field:has(.social-public-toggle)>input:focus-visible{outline:2px solid #397da8;outline-offset:2px}
+#opinionAuthorMessage{display:block;margin-top:12px;font-weight:600}
+@media(max-width:640px){#opinionAuthorForm .field:has(.social-public-toggle){padding:12px}}

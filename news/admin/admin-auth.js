@@ -479,6 +479,42 @@ async function login(e){
 }
 async function invokePrintEdition(action,extra={}){const {data,error}=await client.functions.invoke("print-edition",{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
 function printAccessMessage(message){say("printAccessMessage",message);}
+async function loadArticleCommentsAdmin(){
+ const root=$("articleCommentsList");if(!root)return;
+ root.innerHTML='<p class="muted">Consultando comentarios…</p>';
+ say("articleCommentsMessage","");
+ try{
+  const {data:comments,error}=await client.from("article_comments").select("id,article_id,author_name,body,status,created_at,user_id").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  if(!comments?.length){root.innerHTML='<p class="muted">No hay comentarios registrados.</p>';return;}
+  const articleIds=[...new Set(comments.map(c=>c.article_id).filter(Boolean))];
+  let articles=[];
+  if(articleIds.length){
+   const result=await client.from("articles").select("id,title,title_en,title_es,slug").in("id",articleIds);
+   if(result.error)throw result.error;
+   articles=result.data||[];
+  }
+  const articleById=new Map(articles.map(a=>[a.id,a]));
+  root.innerHTML=comments.map(c=>{
+   const article=articleById.get(c.article_id);
+   const date=c.created_at?new Date(c.created_at).toLocaleString("es-GB",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
+   const status=String(c.status||"sin estado");
+   return '<article class="item"><div><h3>'+safe(c.author_name||"Lector")+'</h3><p>'+safe(article?.title_es||article?.title||article?.title_en||"Artículo no disponible")+' · '+safe(status)+' · '+safe(date)+'</p><p style="white-space:pre-wrap">'+safe(c.body||"")+'</p></div><div class="item-actions"><button type="button" class="secondary danger" data-article-comment-delete="'+safe(c.id)+'">Eliminar</button></div></article>';
+  }).join("");
+  root.querySelectorAll("[data-article-comment-delete]").forEach(button=>button.addEventListener("click",async()=>{
+   const id=button.dataset.articleCommentDelete;
+   if(!id||!confirm("¿Eliminar este comentario? Esta acción no se puede deshacer."))return;
+   button.disabled=true;button.textContent="Eliminando…";
+   const {error}=await client.from("article_comments").delete().eq("id",id);
+   if(error){button.disabled=false;button.textContent="Eliminar";say("articleCommentsMessage","No se pudo eliminar el comentario: "+error.message);return;}
+   await loadArticleCommentsAdmin();
+  }));
+ }catch(error){
+  root.innerHTML='<p class="muted">No se pudieron cargar los comentarios.</p>';
+  say("articleCommentsMessage","Error al consultar comentarios: "+(error?.message||"Error desconocido"));
+  console.error("Evoford comments admin:",error);
+ }
+}
 async function loadOpinionAuthorsAdmin(){
  const root=$("opinionAuthorsAdminList");if(!root)return;
  const {data,error}=await client.from("opinion_authors").select("*").order("display_order",{ascending:true}).order("name",{ascending:true});
@@ -1707,6 +1743,7 @@ function wire(){
   $("overviewRange").addEventListener("change",()=>loadOverview(true));
   $("logoutBtn").addEventListener("click",()=>client.auth.signOut());
   $("newArticleBtn").addEventListener("click",()=>editArticle(null));
+  $("refreshArticleCommentsBtn")?.addEventListener("click",loadArticleCommentsAdmin);
   $("newOpinionAuthorBtn")?.addEventListener("click",()=>editOpinionAuthor(null));
   $("cancelOpinionAuthorBtn")?.addEventListener("click",()=>{$("opinionAuthorFormPanel").hidden=true;});
   $("opinionAuthorForm")?.addEventListener("submit",saveOpinionAuthor);
@@ -1854,7 +1891,7 @@ function wire(){
     if(sharedWorkspace){sharedWorkspace.hidden=true;sharedWorkspace.style.display="none";}
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
-    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:async()=>{await Promise.all([loadEditionDistribution(),loadSubscriberLanguageSettings()]);},printAccess:loadPrintAccess};
+    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:async()=>{await Promise.all([loadEditionDistribution(),loadSubscriberLanguageSettings()]);},printAccess:loadPrintAccess,comments:loadArticleCommentsAdmin};
     const loader=tabLoaders[b.dataset.tab];
     if(loader)loadAdminTabOnce(b.dataset.tab,loader);
   }));

@@ -166,7 +166,7 @@ function render(article, language, alternates) {
 <link rel="icon" type="image/svg+xml" href="/news/favicon.svg?v=3">
 <link rel="apple-touch-icon" href="/news/icons/icon-192.svg">
 <meta name="theme-color" content="#102b4e">
-<link rel="stylesheet" href="/news/assets/style.css?v=20261226-article-brand">
+<link rel="stylesheet" href="/news/assets/style.css?v=20261226-justified1">
 <link rel="stylesheet" href="/news/assets/news-core.css?v=20261226-article-brand">
 <link rel="stylesheet" href="/news/assets/editorial-premium.css?v=20261226-article-brand">
 <title>${escapeHtml(title)} | Evoford News</title>

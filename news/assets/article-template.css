@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap");
 /* EVOFORD NEWS — unified static article template */
 :root{--article-navy:#102b4e;--article-red:#a52d3a;--article-ink:#1d2d40;--article-muted:#687789;--article-line:#dfe4e8;--article-paper:#f6f4ee;--article-surface:#fffdf9}
 *{box-sizing:border-box}
@@ -24,7 +25,7 @@ h1{max-width:880px;margin:17px 0 18px;color:var(--article-navy);font:800 clamp(3
 .article-hero{max-width:850px;margin:24px auto 30px;text-align:center}
 .article-hero .hero{display:block;width:auto;max-width:100%;height:auto;max-height:440px;margin:0 auto;object-fit:contain;object-position:center;background:#f0eee8}
 .article-body{max-width:740px;margin:28px auto 0}
-.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.2vw,18px)/1.85 Georgia,"Times New Roman",serif;text-align:justify;text-justify:inter-word;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:break-word}
+.article-body p{margin:0 0 1.35em;color:#293b4d;font:400 clamp(17px,1.2vw,18px)/1.85 Georgia,"Times New Roman",serif;text-align:left;text-justify:auto;-webkit-hyphens:none;hyphens:none;word-break:normal;overflow-wrap:break-word}
 .article-body h2,.article-body h3{color:var(--article-navy);font-family:Georgia,"Times New Roman",serif;line-height:1.28;margin:1.9em 0 .75em}
 .article-body h2{font-size:clamp(24px,3vw,30px)}
 .article-body h3{font-size:22px}

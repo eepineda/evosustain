@@ -100,26 +100,36 @@ async function openDossier(){
  $("#dossierExport").onclick=exportPDF;
  window.scrollTo(0,0);
 }
-async function exportPDF(){
+function exportPDF(){
  var root=$("#dossierRoot"),button=$("#dossierExport"),status=$("#dossierStatus");
- if(!root||!root.classList.contains("is-active"))throw new Error("Abre el dossier antes de exportarlo.");
+ if(!root||!root.classList.contains("is-active")){
+  if(status)status.textContent="Abre el dossier antes de exportarlo.";
+  return;
+ }
  if(button)button.disabled=true;
- if(status)status.textContent=currentLanguage()==="en"?"Preparing the dossier PDF…":"Preparando el PDF del dossier…";
- var parent=root.parentNode,next=root.nextSibling;
- try{
-  var images=Array.from(root.querySelectorAll("img"));
-  await Promise.all(images.map(function(img){if(img.complete)return Promise.resolve();return new Promise(function(resolve){img.onload=img.onerror=resolve;setTimeout(resolve,7000);});}));
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  document.body.classList.add("dossier-printing");
-  document.body.appendChild(root);
-  await new Promise(function(resolve){requestAnimationFrame(function(){requestAnimationFrame(resolve);});});
-  window.focus();window.print();
-  if(status)status.textContent=currentLanguage()==="en"?"Choose “Save as PDF” in the print dialog.":"En el cuadro de impresión, selecciona «Guardar como PDF».";
- }catch(error){if(status)status.textContent=error.message||"PDF error";throw error;}
- finally{
+ if(status)status.textContent=currentLanguage()==="en"?"Opening the print dialog…":"Abriendo el cuadro de impresión…";
+ var parent=root.parentNode,next=root.nextSibling,restored=false;
+ function restore(){
+  if(restored)return;
+  restored=true;
   if(parent&&root.parentNode===document.body)parent.insertBefore(root,next&&next.parentNode===parent?next:null);
   document.body.classList.remove("dossier-printing");
   if(button)button.disabled=false;
+ }
+ try{
+  document.body.classList.add("dossier-printing");
+  document.body.appendChild(root);
+  window.addEventListener("afterprint",restore,{once:true});
+  window.focus();
+  /* Must run directly inside the click gesture: awaiting fonts/images first can
+     make browsers block window.print() as an unsolicited dialog. */
+  window.print();
+  if(status)status.textContent=currentLanguage()==="en"?"Choose “Save as PDF” in the print dialog.":"En el cuadro de impresión, selecciona «Guardar como PDF».";
+  window.setTimeout(restore,60000);
+ }catch(error){
+  restore();
+  if(status)status.textContent=(currentLanguage()==="en"?"Could not open print dialog: ":"No se pudo abrir la impresión: ")+(error.message||"Error");
+  console.error("Evoford dossier PDF:",error);
  }
 }
 function closeDossier(){var root=$("#dossierRoot");if(root)root.classList.remove("is-active");document.body.classList.remove("dossier-printing");$(".newspaper").hidden=false;var toolbar=$(".toolbar");if(toolbar)toolbar.hidden=false;var hub=$("#socialHub");if(hub)hub.hidden=false;var campaign=$("#editionCampaignPanel");if(campaign)campaign.hidden=false;}

@@ -161,6 +161,12 @@ function render(article, language, alternates) {
 <html lang="${language}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/news/favicon.svg?v=3">
+<link rel="apple-touch-icon" href="/news/icons/icon-192.svg">
+<meta name="theme-color" content="#102b4e">
+<link rel="stylesheet" href="/news/assets/style.css?v=20261226-article-brand">
+<link rel="stylesheet" href="/news/assets/news-core.css?v=20261226-article-brand">
+<link rel="stylesheet" href="/news/assets/editorial-premium.css?v=20261226-article-brand">
 <title>${escapeHtml(title)} | Evoford News</title>
 <meta name="description" content="${escapeHtml(plainText(summary).slice(0, 300))}">
 <link rel="canonical" href="${escapeHtml(canonical)}">
@@ -186,7 +192,13 @@ ${hreflang}
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6f8;color:#263443;font:18px/1.82 Georgia,"Times New Roman",serif}
 header,main,footer{width:min(1200px,calc(100% - 48px));margin-left:auto;margin-right:auto}
-header{padding:28px 0 20px;border-bottom:1px solid #dce2e8;color:var(--ink);font:800 13px/1.4 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+header.masthead{padding:0 0 18px;border-bottom:1px solid #dce2e8;color:var(--ink);font:inherit;letter-spacing:normal;text-transform:none}
+.masthead .topline{display:flex;justify-content:space-between;gap:12px;padding:14px 0;color:#788391;font:700 10px/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.masthead .brand{display:block;padding:14px 0 18px;color:#102b4e;font:900 clamp(30px,4vw,44px)/1 Arial,sans-serif;letter-spacing:-.06em;text-decoration:none}
+.masthead .brand em{color:#a9232d;font-style:normal}
+.masthead .nav{display:flex;flex-wrap:wrap;gap:10px 24px;padding:12px 0 0;border-top:1px solid #e1e6eb}
+.masthead .nav a{color:#344456;font:700 11px/1.4 Arial,sans-serif;text-decoration:none}
+.masthead .nav a:hover{color:#a9232d}
 header a,footer a{color:inherit;text-decoration:none}
 header a:hover,footer a:hover{text-decoration:underline;text-underline-offset:3px}
 main{margin:56px auto 64px;background:#fff;padding:clamp(34px,5.5vw,78px);box-shadow:0 8px 32px #102b4e08}
@@ -225,7 +237,7 @@ footer{padding:0 0 34px;color:#657282;font:12px/1.6 Arial,sans-serif}
 </style>
 </head>
 <body>
-<header><a href="/news/">EVOFORD NEWS</a> · ${language === "en" ? "NEWS · OPINION · ANALYSIS" : "NOTICIAS · OPINIÓN · ANÁLISIS"}</header>
+<header class="masthead"><div class="topline"><span>${language === "en" ? "LONDON · UNITED KINGDOM" : "LONDRES · REINO UNIDO"}</span><span>${language === "en" ? "INFORMATION · OPINION · ANALYSIS" : "INFORMACIÓN · OPINIÓN · ANÁLISIS"}</span></div><a class="brand" href="/news/">EVOFORD <em>NEWS</em></a><nav class="nav"><a href="/news/">${language === "en" ? "Home" : "Inicio"}</a><a href="/news/#section-internacional">${language === "en" ? "International" : "Internacional"}</a><a href="/news/#section-politica">${language === "en" ? "Politics" : "Política"}</a><a href="/news/#section-economia">${language === "en" ? "Economy" : "Economía"}</a><a href="/news/#section-opinion-analisis">${language === "en" ? "Opinion" : "Opinión"}</a></nav></header>
 <main>
 <div class="kicker">${escapeHtml(localizedLabel(article.category || (language === "en" ? "NEWS" : "NOTICIAS"), language))}</div>
 <h1>${escapeHtml(title)}</h1>

@@ -260,6 +260,8 @@
    else if(action==="print"||action==="png"||action==="newspaper")show("newspaper");
    else if(action==="coverPreview")show("newspaper");
    else if(action==="social")show("socialHub");
+   else if(action==="dossier")show("dossierRoot");
+   else if(action==="letter")show("letterStudio");
   }
   async function run(action){
    var d=doc();if(!d){say("No se pudo abrir el estudio editorial.");return;}
@@ -307,7 +309,7 @@
     return;
    }
    if(!click(item[0])){say("La herramienta está cargando. Vuelve a pulsar en unos segundos.");return;}
-   if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;if(action==="dossier")target.classList.add("is-active");}}
+   if(action==="dossier"||action==="letter"){var target=d.getElementById(action==="dossier"?"dossierRoot":"letterStudio");if(target){target.hidden=false;target.style.removeProperty("display");if(action==="dossier")target.classList.add("is-active");}}
    say(item[1]);
   }
   function activate(action){reveal();if(ready){run(action);return;}try{if(frame.contentDocument&&frame.contentDocument.readyState==="complete"){ready=true;run(action);return;}}catch(e){}say("Cargando herramientas…");frame.addEventListener("load",function(){ready=true;run(action);},{once:true});}

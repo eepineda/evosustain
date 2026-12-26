@@ -225,3 +225,95 @@
 .delivery-status-pending{background:#fff7e5;color:#80601e}
 .delivery-status-sending{background:#edf3fa;color:#345574}
 @media(max-width:650px){.edition-subscription-topbar{align-items:stretch;flex-direction:column}.edition-test-groups{grid-template-columns:1fr}.edition-test-actions{display:grid;grid-template-columns:1fr}.edition-history-filters{grid-template-columns:1fr}.delivery-history-row{align-items:flex-start}}
+
+
+/* EVOFORD NEWS workspace: compact, consistent and responsive controls */
+#appView button,
+#appView input[type="button"],
+#appView input[type="submit"]{
+  min-height:34px;
+  padding:7px 11px;
+  border-radius:7px;
+  font-size:12px;
+  line-height:1.25;
+  font-weight:700;
+}
+#appView .tab{
+  min-height:34px;
+  padding:8px 11px;
+  font-size:12px;
+}
+#appView .editorial-nav .tab{
+  min-height:33px;
+  padding:7px 10px;
+}
+#appView .edition-subnav-btn{
+  min-height:34px;
+  padding:7px 12px;
+}
+#appView .edition-command-toolbar button,
+#appView .edition-test-actions button,
+#appView .edition-subscription-topbar button,
+#appView .edition-subscription-workspace button{
+  min-height:34px;
+  padding:7px 11px;
+  font-size:12px;
+}
+#appView .item-actions button,
+#appView .directory-pagination button,
+#appView .edition-workspace-actions button{
+  min-height:32px;
+  padding:6px 10px;
+  font-size:11px;
+}
+#appView button:focus-visible{
+  outline:2px solid rgba(42,127,171,.45);
+  outline-offset:2px;
+}
+#appView .edition-subscription-workspace,
+#appView .edition-command-panel{min-width:0}
+#appView .edition-subscription-workspace .edition-subscription-topbar{
+  align-items:center;
+}
+#appView .edition-subscription-workspace .edition-subnav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:5px;
+  border-radius:9px;
+}
+#appView .edition-subscription-workspace .edition-subnav-btn{
+  flex:0 1 auto;
+  white-space:normal;
+}
+#appView .edition-subscription-workspace .edition-stats,
+#appView .edition-subscription-workspace .subscription-stats{
+  min-width:0;
+}
+#appView .edition-subscription-workspace [class*="stat"],
+#appView .edition-subscription-workspace [class*="kpi"]{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#appView .edition-subscription-workspace [class*="stat"] small,
+#appView .edition-subscription-workspace [class*="stat"] span{
+  overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  #appView button,
+  #appView input[type="button"],
+  #appView input[type="submit"]{
+    min-height:36px;
+    padding:8px 10px;
+    font-size:12px;
+  }
+  #appView .edition-subscription-workspace .edition-subscription-topbar{
+    align-items:flex-start;
+  }
+  #appView .edition-subscription-workspace .edition-subnav{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+  }
+  #appView .edition-subscription-workspace .edition-subnav-btn{width:100%}
+  #appView .edition-command-toolbar button{width:auto}
+}

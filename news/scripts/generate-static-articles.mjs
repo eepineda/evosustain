@@ -149,6 +149,8 @@ function render(article, language, alternates) {
   const primaryKeyword = String(language === "en" ? article.seo_keyword_en || "" : article.seo_keyword || "").trim();
   const secondaryKeywords = String(language === "en" ? article.seo_keywords_en || "" : article.seo_keywords || "").split(",").map(value => value.trim()).filter(Boolean);
   const canonical = articleUrl(slug, language);
+  // The language-specific static URL is also the public interactive article destination.
+  const interactive = canonical;
   const commentsUrl = "/news/articles/plantilla-articulo.html?slug=" + encodeURIComponent(article.slug) + "&lang=" + language + "#commentsPanel";
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
   const date = article.published_at ? new Date(article.published_at) : null;

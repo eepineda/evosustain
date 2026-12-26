@@ -339,8 +339,7 @@ function renderOpinionAuthorStories(){
  root.innerHTML='<span class="kicker">'+heading+'</span><div class="opinion-author-stories">'+rows.map(({author,article})=>{
   const title=en?(article.title_en||article.title):(article.title_es||article.title);
   const summary=en?(article.summary_en||article.summary||""):(article.summary_es||article.summary||"");
-  const portrait=author.photo_url&&/^https:\/\//i.test(author.photo_url)?'<img class="opinion-related-author-photo" src="'+escapeHtml(author.photo_url)+'" alt="" loading="lazy">':'<span class="opinion-related-author-initial">'+escapeHtml(author.name.trim().slice(0,1).toUpperCase())+'</span>';
-  return '<article class="opinion-related-story" data-author-name="'+escapeHtml(normalize(author.name))+'"><div class="opinion-related-byline">'+portrait+'<strong>'+escapeHtml(author.name)+'</strong></div><a class="opinion-article-link" href="'+articleUrl(article)+'"><h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
+  return '<article class="opinion-related-story" data-author-name="'+escapeHtml(normalize(author.name))+'"><div class="opinion-related-byline"><strong>'+escapeHtml(author.name)+'</strong></div><a class="opinion-article-link" href="'+articleUrl(article)+'"><h3>'+escapeHtml(title)+'</h3>'+(summary?'<p>'+escapeHtml(summary)+'</p>':'')+'<span class="read-link">'+(en?"READ STORY":"LEER NOTICIA")+' ↗</span></a></article>';
  }).join("")+'</div>';
  renderOpinionAuthorPairs();
 }

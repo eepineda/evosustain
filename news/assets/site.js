@@ -364,8 +364,8 @@ function renderOpinionAuthorPairs(){
  profiles.forEach(profile=>{
   const name=normalizeOpinionName(profile.querySelector("h3")?.textContent);
   const story=stories.find(card=>normalizeOpinionName(card.dataset.authorName)===name);
-  const row=document.createElement("div");row.className="opinion-author-pair";row.appendChild(profile);
-  if(story)row.appendChild(story);
+  const row=document.createElement("div");row.className="opinion-author-pair";row.appendChild(profile.cloneNode(true));
+  if(story)row.appendChild(story.cloneNode(true));
   else{const empty=document.createElement("p");empty.className="opinion-no-story";empty.textContent=currentLanguage==="en"?"No recent linked stories.":"Sin noticias recientes vinculadas.";row.appendChild(empty);}
   pairs.appendChild(row);
  });

@@ -149,7 +149,7 @@ function render(article, language, alternates) {
   const primaryKeyword = String(language === "en" ? article.seo_keyword_en || "" : article.seo_keyword || "").trim();
   const secondaryKeywords = String(language === "en" ? article.seo_keywords_en || "" : article.seo_keywords || "").split(",").map(value => value.trim()).filter(Boolean);
   const canonical = articleUrl(slug, language);
-  const interactive = canonical;
+  const commentsUrl = "/news/articles/plantilla-articulo.html?slug=" + encodeURIComponent(article.slug) + "&lang=" + language + "#commentsPanel";
   const image = /^https:\/\//i.test(article.image_url || "") ? article.image_url : "";
   const date = article.published_at ? new Date(article.published_at) : null;
   const dateText = date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0,10) : "";
@@ -212,10 +212,13 @@ h1{max-width:900px;color:var(--ink);font:800 clamp(38px,5.6vw,64px)/1.06 Arial,H
 .article-body a,.article-body a:visited{color:#155b91;font-weight:700;text-decoration:underline;text-decoration-color:#a9232d;text-decoration-thickness:1.5px;text-underline-offset:3px;overflow-wrap:anywhere}
 .article-body a:hover,.article-body a:focus-visible{color:#a9232d;text-decoration-thickness:2px}
 .article-body a:focus-visible{outline:2px solid #a9232d;outline-offset:3px;border-radius:2px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;max-width:710px;margin:38px auto 0;padding-top:24px;border-top:1px solid var(--line)}
-.actions a{display:inline-block;padding:13px 18px;background:var(--ink);color:white;text-decoration:none;border-radius:5px;font:700 12px/1.4 Arial,sans-serif}
-.actions a:hover{filter:brightness(1.12)}
-.actions a.secondary{background:#edf1f5;color:var(--ink)}
+.comments-panel{max-width:710px;margin:42px auto 0;padding:30px 0 8px;border-top:1px solid var(--line)}
+.comments-panel .section-label{color:var(--red);font:800 10px/1.4 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.comments-panel h2{margin:10px 0 8px;color:var(--ink);font:700 clamp(26px,3vw,32px)/1.2 Georgia,"Times New Roman",serif}
+.comments-panel p{margin:0 0 18px;color:#627184;font:14px/1.65 Arial,Helvetica,sans-serif}
+.comments-panel .comments-link{display:inline-block;padding:13px 18px;background:var(--ink);color:#fff;border-radius:4px;text-decoration:none;font:700 12px/1.4 Arial,sans-serif}
+.comments-panel .comments-link:hover{background:#a9232d}
+.comments-panel .comments-backup{margin-top:12px;font-size:12px}
 footer{padding:0 0 34px;color:#657282;font:12px/1.6 Arial,sans-serif}
 @media(max-width:700px){
  body{font-size:17px;line-height:1.75}
@@ -244,10 +247,12 @@ ${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
 <div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(localizedLabel(article.country, language)) : ""}</div>
 ${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
 <article class="article-body">${articleBody}</article>
-<div class="actions">
-<a href="${escapeHtml(interactive)}">${language === "en" ? "Open full article and join the discussion" : "Abrir artículo completo y participar"}</a>
-<a class="secondary" href="/news/">Evoford News</a>
-</div>
+<section class="comments-panel" aria-labelledby="comments-title">
+<div class="section-label">${language === "en" ? "PARTICIPATION" : "PARTICIPACIÓN"}</div>
+<h2 id="comments-title">${language === "en" ? "Comments" : "Comentarios"}</h2>
+<p>${language === "en" ? "Share your view respectfully and join the conversation about this article." : "Publica tu opinión con respeto y participa en la conversación sobre este artículo."}</p>
+<a class="comments-link" href="${escapeHtml(commentsUrl)}">${language === "en" ? "Sign in and leave a comment" : "Iniciar sesión y dejar un comentario"}</a>
+</section>
 </main>
 <footer><a href="/news/legal.html">${language === "en" ? "Legal information" : "Información legal"}</a> · © Evoford News</footer>
 </body></html>`;

@@ -68,8 +68,9 @@ function safeArticleHtml(raw = "") {
     const t = tag.toLowerCase();
     if (!allowed.has(t)) return "";
     if (t === "a" && !whole.startsWith("</")) {
-      const href = whole.match(/\bhref\s*=\s*["'](https?:\/\/[^"']+)["']/i)?.[1];
-      return href ? '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' : "";
+      const href = whole.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+      const safeHref = href && (/^https?:\/\//i.test(href) || /^(?:\/|\.\/|\.\.\/|#)/.test(href)) ? href : "";
+      return safeHref ? '<a href="' + escapeHtml(safeHref) + '"' + (/^https?:\/\//i.test(safeHref) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' : "";
     }
     if (t === "br" || t === "hr") return "<" + t + ">";
     return whole.startsWith("</") ? "</" + t + ">" : "<" + t + ">";

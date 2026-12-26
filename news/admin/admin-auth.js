@@ -477,7 +477,7 @@ async function login(e){
     if(button)button.disabled=false;
   }
 }
-async function invokePrintEdition(action,extra={}){const {data,error}=await client.functions.invoke("print-edition",{body:{action,...extra}});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
+async function invokePrintEdition(action,extra={}){const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;const accessToken=sessionData?.session?.access_token;if(!accessToken)throw new Error("La sesión del panel ha caducado. Cierra sesión y vuelve a entrar.");const {data,error}=await client.functions.invoke("print-edition",{body:{action,...extra},headers:{Authorization:"Bearer "+accessToken}});if(error)throw error;if(data?.error)throw new Error(data.error);return data;}
 function printAccessMessage(message){say("printAccessMessage",message);}
 async function loadArticleCommentsAdmin(){
  const root=$("articleCommentsList");if(!root)return;

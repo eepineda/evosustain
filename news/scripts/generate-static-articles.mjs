@@ -198,7 +198,7 @@ ${hreflang}
 <h1>${escapeHtml(title)}</h1>
 ${summary ? '<p class="dek">' + escapeHtml(summary) + '</p>' : ""}
 <div class="meta">${escapeHtml(article.author || "EVOFORD NEWS")}${dateText ? " · " + escapeHtml(dateText) : ""}${article.country ? " · " + escapeHtml(localizedLabel(article.country, language)) : ""}</div>
-${image ? '<img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager">' : ""}
+${image ? '<figure class="article-hero"><img class="hero" src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="eager"></figure>' : ""}
 <article class="article-body">${articleBody}</article>
 <section class="comments-panel" aria-labelledby="comments-title">
 <div class="section-label">${language === "en" ? "PARTICIPATION" : "PARTICIPACIÓN"}</div>

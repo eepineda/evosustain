@@ -62,3 +62,22 @@ a:focus-visible{outline:3px solid #c58a2a;outline-offset:3px}
  .footer-inner{padding:22px 0;align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Final article readability overrides: consistent spacing and no forced hyphenation */
+html body main h1,html body main .dek,html body main .article-body,html body main .article-body p,
+html body main .article-body li{hyphens:none!important;-webkit-hyphens:none!important;word-break:normal!important}
+html body main h1{overflow-wrap:normal!important;word-break:normal!important;text-wrap:pretty;max-width:900px;margin:18px 0 24px!important}
+html body main .article-body{max-width:740px!important;margin:34px auto 0!important}
+html body main .article-body p{display:block!important;text-align:left!important;text-justify:auto!important;line-height:1.85!important;margin:0 0 1.65em!important;letter-spacing:normal!important;word-spacing:normal!important}
+html body main .article-body p+p{margin-top:.35em!important}
+html body main .article-hero{max-width:800px!important;margin:28px auto 38px!important;padding:0 12px}
+html body main .article-hero .hero{max-width:min(100%,760px)!important;max-height:380px!important;width:auto!important;height:auto!important;object-fit:contain!important}
+html body main .meta{margin:22px 0 24px!important}
+html body main .comments-panel{margin-top:48px!important;padding-top:30px!important}
+@media(max-width:700px){
+ html body main{padding:25px 20px!important}
+ html body main h1{font-size:clamp(30px,8.4vw,43px)!important;line-height:1.12!important}
+ html body main .article-body{margin-top:26px!important}
+ html body main .article-body p{font-size:17px!important;line-height:1.8!important;margin-bottom:1.45em!important}
+ html body main .article-hero .hero{max-height:280px!important}
+}

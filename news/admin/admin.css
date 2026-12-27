@@ -231,3 +231,13 @@
 #opinionAuthorForm .field:has(.social-public-toggle)>input[type=text]{width:100%;max-width:100%;box-sizing:border-box;min-height:40px}
 #opinionAuthorForm .field .social-public-toggle{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;margin:2px 0 0;padding:0;font-size:13px;line-height:1.3;font-weight:500;white-space:normal}
 #opinionAuthorForm .field .social-public-toggle input[type=checkbox]{display:inline-block!important;appearance:auto!important;-webkit-appearance:checkbox!important;width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;margin:0!important;padding:0!important;flex:0 0 15px!important;accent-color:#17466d}
+
+/* Event-driven edition delivery control */
+.edition-auto-send-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px 0;padding:18px 20px;border:1px solid var(--line,#d9e0e8);border-radius:14px;background:var(--surface,#fff)}
+.edition-auto-send-copy{min-width:0;max-width:760px}
+.edition-auto-send-copy h3{margin:3px 0 7px}
+.edition-auto-send-copy .muted{margin:0}
+.edition-auto-send-copy .message{margin:9px 0 0;font-weight:600}
+#editionAutoSendToggleBtn{flex:0 0 auto;min-width:210px}
+#editionAutoSendToggleBtn.edition-auto-send-active{background:#176b48;border-color:#176b48;color:#fff}
+@media(max-width:640px){.edition-auto-send-panel{align-items:stretch;flex-direction:column}.edition-auto-send-panel #editionAutoSendToggleBtn{width:100%;min-width:0}}

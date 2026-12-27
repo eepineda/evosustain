@@ -645,6 +645,58 @@ function renderEditionDeliveryHistory(){
  if(count)count.textContent=rows.length+" correos enviados correctamente.";
  root.innerHTML=rows.map(row=>'<article class="list-item delivery-history-row"><div class="delivery-history-main"><strong>'+safe(row.recipient_email)+'</strong><p class="muted">'+(row.language==="en"?"English":"Español")+' · '+new Date(row.created_at).toLocaleString("es-ES")+' · Intentos: '+Number(row.attempts||0)+'</p></div><span class="status-pill delivery-status-sent">Enviado</span></article>').join("")||'<p class="muted">Todavía no hay correos enviados.</p>';
 }
+let editionAutoSendEnabled=false;
+async function loadEditionAutoSendControl(){
+ const button=$("editionAutoSendToggleBtn"),status=$("editionAutoSendStatus");
+ if(!button||!status)return;
+ button.disabled=true;button.textContent="Comprobando…";
+ try{
+  const {data,error}=await client.from("site_settings").select("value").eq("key","edition_auto_send").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("La configuración aún no está instalada en Supabase.");
+  editionAutoSendEnabled=data.value?.enabled===true;
+  button.textContent=editionAutoSendEnabled?"Desactivar envío automático":"Activar envío automático";
+  button.setAttribute("aria-pressed",String(editionAutoSendEnabled));
+  button.classList.toggle("edition-auto-send-active",editionAutoSendEnabled);
+  button.disabled=false;
+  status.textContent=editionAutoSendEnabled
+   ?"ACTIVADO. Los nuevos trabajos aprobados se procesan por eventos. No hay polling periódico."
+   :"DESACTIVADO. No se lanzan procesos automáticos ni consultas periódicas a la cola.";
+ }catch(error){
+  editionAutoSendEnabled=false;
+  button.textContent="No disponible";button.disabled=true;
+  status.textContent="No se pudo cargar el control: "+(error?.message||"error inesperado");
+ }
+}
+async function toggleEditionAutoSend(){
+ const button=$("editionAutoSendToggleBtn"),status=$("editionAutoSendStatus");
+ if(!button||button.disabled)return;
+ const nextEnabled=!editionAutoSendEnabled;
+ const confirmation=nextEnabled
+  ?"Se activará el envío automático para las ediciones publicadas y aprobadas. También se procesarán los envíos pendientes elegibles. Los correos ya enviados no se repetirán. ¿Quieres activarlo?"
+  :"Se detendrán los nuevos envíos automáticos. Un correo que ya esté siendo procesado podría terminar. Los envíos manuales seguirán disponibles. ¿Quieres desactivarlo?";
+ if(!window.confirm(confirmation))return;
+ button.disabled=true;button.textContent=nextEnabled?"Activando…":"Desactivando…";
+ status.textContent="Guardando el cambio en Supabase…";
+ try{
+  const {data,error}=await client.from("site_settings")
+   .update({value:{enabled:nextEnabled},updated_at:new Date().toISOString()})
+   .eq("key","edition_auto_send").select("key").maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error("No se actualizó la configuración. Comprueba los permisos de administrador.");
+  editionAutoSendEnabled=nextEnabled;
+  button.textContent=nextEnabled?"Desactivar envío automático":"Activar envío automático";
+  button.setAttribute("aria-pressed",String(nextEnabled));
+  button.classList.toggle("edition-auto-send-active",nextEnabled);
+  button.disabled=false;
+  status.textContent=nextEnabled
+   ?"ACTIVADO. Se procesarán por eventos las ediciones aprobadas y los trabajos pendientes elegibles."
+   :"DESACTIVADO. No se lanzarán nuevos procesos automáticos. Los envíos manuales siguen disponibles.";
+ }catch(error){
+  status.textContent="No se pudo guardar el cambio: "+(error?.message||"error inesperado");
+  await loadEditionAutoSendControl();
+ }
+}
 async function loadEditionDistribution(){
  const stats=$("editionDistributionStats"),history=$("editionDistributionHistory"),message=$("editionDistributionMessage");
  if(!stats||!history)return;
@@ -1788,7 +1840,7 @@ function wire(){
   $("maintenanceToggleBtn").addEventListener("click",toggleMaintenance);
   $("saveMaintenanceScheduleBtn")?.addEventListener("click",saveMaintenanceSchedule);
   $("cancelMaintenanceScheduleBtn")?.addEventListener("click",cancelMaintenanceSchedule);
-  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("subscriberLanguageList")?.addEventListener("click",event=>{const button=event.target.closest("[data-deliver-latest]");if(button)sendLatestEditionToSubscriber(button.dataset.deliverLatest,button);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",loadEditionDistribution);
+  $("refreshSubscriberLanguagesBtn")?.addEventListener("click",loadSubscriberLanguageSettings);$("generateEnglishEditionPdfBtn")?.addEventListener("click",event=>generateEnglishEditionPdf(event.currentTarget));$("subscriberLanguageList")?.addEventListener("change",event=>{const control=event.target.closest("[data-subscriber-language]");if(control)updateSubscriberLanguage(control);});$("subscriberLanguageList")?.addEventListener("click",event=>{const button=event.target.closest("[data-deliver-latest]");if(button)sendLatestEditionToSubscriber(button.dataset.deliverLatest,button);});$("refreshPrintAccessBtn")?.addEventListener("click",loadPrintAccess);$("refreshAudienceBtn")?.addEventListener("click",loadAudience);$("audienceSearch")?.addEventListener("input",renderNewsletterAudience);$("audienceStatusFilter")?.addEventListener("change",renderNewsletterAudience);$("exportNewsletterCsvBtn")?.addEventListener("click",exportNewsletterAudienceCsv);$("refreshEditionDistributionBtn")?.addEventListener("click",()=>{loadEditionDistribution();loadEditionAutoSendControl();});$("editionAutoSendToggleBtn")?.addEventListener("click",toggleEditionAutoSend);
   document.querySelectorAll("#editionDistributionPanel [data-subview]")?.forEach(button=>button.addEventListener("click",()=>{
    const target=button.dataset.subview;
    document.querySelectorAll("#editionDistributionPanel [data-subview]")?.forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));});
@@ -1950,7 +2002,7 @@ function wire(){
     if(sharedWorkspace){sharedWorkspace.hidden=true;sharedWorkspace.style.display="none";}
     document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
     ["overview","articles","opinionAuthors","briefing","inbox","sources","submissions","directory","courses","ads","printEdition","editionPublish","editionPromotion","editionAudience","editionSubscriptions","printAccess","comments"].forEach(k=>{const panel=$(k+"Tab");if(panel)panel.hidden=k!==b.dataset.tab;});
-    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:async()=>{await Promise.all([loadEditionDistribution(),loadSubscriberLanguageSettings()]);},printAccess:loadPrintAccess,comments:loadArticleCommentsAdmin};
+    const tabLoaders={articles:loadArticles,opinionAuthors:loadOpinionAuthorsAdmin,briefing:loadBriefings,inbox:loadInbox,sources:loadSources,submissions:loadSubmissions,overview:loadOverview,directory:loadDirectoryAdmin,courses:async()=>{await Promise.all([loadCourses(),loadAcademyCatalog(),loadAcademyStudents(),loadAcademyProjects()]);},ads:loadAds,editionAudience:loadAudience,editionSubscriptions:async()=>{await Promise.all([loadEditionDistribution(),loadSubscriberLanguageSettings(),loadEditionAutoSendControl()]);},printAccess:loadPrintAccess,comments:loadArticleCommentsAdmin};
     const loader=tabLoaders[b.dataset.tab];
     if(loader)loadAdminTabOnce(b.dataset.tab,loader);
   }));

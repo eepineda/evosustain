@@ -197,6 +197,15 @@
     <section class="edition-subview" id="editionSubscribersView">
       <div class="edition-subview-heading"><div><h3>Resumen de suscripción</h3><p class="muted">Estado de suscriptores y cola de distribución.</p></div><button type="button" id="verifyStripeSyncBtn" class="secondary">Verificar Stripe ↔ Supabase</button></div>
       <p id="stripeReconcileMessage" class="message" role="status"></p>
+      <section class="panel edition-auto-send-panel" aria-labelledby="editionAutoSendHeading">
+        <div class="edition-auto-send-copy">
+          <p class="eyebrow">AUTOMATIZACIÓN DE EDICIONES</p>
+          <h3 id="editionAutoSendHeading">Envío automático de ediciones</h3>
+          <p class="muted">Al activarlo, las ediciones publicadas y aprobadas se enviarán a los suscriptores elegibles cuando entren en la cola. Funciona por eventos, sin consultas periódicas. Los envíos manuales siguen disponibles.</p>
+          <p id="editionAutoSendStatus" class="message" role="status" aria-live="polite">Comprobando configuración…</p>
+        </div>
+        <button type="button" id="editionAutoSendToggleBtn" class="secondary" disabled>Comprobando…</button>
+      </section>
       <div id="editionDistributionStats" class="overview-grid"><p class="muted">Cargando distribución…</p></div>
       <p id="editionDistributionMessage" class="message" role="status"></p>
       <div class="edition-command-toolbar" style="margin:12px 0">

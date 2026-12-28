@@ -2,6 +2,65 @@
 <html lang="es">
 <head>
 <script>document.documentElement.classList.add('evo-maintenance-checking')</script><style>.evo-maintenance-checking body{visibility:hidden}
+
+/* Monochrome executive CV / portfolio */
+:root{
+  --bg:#fff;--panel:#fff;--panel2:#f4f4f4;--ink:#111;--muted:#555;
+  --line:#d8d8d8;--accent:#111;--max:1080px;color-scheme:light
+}
+html[data-theme=dark],html[data-theme=light]{
+  --bg:#fff;--panel:#fff;--panel2:#f4f4f4;--ink:#111;--muted:#555;
+  --line:#d8d8d8;--accent:#111;color-scheme:light
+}
+html[data-theme=dark] .header,html[data-theme=light] .header{background:rgba(255,255,255,.96)}
+html[data-theme=dark] .ecosystem-bar,html[data-theme=light] .ecosystem-bar{background:#111;color:#fff}
+html[data-theme=dark] .ecosystem-brand span,html[data-theme=light] .ecosystem-brand span{color:#fff}
+html[data-theme=dark] .ecosystem-links a,html[data-theme=light] .ecosystem-links a{color:#eee}
+html[data-theme=dark] .btn,html[data-theme=dark] .timeline-item,html[data-theme=dark] .logo,
+html[data-theme=dark] .contact-row,html[data-theme=dark] .meta-pill,html[data-theme=dark] .footer-pill,
+html[data-theme=light] .btn,html[data-theme=light] .timeline-item,html[data-theme=light] .logo,
+html[data-theme=light] .contact-row,html[data-theme=light] .meta-pill,html[data-theme=light] .footer-pill{
+  background:#fff;color:#111;border-color:#d8d8d8
+}
+html[data-theme=dark] .chip,html[data-theme=dark] .cta,
+html[data-theme=light] .chip,html[data-theme=light] .cta{background:#f4f4f4;color:#111}
+html[data-theme=dark] .portrait,html[data-theme=light] .portrait{background:#eee}
+html[data-theme=dark] .career-item,html[data-theme=dark] .cert-card,html[data-theme=dark] .project-card,
+html[data-theme=light] .career-item,html[data-theme=light] .cert-card,html[data-theme=light] .project-card{
+  background:#fff;border-color:#d8d8d8;color:#111
+}
+html[data-theme=dark] .project-focus,html[data-theme=light] .project-focus{background:#f4f4f4;border-color:#d8d8d8}
+body{background:#fff;color:#111}
+.header{background:rgba(255,255,255,.96);border-color:#ddd}
+.eyebrow,.kicker,.hero-role,.career-date,.cert-provider,.project-link,.section-icon{color:#111}
+.btn-primary,.language-switch .lang-option.active{background:#111;border-color:#111;color:#fff}
+.portrait img{filter:grayscale(1);transform:scale(1.08)}
+.meta-pill,.panel,.card,.blog-card,.career-item,.cert-card,.project-card,.logo,.contact-row,.footer-pill{
+  box-shadow:none;border-color:#ddd
+}
+.chip,.cta,.project-focus{background:#f4f4f4;color:#111}
+.timeline-item{border-left-color:#888}
+.timeline-item.active{border-left-color:#111}
+.career-legend .legend-dot,.career-legend .legend-dot.current,.career-legend .legend-dot.tech,
+.career-legend .legend-dot.leadership,.career-legend .legend-dot.public{background:#555}
+.career-timeline:before{background:#bbb}
+.career-item:before,.career-item.current:before,.career-item.leadership:before,.career-item.public:before,
+.career-item.education:before{background:#111;box-shadow:0 0 0 1px #111}
+.career-tag{background:#f0f0f0;color:#111}
+.ecosystem-bar{background:#111;color:#fff;border-color:#333}
+.ecosystem-brand,.ecosystem-brand span{color:#fff}
+.ecosystem-links a{color:#eee}
+.ecosystem-links a:hover{color:#fff;text-decoration:underline}
+.project-symbol{color:#111}
+footer{border-color:#ddd}
+.theme-toggle{display:none}
+@media print{
+ .header,.ecosystem-bar,.hero-actions,footer{display:none!important}
+ body{background:#fff;color:#000}
+ .container{width:100%;max-width:none}
+ .section,.hero{break-inside:avoid}
+}
+
 /* Executive portfolio refresh */
 :root{--max:1180px}
 body{font-size:15px;line-height:1.7}

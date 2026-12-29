@@ -451,7 +451,7 @@ async function loadArticle(){
  const meta=document.querySelector(".lead-meta");
  if(meta)meta.textContent=(requestedLanguage==="en"?"BY ":"POR ")+(a.author||"EVOFORD NEWS")+([a.country,a.region].filter(Boolean).length?" · "+[a.country,a.region].filter(Boolean).join(" · "):"");
  const languageLinks=root.querySelectorAll(".language-switch a");
- languageLinks.forEach(link=>{const lang=link.textContent.trim()==="EN"?"en":"es";link.href=articleId?"?i="+encodeURIComponent(token)+"&lang="+lang:"?slug="+encodeURIComponent(a.slug)+"&lang="+lang;if(lang===requestedLanguage)link.setAttribute("aria-current","true");else link.removeAttribute("aria-current");});
+ languageLinks.forEach(link=>{const lang=link.textContent.trim()==="EN"?"en":"es";link.href=lang==="en"?"/news/articles/"+encodeURIComponent(publicSlugEn)+"/":"/news/articulos/"+encodeURIComponent(publicSlugEs)+"/";if(lang===requestedLanguage)link.setAttribute("aria-current","true");else link.removeAttribute("aria-current");});
 
  put("articleLocation",ui.location);put("articleDescriptor",ui.descriptor);put("navHome",ui.home);put("navInternational",ui.international);put("navPolitics",ui.politics);put("navEconomy",ui.economy);put("navSecurity",ui.security);put("navTechnology",ui.technology);put("navAcademy",ui.academy);put("navOpinion",ui.opinion);put("navTuRepublica",ui.yourRepublic);put("navDirectory",ui.directory);put("navParticipate",ui.participate);put("navPrintEdition",ui.printEdition);put("printArticleLabel",ui.print);put("articleFooter",ui.footer);
  const legalFooterLink=document.getElementById("legalFooterLink");if(legalFooterLink)legalFooterLink.textContent=requestedLanguage==="en"?"Legal information":"Información legal";

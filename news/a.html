@@ -353,10 +353,13 @@ async function loadArticle(){
  if(error||!a){root.innerHTML="<h1>Artículo no disponible</h1><p>La publicación no existe o no está disponible.</p><a class='read-link' href='a.html?i=aW5kZXguaHRtbA'>Volver a portada →</a>";return;}
  if(a.id==="b536af3a-fa72-47c3-92ef-861c4ec98db7")root.classList.add("tu-republica-reading");
  const languageParam=new URLSearchParams(location.search).get("lang");
+
+ const storedLanguage=(()=>{try{return localStorage.getItem("evoford-news-language")==="en"?"en":"es"}catch(_e){return "es"}})();
+ const requestedLanguage=languageParam==="en"?"en":languageParam==="es"?"es":storedLanguage;
  // Legacy a.html article tokens are compatibility entry points only. Normalize the
  // visible browser URL, canonical metadata and all share targets to the permanent
  // language-specific article URL as soon as the article record has been resolved.
- const makePublicSlug=(value)=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);
+ const makePublicSlug=(value)=>String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);
  const publicSlugEs=String(a.slug||"").trim();
  const publicSlugEn=makePublicSlug(a.title_en||a.title||"")||publicSlugEs+"-en";
  const publicArticlePath=requestedLanguage==="en" ? "/news/articles/"+encodeURIComponent(publicSlugEn)+"/" : "/news/articulos/"+encodeURIComponent(publicSlugEs)+"/";
@@ -371,8 +374,6 @@ async function loadArticle(){
    ogUrl.content=publicUrl;
  }
 
- const storedLanguage=(()=>{try{return localStorage.getItem("evoford-news-language")==="en"?"en":"es"}catch(_e){return "es"}})();
- const requestedLanguage=languageParam==="en"?"en":languageParam==="es"?"es":storedLanguage;
  try{localStorage.setItem("evoford-news-language",requestedLanguage)}catch(_e){}
  const english=requestedLanguage==="en";
  const originalLanguage=(a.language||"es").toLowerCase().startsWith("en")?"en":"es";

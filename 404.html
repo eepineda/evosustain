@@ -105,5 +105,17 @@
   </script>
 
   <script src="js/theme.js"></script>
+
+<!-- EVOFORD NEWS CLEAN ARTICLE URL FALLBACK -->
+<script>
+(function(){
+  var path=decodeURIComponent(location.pathname);
+  var match=path.match(/^\/news\/(articulos|articles)\/([^/]+)\/?$/);
+  if(!match)return;
+  var lang=match[1]==="articles"?"en":"es";
+  var slug=match[2];
+  location.replace("/news/a.html?slug="+encodeURIComponent(slug)+"&lang="+lang+"&return="+encodeURIComponent(location.pathname));
+})();
+</script>
 </body>
 </html>

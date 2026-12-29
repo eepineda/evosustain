@@ -295,7 +295,7 @@ html,body{background:#f4f3ef!important}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5JJ2FSP3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-<header class="masthead"><div class="topline"><span id="articleLocation">Londres · Reino Unido</span><span id="articleDescriptor">INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div><a class="brand" href="index.html"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a><nav class="nav" aria-label="Secciones"><a id="navHome" href="index.html">Portada</a><a id="navInternational" href="index.html">Internacional</a><a id="navPolitics" href="index.html">Política</a><a id="navEconomy" href="index.html">Economía</a><a id="navSecurity" href="index.html">Seguridad</a><a id="navTechnology" href="startups.html">Startups e innovación</a><a id="navBriefing" href="briefing.html">Evoford Briefing</a><a id="navOpinion" href="index.html">Opinión</a><a id="navTuRepublica" href="a.html?i=dHUtcmVwdWJsaWNhLmh0bWw">Tu República</a><a id="navDirectory" href="/news/directory.html">Directorio</a><a id="navParticipate" href="participa.html">Participa</a><a id="navPrintEdition" href="premium.html">Premium</a></nav></header>
+<header class="masthead"><div class="topline"><span id="articleLocation">Londres · Reino Unido</span><span id="articleDescriptor">INFORMACIÓN · OPINIÓN · ANÁLISIS</span></div><a class="brand" href="/news/"><span class="brand-name">EVOFORD</span> <em>NEWS</em></a><nav class="nav" aria-label="Secciones"><a id="navHome" href="/news/">Portada</a><a id="navInternational" href="/news/#section-internacional">Internacional</a><a id="navPolitics" href="/news/#section-politica">Política</a><a id="navEconomy" href="/news/#section-economia">Economía</a><a id="navSecurity" href="/news/#section-seguridad">Seguridad</a><a id="navTechnology" href="startups.html">Startups e innovación</a><a id="navBriefing" href="briefing.html">Evoford Briefing</a><a id="navOpinion" href="/news/#section-opinion-analisis">Opinión</a><a id="navTuRepublica" href="a.html?i=dHUtcmVwdWJsaWNhLmh0bWw">Tu República</a><a id="navDirectory" href="/news/directory.html">Directorio</a><a id="navParticipate" href="participa.html">Participa</a><a id="navPrintEdition" href="premium.html">Premium</a></nav></header>
 
 <section class="app-install" id="appInstall" aria-label="Aplicación móvil Evoford News" hidden>
   <div><strong>Instala Evoford News en tu móvil</strong><span>Accede desde tu pantalla de inicio y abre las noticias como una aplicación.</span></div>
@@ -353,6 +353,24 @@ async function loadArticle(){
  if(error||!a){root.innerHTML="<h1>Artículo no disponible</h1><p>La publicación no existe o no está disponible.</p><a class='read-link' href='a.html?i=aW5kZXguaHRtbA'>Volver a portada →</a>";return;}
  if(a.id==="b536af3a-fa72-47c3-92ef-861c4ec98db7")root.classList.add("tu-republica-reading");
  const languageParam=new URLSearchParams(location.search).get("lang");
+ // Legacy a.html article tokens are compatibility entry points only. Normalize the
+ // visible browser URL, canonical metadata and all share targets to the permanent
+ // language-specific article URL as soon as the article record has been resolved.
+ const makePublicSlug=(value)=>String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90);
+ const publicSlugEs=String(a.slug||"").trim();
+ const publicSlugEn=makePublicSlug(a.title_en||a.title||"")||publicSlugEs+"-en";
+ const publicArticlePath=requestedLanguage==="en" ? "/news/articles/"+encodeURIComponent(publicSlugEn)+"/" : "/news/articulos/"+encodeURIComponent(publicSlugEs)+"/";
+ if(publicSlugEs && /^[a-z0-9]+(?:-[a-z0-9]+)*-?$/.test(publicSlugEs)){
+   const publicUrl="https://evoford.com"+publicArticlePath;
+   history.replaceState(null,"",publicArticlePath);
+   let canonical=document.querySelector('link[rel="canonical"]');
+   if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}
+   canonical.href="https://evoford.com/news/articulos/"+encodeURIComponent(publicSlugEs)+"/";
+   let ogUrl=document.querySelector('meta[property="og:url"]');
+   if(!ogUrl){ogUrl=document.createElement("meta");ogUrl.setAttribute("property","og:url");document.head.appendChild(ogUrl);}
+   ogUrl.content=publicUrl;
+ }
+
  const storedLanguage=(()=>{try{return localStorage.getItem("evoford-news-language")==="en"?"en":"es"}catch(_e){return "es"}})();
  const requestedLanguage=languageParam==="en"?"en":languageParam==="es"?"es":storedLanguage;
  try{localStorage.setItem("evoford-news-language",requestedLanguage)}catch(_e){}
